@@ -7,6 +7,7 @@ use App\Domain\Ticket\Models\Ticket;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * ARTA Compliance Controller
@@ -22,12 +23,12 @@ class ARTAController extends Controller
         $perPage = (int) $request->integer('per_page', 15);
 
         $metrics = ARTAMetric::query()
-            ->with('ticket.service', 'ticket.office')
+            ->with('ticket.service', 'ticket.office', 'ticket.client')
             ->when($user->isServiceStaff() || $user->isOfficeAdmin(), function ($query) use ($user) {
                 $officeIds = $user->offices()->pluck('offices.id');
                 $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
             })
-            ->latest()
+            ->orderBy('start_date', 'desc')
             ->paginate($perPage);
 
         return response()->json($metrics);
@@ -46,14 +47,15 @@ class ARTAController extends Controller
         }
 
         $artaCalculator = app(\App\Domain\ARTA\Services\ARTADateCalculator::class);
-        $startDate = now()->startOfDay();
-        $targetDays = $artaCalculator->targetWorkingDays($ticket->service->arta_classification);
+        $startDate = now();
+
+        $dates = $artaCalculator->calculate($ticket->office_id, $startDate, $ticket->service->arta_classification);
 
         $metric = ARTAMetric::create([
             'ticket_id' => $ticket->id,
-            'start_date' => $startDate->toDateString(),
-            'due_date' => $artaCalculator->calculate($ticket->office_id, $startDate, $ticket->service->arta_classification)->due_date->toDateString(),
-            'remaining_time' => $targetDays,
+            'start_date' => $startDate,
+            'due_date' => $dates->due_date,
+            'remaining_time' => $artaCalculator->getRemainingWorkingDays($ticket->office_id, $startDate, $dates->due_date),
             'breached' => false,
         ]);
 
@@ -63,7 +65,7 @@ class ARTAController extends Controller
     public function show(string $id): JsonResponse
     {
         $metric = ARTAMetric::query()
-            ->with('ticket.service', 'ticket.office')
+            ->with('ticket.service', 'ticket.office', 'ticket.client')
             ->whereKey($id)
             ->orWhere('ticket_id', $id)
             ->firstOrFail();
@@ -74,7 +76,7 @@ class ARTAController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $request->validate([
-            'remaining_time' => ['sometimes', 'integer', 'min:0'],
+            'remaining_time' => ['sometimes', 'numeric', 'min:0'],
             'breached' => ['sometimes', 'boolean'],
             'warning_sent_at' => ['sometimes', 'nullable', 'date'],
             'breach_sent_at' => ['sometimes', 'nullable', 'date'],
@@ -84,5 +86,29 @@ class ARTAController extends Controller
         $metric->update($request->only(['remaining_time', 'breached', 'warning_sent_at', 'breach_sent_at']));
 
         return response()->json($metric);
+    }
+
+    public function trend(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $months = (int) $request->integer('months', 12);
+
+        $query = ARTAMetric::query()
+            ->select(
+                DB::raw("FORMAT(start_date, 'yyyy-MM') as month"),
+                DB::raw('count(*) as total'),
+                DB::raw('sum(case when breached = 1 then 1 else 0 end) as breached'),
+                DB::raw('sum(case when warned_at is not null and breached = 0 then 1 else 0 end) as warning')
+            )
+            ->where('start_date', '>=', now()->subMonths($months)->startOfMonth())
+            ->when($user->isServiceStaff() || $user->isOfficeAdmin(), function ($query) use ($user) {
+                $officeIds = $user->offices()->pluck('offices.id');
+                $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
+            })
+            ->groupBy(DB::raw("FORMAT(start_date, 'yyyy-MM')"))
+            ->orderBy('month')
+            ->get();
+
+        return response()->json(['data' => $query]);
     }
 }

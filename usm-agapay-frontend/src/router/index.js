@@ -516,7 +516,7 @@ const routes = [
     component: AdminARTA,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
+      roles: ["system_admin", "office_admin"],
       layout: "app",
       titleKey: "page.artaCompliance",
       breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "ARTA" }],

@@ -10,86 +10,116 @@ use InvalidArgumentException;
 
 class ARTADateCalculator
 {
-    /**
-     * Calculate the exact ARTA dates strictly using the office's configured schedule.
-     *
-     * @param int $officeId
-     * @param Carbon|CarbonImmutable $startDate
-     * @param string $classification 'simple', 'complex', 'highly_technical'
-     * @return ARTADates
-     */
     public function calculate(int $officeId, $startDate, string $classification): ARTADates
     {
-        $allowedDays = $this->targetWorkingDays($classification);
+        $totalNeeded = $this->targetWorkingDays($classification);
         $schedules = $this->getOfficeSchedules($officeId);
-        
-        $currentDate = CarbonImmutable::instance($startDate)->startOfDay();
-        
-        $workingDayCount = 0;
-        $warningThreshold = (int) floor($allowedDays * 0.8);
-        
+
+        $current = CarbonImmutable::instance($startDate);
+        $accumulated = 0.0;
+        $warningThreshold = $totalNeeded * 0.8;
         $warningDate = null;
-        
-        while ($workingDayCount < $allowedDays) {
-            $currentDate = $currentDate->addDay();
-            
-            // dayOfWeek returns 0 (Sunday) to 6 (Saturday) in Carbon
-            $dayOfWeek = $currentDate->dayOfWeek;
-            
-            if (isset($schedules[$dayOfWeek]) && ! $schedules[$dayOfWeek]->is_closed) {
-                $workingDayCount++;
+
+        while ($accumulated < $totalNeeded) {
+            $dayOfWeek = (int) $current->dayOfWeek;
+            $schedule = $schedules[$dayOfWeek] ?? null;
+
+            if ($schedule && ! $schedule->is_closed) {
+                $dayStart = $current->startOfDay();
+                $openTime = $dayStart->setTimeFromTimeString($schedule->open_time);
+                $closeTime = $dayStart->setTimeFromTimeString($schedule->close_time);
+                $dailyHours = $openTime->diffInHours($closeTime);
+
+                if ($dailyHours > 0) {
+                    $effectiveStart = $current->max($openTime);
+
+                    if ($effectiveStart < $closeTime) {
+                        $isFirstDay = $accumulated === 0.0;
+
+                        if ($isFirstDay) {
+                            $availableToday = $effectiveStart->diffInHours($closeTime);
+                            $contribution = min(1.0, $availableToday / $dailyHours);
+                        } else {
+                            $contribution = 1.0;
+                        }
+
+                        $accumulated += $contribution;
+
+                        if ($warningDate === null && $accumulated >= $warningThreshold) {
+                            $warningDate = $closeTime;
+                        }
+
+                        if ($accumulated >= $totalNeeded) {
+                            $excess = $accumulated - $totalNeeded;
+                            $fractionNeededOfDay = $contribution - $excess;
+
+                            $periodStart = $isFirstDay ? $effectiveStart : $openTime;
+                            $periodDurationHours = $periodStart->diffInHours($closeTime);
+                            $hoursIntoPeriod = ($fractionNeededOfDay / $contribution) * $periodDurationHours;
+                            $dueDateTime = $periodStart->addMinutes((int) round($hoursIntoPeriod * 60));
+
+                            return new ARTADates(
+                                due_date: $dueDateTime,
+                                warning_date: $warningDate ?? $dueDateTime,
+                                breach_date: $dueDateTime,
+                            );
+                        }
+                    }
+                }
             }
-            
-            if ($workingDayCount === $warningThreshold && $warningDate === null) {
-                $warningDate = $currentDate;
-            }
-        }
-        
-        // If the threshold was somehow 0, fallback to current date.
-        if ($warningDate === null) {
-            $warningDate = $currentDate;
+
+            $current = $current->addDay()->startOfDay();
         }
 
+        $dueDateTime = $current;
         return new ARTADates(
-            due_date: $currentDate,
-            warning_date: $warningDate,
-            breach_date: $currentDate
+            due_date: $dueDateTime,
+            warning_date: $warningDate ?? $dueDateTime,
+            breach_date: $dueDateTime,
         );
     }
 
     /**
-     * Get the number of working days between two dates.
-     * 
-     * @param int $officeId
-     * @param Carbon|CarbonImmutable $fromDate
-     * @param Carbon|CarbonImmutable $toDate
-     * @return int
+     * Get remaining working days (as a float) between two datetimes.
      */
-    public function getRemainingWorkingDays(int $officeId, $fromDate, $toDate): int
+    public function getRemainingWorkingDays(int $officeId, $fromDate, $toDate): float
     {
+        $from = CarbonImmutable::instance($fromDate);
+        $to = CarbonImmutable::instance($toDate);
+
+        if ($from >= $to) {
+            return 0.0;
+        }
+
         $schedules = $this->getOfficeSchedules($officeId);
-        
-        $start = CarbonImmutable::instance($fromDate)->startOfDay();
-        $end = CarbonImmutable::instance($toDate)->startOfDay();
-        
-        if ($start->greaterThanOrEqualTo($end)) {
-            return 0;
-        }
-        
-        $workingDays = 0;
-        $current = $start;
-        
-        while ($current->lessThan($end)) {
-            $current = $current->addDay();
-            
-            $dayOfWeek = $current->dayOfWeek;
-            
-            if (isset($schedules[$dayOfWeek]) && ! $schedules[$dayOfWeek]->is_closed) {
-                $workingDays++;
+        $remaining = 0.0;
+        $current = $from;
+
+        while ($current < $to) {
+            $dayOfWeek = (int) $current->dayOfWeek;
+            $schedule = $schedules[$dayOfWeek] ?? null;
+
+            if ($schedule && ! $schedule->is_closed) {
+                $dayStart = $current->startOfDay();
+                $openTime = $dayStart->setTimeFromTimeString($schedule->open_time);
+                $closeTime = $dayStart->setTimeFromTimeString($schedule->close_time);
+                $dailyHours = $openTime->diffInHours($closeTime);
+
+                if ($dailyHours > 0) {
+                    $periodStart = $current->max($openTime)->min($to);
+                    $periodEnd = $closeTime->min($to);
+
+                    if ($periodStart < $periodEnd) {
+                        $hoursToday = $periodStart->diffInMinutes($periodEnd) / 60.0;
+                        $remaining += $hoursToday / $dailyHours;
+                    }
+                }
             }
+
+            $current = $current->addDay()->startOfDay();
         }
-        
-        return $workingDays;
+
+        return round($remaining, 1);
     }
 
     public function targetWorkingDays(string $classification): int
@@ -102,18 +132,14 @@ class ARTADateCalculator
         };
     }
 
-    /**
-     * @param int $officeId
-     * @return array<int, OfficeSchedule>
-     */
     private function getOfficeSchedules(int $officeId): array
     {
         $schedules = OfficeSchedule::where('office_id', $officeId)->get()->keyBy('day_of_week')->all();
-        
+
         if (empty($schedules)) {
             throw new ARTAConfigurationException("Office {$officeId} has no schedule configured. ARTA due date cannot be calculated.");
         }
-        
+
         $allClosed = true;
         foreach ($schedules as $schedule) {
             if (! $schedule->is_closed) {
@@ -121,11 +147,11 @@ class ARTADateCalculator
                 break;
             }
         }
-        
+
         if ($allClosed) {
             throw new ARTAConfigurationException("Office {$officeId} has no schedule configured. ARTA due date cannot be calculated.");
         }
-        
+
         return $schedules;
     }
 }

@@ -128,7 +128,7 @@
                 {{ ticket.arta_metric?.due_date ? formatDate(ticket.arta_metric.due_date) : '—' }}
               </p>
               <p v-if="ticket.arta_metric?.remaining_time !== undefined" class="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                {{ ticket.arta_metric.remaining_time }} {{ t('ticket.list.workingDays') }}
+                {{ Number(ticket.arta_metric.remaining_time).toFixed(1) }} {{ t('ticket.list.workingDays') }}
               </p>
             </td>
             <td class="text-xs text-muted-foreground tabular-nums">{{ formatDateTime(ticket.updated_at) }}</td>
@@ -220,7 +220,7 @@
            <div v-if="!auth.isClient" class="flex items-center justify-end w-1/2 text-right">
               <p v-if="ticket.arta_metric?.remaining_time !== undefined" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1">
                 <Clock :size="12" />
-                {{ ticket.arta_metric.remaining_time }} {{ t('ticket.list.daysLeft') }}
+                {{ Number(ticket.arta_metric.remaining_time).toFixed(1) }} {{ t('ticket.list.daysLeft') }}
               </p>
               <p v-else class="text-xs text-muted-foreground font-medium">
                 {{ ticket.arta_metric?.due_date ? formatDate(ticket.arta_metric.due_date) : t('ticket.list.noDueDate') }}

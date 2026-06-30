@@ -54,11 +54,11 @@ class AssignmentService
             ]);
 
             $ticket->update([
-                'status' => 'open',
+                'status' => 'in_progress',
             ]);
 
             $this->recordActivity($ticket, $admin, 'ticket.assigned', [
-                'new_status' => 'open',
+                'new_status' => 'in_progress',
                 'staff_id' => $staff->id,
                 'assigned_by' => $admin->id,
             ]);
@@ -112,15 +112,15 @@ class AssignmentService
             ]);
 
             $previousStatus = $ticket->status;
-            if ($previousStatus !== 'open') {
-                $ticket->update(['status' => 'open']);
+            if ($previousStatus !== 'in_progress') {
+                $ticket->update(['status' => 'in_progress']);
             }
 
             $this->recordActivity($ticket, $admin, 'ticket.reassigned', [
                 'old_staff_id' => $oldStaffId,
                 'new_staff_id' => $newStaff->id,
                 'reassigned_by' => $admin->id,
-                'new_status' => 'open',
+                'new_status' => 'in_progress',
             ]);
 
             $this->notifyStaff(

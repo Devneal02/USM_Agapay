@@ -94,24 +94,11 @@ class TicketService
                 'status' => 'submitted',
             ]);
 
-            $startDate = now()->startOfDay();
-            $targetDays = $this->artaCalculator->targetWorkingDays($service->arta_classification);
-
-            $ticket->artaMetric()->create([
-                'start_date' => $startDate->toDateString(),
-                'due_date' => $this->artaCalculator
-                    ->calculate($service->office_id, $startDate, $service->arta_classification)
-                    ->due_date
-                    ->toDateString(),
-                'remaining_time' => $targetDays,
-                'breached' => false,
-            ]);
-
             $this->recordActivity($ticket, $client, 'ticket.created', [
                 'service_id' => $service->id,
                 'office_id' => $service->office_id,
                 'status' => 'submitted',
-                'arta_target_days' => $targetDays,
+                'arta_target_days' => $this->artaCalculator->targetWorkingDays($service->arta_classification),
             ]);
 
             return $this->loadTicket($ticket);
@@ -159,6 +146,18 @@ class TicketService
             $this->recordActivity($ticket, $actor, 'ticket.opened', [
                 'old_status' => $previousStatus,
                 'new_status' => 'open',
+            ]);
+
+            $ticket->load('service');
+            $startDate = now();
+            $service = $ticket->service;
+
+            $dates = $this->artaCalculator->calculate($service->office_id, $startDate, $service->arta_classification);
+            $ticket->artaMetric()->create([
+                'start_date' => $startDate,
+                'due_date' => $dates->due_date,
+                'remaining_time' => $this->artaCalculator->getRemainingWorkingDays($service->office_id, $startDate, $dates->due_date),
+                'breached' => false,
             ]);
 
             return $this->loadTicket($ticket->refresh());
@@ -242,6 +241,7 @@ class TicketService
             }
 
             $ticket->assignment()->delete();
+            $ticket->artaMetric()->delete();
             $ticket->update([
                 'status' => $newStatus,
                 'cancellation_reason' => $reason,

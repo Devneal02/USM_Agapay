@@ -38,7 +38,7 @@
             </div>
             
             <div :class="ticket.arta_metric.breached ? 'text-red-700' : 'text-foreground'" class="font-bold tabular-nums" :style="{ fontSize: '24px', lineHeight: 1 }">
-              {{ Math.max(0, ticket.arta_metric.remaining_time || 0) }}
+              {{ Number(Math.max(0, ticket.arta_metric.remaining_time || 0)).toFixed(1) }}
             </div>
             <div :class="ticket.arta_metric.breached ? 'text-red-500' : 'text-muted-foreground'" class="text-xs">
               {{ t('workspace.arta.dayRemaining', 'Days remaining') }}
@@ -97,18 +97,7 @@
           >
             <User :size="12" /> {{ t('ticket.detail.actions.claim', 'Open & Start') }}
           </button>
-          
-          <!-- Not sure if 'open' state vs 'in_progress' is different for staff vs assignment. Based on your system 'submitted' is new. -->
-          <button
-            v-else-if="ticket.status === 'open'"
-            @click="markInProgress"
-            :class="[
-              'min-h-[40px] flex flex-1 items-center justify-center gap-1.5 rounded-md border border-emerald-200 px-3 py-1.5 text-xs text-emerald-700 hover:bg-emerald-50 transition-all duration-200 sm:flex-none',
-              actionPulse === 'progress' ? 'animate-pulse motion-reduce:animate-none' : ''
-            ]"
-          >
-            <Clock :size="12" /> Start Work
-          </button>
+
         </div>
       </div>
 
@@ -528,7 +517,7 @@ const discussionClosedMessage = computed(() => {
     const isAssignedStaff = ticket.value.assignment?.staff_id === auth.user.id;
     if (isAssignedStaff) {
       if (['submitted', 'open'].includes(ticket.value.status)) {
-        return t('workspace.staffMustAccept', 'You must accept the ticket before you can participate in the discussion.');
+        return t('workspace.staffMustAccept', 'The ticket has been assigned to you. You can participate in the discussion.');
       }
     } else {
       return t('workspace.notAssigned', 'You cannot participate in the discussion of a ticket that is not assigned to you.');
@@ -546,18 +535,6 @@ const openTicket = async () => {
     ui.toastSuccess('Ticket successfully opened')
   } catch(e) {
     ui.toastError(tickets.error || 'Failed to open ticket')
-  } finally {
-    actionPulse.value = ''
-  }
-}
-
-const markInProgress = async () => {
-  actionPulse.value = 'progress'
-  try {
-    await tickets.markInProgress(props.id)
-    ui.toastSuccess('Ticket moved to in progress')
-  } catch(e) {
-    ui.toastError(tickets.error || 'Failed to start work on ticket')
   } finally {
     actionPulse.value = ''
   }

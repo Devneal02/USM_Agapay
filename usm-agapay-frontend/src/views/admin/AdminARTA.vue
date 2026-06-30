@@ -1,32 +1,54 @@
 <script setup>
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue'
 import AppPageHeader from '@/components/AppPageHeader.vue'
 import SectionLabel from '@/components/SectionLabel.vue'
 import CardHeading from '@/components/CardHeading.vue'
-import { AlertTriangle, CheckCircle2, XCircle, TrendingUp } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { AlertTriangle, CheckCircle2, XCircle, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import api from '@/services/api'
+import { useReportsStore } from '@/stores/reports'
+import { useAuthStore } from '@/stores/auth'
+import { formatDate } from '@/utils/format'
+import echo from '@/services/echo'
 
-// Set to true while the dashboard is fetching compliance data from the API.
-// Defaults to false since the current dataset is hardcoded for the prototype.
-const loading = ref(false)
+const reportsStore = useReportsStore()
+const authStore = useAuthStore()
 
-const TICKETS = [
-  { id: 'USM-2024-0895', title: 'Diploma Replacement', office: "Registrar's Office", client: 'Roberto Cruz', arta: 'Highly Technical', daysAllowed: 20, daysUsed: 20, status: 'breach' },
-  { id: 'USM-2024-0891', title: 'Transcript of Records', office: "Registrar's Office", client: 'Juan Dela Cruz', arta: 'Highly Technical', daysAllowed: 7, daysUsed: 5, status: 'warning' },
-  { id: 'USM-2024-0889', title: 'Authentication of Documents', office: "Registrar's Office", client: 'Rina Santos', arta: 'Technical', daysAllowed: 10, daysUsed: 8, status: 'warning' },
-  { id: 'USM-2024-0888', title: 'Enrollment Verification', office: "Registrar's Office", client: 'Maria Garcia', arta: 'Simple', daysAllowed: 3, daysUsed: 1, status: 'compliant' },
-  { id: 'USM-2024-0882', title: 'Authentication of Documents', office: "Registrar's Office", client: 'Lisa Tan', arta: 'Technical', daysAllowed: 10, daysUsed: 4, status: 'compliant' },
-  { id: 'USM-2024-0877', title: 'Scholarship Processing', office: 'Finance Office', client: 'Pedro Santos', arta: 'Highly Technical', daysAllowed: 30, daysUsed: 12, status: 'compliant' },
-]
+const loading = ref(true)
+const error = ref(null)
 
-const MONTHLY_DATA = [
-  { month: 'Jul', compliant: 94, warning: 5, breach: 1 },
-  { month: 'Aug', compliant: 91, warning: 7, breach: 2 },
-  { month: 'Sep', compliant: 88, warning: 9, breach: 3 },
-  { month: 'Oct', compliant: 92, warning: 6, breach: 2 },
-  { month: 'Nov', compliant: 95, warning: 4, breach: 1 },
-  { month: 'Dec', compliant: 87, warning: 9, breach: 4 },
-]
+const metrics = ref([])
+const pagination = ref({ current_page: 1, last_page: 1, total: 0, per_page: 15 })
+const page = ref(1)
+const statusFilter = ref('')
+const officeFilter = ref('')
+const offices = ref([])
+
+const TICKET_STATUSES = ['submitted', 'waiting_for_assignment', 'assigned', 'open', 'in_progress', 'pending_client_response']
+
+const summary = computed(() => {
+  const s = reportsStore.arta || { total_tracked: 0, on_track: 0, warning: 0, breached: 0, compliance_rate: 100 }
+  return s
+})
+
+const trendData = ref([])
+
+const monthlyTrend = computed(() => {
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  return trendData.value.map(item => {
+    const total = item.total || 1
+    const compliant = Math.round(((total - item.breached) / total) * 100)
+    const breachPct = Math.round((item.breached / total) * 100)
+    const warningPct = Math.max(0, 100 - compliant - breachPct)
+    const [, m] = item.month.split('-')
+    return {
+      month: monthNames[parseInt(m) - 1] || item.month,
+      compliant: Math.max(0, compliant),
+      warning: Math.max(0, warningPct),
+      breach: Math.max(0, breachPct),
+    }
+  })
+})
 
 const STATUS_CONFIG = {
   compliant: { label: 'Compliant', bar: 'bg-emerald-500', barVar: '#059669', text: 'text-emerald-700', bg: 'bg-emerald-50 dark:bg-emerald-500/10', border: 'border-emerald-200' },
@@ -35,27 +57,49 @@ const STATUS_CONFIG = {
 }
 
 const TABLE_COLUMNS = ['Ticket ID', 'Service', 'Office', 'Client', 'ARTA Class', 'Days Used / Allowed', 'Status', 'Action']
-
 const statusKeys = ['compliant', 'warning', 'breach']
 
 const counts = computed(() => ({
-  compliant: TICKETS.filter(t => t.status === 'compliant').length,
-  warning: TICKETS.filter(t => t.status === 'warning').length,
-  breach: TICKETS.filter(t => t.status === 'breach').length,
+  compliant: summary.value.on_track || 0,
+  warning: summary.value.warning || 0,
+  breach: summary.value.breached || 0,
 }))
 
 function statusPct(status) {
-  return Math.round((counts.value[status] / TICKETS.length) * 100)
+  const total = summary.value.total_tracked || 1
+  return Math.round(((counts.value[status] || 0) / total) * 100)
 }
 
-function ticketPct(ticket) {
-  return Math.min(100, Math.round((ticket.daysUsed / ticket.daysAllowed) * 100))
+function ticketStatus(metric) {
+  if (metric.breached) return 'breach'
+  if (metric.warned_at) return 'warning'
+  if (metric.remaining_time != null && metric.remaining_time <= 1) return 'warning'
+  return 'compliant'
 }
 
-function artaClasses(arta) {
-  if (arta === 'Simple') return 'status-pill-emerald'
-  if (arta === 'Technical') return 'status-pill-amber'
-  return 'status-pill-red'
+function daysUsed(metric) {
+  if (!metric.start_date) return 0
+  const start = new Date(metric.start_date)
+  const now = new Date()
+  return Math.max(0, Math.round((now - start) / (1000 * 60 * 60 * 24)))
+}
+
+function daysAllowed(metric) {
+  if (!metric.start_date || !metric.due_date) return 0
+  const start = new Date(metric.start_date)
+  const due = new Date(metric.due_date)
+  return Math.max(1, Math.round((due - start) / (1000 * 60 * 60 * 24)))
+}
+
+function ticketPct(metric) {
+  const allowed = daysAllowed(metric)
+  if (allowed <= 0) return 0
+  return Math.min(100, Math.round((daysUsed(metric) / allowed) * 100))
+}
+
+function artaClasses(classification) {
+  const map = { simple: 'status-pill-emerald', complex: 'status-pill-amber', highly_technical: 'status-pill-red' }
+  return map[classification?.toLowerCase()] || 'status-pill-gray'
 }
 
 function rowBgClass(status) {
@@ -63,6 +107,115 @@ function rowBgClass(status) {
   if (status === 'warning') return 'bg-amber-50 dark:bg-amber-500/10/20'
   return ''
 }
+
+async function fetchMetrics() {
+  try {
+    const params = { page: page.value, per_page: pagination.value.per_page }
+    if (statusFilter.value) params.arta_status = statusFilter.value
+    const { data } = await api.get('/arta', { params })
+    metrics.value = data.data || []
+    pagination.value = {
+      current_page: data.current_page,
+      last_page: data.last_page,
+      total: data.total,
+      per_page: data.per_page,
+    }
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Failed to load ARTA metrics.'
+  }
+}
+
+async function fetchOffices() {
+  try {
+    const { data } = await api.get('/offices')
+    offices.value = data.data || []
+  } catch {
+    // non-critical
+  }
+}
+
+async function fetchTrend() {
+  try {
+    const { data } = await api.get('/arta/trend', { params: { months: 12 } })
+    trendData.value = data.data || []
+  } catch {
+    // non-critical
+  }
+}
+
+async function loadAll() {
+  loading.value = true
+  error.value = null
+  try {
+    await Promise.all([
+      reportsStore.fetchReports(),
+      fetchMetrics(),
+      fetchTrend(),
+      fetchOffices(),
+    ])
+  } catch {
+    // individual handlers set error
+  } finally {
+    loading.value = false
+  }
+}
+
+function goToPage(p) {
+  if (p < 1 || p > pagination.value.last_page) return
+  page.value = p
+  fetchMetrics()
+}
+
+function applyFilters() {
+  page.value = 1
+  fetchMetrics()
+}
+
+function clearFilters() {
+  statusFilter.value = ''
+  officeFilter.value = ''
+  page.value = 1
+  fetchMetrics()
+}
+
+function viewTicket(ticketId) {
+  window.location.href = `/tickets/${ticketId}`
+}
+
+let echoChannel = null
+
+function subscribeToRealtime() {
+  const offices = authStore.user?.offices
+  if (!offices?.length || !window.Echo) return
+
+  for (const office of offices) {
+    const channel = window.Echo.private(`office.${office.id}`)
+    channel.listen('.OfficeScoreUpdated', () => {
+      reportsStore.fetchReports()
+      fetchMetrics()
+    })
+    echoChannel = channel
+  }
+}
+
+function unsubscribeFromRealtime() {
+  const offices = authStore.user?.offices
+  if (echoChannel && offices?.length) {
+    for (const office of offices) {
+      window.Echo?.leave(`office.${office.id}`)
+    }
+    echoChannel = null
+  }
+}
+
+onMounted(async () => {
+  await loadAll()
+  subscribeToRealtime()
+})
+
+onBeforeUnmount(() => {
+  unsubscribeFromRealtime()
+})
 </script>
 
 <template>
@@ -73,7 +226,15 @@ function rowBgClass(status) {
       subtitle="Monitor Anti-Red Tape Act processing time compliance across all offices."
     />
 
-    <!-- Status Summary Cards -->
+    <!-- Error Banner -->
+    <div
+      v-if="error"
+      class="px-4 py-3 rounded-lg border border-red-200 bg-red-50 dark:bg-red-500/10 text-red-700 text-sm"
+    >
+      {{ error }}
+    </div>
+
+    <!-- Summary Cards -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4">
       <div
         v-for="(status, idx) in statusKeys"
@@ -88,16 +249,20 @@ function rowBgClass(status) {
             <XCircle v-else :size="14" />
             <p class="text-[11px] tracking-[0.14em] uppercase font-medium">{{ STATUS_CONFIG[status].label }}</p>
           </div>
-          <span :class="['font-mono-tabular text-3xl md:text-4xl font-medium', STATUS_CONFIG[status].text]">{{ counts[status] }}</span>
+          <div v-if="loading" class="w-12 h-8 rounded bg-muted/50 animate-pulse" />
+          <span v-else :class="['font-mono-tabular text-3xl md:text-4xl font-medium', STATUS_CONFIG[status].text]">{{ counts[status] }}</span>
         </div>
         <div class="w-full h-1.5 bg-card/60 dark:bg-card/40 rounded-full mt-4">
-          <div :class="['h-full rounded-full', STATUS_CONFIG[status].bar]" :style="{ width: statusPct(status) + '%' }" />
+          <div v-if="!loading" :class="['h-full rounded-full', STATUS_CONFIG[status].bar]" :style="{ width: statusPct(status) + '%' }" />
         </div>
-        <p :class="['text-xs mt-2', STATUS_CONFIG[status].text]">{{ statusPct(status) }}% of all tracked tickets</p>
+        <p :class="['text-xs mt-2', STATUS_CONFIG[status].text]">
+          <template v-if="loading">&nbsp;</template>
+          <template v-else>{{ statusPct(status) }}% of all tracked tickets</template>
+        </p>
       </div>
     </section>
 
-    <!-- Chart (HTML/CSS bar chart replacing recharts) -->
+    <!-- Monthly Trend Chart -->
     <section class="editorial-card p-5">
       <header class="mb-4">
         <SectionLabel>Trend</SectionLabel>
@@ -105,26 +270,29 @@ function rowBgClass(status) {
           <TrendingUp :size="16" class="text-primary" /> Monthly ARTA Compliance Trend (%)
         </CardHeading>
       </header>
-      <div class="flex items-end gap-4 h-[200px]">
+      <div v-if="loading" class="h-[200px] flex items-center justify-center">
+        <p class="text-sm text-muted-foreground">Loading chart data...</p>
+      </div>
+      <div v-else-if="monthlyTrend.length === 0" class="h-[200px] flex items-center justify-center">
+        <p class="text-sm text-muted-foreground">No data available yet.</p>
+      </div>
+      <div v-else class="flex items-end gap-4 h-[200px]">
         <div
-          v-for="item in MONTHLY_DATA"
+          v-for="item in monthlyTrend"
           :key="item.month"
           class="flex-1 flex flex-col items-center justify-end h-full gap-0.5"
         >
           <div class="flex items-end gap-[3px] h-full">
-            <!-- Compliant bar -->
             <div
               class="w-3.5 bg-emerald-500 rounded-t-sm"
               :style="{ height: (item.compliant / 100) * 100 + '%' }"
               :title="'Compliant: ' + item.compliant + '%'"
             />
-            <!-- Warning bar -->
             <div
               class="w-3.5 bg-amber-500 rounded-t-sm"
               :style="{ height: (item.warning / 100) * 100 + '%' }"
               :title="'Warning: ' + item.warning + '%'"
             />
-            <!-- Breach bar -->
             <div
               class="w-3.5 bg-red-500 rounded-t-sm"
               :style="{ height: (item.breach / 100) * 100 + '%' }"
@@ -134,8 +302,7 @@ function rowBgClass(status) {
           <span class="text-xs text-muted-foreground mt-1">{{ item.month }}</span>
         </div>
       </div>
-      <!-- Chart Legend -->
-      <div class="flex items-center gap-4 mt-3 justify-center">
+      <div v-if="monthlyTrend.length > 0" class="flex items-center gap-4 mt-3 justify-center">
         <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
           <span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500" /> Compliant %
         </div>
@@ -148,66 +315,82 @@ function rowBgClass(status) {
       </div>
     </section>
 
-    <!-- Ticket Table -->
+    <!-- Filters & Active Tickets Table -->
     <section class="editorial-card overflow-hidden">
-      <div class="px-5 py-4 border-b border-border flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
         <div>
           <SectionLabel>Active</SectionLabel>
-          <CardHeading tag="h3" size="lg" class="mt-0.5">Active Tickets — Compliance Status</CardHeading>
+          <CardHeading tag="h3" size="lg" class="mt-0.5">Active Tickets &mdash; Compliance Status</CardHeading>
         </div>
-        <div class="flex items-center gap-2">
-          <select class="text-xs border border-border rounded-md px-2 py-1.5 bg-card text-foreground focus:outline-none">
-            <option>All Offices</option>
-            <option>Registrar's Office</option>
-            <option>Finance Office</option>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select
+            v-model="statusFilter"
+            class="text-xs border border-border rounded-md px-2 py-1.5 bg-card text-foreground focus:outline-none"
+            @change="applyFilters"
+          >
+            <option value="">All Statuses</option>
+            <option value="on_track">On Track</option>
+            <option value="warning">Warning</option>
+            <option value="breach">Breach</option>
           </select>
+          <button
+            v-if="statusFilter"
+            class="text-xs px-2 py-1.5 rounded-md border border-border text-muted-foreground hover:bg-muted"
+            @click="clearFilters"
+          >
+            Clear
+          </button>
+          <span class="text-xs text-muted-foreground whitespace-nowrap">
+            {{ pagination.total }} total
+          </span>
         </div>
       </div>
-      <!-- Mobile ARTA ticket card list (under md) -->
+
+      <!-- Mobile ticket cards -->
       <div class="md:hidden px-5 py-4 space-y-3">
         <div v-if="loading" class="space-y-3" aria-busy="true" aria-live="polite">
-          <SkeletonLoader
-            v-for="n in 4"
-            :key="`arta-mob-skel-${n}`"
-            type="card"
-          />
+          <SkeletonLoader v-for="n in 4" :key="`arta-mob-skel-${n}`" type="card" />
         </div>
 
+        <template v-else-if="metrics.length === 0">
+          <p class="text-sm text-muted-foreground text-center py-8">No ARTA-tracked tickets found.</p>
+        </template>
+
         <article
-          v-for="ticket in TICKETS"
+          v-for="metric in metrics"
           v-else
-          :key="`arta-mob-${ticket.id}`"
-          :class="['rounded-lg border p-3 space-y-2.5', STATUS_CONFIG[ticket.status].border, rowBgClass(ticket.status)]"
+          :key="`arta-mob-${metric.id}`"
+          :class="['rounded-lg border p-3 space-y-2.5', STATUS_CONFIG[ticketStatus(metric)].border, rowBgClass(ticketStatus(metric))]"
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-semibold text-foreground truncate">{{ ticket.title }}</p>
-              <p class="font-mono-tabular text-xs text-muted-foreground">{{ ticket.id }}</p>
+              <p class="text-sm font-semibold text-foreground truncate">{{ metric.ticket?.title || 'Untitled' }}</p>
+              <p class="font-mono-tabular text-xs text-muted-foreground">{{ metric.ticket_id }}</p>
             </div>
             <span
-              :class="['inline-flex items-center gap-1 text-[11px] border rounded-full px-2 py-0.5 font-medium shrink-0', STATUS_CONFIG[ticket.status].bg, STATUS_CONFIG[ticket.status].border, STATUS_CONFIG[ticket.status].text]"
+              :class="['inline-flex items-center gap-1 text-[11px] border rounded-full px-2 py-0.5 font-medium shrink-0', STATUS_CONFIG[ticketStatus(metric)].bg, STATUS_CONFIG[ticketStatus(metric)].border, STATUS_CONFIG[ticketStatus(metric)].text]"
             >
-              <CheckCircle2 v-if="ticket.status === 'compliant'" :size="12" />
-              <AlertTriangle v-else-if="ticket.status === 'warning'" :size="12" />
+              <CheckCircle2 v-if="ticketStatus(metric) === 'compliant'" :size="12" />
+              <AlertTriangle v-else-if="ticketStatus(metric) === 'warning'" :size="12" />
               <XCircle v-else :size="12" />
-              {{ STATUS_CONFIG[ticket.status].label }}
+              {{ STATUS_CONFIG[ticketStatus(metric)].label }}
             </span>
           </div>
 
           <dl class="text-xs space-y-1">
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">Office</dt>
-              <dd class="text-right text-foreground truncate max-w-[60%]">{{ ticket.office }}</dd>
+              <dd class="text-right text-foreground truncate max-w-[60%]">{{ metric.ticket?.office?.name || metric.ticket?.current_office?.name || '—' }}</dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">Client</dt>
-              <dd class="text-right text-foreground truncate max-w-[60%]">{{ ticket.client }}</dd>
+              <dd class="text-right text-foreground truncate max-w-[60%]">{{ metric.ticket?.client?.name || '—' }}</dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">ARTA Class</dt>
               <dd>
-                <span :class="['text-[11px] px-2 py-0.5 rounded-full border font-medium', artaClasses(ticket.arta)]">
-                  {{ ticket.arta }}
+                <span :class="['text-[11px] px-2 py-0.5 rounded-full border font-medium', artaClasses(metric.ticket?.service?.arta_classification)]">
+                  {{ metric.ticket?.service?.arta_classification || '—' }}
                 </span>
               </dd>
             </div>
@@ -218,97 +401,140 @@ function rowBgClass(status) {
               <div class="flex items-center gap-2">
                 <div class="flex-1 h-1.5 bg-muted rounded-full">
                   <div
-                    :class="['h-full rounded-full', STATUS_CONFIG[ticket.status].bar]"
-                    :style="{ width: ticketPct(ticket) + '%' }"
+                    :class="['h-full rounded-full', STATUS_CONFIG[ticketStatus(metric)].bar]"
+                    :style="{ width: ticketPct(metric) + '%' }"
                   />
                 </div>
-                <span class="text-xs text-muted-foreground whitespace-nowrap">{{ ticket.daysUsed }} / {{ ticket.daysAllowed }}d</span>
+                <span class="text-xs text-muted-foreground whitespace-nowrap">{{ daysUsed(metric) }} / {{ daysAllowed(metric) }}d</span>
               </div>
             </div>
             <button
-              v-if="ticket.status !== 'compliant'"
+              v-if="ticketStatus(metric) !== 'compliant'"
               class="text-xs px-3 py-1.5 min-h-[44px] rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              :class="ticket.status === 'breach'
+              :class="ticketStatus(metric) === 'breach'
                 ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
                 : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'"
+              @click="viewTicket(metric.ticket_id)"
             >
-              {{ ticket.status === 'breach' ? 'Escalate' : 'Prioritize' }}
+              {{ ticketStatus(metric) === 'breach' ? 'Escalate' : 'Prioritize' }}
             </button>
           </div>
         </article>
       </div>
 
-      <!-- Desktop ARTA table (md+) -->
+      <!-- Desktop table -->
       <div class="table-wrap border-0 rounded-none hidden md:block">
-      <table class="w-full">
-        <thead>
-          <tr class="bg-muted/30 border-b border-border">
-            <th
-              v-for="col in TABLE_COLUMNS"
-              :key="col"
-              class="text-left px-4 py-3 text-[11px] tracking-[0.14em] uppercase text-muted-foreground font-medium whitespace-nowrap"
-            >
-              {{ col }}
-            </th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-border">
-          <template v-if="loading">
-            <tr>
+        <table class="w-full">
+          <thead>
+            <tr class="bg-muted/30 border-b border-border">
+              <th
+                v-for="col in TABLE_COLUMNS"
+                :key="col"
+                class="text-left px-4 py-3 text-[11px] tracking-[0.14em] uppercase text-muted-foreground font-medium whitespace-nowrap"
+              >
+                {{ col }}
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr v-if="loading">
               <td :colspan="8" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>
             </tr>
-          </template>
-          <template v-else>
+            <tr v-else-if="metrics.length === 0">
+              <td :colspan="8" class="px-4 py-12 text-center text-sm text-muted-foreground">
+                No ARTA-tracked tickets found.
+              </td>
+            </tr>
             <tr
-              v-for="ticket in TICKETS"
-              :key="ticket.id"
-              :class="['row-hover', rowBgClass(ticket.status)]"
+              v-for="metric in metrics"
+              v-else
+              :key="metric.id"
+              :class="['row-hover', rowBgClass(ticketStatus(metric))]"
             >
-            <td class="px-4 py-3"><span class="font-mono-tabular text-xs text-muted-foreground">{{ ticket.id }}</span></td>
-            <td class="px-4 py-3"><span class="text-sm text-foreground">{{ ticket.title }}</span></td>
-            <td class="px-4 py-3"><span class="text-sm text-muted-foreground">{{ ticket.office }}</span></td>
-            <td class="px-4 py-3"><span class="text-sm text-muted-foreground">{{ ticket.client }}</span></td>
-            <td class="px-4 py-3">
-              <span :class="['text-xs px-2 py-0.5 rounded-full border font-medium', artaClasses(ticket.arta)]">
-                {{ ticket.arta }}
-              </span>
-            </td>
-            <td class="px-4 py-3">
-              <div class="flex items-center gap-2">
-                <div class="w-24 h-1.5 bg-muted rounded-full">
-                  <div
-                    :class="['h-full rounded-full', STATUS_CONFIG[ticket.status].bar]"
-                    :style="{ width: ticketPct(ticket) + '%' }"
-                  />
+              <td class="px-4 py-3">
+                <span class="font-mono-tabular text-xs text-muted-foreground">{{ metric.ticket_id }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-sm text-foreground">{{ metric.ticket?.title || 'Untitled' }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-sm text-muted-foreground">{{ metric.ticket?.office?.name || metric.ticket?.current_office?.name || '—' }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span class="text-sm text-muted-foreground">{{ metric.ticket?.client?.name || '—' }}</span>
+              </td>
+              <td class="px-4 py-3">
+                <span :class="['text-xs px-2 py-0.5 rounded-full border font-medium', artaClasses(metric.ticket?.service?.arta_classification)]">
+                  {{ metric.ticket?.service?.arta_classification || '—' }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-24 h-1.5 bg-muted rounded-full">
+                    <div
+                      :class="['h-full rounded-full', STATUS_CONFIG[ticketStatus(metric)].bar]"
+                      :style="{ width: ticketPct(metric) + '%' }"
+                    />
+                  </div>
+                  <span class="text-xs text-muted-foreground whitespace-nowrap">{{ daysUsed(metric) }} / {{ daysAllowed(metric) }}d</span>
                 </div>
-                <span class="text-xs text-muted-foreground whitespace-nowrap">{{ ticket.daysUsed }} / {{ ticket.daysAllowed }}d</span>
-              </div>
-            </td>
-            <td class="px-4 py-3">
-              <span :class="['inline-flex items-center gap-1.5 text-xs border rounded-full px-2.5 py-1 font-medium', STATUS_CONFIG[ticket.status].bg, STATUS_CONFIG[ticket.status].border, STATUS_CONFIG[ticket.status].text]">
-                <CheckCircle2 v-if="ticket.status === 'compliant'" :size="14" />
-                <AlertTriangle v-else-if="ticket.status === 'warning'" :size="14" />
-                <XCircle v-else :size="14" />
-                {{ STATUS_CONFIG[ticket.status].label }}
-              </span>
-            </td>
-            <td class="px-4 py-3">
-              <button
-                v-if="ticket.status !== 'compliant'"
-                class="text-xs px-3 py-1 rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                :class="ticket.status === 'breach'
-                  ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
-                  : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'"
-              >
-                {{ ticket.status === 'breach' ? 'Escalate' : 'Prioritize' }}
-              </button>
-            </td>
-          </tr>
-          </template>
-        </tbody>
-      </table>
+              </td>
+              <td class="px-4 py-3">
+                <span :class="['inline-flex items-center gap-1.5 text-xs border rounded-full px-2.5 py-1 font-medium', STATUS_CONFIG[ticketStatus(metric)].bg, STATUS_CONFIG[ticketStatus(metric)].border, STATUS_CONFIG[ticketStatus(metric)].text]">
+                  <CheckCircle2 v-if="ticketStatus(metric) === 'compliant'" :size="14" />
+                  <AlertTriangle v-else-if="ticketStatus(metric) === 'warning'" :size="14" />
+                  <XCircle v-else :size="14" />
+                  {{ STATUS_CONFIG[ticketStatus(metric)].label }}
+                </span>
+              </td>
+              <td class="px-4 py-3">
+                <button
+                  v-if="ticketStatus(metric) !== 'compliant'"
+                  class="text-xs px-3 py-1 rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  :class="ticketStatus(metric) === 'breach'
+                    ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
+                    : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'"
+                  @click="viewTicket(metric.ticket_id)"
+                >
+                  {{ ticketStatus(metric) === 'breach' ? 'Escalate' : 'Prioritize' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div v-if="pagination.last_page > 1" class="px-5 py-3 border-t border-border flex items-center justify-between">
+        <span class="text-xs text-muted-foreground">
+          Page {{ pagination.current_page }} of {{ pagination.last_page }}
+        </span>
+        <div class="flex items-center gap-1">
+          <button
+            :disabled="pagination.current_page <= 1"
+            class="p-1.5 rounded-md border border-border disabled:opacity-30 hover:bg-muted"
+            @click="goToPage(pagination.current_page - 1)"
+          >
+            <ChevronLeft :size="16" />
+          </button>
+          <button
+            v-for="p in pagination.last_page"
+            :key="p"
+            :class="['px-3 py-1.5 text-xs rounded-md border transition-colors', p === pagination.current_page ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:bg-muted']"
+            @click="goToPage(p)"
+          >
+            {{ p }}
+          </button>
+          <button
+            :disabled="pagination.current_page >= pagination.last_page"
+            class="p-1.5 rounded-md border border-border disabled:opacity-30 hover:bg-muted"
+            @click="goToPage(pagination.current_page + 1)"
+          >
+            <ChevronRight :size="16" />
+          </button>
+        </div>
       </div>
     </section>
   </div>

@@ -565,8 +565,8 @@ const navItems = computed(() => {
       labelKey: "nav.items.artaSettings",
       to: "/admin/arta",
       icon: AlertTriangle,
-      group: "Admin",
-      roles: ["system_admin"],
+      group: authStore.role === 'office_admin' ? 'Office Admin' : 'Admin',
+      roles: ["system_admin", "office_admin"],
     },
     {
       name: "evaluation-builder",

@@ -368,28 +368,10 @@ class TicketSeeder extends Seeder
 
         $evaluationRows = [];
         foreach ($resolvedTickets as $ticket) {
-            $templateId = $templateIds[array_rand($templateIds)];
-            $questions = DB::table('evaluation_questions')->where('template_id', $templateId)->get();
-
-            $answers = [];
-            foreach ($questions as $q) {
-                $answers[$q->id] = match ($q->question_type) {
-                    'five_star' => rand(3, 5),
-                    'likert' => rand(2, 5),
-                    'yes_no' => ['yes', 'no'][rand(0, 1)],
-                    'numeric' => rand(5, 60),
-                    'multiple_choice' => 'Process clarity',
-                    'multi_select' => ['Physical books', 'E-journals'],
-                    'open_text' => 'The service was satisfactory. I appreciate the prompt response.',
-                    default => null,
-                };
-            }
-
             $evaluationRows[] = [
                 'ticket_id' => $ticket['id'],
                 'client_id' => $ticket['client_id'],
-                'template_id' => $templateId,
-                'answers' => json_encode($answers),
+                'template_id' => $templateIds[array_rand($templateIds)],
                 'submitted_at' => Carbon::parse($ticket['resolved_at'] ?? $ticket['created_at'])->addDays(1),
             ];
         }
