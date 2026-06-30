@@ -1,0 +1,134 @@
+services:
+  frontend:
+    build:
+      context: ../usm-agapay-frontend
+      target: dev
+      args:
+        VITE_API_URL: ${FRONTEND_API_URL:-/api}
+        VITE_FRONTEND_URL: ${FRONTEND_URL:-http://agapay.localhost:8088}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-}
+        VITE_REVERB_HOST: ${REVERB_HOST:-agapay-ws.localhost}
+        VITE_REVERB_PORT: ${REVERB_PORT:-8088}
+        VITE_REVERB_SCHEME: ${REVERB_SCHEME:-http}
+    environment:
+      VITE_API_URL: ${FRONTEND_API_URL:-/api}
+      VITE_FRONTEND_URL: ${FRONTEND_URL:-http://agapay.localhost:8088}
+      VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-}
+      VITE_REVERB_HOST: ${REVERB_HOST:-agapay-ws.localhost}
+      VITE_REVERB_PORT: ${REVERB_PORT:-8088}
+      VITE_REVERB_SCHEME: ${REVERB_SCHEME:-http}
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "300"
+    command: npm run dev -- --port 80
+    ports:
+      - "127.0.0.1:${FRONTEND_DEV_PORT:-5173}:80"
+    volumes:
+      - ../usm-agapay-frontend:/app
+      - frontend-node-modules:/app/node_modules
+    read_only: false
+
+  backend-api:
+    build:
+      context: ../usm-agapay-backend
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        INSTALL_DEV: ${INSTALL_DEV:-true}
+    environment:
+      DB_CONNECTION: sqlsrv
+      DB_DATABASE: ${DB_DATABASE:-USM_Agapay}
+      DB_URL: ""
+      DB_HOST: sqlserver
+      DB_PORT: 1433
+      DB_USERNAME: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}
+      DB_ENCRYPT: ${DB_ENCRYPT:-no}
+      DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-true}
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+    command: sh -lc "cd public && php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+
+  backend-test:
+    build:
+      context: ../usm-agapay-backend
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        INSTALL_DEV: "true"
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  backend-queue:
+    environment:
+      DB_CONNECTION: sqlsrv
+      DB_DATABASE: ${DB_DATABASE:-USM_Agapay}
+      DB_URL: ""
+      DB_HOST: sqlserver
+      DB_PORT: 1433
+      DB_USERNAME: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}
+      DB_ENCRYPT: ${DB_ENCRYPT:-no}
+      DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-true}
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  backend-scheduler:
+    environment:
+      DB_CONNECTION: sqlsrv
+      DB_DATABASE: ${DB_DATABASE:-USM_Agapay}
+      DB_URL: ""
+      DB_HOST: sqlserver
+      DB_PORT: 1433
+      DB_USERNAME: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}
+      DB_ENCRYPT: ${DB_ENCRYPT:-no}
+      DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-true}
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  backend-reverb:
+    environment:
+      DB_CONNECTION: sqlsrv
+      DB_DATABASE: ${DB_DATABASE:-USM_Agapay}
+      DB_URL: ""
+      DB_HOST: sqlserver
+      DB_PORT: 1433
+      DB_USERNAME: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}
+      DB_ENCRYPT: ${DB_ENCRYPT:-no}
+      DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-true}
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  db-init:
+    build:
+      context: ../usm-agapay-backend
+      dockerfile: docker/php/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+        INSTALL_DEV: ${INSTALL_DEV:-true}
+    environment:
+      DB_CONNECTION: sqlsrv
+      DB_DATABASE: ${DB_DATABASE:-USM_Agapay}
+      DB_URL: ""
+      DB_HOST: sqlserver
+      DB_PORT: 1433
+      DB_USERNAME: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}
+      DB_ENCRYPT: ${DB_ENCRYPT:-no}
+      DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-true}
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+volumes:
+  frontend-node-modules:
+  backend-vendor:

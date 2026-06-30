@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Domain\Audit\Services;
+
+use App\Domain\Auth\Models\User;
+use App\Domain\Audit\Models\AuditLog;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class AuditLogger
+{
+    public function log(
+        User $actor,
+        string $action,
+        string $entityType,
+        string $entityId,
+        ?array $payload = [],
+        ?Request $request = null,
+    ): AuditLog {
+        $request ??= request();
+
+        return AuditLog::create([
+            'id' => (string) Str::uuid(),
+            'actor_id' => $actor->id,
+            'action' => $action,
+            'entity_type' => $entityType,
+            'entity_id' => $entityId,
+            'payload' => $payload,
+            'ip_address' => $request?->ip(),
+            'user_agent' => $request?->userAgent(),
+            'created_at' => now(),
+        ]);
+    }
+}

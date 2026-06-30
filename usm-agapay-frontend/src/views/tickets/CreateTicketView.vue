@@ -1,0 +1,521 @@
+<template>
+  <div class="app-page">
+    <AppPageHeader
+      :kicker="t('ticket.create.kicker')"
+      :title="t('ticket.create.title')"
+      :subtitle="t('ticket.create.subtitle')"
+    >
+      <template #actions>
+        <RouterLink to="/tickets" class="btn btn-ghost">
+          <ArrowLeft :size="16" aria-hidden="true" />
+          {{ t('ticket.create.myTickets') }}
+        </RouterLink>
+      </template>
+    </AppPageHeader>
+
+    <div v-if="isChecking" class="flex justify-center p-12">
+      <Loader2 :size="32" class="animate-spin text-muted-foreground" aria-hidden="true" />
+    </div>
+
+    <div v-else-if="!canCreateCheck.allowed" class="mx-auto mt-8 max-w-2xl">
+      <EmptyState
+        :title="t('ticket.create.notAllowed')"
+        :description="canCreateCheck.reason"
+      >
+        <template #icon><AlertCircle :size="32" class="text-red-500" aria-hidden="true" /></template>
+        <template #actions>
+          <RouterLink to="/tickets" class="btn btn-primary mt-4">{{ t('ticket.create.goToMyTickets') }}</RouterLink>
+        </template>
+      </EmptyState>
+    </div>
+
+    <form v-else class="split-grid" @submit.prevent="submit" @paste="handlePaste">
+      <div
+        v-if="spamWarning"
+        class="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+        role="status"
+      >
+        <AlertTriangle :size="18" class="mt-0.5 shrink-0" aria-hidden="true" />
+        <span>
+          {{ t('ticket.create.spamWarning', { score: spamWarning }) }}
+        </span>
+      </div>
+
+      <div class="space-y-4">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">{{ t('ticket.create.sections.service') }}</h2>
+          </div>
+
+          <div class="panel-body space-y-4">
+            <FeedbackInput
+              :label="t('ticket.create.fields.searchServices')"
+              input-id="service-search"
+              :state="errors.service ? 'error' : 'idle'"
+              :error="errors.service"
+              :hint="t('ticket.create.fields.serviceHint')"
+            >
+              <template #default="{ inputId }">
+                <div class="relative">
+                  <Search
+                    :size="16"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    :id="inputId"
+                    v-model.trim="serviceSearch"
+                    type="search"
+                    class="input pl-9"
+                    :placeholder="t('ticket.create.fields.serviceSearchPlaceholder')"
+                    autocomplete="off"
+                  >
+                </div>
+              </template>
+            </FeedbackInput>
+
+            <div v-if="services.loading" class="text-sm text-muted-foreground">
+              {{ t('ticket.create.fields.loadingServices') }}
+            </div>
+
+            <div v-else-if="services.items.length">
+              <!-- Office filter chips — click to narrow the list, click "All" to clear -->
+              <div v-if="availableOffices.length > 1" class="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  :class="[
+                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    selectedOffice === null
+                      ? 'border-emerald-500 bg-emerald-500 text-white'
+                      : 'border-border bg-card text-foreground hover:border-emerald-400 hover:bg-muted',
+                  ]"
+                  @click="selectedOffice = null"
+                >
+                  {{ t('ticket.create.fields.allOffices', { count: services.items.length }) }}
+                </button>
+                <button
+                  v-for="office in availableOffices"
+                  :key="office.id ?? office.name"
+                  type="button"
+                  :class="[
+                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    selectedOffice === office.name
+                      ? 'border-emerald-500 bg-emerald-500 text-white'
+                      : 'border-border bg-card text-foreground hover:border-emerald-400 hover:bg-muted',
+                  ]"
+                  @click="selectedOffice = office.name"
+                >
+                  {{ office.name }}
+                </button>
+              </div>
+
+              <p v-if="!searchActive" class="text-[11px] text-muted-foreground">
+                {{ t('ticket.create.fields.showingOf', { shown: displayedServices.length, total: filteredServices.length }) }}<span v-if="filteredServices.length > displayedServices.length">{{ t('ticket.create.fields.typeToFilter') }}</span>
+              </p>
+
+              <div class="grid gap-2">
+                <button
+                  v-for="service in displayedServices"
+                  :key="service.id"
+                  type="button"
+                  :class="[
+                    'w-full rounded-lg border p-3 text-left transition-colors',
+                    selectedService?.id === service.id
+                      ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10'
+                      : 'border-border bg-card hover:border-emerald-400 hover:bg-muted',
+                  ]"
+                  @click="selectedService = service"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-semibold text-foreground">{{ service.name }}</span>
+                  </div>
+                  <p class="mt-1 text-sm text-muted-foreground line-clamp-2 text-pretty">
+                    {{ service.description || t('ticket.create.fields.noDescription') }}
+                  </p>
+                </button>
+
+                <EmptyState
+                  v-if="searchActive && filteredServices.length === 0"
+                  :title="t('ticket.create.fields.noMatchTitle')"
+                  :description="selectedOffice ? t('ticket.create.fields.noMatchDescFiltered', { office: selectedOffice }) : t('ticket.create.fields.noMatchDesc')"
+                >
+                  <template #icon><Search :size="22" /></template>
+                  <template #actions>
+                    <button
+                      type="button"
+                      class="btn btn-ghost mt-2"
+                      @click="serviceSearch = ''; selectedOffice = null"
+                    >
+                      {{ t('ticket.create.fields.clearFilters') }}
+                    </button>
+                  </template>
+                </EmptyState>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">{{ t('ticket.create.sections.details') }}</h2>
+          </div>
+
+          <div class="panel-body space-y-4">
+            <FeedbackInput
+              :label="t('ticket.create.fields.title')"
+              input-id="ticket-title"
+              :state="errors.title ? 'error' : 'idle'"
+              :error="errors.title"
+            >
+              <template #default>
+                <input
+                  id="ticket-title"
+                  v-model.trim="form.title"
+                  type="text"
+                  class="input"
+                  maxlength="255"
+                  :placeholder="t('ticket.create.fields.titlePlaceholder')"
+                >
+              </template>
+            </FeedbackInput>
+
+            <FeedbackInput
+              :label="t('ticket.create.fields.description')"
+              input-id="ticket-description"
+              :state="errors.description ? 'error' : 'idle'"
+              :error="errors.description"
+              :hint="t('ticket.create.fields.charactersCount', { count: form.description.length })"
+            >
+              <template #default>
+                <textarea
+                  id="ticket-description"
+                  v-model.trim="form.description"
+                  class="textarea"
+                  maxlength="5000"
+                  :placeholder="t('ticket.create.fields.descriptionPlaceholder')"
+                />
+              </template>
+            </FeedbackInput>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">{{ t('ticket.create.sections.attachments') }}</h2>
+            <span class="text-xs text-muted-foreground">{{ t('ticket.create.attachments.allowedTypes') }}</span>
+          </div>
+
+          <div class="panel-body space-y-3">
+            <DragDropZone
+              v-model="dropZoneFiles"
+              :prompt="t('ticket.create.attachments.dropPrompt')"
+              accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"
+              :multiple="true"
+              :max-size="10 * 1024 * 1024"
+              @files-dropped="onFilesDropped"
+              @file-removed="onFileRemoved"
+            >
+              <template #hint>
+                {{ t('ticket.create.attachments.dropHint') }}
+              </template>
+            </DragDropZone>
+
+            <p v-if="errors.files" class="mt-1 text-sm font-medium text-destructive">{{ errors.files }}</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="space-y-4">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">{{ t('ticket.create.review.review') }}</h2>
+          </div>
+
+          <div class="panel-body space-y-4">
+            <div v-if="selectedService" class="space-y-3">
+              <div>
+                <p class="text-xs font-semibold text-muted-foreground">{{ t('ticket.create.review.selectedService') }}</p>
+                <p class="mt-1 text-sm font-semibold text-foreground">{{ selectedService.name }}</p>
+                <p class="text-xs text-muted-foreground">{{ selectedService.office?.name }}</p>
+              </div>
+
+              <div v-if="selectedService.required_documents?.length">
+                <p class="text-xs font-semibold text-muted-foreground">{{ t('ticket.create.review.requiredDocuments') }}</p>
+                <ul class="mt-2 space-y-2">
+                  <li
+                     v-for="document in selectedService.required_documents"
+                     :key="document"
+                     class="flex gap-2 text-sm text-muted-foreground"
+                   >
+                     <CheckCircle2 :size="15" class="mt-0.5 text-emerald-600" aria-hidden="true" />
+                     <span>{{ document }}</span>
+                   </li>
+                 </ul>
+               </div>
+             </div>
+
+               <div v-else class="info-strip">
+                 <Info :size="18" aria-hidden="true" />
+                 <span>{{ t('ticket.create.review.selectServiceFirst') }}</span>
+               </div>
+
+             <div v-if="submitError" class="error-strip" role="alert">
+               <AlertCircle :size="18" aria-hidden="true" />
+               <span>{{ submitError }}</span>
+             </div>
+
+              <button
+                type="submit"
+                class="btn btn-primary w-full"
+                :class="{ 'animate-pulse motion-reduce:animate-none': submitSuccess }"
+                :disabled="tickets.loading"
+              >
+                 <Loader2 v-if="tickets.loading" :size="16" class="animate-spin" aria-hidden="true" />
+                 <Send v-else :size="16" aria-hidden="true" />
+                 {{ t('ticket.create.review.submit') }}
+               </button>
+           </div>
+         </section>
+
+         <section class="warning-strip">
+           <AlertCircle :size="18" aria-hidden="true" />
+           <span>{{ t('ticket.create.warning.onlyOneActive') }}</span>
+         </section>
+       </aside>
+     </form>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
+import {
+    AlertCircle,
+    AlertTriangle,
+    ArrowLeft,
+    CheckCircle2,
+    Info,
+    Loader2,
+    Search,
+    Send,
+} from 'lucide-vue-next';
+import EmptyState from '@/components/EmptyState.vue';
+import FeedbackInput from '@/components/animations/FeedbackInput.vue';
+import DragDropZone from '@/components/animations/DragDropZone.vue';
+import AppPageHeader from '@/components/AppPageHeader.vue';
+import { useServicesStore } from '@/stores/services';
+import { useTicketsStore } from '@/stores/tickets';
+import { useUiStore } from '@/stores/ui';
+import { useI18n } from '@/composables/useI18n';
+import { apiErrorMessage } from '@/utils/format';
+
+const router = useRouter();
+const services = useServicesStore();
+const tickets = useTicketsStore();
+const ui = useUiStore();
+const { t } = useI18n();
+
+// Surfaces the X-Spam-Warning header emitted by the SpamGuard
+// middleware when the composite score is in the 20-39 warning tier.
+const spamWarning = ref(null);
+
+const serviceSearch = ref('');
+const selectedService = ref(null);
+const selectedOffice = ref(null);  // null = "All offices"
+
+// Unique offices extracted from loaded services (for filter chips)
+const availableOffices = computed(() => {
+    const seen = new Map();
+    for (const s of services.items) {
+        const name = s.office?.name;
+        if (name && !seen.has(name)) seen.set(name, s.office);
+    }
+    return Array.from(seen.values()).sort((a, b) =>
+        (a.name || '').localeCompare(b.name || '')
+    );
+});
+
+// Client-side filter: combines office chip + text search
+const filteredServices = computed(() => {
+    const q = serviceSearch.value.trim().toLowerCase();
+    return services.items.filter((s) => {
+        if (selectedOffice.value && s.office?.name !== selectedOffice.value) return false;
+        if (q) {
+            const hay = `${s.name} ${s.description ?? ''} ${s.office?.name ?? ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+});
+
+// Search becomes "active" once the user has typed enough for intent.
+// While inactive, we cap the visible list to keep the form scannable.
+const DEFAULT_VISIBLE = 8;
+const searchActive = computed(() => serviceSearch.value.trim().length >= 2);
+
+const displayedServices = computed(() => {
+    if (searchActive.value) return filteredServices.value;
+    return filteredServices.value.slice(0, DEFAULT_VISIBLE);
+});
+
+const DRAFT_KEY = 'agapay_ticket_draft';
+
+// DragDropZone managed list
+const dropZoneFiles = ref([]);
+
+const submitSuccess = ref(false);
+const submitError = ref('');
+const errors = reactive({ files: '', title: '', description: '', service: '' });
+const form = reactive({
+    title: '',
+    description: '',
+});
+
+let searchTimer = null;
+
+const isChecking = ref(true);
+const canCreateCheck = ref({ allowed: true, reason: null });
+
+watch(serviceSearch, () => {
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+        loadServices();
+    }, 250);
+});
+
+onMounted(async () => {
+    canCreateCheck.value = await tickets.checkCanCreate();
+    isChecking.value = false;
+    if (canCreateCheck.value.allowed) {
+        try {
+            const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+            if (draft) {
+                form.title = draft.title || '';
+                form.description = draft.description || '';
+                serviceSearch.value = draft.serviceSearch || '';
+                if (draft.selectedService) selectedService.value = draft.selectedService;
+            }
+        } catch {
+            // Ignore parse errors
+        }
+        loadServices();
+    }
+});
+
+watch(
+    [form, selectedService, serviceSearch],
+    () => {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+            title: form.title,
+            description: form.description,
+            serviceSearch: serviceSearch.value,
+            selectedService: selectedService.value,
+        }));
+    },
+    { deep: true }
+);
+
+async function loadServices() {
+    try {
+        const params = { per_page: 50 };
+        if (serviceSearch.value.trim()) {
+            params.q = serviceSearch.value.trim();
+        }
+        await services.fetchServices(params);
+    } catch {
+        // Store exposes the error near the service list.
+    }
+}
+
+function onFilesDropped(items) {
+    // Handled by DragDropZone v-model automatically
+}
+
+function onFileRemoved(id) {
+    // Handled by DragDropZone v-model automatically
+}
+
+function handlePaste(event) {
+    if (!event?.clipboardData?.files?.length) return;
+    event.preventDefault();
+    // Simulate dropzone receiving files
+    const incoming = Array.from(event.clipboardData.files);
+    const stamped = incoming.map((f) => ({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        raw: f,
+    }));
+    dropZoneFiles.value = [...dropZoneFiles.value, ...stamped];
+}
+
+async function submit() {
+    errors.files = '';
+    errors.title = '';
+    errors.description = '';
+    errors.service = '';
+    submitError.value = '';
+    spamWarning.value = null;
+
+    let hasErrors = false;
+
+    if (!selectedService.value) {
+        errors.service = t('ticket.create.fields.selectService');
+        hasErrors = true;
+    }
+
+    if (form.title.trim().length < 5) {
+        errors.title = t('ticket.create.fields.titleRequired');
+        hasErrors = true;
+    }
+
+    if (form.description.trim().length < 10) {
+        errors.description = t('ticket.create.fields.descriptionRequired');
+        hasErrors = true;
+    }
+
+    // Attachments are optional. We only validate the per-file size
+    // (10 MB) when at least one file is uploaded; missing files are
+    // accepted and the ticket can be created with no attachments.
+    const oversized = dropZoneFiles.value.find((file) => file.size > 10 * 1024 * 1024);
+    if (oversized) {
+        errors.files = t('ticket.create.attachments.oversize', { name: oversized.name });
+        hasErrors = true;
+    }
+
+    if (hasErrors) return;
+
+    try {
+        const ticket = await tickets.createTicket({
+            service_id: selectedService.value.id,
+            title: form.title,
+            description: form.description,
+        });
+
+        // Capture the spam warning header (if any) so the banner
+        // above the form can show it for the rest of the session.
+        const warning = ticket?.__response?.headers?.['x-spam-warning'];
+        if (warning) {
+            const score = String(warning).match(/score=(\d+)/);
+            spamWarning.value = score ? Number(score[1]) : String(warning);
+        }
+
+        const rawFiles = dropZoneFiles.value.map(f => f.raw);
+        if (rawFiles.length) {
+            await tickets.addAttachments(ticket.id, rawFiles);
+        }
+
+        // Trigger the success pulse briefly before navigation
+        submitSuccess.value = true;
+        sessionStorage.removeItem(DRAFT_KEY);
+        setTimeout(async () => {
+            await router.push(`/tickets/${ticket.id}`);
+        }, 350);
+    } catch (err) {
+        submitError.value = apiErrorMessage(err, t('ticket.create.review.submitFailed'));
+        submitSuccess.value = false;
+        ui.toastError(submitError.value);
+    }
+}
+</script>

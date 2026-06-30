@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Events\Concerns;
+
+use App\Domain\Ticket\Models\Ticket;
+
+trait SerializesTicketPayload
+{
+    /**
+     * @return array<string, mixed>
+     */
+    private function ticketPayload(Ticket $ticket): array
+    {
+        return [
+            'id' => $ticket->id,
+            'title' => $ticket->title,
+            'description' => $ticket->description,
+            'status' => $ticket->status,
+            'transfer_count' => $ticket->transfer_count,
+            'resolved_at' => $ticket->resolved_at?->toISOString(),
+            'closed_at' => $ticket->closed_at?->toISOString(),
+            'updated_at' => $ticket->updated_at?->toISOString(),
+            'service' => $ticket->relationLoaded('service') && $ticket->service ? [
+                'id' => $ticket->service->id,
+                'name' => $ticket->service->name,
+                'arta_classification' => $ticket->service->arta_classification,
+                'priority_level' => $ticket->service->priority_level,
+            ] : null,
+            'current_office' => $ticket->relationLoaded('currentOffice') && $ticket->currentOffice ? [
+                'id' => $ticket->currentOffice->id,
+                'name' => $ticket->currentOffice->name,
+                'code' => $ticket->currentOffice->code,
+            ] : null,
+            'claim' => $ticket->relationLoaded('claim') && $ticket->claim ? [
+                'claimed_at' => $ticket->claim->claimed_at?->toISOString(),
+                'claimed_by' => $ticket->claim->relationLoaded('claimedBy') && $ticket->claim->claimedBy ? [
+                    'id' => $ticket->claim->claimedBy->id,
+                    'name' => $ticket->claim->claimedBy->name,
+                    'email' => $ticket->claim->claimedBy->email,
+                    'role' => $ticket->claim->claimedBy->role,
+                ] : null,
+            ] : null,
+            'activities' => $ticket->relationLoaded('activities') ? $ticket->activities->map(fn ($activity) => [
+                'id' => $activity->id,
+                'action' => $activity->action,
+                'payload' => $activity->payload,
+                'created_at' => $activity->created_at?->toISOString(),
+                'actor' => $activity->relationLoaded('actor') && $activity->actor ? [
+                    'id' => $activity->actor->id,
+                    'name' => $activity->actor->name,
+                    'role' => $activity->actor->role,
+                ] : null,
+            ])->values() : null,
+            'comments' => $ticket->relationLoaded('comments') ? $ticket->comments->map(fn ($comment) => [
+                'id' => $comment->id,
+                'body' => $comment->body,
+                'created_at' => $comment->created_at?->toISOString(),
+                'user' => $comment->relationLoaded('user') && $comment->user ? [
+                    'id' => $comment->user->id,
+                    'name' => $comment->user->name,
+                    'role' => $comment->user->role,
+                ] : null,
+            ])->values() : null,
+            'attachments' => $ticket->relationLoaded('attachments') ? $ticket->attachments->map(fn ($attachment) => [
+                'id' => $attachment->id,
+                'filename' => $attachment->filename,
+                'original_name' => $attachment->original_name,
+                'mime_type' => $attachment->mime_type,
+                'size_bytes' => $attachment->size_bytes,
+                'created_at' => $attachment->created_at?->toISOString(),
+                'user' => $attachment->relationLoaded('user') && $attachment->user ? [
+                    'id' => $attachment->user->id,
+                    'name' => $attachment->user->name,
+                    'role' => $attachment->user->role,
+                ] : null,
+            ])->values() : null,
+        ];
+    }
+}

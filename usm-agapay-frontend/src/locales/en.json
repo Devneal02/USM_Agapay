@@ -1,0 +1,1529 @@
+{
+  "login": {
+    "title": "Welcome back",
+    "subtitle": "Use your email account to continue.",
+    "signInLabel": "Sign in",
+    "email": "Email",
+    "emailPlaceholder": "you@usm.edu.ph",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "forgotPassword": "Forgot password?",
+    "demoLogin": "Continue with a demo account",
+    "continueWithGoogle": "Continue with Google",
+    "redirecting": "Redirecting…",
+    "demoRoles": {
+      "client": {
+        "label": "Client",
+        "tag": "Anyone"
+      },
+      "service_staff": {
+        "label": "Staff",
+        "tag": "Service"
+      },
+      "office_admin": {
+        "label": "Office Admin",
+        "tag": "Department"
+      },
+      "system_admin": {
+        "label": "System Admin",
+        "tag": "Platform"
+      }
+    },
+    "errors": {
+      "suspended": "Your account has been suspended. Please contact the administrator.",
+      "disabled": "Your account has been disabled. Please contact the administrator.",
+      "conflict": "A conflict was detected with your account. Please contact support.",
+      "oauthFailed": "Google sign-in failed. Please try again.",
+      "oauthState": "Sign-in verification failed. Please start the Google sign-in flow again.",
+      "generic": "An unexpected error occurred.",
+      "googleStartFailed": "Unable to start Google sign-in. Check your backend OAuth configuration.",
+      "signInFailed": "Sign-in failed. Please try again."
+    },
+    "terms": "By signing in, you agree to",
+    "termsAnd": "and",
+    "termsOfService": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "editorial": {
+      "kicker": "Est. 1952 · Kabacan, Cotabato",
+      "headline": "Your campus,",
+      "headlineAccent": "in service.",
+      "description": "A unified ticketing platform for the University of Southern Mindanao — built for transparency, accountability, and the everyday work of students, faculty, and offices.",
+      "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
+    },
+    "copyright": "© {year} University of Southern Mindanao"
+  },
+  "brand": {
+    "name": "USM Agapay",
+    "tagline": "University Ticketing Service Platform"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "close": "Close",
+    "search": "Search",
+    "yes": "Yes",
+    "no": "No",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "reset": "Reset",
+    "clear": "Clear",
+    "delete": "Delete",
+    "edit": "Edit",
+    "all": "All",
+    "view": "View",
+    "viewAll": "View all",
+    "signOut": "Sign Out",
+    "profile": "Profile",
+    "settings": "Settings",
+    "help": "Help",
+    "helpSupport": "Help & Support",
+    "loadingDots": "Loading…",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "noData": "No data",
+    "actions": "Actions",
+    "currentUser": "Current user",
+    "serviceFallback": "Service",
+    "serviceUnavailable": "Office unavailable",
+    "none": "None",
+    "unknown": "Unknown",
+    "refresh": "Refresh",
+    "status": "Status",
+    "noDescription": "No description",
+    "disable": "Disable",
+    "enable": "Enable"
+  },
+  "nav": {
+    "groups": {
+      "main": "Main",
+      "staff": "Staff",
+      "officeAdmin": "Office Admin",
+      "admin": "Admin"
+    },
+    "items": {
+      "dashboard": "Dashboard",
+      "createTicket": "Create Ticket",
+      "myTickets": "My Tickets",
+      "evaluations": "Evaluations",
+      "evaluationBuilder": "Evaluation Builder",
+      "profile": "Profile",
+      "staffDashboard": "Dashboard",
+      "myAssignedTickets": "Tickets",
+      "queue": "Tickets",
+      "ticketWorkspace": "Ticket Workspace",
+      "reports": "Reports",
+      "officeOverview": "Dashboard",
+      "schedules": "Schedules",
+      "manageServices": "Services",
+      "officeStaff": "Staff",
+      "officeReports": "Reports",
+      "universityDashboard": "Dashboard",
+      "offices": "Offices",
+      "users": "Users",
+      "artaSettings": "ARTA Settings",
+      "notifications": "Notifications",
+      "allTickets": "Tickets"
+    },
+    "mobile": {
+      "home": "Home",
+      "tickets": "Tickets",
+      "alerts": "Alerts",
+      "profile": "Profile",
+      "mine": "Dashboard",
+      "work": "Work",
+      "office": "Office",
+      "services": "Services",
+      "staff": "Staff",
+      "overview": "Overview",
+      "arta": "ARTA"
+    },
+    "header": {
+      "searchPlaceholder": "Search tickets, offices, services...",
+      "toggleTheme": "Toggle Theme",
+      "selectLanguage": "Language",
+      "expandSidebar": "Expand sidebar",
+      "collapseSidebar": "Collapse sidebar"
+    },
+    "role": {
+      "systemAdmin": "System Admin",
+      "officeAdmin": "Office Admin",
+      "serviceStaff": "Service Staff",
+      "client": "Client",
+      "signedIn": "Signed in"
+    }
+  },
+  "dashboard": {
+    "welcomeName": "Welcome, {name}.",
+    "client": {
+      "greetingMorning": "Good morning",
+      "greetingAfternoon": "Good afternoon",
+      "greetingEvening": "Good evening",
+      "greetingSuffix": ".",
+      "fallbackName": "there",
+      "subtitle": "Your service requests, in one calm place. Track what's open, what's moving, and what still needs your attention.",
+      "newRequest": "New ticket",
+      "activity": "Activity",
+      "recentTickets": "Recent tickets",
+      "viewAll": "View all",
+      "noTickets": "No tickets yet",
+      "noTicketsDesc": "When you file your first request, it will appear here.",
+      "inbox": "Inbox",
+      "notificationsTitle": "Notifications",
+      "nothingNew": "Nothing new.",
+      "stats": {
+        "total": {
+          "label": "Total Tickets",
+          "caption": "All tickets you've filed."
+        },
+        "cancelled": {
+          "label": "Cancelled Tickets",
+          "caption": "Tickets that were cancelled."
+        },
+        "resolved": {
+          "label": "Resolved Tickets",
+          "caption": "Awaiting your evaluation."
+        },
+        "closed": {
+          "label": "Closed Tickets",
+          "caption": "Finished and archived."
+        }
+      }
+    },
+    "error": {
+      "someDataFailed": "Some dashboard data could not be loaded. Refresh after the backend is running.",
+      "loadFailed": "Failed to load dashboard data. Please try again."
+    },
+    "executive": {
+      "title": "University Dashboard",
+      "subtitle": "University-wide overview of ticket status, ARTA compliance, and performance metrics.",
+      "kicker": "Administration",
+      "stats": {
+        "total": {
+          "label": "Total Tickets",
+          "caption": "University-wide"
+        },
+        "open": {
+          "label": "Open Tickets",
+          "caption": "Active queue"
+        },
+        "compliance": {
+          "label": "Compliance",
+          "caption": "ARTA compliance rate"
+        },
+        "evaluations": {
+          "label": "Evaluations",
+          "caption": "Resolved-ticket feedback"
+        }
+      },
+      "performance": {
+        "kicker": "Performance",
+        "title": "Office Performance",
+        "resolved": "Resolved",
+        "empty": "No office report data yet."
+      },
+      "metrics": {
+        "notAvailable": "N/A"
+      },
+      "adminLinks": {
+        "users": "Users",
+        "offices": "Offices",
+        "services": "Services",
+        "arta": "ARTA Compliance"
+      },
+      "quickLinks": {
+        "kicker": "Management",
+        "title": "Quick Links"
+      }
+    },
+    "staff": {
+      "welcome": "Welcome back",
+      "fallbackName": "there",
+      "kicker": "Staff Dashboard",
+      "subtitle": "Your active queue, recent tickets, and pending tasks.",
+      "stats": {
+        "waiting": {
+          "label": "Waiting",
+          "caption": "Ready to claim"
+        },
+        "open": {
+          "label": "In Progress",
+          "caption": "Actively processing"
+        },
+        "resolved": {
+          "label": "Resolved",
+          "caption": "Closed recently"
+        },
+        "arta": {
+          "label": "ARTA Risk",
+          "caption": "Warnings and breaches"
+        }
+      },
+      "queue": {
+        "kicker": "Office queue",
+        "title": "Ticket Queue",
+        "subtitle": "Unclaimed tickets awaiting your office.",
+        "viewFull": "View full queue",
+        "viewTicket": "View ticket",
+        "empty": "Queue is empty",
+        "emptyDesc": "No new tickets to claim right now.",
+        "clientFallback": "Unknown Client",
+        "officeFallback": "Unknown Office"
+      },
+      "assigned": {
+        "kicker": "My tasks",
+        "title": "My Assigned Tickets",
+        "viewAll": "View all",
+        "empty": "You have no assigned tickets."
+      },
+      "notifications": {
+        "kicker": "Updates",
+        "title": "Notifications"
+      },
+      "artaAlert": {
+        "kicker": "ARTA Warning",
+        "message": "You have tickets approaching their ARTA deadlines.",
+        "viewQueue": "View Queue"
+      }
+    }
+  },
+  "ticket": {
+    "list": {
+      "kickerClient": "Client tickets",
+      "kickerStaff": "Visible tickets",
+      "titleClient": "My Tickets",
+      "titleStaff": "All Tickets",
+      "subtitle": "Search, filter, and open service requests across their full lifecycle.",
+      "createTicket": "Create Ticket",
+      "searchPlaceholder": "Search title or description",
+      "searchAria": "Search tickets",
+      "filterStatus": "Filter by status",
+      "allStatuses": "All statuses",
+      "allServices": "All services",
+      "reset": "Reset",
+      "tableView": "Table view",
+      "gridView": "Grid view",
+      "columns": {
+        "ticket": "Ticket",
+        "subject": "Subject",
+        "service": "Service",
+        "status": "Status",
+        "artaDue": "ARTA Due",
+        "updated": "Updated",
+        "action": "Action"
+      },
+      "openStatus": "Open",
+      "workingDays": "working days",
+      "daysLeft": "days left",
+      "noDueDate": "No due date",
+      "showingOf": "Showing {count} of {total} tickets",
+      "previous": "Previous",
+      "next": "Next",
+      "noResults": "No tickets found",
+      "noResultsDesc": "Adjust your filters or create a new service request."
+    },
+    "create": {
+      "kicker": "New ticket",
+      "title": "Create Ticket",
+      "subtitle": "Search for a university service and describe your concern. Attachments are optional.",
+      "myTickets": "My Tickets",
+      "notAllowed": "Action Not Allowed",
+      "goToMyTickets": "Go to My Tickets",
+      "spamWarning": "Your submission was flagged as a potential duplicate (spam score {score}). Repeated similar submissions may temporarily block ticket creation.",
+      "sections": {
+        "service": "Service",
+        "details": "Ticket Details",
+        "attachments": "Attachments"
+      },
+      "fields": {
+        "searchServices": "Search services",
+        "serviceHint": "The assigned office is set automatically from the service.",
+        "serviceSearchPlaceholder": "Transcript, certification, ID, clearance...",
+        "title": "Title",
+        "titlePlaceholder": "Briefly describe the request",
+        "description": "Description",
+        "descriptionPlaceholder": "Include relevant dates, IDs, transaction details, and what outcome you need.",
+        "charactersCount": "{count}/5000 characters",
+        "loadingServices": "Loading services...",
+        "allOffices": "All ({count})",
+        "showingOf": "Showing {shown} of {total} services",
+        "typeToFilter": " — type to filter further",
+        "noDescription": "No description provided.",
+        "noMatchTitle": "No services match",
+        "noMatchDesc": "No services match your search.",
+        "noMatchDescFiltered": "No services in {office} match your search.",
+        "clearFilters": "Clear filters",
+        "selectService": "Please select a service from the list above.",
+        "titleRequired": "Title must be at least 5 characters.",
+        "descriptionRequired": "Description must be at least 10 characters."
+      },
+      "attachments": {
+        "allowedTypes": "PDF, DOCX, XLSX, JPG, PNG up to 10 MB",
+        "dropPrompt": "Choose files, drag, or paste here",
+        "dropHint": "Upload supporting documents (optional).",
+        "oversize": "{name} is larger than 10 MB. Maximum file size is 10 MB."
+      },
+      "review": {
+        "review": "Review",
+        "selectedService": "Selected service",
+        "requiredDocuments": "Required documents",
+        "selectServiceFirst": "Select a service first. The system will route the ticket to the correct office.",
+        "submit": "Submit Ticket",
+        "submitFailed": "Ticket could not be submitted."
+      },
+      "warning": {
+        "onlyOneActive": "Only one active ticket is allowed per client. A resolved ticket must be evaluated before a new ticket can be created."
+      }
+    },
+    "detail": {
+      "kicker": "Ticket workspace",
+      "fallbackTitle": "Ticket {id}",
+      "back": "Back",
+      "loading": "Loading ticket...",
+      "tabs": {
+        "timeline": "Timeline",
+        "details": "Details"
+      },
+      "actions": {
+        "claim": "Claim",
+        "inProgress": "In Progress",
+        "transfer": "Transfer",
+        "assign": "Assign",
+        "reassign": "Reassign",
+        "resolve": "Resolve",
+        "cancel": "Cancel"
+      },
+      "arta": {
+        "compliance": "ARTA compliance",
+        "due": "Due",
+        "remaining": "remaining"
+      },
+      "info": {
+        "client": "Client",
+        "email": "Email",
+        "service": "Service",
+        "currentOffice": "Current office",
+        "created": "Created",
+        "updated": "Updated",
+        "transfers": "Transfers",
+        "assignedTo": "Assigned to",
+        "unassigned": "Unassigned"
+      },
+      "sections": {
+        "description": "Description",
+        "resolution": "Resolution",
+        "attachments": "Attachments",
+        "noAttachments": "No attachments uploaded.",
+        "downloadAttachment": "Download {name}"
+      },
+      "timeline": {
+        "noEntries": "No timeline entries yet",
+        "noEntriesDesc": "Ticket activity will appear here as staff process the request.",
+        "actorSystem": "System"
+      },
+      "evaluation": {
+        "title": "Service Evaluation",
+        "loading": "Loading evaluation form...",
+        "fallbackDesc": "Please evaluate this completed service request.",
+        "submit": "Submit Evaluation",
+        "submitFailed": "Evaluation could not be submitted.",
+        "selectAnswer": "Select answer",
+        "writeResponse": "Write your response",
+        "noTemplate": "No active evaluation template is available for this ticket.",
+        "likert": {
+          "stronglyDisagree": "Strongly disagree",
+          "disagree": "Disagree",
+          "neutral": "Neutral",
+          "agree": "Agree",
+          "stronglyAgree": "Strongly agree"
+        },
+        "starsAria": "Rating: {stars} out of 5 stars"
+      },
+      "modal": {
+        "resolveTitle": "Resolve Ticket",
+        "cancelTitle": "Cancel Ticket",
+        "confirmAction": "Confirm Action",
+        "resolutionNote": "Resolution note",
+        "cancellationReason": "Cancellation reason",
+        "cancellationNote": "Cancellation closes this ticket and records the reason in the audit trail.",
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "close": "Close modal"
+      },
+      "discussion": "Discussion",
+      "errors": {
+        "loadFailed": "Failed to load ticket.",
+        "actionFailed": "Action failed."
+      }
+    }
+  },
+  "notifications": {
+    "page": {
+      "kicker": "Notification center",
+      "title": "Notifications",
+      "subtitle": "Review ticket updates, comments, transfers, evaluations, and ARTA alerts.",
+      "markAllRead": "Mark all read",
+      "unreadCount": "{count} unread",
+      "activity": "Activity",
+      "recentActivity": "Recent Activity",
+      "loading": "Loading notifications...",
+      "empty": "No notifications",
+      "emptyDesc": "Important updates will appear here when tickets move through the workflow.",
+      "read": "Read",
+      "openTicket": "Open ticket"
+    },
+    "bell": {
+      "ariaClosed": "Notifications",
+      "ariaUnread": "Notifications, {count} unread",
+      "inbox": "Inbox",
+      "title": "Notifications",
+      "newSuffix": "· {count} new",
+      "markAllRead": "Mark all read",
+      "loading": "Loading…",
+      "empty": "No notifications",
+      "emptyDesc": "Updates will appear here as tickets move.",
+      "unreadAria": "Unread",
+      "viewAll": "View all notifications →",
+      "currentStatus": "Current status: {status}."
+    },
+    "time": {
+      "justNow": "just now",
+      "minutesAgo": "{m}m ago",
+      "hoursAgo": "{h}h ago",
+      "daysAgo": "{d}d ago"
+    },
+    "summary": {
+      "actionOnly": "{action}",
+      "withStatus": "{action} • {status}",
+      "withTicket": "{action} on {ticket}"
+    },
+    "client": {
+      "ticket_opened": {
+        "title": "Ticket Submitted Successfully",
+        "message": "Your ticket \"{title}\" has been submitted and is awaiting assignment."
+      },
+      "ticket_assigned": {
+        "title": "Ticket Assigned",
+        "message": "Your ticket \"{title}\" has been assigned to a service staff member and is now being processed."
+      },
+      "ticket_accepted": {
+        "title": "Ticket Accepted",
+        "message": "Your ticket \"{title}\" has been accepted and is now being processed."
+      },
+      "ticket_commented": {
+        "title": "New Ticket Update",
+        "message": "A new message has been added to ticket \"{title}\". Please review the latest update."
+      },
+      "pending_client_response": {
+        "title": "Action Required",
+        "message": "Ticket \"{title}\" requires additional information from you before processing can continue."
+      },
+      "ticket_transferred": {
+        "title": "Ticket Transferred",
+        "message": "Your ticket \"{title}\" has been transferred to the appropriate service."
+      },
+      "ticket_resolved": {
+        "title": "Ticket Resolved",
+        "message": "Ticket \"{title}\" has been marked as resolved."
+      },
+      "evaluation_required": {
+        "title": "Evaluation Required",
+        "message": "Please complete the service evaluation for ticket \"{title}\". You must submit the evaluation before creating another ticket."
+      },
+      "ticket_closed": {
+        "title": "Ticket Closed",
+        "message": "Thank you for your feedback. Ticket \"{title}\" has been successfully closed."
+      },
+      "ticket_cancelled": {
+        "title": "Ticket Cancelled",
+        "message": "Ticket \"{title}\" has been cancelled. Reason: {reason}"
+      }
+    },
+    "staff": {
+      "ticket_assigned": {
+        "title": "New Ticket Assigned",
+        "message": "Ticket \"{title}\" has been assigned to you. Service: {service}. Priority: {priority}."
+      },
+      "ticket_reassigned": {
+        "title": "Ticket Reassigned",
+        "message": "Ticket \"{title}\" has been reassigned to you."
+      },
+      "ticket_accepted": {
+        "title": "Ticket Accepted",
+        "message": "You have accepted ticket \"{title}\"."
+      },
+      "ticket_commented": {
+        "title": "Client Responded",
+        "message": "The client has added a new message to ticket \"{title}\"."
+      },
+      "arta_warning": {
+        "title": "ARTA Warning",
+        "message": "Ticket \"{title}\" has reached 80% of its allowable processing time."
+      },
+      "arta_breached": {
+        "title": "ARTA Breach",
+        "message": "Ticket \"{title}\" has exceeded its ARTA deadline and requires immediate attention."
+      },
+      "ticket_transferred": {
+        "title": "Ticket Transferred",
+        "message": "Ticket \"{title}\" has been transferred and removed from your workload."
+      }
+    },
+    "office_admin": {
+      "ticket_opened": {
+        "title": "New Ticket Received",
+        "message": "A new ticket requires assignment. Ticket: \"{title}\"."
+      },
+      "ticket_assigned": {
+        "title": "Ticket Assigned",
+        "message": "Ticket \"{title}\" has been assigned to a service staff member."
+      },
+      "ticket_accepted": {
+        "title": "Ticket Accepted",
+        "message": "Ticket \"{title}\" has been accepted by the assigned staff."
+      },
+      "ticket_waiting": {
+        "title": "Assignment Required",
+        "message": "Ticket \"{title}\" has remained unassigned for more than 24 hours."
+      },
+      "ticket_commented": {
+        "title": "Ticket Updated",
+        "message": "A new update was posted on ticket \"{title}\"."
+      },
+      "arta_warning": {
+        "title": "ARTA Warning",
+        "message": "Ticket \"{title}\" is approaching its ARTA deadline."
+      },
+      "arta_breached": {
+        "title": "ARTA Breach",
+        "message": "Ticket \"{title}\" has exceeded its allowable processing period."
+      },
+      "ticket_cancelled": {
+        "title": "Ticket Cancelled",
+        "message": "Ticket \"{title}\" was cancelled. Reason: {reason}"
+      },
+      "ticket_transferred": {
+        "title": "Transferred Ticket Received",
+        "message": "Ticket \"{title}\" has been transferred into your office and requires assignment."
+      }
+    },
+    "system_admin": {
+      "arta_breached": {
+        "title": "ARTA Breach Detected",
+        "message": "An office exceeded the ARTA deadline for ticket \"{title}\"."
+      },
+      "user_suspended": {
+        "title": "User Suspended",
+        "message": "A user has been automatically suspended."
+      },
+      "user_disabled": {
+        "title": "Account Disabled",
+        "message": "A user has been automatically disabled."
+      },
+      "security_event": {
+        "title": "Security Alert",
+        "message": "Multiple failed login attempts detected."
+      },
+      "office_performance": {
+        "title": "Office Performance Alert",
+        "message": "An office has exceeded the configured ARTA breach threshold this month."
+      }
+    }
+  },
+  "page": {
+    "login": "Sign In",
+    "signingIn": "Signing In…",
+    "accountError": "Account Error",
+    "dashboard": "Dashboard",
+    "createTicket": "Create Ticket",
+    "myTickets": "My Tickets",
+    "myAssignedTickets": "My Assigned Tickets",
+    "ticketDetail": "Ticket Detail",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "help": "Help & Support",
+    "profile": "Profile",
+    "evaluationRequired": "Evaluation Required",
+    "serviceEvaluation": "Service Evaluation",
+    "evaluationBuilder": "Evaluation Builder",
+    "ticketWorkspace": "Ticket Workspace",
+    "ticketQueue": "Ticket Queue",
+    "officeReports": "Office Reports",
+    "officeSchedules": "Office Schedules",
+    "officeStaff": "Office Staff",
+    "staffReports": "Staff Reports",
+    "universityDashboard": "University Dashboard",
+    "adminOverview": "Admin Overview",
+    "manageOffices": "Manage Offices",
+    "manageUsers": "Manage Users",
+    "manageServices": "Manage Services",
+    "manageOfficeStaff": "Manage Office Staff",
+    "auditLogs": "Audit Logs",
+    "artaCompliance": "ARTA Compliance",
+    "systemHealth": "System Health",
+    "allTickets": "All Tickets",
+    "notFound": "404 Not Found"
+  },
+  "status": {
+    "submitted": "Submitted",
+    "waiting_for_claim": "Waiting for Claim",
+    "waiting_for_assignment": "Waiting for Assignment",
+    "claimed": "Claimed",
+    "assigned": "Assigned",
+    "in_progress": "In Progress",
+    "pending_client_response": "Pending Client",
+    "waiting_for_evaluation": "Waiting for Evaluation",
+    "resolved": "Resolved",
+    "closed": "Closed",
+    "cancelled_by_client": "Cancelled by Client",
+    "cancelled_by_office": "Cancelled by Office",
+    "transferred": "Transferred",
+    "cancelled": "Cancelled",
+    "open": "Open",
+    "waiting-claim": "Waiting for Claim",
+    "in-progress": "In Progress",
+    "pending-client": "Pending Client",
+    "cancelled-client": "Cancelled (Client)",
+    "cancelled-office": "Cancelled (Office)",
+    "on-track": "On Track",
+    "warning": "Warning",
+    "breached": "Breached",
+    "compliant": "Compliant",
+    "breach": "Breached",
+    "active": "Active",
+    "warning-user": "Warning",
+    "suspended": "Suspended",
+    "disabled": "Disabled",
+    "inactive": "Inactive"
+  },
+  "role": {
+    "client": "Client",
+    "service_staff": "Service Staff",
+    "office_admin": "Office Admin",
+    "system_admin": "System Administrator"
+  },
+  "arta": {
+    "simple": "Simple",
+    "complex": "Complex",
+    "highly_technical": "Highly Technical"
+  },
+  "priority": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "file": {
+    "sizeB": "B",
+    "sizeKB": "KB",
+    "sizeMB": "MB"
+  },
+  "transfer": {
+    "title": "Transfer ticket",
+    "description": "Move this ticket to a different office. The client and the new office will be notified.",
+    "destinationLabel": "Destination service",
+    "searchPlaceholder": "Search services by name or description",
+    "selectPlaceholder": "Select destination office",
+    "officesAvailable": "{count} office(s) available",
+    "currentOffice": "current: {name}",
+    "reasonLabel": "Reason for transfer",
+    "reasonPlaceholder": "Why is this ticket being transferred?",
+    "reasonHint": "Min 5 characters. Visible to the client.",
+    "submit": "Transfer ticket",
+    "unknownOffice": "unknown",
+    "errors": {
+      "loadOffices": "Failed to load offices.",
+      "transfer": "Failed to transfer ticket."
+    }
+  },
+  "discussion": {
+    "dropTitle": "Drop files here to upload",
+    "dropHint": "Upload multiple files to this ticket",
+    "emptyTitle": "No messages yet",
+    "emptyDesc": "Send a message or attach a file to start the discussion.",
+    "inputPlaceholder": "Type a message...",
+    "attach": "Attach",
+    "send": "Send",
+    "removeFile": "Remove file",
+    "downloadImage": "Download Image",
+    "downloadFile": "Download File",
+    "download": "Download",
+    "uploadedBy": "Uploaded by {author}",
+    "fileNameFallback": "file",
+    "closed": {
+      "submitted": "Please wait for the office to open the ticket.",
+      "notAssigned": "You must be assigned to this ticket to participate in the discussion.",
+      "officeAdmin": "Office Admins can only view the discussion.",
+      "closed": "This ticket is closed. Discussion is locked."
+    }
+  },
+  "dropZone": {
+    "prompt": "Upload files",
+    "release": "Release to upload",
+    "hintMultiple": "Drag and drop files, or click to browse",
+    "hintSingle": "Drag and drop a file, or click to browse",
+    "removeAria": "Remove {name}",
+    "errors": {
+      "onlyOne": "Only one file is allowed.",
+      "exceeds": "{name} exceeds the {size} limit."
+    }
+  },
+  "admin": {
+    "offices": {
+      "kicker": "University offices",
+      "title": "Manage Offices",
+      "subtitle": "Maintain the offices that own services, staff queues, schedules, and ticket routing.",
+      "newOffice": "New Office",
+      "searchPlaceholder": "Search offices",
+      "table": {
+        "office": "Office",
+        "code": "Code",
+        "services": "Services",
+        "staff": "Staff",
+        "score": "Score"
+      },
+      "editTitle": "Edit Office",
+      "newTitle": "New Office",
+      "empty": {
+        "title": "No offices found",
+        "description": "Create offices before adding services and staff assignments."
+      },
+      "form": {
+        "name": "Name",
+        "nameError": "Office name is required.",
+        "code": "Code",
+        "codeHint": "Uppercase letters, numbers, underscores, and hyphens only.",
+        "codeError": "Office code is required.",
+        "description": "Description",
+        "descriptionHint": "Optional. Shown to clients on the ticket form.",
+        "submit": "Save Office"
+      },
+      "errors": {
+        "save": "Office could not be saved."
+      }
+    },
+    "services": {
+      "kicker": "Service catalog",
+      "title": "Manage Services",
+      "subtitle": "Publish the services clients can search for when creating tickets. The office is assigned from the service.",
+      "newService": "New Service",
+      "searchPlaceholder": "Search services or offices",
+      "searchAria": "Search services",
+      "filterAria": "Filter active services",
+      "allServices": "All services",
+      "table": {
+        "service": "Service",
+        "office": "Office",
+        "priority": "Priority",
+        "arta": "ARTA",
+        "documents": "Documents"
+      },
+      "documentsRequired": "{count} required",
+      "editTitle": "Edit Service",
+      "newTitle": "New Service",
+      "empty": {
+        "title": "No services found",
+        "description": "Create the first office service so clients can submit tickets without choosing an office."
+      },
+      "form": {
+        "office": "Office",
+        "selectOffice": "Select office",
+        "name": "Service name",
+        "description": "Description",
+        "descriptionHint": "Optional. Helps clients decide which service to request.",
+        "priority": "Priority",
+        "arta": "ARTA classification",
+        "documents": "Required documents",
+        "documentsHint": "One document per line. Clients see this list before submitting.",
+        "documentsPlaceholder": "One document per line",
+        "activeAndVisible": "Active and visible to clients",
+        "submit": "Save Service"
+      },
+      "errors": {
+        "save": "Service could not be saved."
+      }
+    },
+    "staff": {
+      "kicker": "Office staff",
+      "title": "Manage Office Staff",
+      "subtitle": "Assign active service staff to offices so they can claim and process tickets.",
+      "selectOffice": "Select office",
+      "selectOfficeAria": "Select office",
+      "refresh": "Refresh",
+      "addStaffPanelTitle": "Add Staff",
+      "userIdLabel": "Service staff user ID",
+      "userIdHint": "The account must already have the Service Staff role and Active status.",
+      "userIdPlaceholder": "Enter user ID",
+      "userIdRequired": "Enter a valid user ID.",
+      "addStaffSubmit": "Add Staff",
+      "columnName": "Name",
+      "columnEmail": "Email",
+      "columnStatus": "Status",
+      "columnAssignedOffices": "Assigned Offices",
+      "remove": "Remove",
+      "emptyTitle": "No staff assigned",
+      "emptyDescription": "Add active service staff accounts to this office queue.",
+      "errors": {
+        "load": "Failed to load office staff.",
+        "add": "Failed to add staff.",
+        "remove": "Failed to remove staff."
+      }
+    },
+    "users": {
+      "kicker": "Identity",
+      "title": "Manage Users",
+      "subtitle": "Review accounts, update role assignments, manage account status, and assign staff to offices.",
+      "searchPlaceholder": "Search users",
+      "filterRoleAria": "Filter by role",
+      "allRoles": "All roles",
+      "filterStatusAria": "Filter by status",
+      "allStatuses": "All statuses",
+      "columnUser": "User",
+      "columnRole": "Role",
+      "columnStatus": "Status",
+      "columnIdentifier": "Identifier",
+      "columnOffices": "Offices",
+      "changeStatus": "Change Status",
+      "emptyTitle": "No users found",
+      "emptyDescription": "Try adjusting your search or filters.",
+      "editModal": {
+        "title": "Edit User",
+        "closeAria": "Close modal",
+        "name": "Name",
+        "nameRequired": "User name is required.",
+        "role": "Role",
+        "status": "Status",
+        "officeAssignments": "Office assignments",
+        "officeAssignmentsHint": "Only service staff and office admins can be assigned to offices.",
+        "save": "Save User"
+      },
+      "statusModal": {
+        "title": "Change Account Status",
+        "newStatus": "New status",
+        "reason": "Reason (optional)",
+        "reasonHint": "Max 500 characters. Captured in the audit log.",
+        "reasonPlaceholder": "Why is this status being changed?",
+        "submit": "Update Status"
+      },
+      "errors": {
+        "save": "User could not be saved.",
+        "statusChange": "Status could not be changed."
+      },
+      "toast": {
+        "statusUpdated": "Status updated to {status}."
+      }
+    },
+    "dashboard": {
+      "kicker": "Administration",
+      "title": "Admin Overview",
+      "subtitle": "Monitor university service volume, compliance, office performance, and evaluation completion.",
+      "refresh": "Refresh",
+      "quickLinksAria": "Admin quick links",
+      "manageUsers": "Manage Users",
+      "auditLog": "Audit Log",
+      "offices": "Offices",
+      "artaCompliance": "ARTA Compliance",
+      "performance": {
+        "kicker": "Performance",
+        "title": "Office Performance",
+        "fullReports": "Full reports",
+        "columnOffice": "Office",
+        "columnServices": "Services",
+        "columnStaff": "Staff",
+        "columnOpen": "Open",
+        "columnScore": "Score",
+        "empty": "No office report data yet."
+      },
+      "compliance": {
+        "kicker": "Compliance",
+        "title": "Snapshot",
+        "tracked": "Tracked tickets",
+        "onTrack": "On track",
+        "warning": "Warning",
+        "breached": "Breached"
+      },
+      "stats": {
+        "totalLabel": "Total Tickets",
+        "totalCaption": "Visible ticket volume",
+        "openLabel": "Open Tickets",
+        "openCaption": "Needs office action",
+        "complianceLabel": "Compliance",
+        "complianceCaption": "ARTA non-breach rate",
+        "evaluationsLabel": "Evaluations",
+        "evaluationsCaption": "Resolved-ticket feedback"
+      }
+    }
+  },
+  "health": {
+    "kicker": "Operations",
+    "title": "System Health",
+    "subtitle": "Live liveness check for the API, storage, and WebSocket tiers. Refreshes automatically every 30 seconds.",
+    "refreshNow": "Refresh now",
+    "aggregateStatus": "Aggregate status",
+    "lastUpdated": "Last updated",
+    "pollsEvery": "polls every {seconds}s",
+    "statusAria": "System status: {label}",
+    "checkStatusAria": "{label} status",
+    "statusOk": "OK",
+    "statusDown": "Down",
+    "statusUnknown": "Unknown",
+    "latency": "Latency",
+    "milliseconds": "ms",
+    "error": "Error",
+    "errorNone": "none",
+    "errors": {
+      "unreachable": "unreachable"
+    },
+    "status": {
+      "healthy": "All Systems Healthy",
+      "degraded": "Degraded — one or more checks failing",
+      "unknown": "Status unknown"
+    },
+    "checks": {
+      "database": {
+        "key": "Database",
+        "label": "Database",
+        "description": "SQL Server primary database reachable and responsive."
+      },
+      "storage": {
+        "key": "Object Storage",
+        "label": "Object Storage",
+        "description": "Default storage disk accepts writes and round-trips reads."
+      },
+      "reverb": {
+        "key": "Reverb WebSocket",
+        "label": "Reverb WebSocket",
+        "description": "Reverb broadcast server reachable on its configured port."
+      }
+    }
+  },
+  "queue": {
+    "kicker": "Office queue",
+    "title": "Ticket Queue",
+    "subtitle": "Claim waiting tickets, continue active work, and monitor ARTA risk for your assigned office.",
+    "viewGrid": "Grid View",
+    "viewList": "List View",
+    "refresh": "Refresh",
+    "loading": "Loading queue...",
+    "unclaimed": "Unclaimed",
+    "dropZone": {
+      "aria": "Drop here to claim ticket",
+      "release": "Release to claim",
+      "drag": "Drag a waiting ticket here",
+      "hint": "Drop the card to claim this ticket for processing."
+    },
+    "actions": {
+      "claim": "Claim",
+      "start": "Start",
+      "open": "Open"
+    },
+    "empty": {
+      "title": "Queue is clear",
+      "description": "New service requests will appear here when they are routed to your office."
+    },
+    "table": {
+      "ticket": "Ticket",
+      "client": "Client",
+      "service": "Service",
+      "status": "Status",
+      "claimant": "Claimant",
+      "arta": "ARTA"
+    },
+    "stats": {
+      "waiting": {
+        "label": "Waiting",
+        "caption": "Ready to claim"
+      },
+      "claimed": {
+        "label": "Claimed",
+        "caption": "Assigned to staff"
+      },
+      "progress": {
+        "label": "In Progress",
+        "caption": "Actively processing"
+      },
+      "risk": {
+        "label": "ARTA Risk",
+        "caption": "Warnings and breaches"
+      }
+    }
+  },
+  "workspace": {
+    "arta": {
+      "breach": "ARTA Breach",
+      "dayRemaining": "day remaining"
+    },
+    "release": "Release",
+    "clientInfo": "Client Information",
+    "description": "Description",
+    "attachments": "Attachments ({count})",
+    "timeline": "Activity Timeline",
+    "discussionThread": "Discussion Thread",
+    "clientFields": {
+      "name": "Name",
+      "email": "Email",
+      "studentId": "Student ID",
+      "office": "Office",
+      "service": "Service",
+      "submitted": "Submitted",
+      "claimedBy": "Claimed By"
+    },
+    "timelineEvents": {
+      "submitted": "Ticket submitted",
+      "claimed": "Ticket claimed",
+      "verificationStarted": "Documentation verification started",
+      "artaWarning": "ARTA Warning: 5 days remaining",
+      "artaAlert": "ARTA Alert: 1 day remaining — Urgent action required"
+    },
+    "transferModal": {
+      "title": "Transfer Ticket",
+      "destinationLabel": "Destination Office",
+      "selectPlaceholder": "Select destination office...",
+      "reasonLabel": "Transfer Reason",
+      "reasonPlaceholder": "Explain why this ticket is being transferred...",
+      "submit": "Transfer Ticket"
+    },
+    "resolveModal": {
+      "title": "Resolve Ticket",
+      "resolutionLabel": "Resolution Notes",
+      "resolutionPlaceholder": "Describe the resolution and what was done...",
+      "internalLabel": "Internal Notes",
+      "internalPlaceholder": "Notes visible to staff only...",
+      "submit": "Mark as Resolved"
+    },
+    "cancelModal": {
+      "title": "Cancel Ticket?",
+      "confirm": "Are you sure you want to cancel ticket {id}? This action cannot be undone.",
+      "keep": "Keep Ticket",
+      "yes": "Yes, Cancel"
+    }
+  },
+  "office": {
+    "staff": {
+      "kicker": "Office operations",
+      "title": "Office Staff",
+      "titleWithOffice": "{name} — Staff",
+      "subtitle": "Manage the service staff roster that can claim and resolve tickets for this office.",
+      "missingOfficeWarning": "Office context is missing. Open this page from the office dashboard.",
+      "addSection": {
+        "title": "Add Service Staff",
+        "subtitle": "Search by name, email, or employee ID",
+        "searchLabel": "Search service staff",
+        "searchPlaceholder": "e.g. Maria or m.delacruz@usm.test",
+        "searching": "Searching…",
+        "noResults": "No matches.",
+        "adding": "Adding",
+        "add": "Add"
+      },
+      "currentSection": {
+        "title": "Current Staff",
+        "assignedCount": "{count} assigned"
+      },
+      "table": {
+        "name": "Name",
+        "email": "Email",
+        "status": "Status",
+        "otherOffices": "Other Offices"
+      },
+      "remove": "Remove",
+      "empty": {
+        "title": "No staff assigned",
+        "description": "Search above and add active service staff accounts to this office queue."
+      },
+      "toastTitle": "Staff",
+      "toast": {
+        "added": "{name} added to this office.",
+        "removed": "Staff removed from this office."
+      },
+      "errors": {
+        "loadFailed": "Failed to load office staff.",
+        "addFailed": "Failed to add staff.",
+        "removeFailed": "Failed to remove staff."
+      }
+    },
+    "reports": {
+      "kicker": "Reports",
+      "title": "Office Reports",
+      "subtitle": "Review ticket volume, ARTA compliance, evaluation completion, and office workload.",
+      "stats": {
+        "totalTickets": {
+          "label": "Total Tickets",
+          "caption": "All visible requests"
+        },
+        "openTickets": {
+          "label": "Open Tickets",
+          "caption": "Submitted through pending"
+        },
+        "cancelled": {
+          "label": "Cancelled",
+          "caption": "Client or office cancellations"
+        },
+        "evaluationRate": {
+          "label": "Evaluation Rate",
+          "caption": "Resolved-ticket feedback"
+        }
+      },
+      "statusCard": {
+        "kicker": "Status",
+        "title": "Ticket Status",
+        "empty": "No status data yet."
+      },
+      "artaCard": {
+        "kicker": "Compliance",
+        "title": "ARTA Compliance",
+        "complianceRate": "Compliance rate: {value}%",
+        "onTrack": "On track",
+        "warnings": "Warnings",
+        "breaches": "Breaches"
+      },
+      "rankingCard": {
+        "kicker": "Ranking",
+        "title": "Office Ranking",
+        "headers": {
+          "office": "Office",
+          "services": "Services",
+          "staff": "Staff",
+          "openTickets": "Open Tickets",
+          "flags": "Flags",
+          "performance": "Performance"
+        },
+        "empty": "No office report data yet."
+      }
+    },
+    "schedules": {
+      "kicker": "Office operations",
+      "title": "Office Schedules",
+      "titleWithOffice": "{name} — Schedules",
+      "subtitle": "Set weekly opening hours for clients and staff to see.",
+      "missingOfficeWarning": "Office context is missing. Use the office switcher on the dashboard.",
+      "noOfficeSelected": "No office selected.",
+      "sectionTitle": "Weekly Schedule",
+      "formatHint": "Times use 24-hour H:i format. Closed days ignore the time inputs.",
+      "openClosedCount": "{open} open · {closed} closed",
+      "table": {
+        "day": "Day",
+        "opensAt": "Opens at",
+        "closesAt": "Closes at",
+        "status": "Status"
+      },
+      "dayLabelSuffix": "Day {day} of week",
+      "aria": {
+        "opensAtFor": "Opens at for {day}",
+        "closesAtFor": "Closes at for {day}",
+        "closedAllDayOn": "Closed all day on {day}"
+      },
+      "status": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "saveButton": "Save Schedule",
+      "tips": {
+        "title": "Tips",
+        "closedDays": "• Set <strong>Closed</strong> on Sundays or holidays — leave the time fields blank.",
+        "overnight": "• For overnight coverage, set the close time later than the open time on the same day.",
+        "immediate": "• Changes apply immediately to the office's public schedule."
+      },
+      "days": {
+        "sunday": "Sunday",
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday"
+      },
+      "toastTitle": "Schedules",
+      "toast": {
+        "saved": "Schedule saved."
+      },
+      "errors": {
+        "loadFailed": "Failed to load schedule.",
+        "saveFailed": "Failed to save schedule."
+      }
+    }
+  },
+  "reports": {
+    "kicker": "Reports",
+    "refresh": "Refresh",
+    "complianceKicker": "Compliance",
+    "activityKicker": "Activity",
+    "artaLabel": "ARTA",
+    "complianceRate": "Compliance rate: {value}%",
+    "arta": {
+      "onTrack": "On track",
+      "warning": "Warnings",
+      "breached": "Breaches"
+    },
+    "columns": {
+      "ticket": "Ticket",
+      "service": "Service",
+      "services": "Services",
+      "office": "Office",
+      "status": "Status",
+      "updated": "Updated",
+      "staff": "Staff",
+      "open": "Open",
+      "flags": "Flags",
+      "performance": "Performance"
+    },
+    "stats": {
+      "total": {
+        "label": "Total Tickets",
+        "universityCaption": "University-wide",
+        "staffCaption": "All assigned",
+        "officeCaption": "All visible requests"
+      },
+      "open": {
+        "label": "Open Tickets",
+        "universityCaption": "Active queue",
+        "staffCaption": "Awaiting resolution",
+        "officeCaption": "Pending through in-progress"
+      },
+      "resolved": {
+        "label": "Resolved",
+        "caption": "Closed in the period"
+      },
+      "cancelled": {
+        "label": "Cancelled",
+        "caption": "All cancellations"
+      },
+      "evaluationRate": {
+        "label": "Evaluation Rate",
+        "universityCaption": "Resolved-ticket feedback",
+        "staffCaption": "Client feedback rate",
+        "officeCaption": "Resolved-ticket feedback"
+      }
+    },
+    "empty": {
+      "status": "No status data yet.",
+      "workload": "No workload data yet.",
+      "offices": "No office data yet.",
+      "staff": "No recent tickets for this staff member.",
+      "office": "No recent tickets for this office."
+    },
+    "staff": {
+      "myTitle": "My Reports",
+      "staffTitle": "Staff Reports",
+      "subtitle": "Personal workload, ARTA status, and recent ticket activity.",
+      "workload": {
+        "kicker": "Workload",
+        "title": "Tickets by Status"
+      },
+      "compliance": {
+        "title": "ARTA"
+      },
+      "recent": {
+        "kicker": "Activity",
+        "title": "Recent Tickets Owned"
+      },
+      "errors": {
+        "load": "Failed to load staff reports."
+      }
+    },
+    "office": {
+      "titlePattern": "{name} — Reports",
+      "fallbackTitle": "Office Reports",
+      "subtitle": "Ticket volume, ARTA compliance, and evaluation completion for this office.",
+      "distribution": {
+        "kicker": "Distribution",
+        "title": "Ticket Status"
+      },
+      "compliance": {
+        "title": "ARTA Status"
+      },
+      "recent": {
+        "kicker": "Activity",
+        "title": "Recent Tickets (this office)"
+      },
+      "errors": {
+        "load": "Failed to load office reports.",
+        "noOfficeSelected": "No office selected."
+      }
+    }
+  },
+  "university": {
+    "subtitle": "University-wide ticket flow, ARTA compliance, and office performance rankings.",
+    "status": {
+      "kicker": "Status",
+      "title": "Tickets by Status"
+    },
+    "compliance": {
+      "title": "ARTA Compliance"
+    },
+    "ranking": {
+      "kicker": "Ranking",
+      "title": "Office Performance"
+    }
+  },
+  "evaluationForm": {
+    "kicker": "Service evaluation",
+    "title": "Rate your experience",
+    "subtitle": "Ticket {id} · {ticketTitle} · {office}",
+    "progress": "{answered}/{total} answered",
+    "submit": "Submit Evaluation",
+    "submitting": "Submitting…",
+    "backToDashboard": "Back to Dashboard",
+    "error": {
+      "ratingRequired": "Please choose a rating."
+    },
+    "star": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very Good",
+      "5": "Excellent",
+      "ariaLabel": "Rate {n} out of 5"
+    },
+    "starLabels": ["", "Poor", "Fair", "Good", "Very Good", "Excellent"],
+    "numeric": {
+      "verySlow": "Very Slow",
+      "veryFast": "Very Fast"
+    },
+    "text": {
+      "label": "Your response",
+      "hint": "Optional. Share what stood out — positive or negative.",
+      "placeholder": "Share your thoughts..."
+    },
+    "submitted": {
+      "title": "Thank you for your feedback!",
+      "message": "Your evaluation for ticket {id} has been submitted. Your feedback helps us improve our services."
+    },
+    "likert": {
+      "0": "Strongly Disagree",
+      "1": "Disagree",
+      "2": "Neutral",
+      "3": "Agree",
+      "4": "Strongly Agree"
+    },
+    "questions": {
+      "q1": "How satisfied are you with the overall service?",
+      "q2": "The staff was courteous and professional throughout the process.",
+      "q3": "How would you rate the processing speed? (1 = Very Slow, 10 = Very Fast)",
+      "q4": "Were all your documents processed correctly and returned to you?",
+      "q5": "Any additional comments or suggestions to improve our service?"
+    }
+  },
+  "evaluationPrompt": {
+    "kicker": "Evaluation required",
+    "title": "Rate your last service",
+    "subtitle": "Before creating a new ticket, please rate the service you received on your resolved request. This helps offices improve under the Anti-Red Tape Act (ARTA).",
+    "pendingCount": "You have {count} resolved tickets awaiting evaluation.",
+    "awaiting": "Awaiting evaluation",
+    "resolvedOn": "Resolved {date}",
+    "evaluate": "Evaluate",
+    "evaluateTicket": "Evaluate {id}",
+    "backToDashboard": "Back to Dashboard",
+    "complianceNote": "Per ARTA compliance, evaluations are mandatory before submitting a new service request.",
+    "demo": {
+      "title": "Library Card Renewal",
+      "office": "University Library",
+      "resolvedDate": "Dec 5, 2024"
+    }
+  },
+  "evaluationBuilder": {
+    "title": "Evaluation Template Builder",
+    "subtitle": "Design survey templates for service quality evaluation.",
+    "preview": "Preview",
+    "save": "Save Template",
+    "saved": "✓ Saved!",
+    "questionTypesLabel": "Question Types",
+    "addQuestion": "Add Question",
+    "typeLabels": {
+      "star": "Five-Star Rating",
+      "likert": "Likert Scale",
+      "numeric": "Numeric Rating",
+      "yesno": "Yes / No",
+      "choice": "Multiple Choice",
+      "multiselect": "Multi-Select",
+      "text": "Open Text"
+    },
+    "propertiesLabel": "Question Properties",
+    "questionText": "Question Text",
+    "questionType": "Question Type",
+    "required": "Required",
+    "deleteQuestion": "Delete Question",
+    "selectToEdit": "Select a question to edit its properties",
+    "newQuestionLabel": "New {type} question",
+    "previewLikert": {
+      "0": "Strongly Disagree",
+      "1": "Disagree",
+      "2": "Neutral",
+      "3": "Agree",
+      "4": "Strongly Agree"
+    },
+    "yesPreview": "Yes",
+    "noPreview": "No",
+    "sampleQuestions": {
+      "q1": "How satisfied are you with the overall service?",
+      "q2": "The staff was courteous and professional.",
+      "q3": "How would you rate the processing speed? (1–10)",
+      "q4": "Were all your documents returned to you?",
+      "q5": "Any additional comments or suggestions?"
+    }
+  },
+  "profile": {
+    "page": {
+      "kicker": "Account",
+      "title": "Profile Settings",
+      "subtitle": "Manage your personal information and preferences."
+    },
+    "clientIdNotSpecified": "Client ID not specified",
+    "changePhoto": "Change photo",
+    "avatar": {
+      "uploading": "Uploading...",
+      "updated": "Avatar updated"
+    },
+    "personal": {
+      "kicker": "Personal Information",
+      "title": "Contact Details"
+    },
+    "fields": {
+      "fullName": "Full Name",
+      "email": "Email Address",
+      "phone": "Phone Number",
+      "collegeProgram": "College / Program"
+    },
+    "actions": {
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saved": "Saved"
+    }
+  },
+  "help": {
+    "kicker": "Support",
+    "title": "Help & Support",
+    "subtitle": "Find answers to common questions or reach out to our team.",
+    "needDirectHelp": "Need Direct Help?",
+    "supportDescription": "Can't find what you're looking for? Our support team is here.",
+    "contactLabel": "Contact Us",
+    "emailSupport": "Email Support",
+    "faqLabel": "FAQ",
+    "faqTitle": "Frequently Asked Questions",
+    "supportTeam": "Support Team"
+  },
+  "notFound": {
+    "message": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to Home"
+  },
+  "a": "A",
+  "action": "Action",
+  "cancel": "Cancel",
+  "close": "Close",
+  "confirm": "Confirm",
+  "error": "Error",
+  "file-removed": "File removed",
+  "files-dropped": "Files dropped",
+  "info": "Info",
+  "load": "Load",
+  "saved": "Saved",
+  "submit-attachment": "Submit Attachment",
+  "submit-comment": "Submit Comment",
+  "success": "Success",
+  "transferred": "Transferred",
+  "warning": "Warning"
+}

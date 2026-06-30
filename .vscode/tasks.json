@@ -1,0 +1,111 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Docker Compose: Build",
+      "type": "shell",
+      "command": "docker compose build",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Start All",
+      "type": "shell",
+      "command": "docker compose up -d",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Stop All",
+      "type": "shell",
+      "command": "docker compose down",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Start SQL Server + MinIO",
+      "type": "shell",
+      "command": "docker compose up -d sqlserver minio",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Initialize Database",
+      "type": "shell",
+      "command": "docker compose --profile setup run --rm db-init",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Initialize MinIO",
+      "type": "shell",
+      "command": "docker compose --profile setup run --rm minio-init",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Run Backend Migrations",
+      "type": "shell",
+      "command": "docker compose run --rm backend-api php artisan migrate --force",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Seed Backend Demo Data",
+      "type": "shell",
+      "command": "docker compose run --rm backend-api php artisan db:seed --force",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker Compose: Run Backend Tests",
+      "type": "shell",
+      "command": "docker compose --profile test run --rm backend-test",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-deploy"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Install Dependencies",
+      "type": "shell",
+      "command": "npm install",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-frontend"
+      },
+      "group": "none",
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Start Dev Server",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/usm-agapay-frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}

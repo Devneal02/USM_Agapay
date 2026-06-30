@@ -1,0 +1,60 @@
+services:
+  # ── Dev Frontend (Vite HMR) ──────────────────────────────────────────────
+  # Overrides the production nginx image with the Vite dev server.
+  # Source files are bind-mounted so every save triggers HMR instantly.
+  # node_modules live in a named volume so the host dir stays clean.
+  frontend:
+    build:
+      context: ../usm-agapay-frontend
+      target: dev
+      args:
+        VITE_API_URL: ${FRONTEND_API_URL:-/api}
+        VITE_FRONTEND_URL: ${FRONTEND_URL:-http://127.0.0.1:8088}
+        VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-local-agapay-key}
+        VITE_REVERB_HOST: ${REVERB_HOST:-127.0.0.1}
+        VITE_REVERB_PORT: ${REVERB_PORT:-8088}
+        VITE_REVERB_SCHEME: ${REVERB_SCHEME:-http}
+    environment:
+      VITE_API_URL: ${FRONTEND_API_URL:-/api}
+      VITE_FRONTEND_URL: ${FRONTEND_URL:-http://127.0.0.1:8088}
+      VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-local-agapay-key}
+      VITE_REVERB_HOST: ${REVERB_HOST:-127.0.0.1}
+      VITE_REVERB_PORT: ${REVERB_PORT:-8088}
+      VITE_REVERB_SCHEME: ${REVERB_SCHEME:-http}
+      # Polling is required on Windows/Docker because inotify events
+      # don't propagate across the WSL2 filesystem boundary.
+      CHOKIDAR_USEPOLLING: "true"
+      CHOKIDAR_INTERVAL: "300"
+    # Run Vite on port 80 so nginx can reach it via http://frontend:80
+    command: npm run dev -- --host 0.0.0.0 --port 80
+    volumes:
+      - ../usm-agapay-frontend:/app
+      - frontend-node-modules:/app/node_modules
+    # No tmpfs / read_only restrictions in dev
+    read_only: false
+    tmpfs: []
+
+  # ── Backend (source bind-mount for live PHP changes) ────────────────────
+  backend-api:
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  backend-queue:
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  backend-scheduler:
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+  backend-reverb:
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
+volumes:
+  frontend-node-modules:
+  backend-vendor:

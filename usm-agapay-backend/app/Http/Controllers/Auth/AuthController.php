@@ -1,0 +1,236 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Services\DemoAuthService;
+use App\Domain\Auth\Services\GoogleAuthService;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+
+/**
+ * AuthController
+ *
+ * Handles Sanctum token issuance, revocation, and user profile retrieval.
+ *
+ * Endpoints:
+ *   POST /api/auth/token   — exchange an oauth_code (from GoogleController)
+ *                            for a Sanctum bearer token
+ *   POST /api/auth/logout  — revoke the current token
+ *   GET  /api/auth/me      — return authenticated user profile
+ */
+class AuthController extends Controller
+{
+    public function __construct(
+        private readonly GoogleAuthService $authService,
+        private readonly DemoAuthService $demoAuth,
+    ) {}
+
+    /**
+     * POST /api/auth/token
+     *
+     * Exchanges the short-lived oauth_code (written by GoogleController) for
+     * a Sanctum personal-access token.
+     *
+     * Request body: { "code": "<64-char random string>" }
+     *
+     * Responses:
+     *   200 { token, user, warning }
+     *   400 { message } — missing or malformed code
+     *   410 { message } — code expired or already used
+     *   403 { message } — account suspended or disabled
+     */
+    public function issueToken(Request $request): JsonResponse
+    {
+        $request->validate(['code' => ['required', 'string', 'size:64']]);
+
+        $cacheKey = "oauth_code:{$request->code}";
+        $payload = Cache::get($cacheKey);
+
+        if (! $payload) {
+            return response()->json(
+                ['message' => __('OAuth code is invalid or has expired. Please sign in again.')],
+                410,
+            );
+        }
+
+        // Consume the one-time code immediately
+        Cache::forget($cacheKey);
+
+        /** @var User|null $user */
+        $user = User::find($payload['user_id']);
+
+        if (! $user) {
+            Log::warning('Auth: token exchange for missing user', ['user_id' => $payload['user_id'], 'ip' => $request->ip()]);
+
+            return response()->json(['message' => __('User account not found.')], 404);
+        }
+
+        // Re-check status in case it changed between redirect and token exchange
+        if ($user->isSuspended()) {
+            Log::warning('Auth: suspended account login attempt', ['user_id' => $user->id, 'email' => $user->email, 'ip' => $request->ip()]);
+
+            return response()->json(
+                ['message' => __('Account suspended.')],
+                403,
+            );
+        }
+
+        if ($user->isDisabled()) {
+            Log::warning('Auth: disabled account login attempt', ['user_id' => $user->id, 'email' => $user->email, 'ip' => $request->ip()]);
+
+            return response()->json(
+                ['message' => __('Account disabled. Contact administrator.')],
+                403,
+            );
+        }
+
+        $token = $this->authService->issueToken($user);
+
+        return response()->json([
+            'token' => $token,
+            'warning' => $payload['warning'] ?? false,
+            'user' => $this->formatUser($user),
+        ]);
+    }
+
+    /**
+     * POST /api/auth/logout
+     *
+     * Revokes the token that was used to authenticate this request.
+     */
+    public function logout(Request $request): JsonResponse
+    {
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => __('Logged out successfully.')]);
+    }
+
+    public function demo(Request $request): JsonResponse
+    {
+        abort_unless(app()->environment(['local', 'testing']), 404);
+
+        $data = $request->validate([
+            'role' => ['required', Rule::in([
+                'client_1', 'client_2',
+                'service_staff_1', 'service_staff_2',
+                'office_admin_1', 'office_admin_2',
+                'system_admin'
+            ])],
+        ]);
+
+        $user = $this->demoAuth->userFor($data['role']);
+
+        return response()->json([
+            'token' => $this->authService->issueToken($user),
+            'warning' => false,
+            'user' => $this->formatUser($user),
+            'credentials' => [
+                'email' => $user->email,
+                'password' => DemoAuthService::PASSWORD,
+            ],
+        ]);
+    }
+
+    /**
+     * GET /api/auth/me
+     *
+     * Returns the authenticated user's profile, including:
+     *   - Base user fields
+     *   - role (string enum)
+     *   - office assignments (if service_staff, office_admin, or system_admin)
+     *   - warning flag (if status = 'warning')
+     */
+    public function me(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user()->load('offices');
+
+        return response()->json($this->formatUser($user));
+    }
+
+    /**
+     * PUT /api/auth/me
+     *
+     * Updates the authenticated user's profile information.
+     */
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'college_program' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+        $user->update($data);
+        $user->load('offices');
+
+        return response()->json($this->formatUser($user));
+    }
+
+    /**
+     * POST /api/auth/me/avatar
+     *
+     * Uploads an avatar image and saves the path to the user.
+     */
+    public function updateAvatar(Request $request): JsonResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'max:5120'], // Max 5MB
+        ]);
+
+        /** @var User $user */
+        $user = $request->user();
+
+        // Delete old avatar if exists
+        if ($user->avatar_path) {
+            \Illuminate\Support\Facades\Storage::delete($user->avatar_path);
+        }
+
+        $path = $request->file('avatar')->store('avatars');
+        $user->update(['avatar_path' => $path]);
+        $user->load('offices');
+
+        return response()->json($this->formatUser($user));
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────
+
+    /**
+     * Build the user payload sent to the frontend.
+     * Consistent shape between issueToken and me.
+     */
+    private function formatUser(User $user): array
+    {
+        $data = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'college_program' => $user->college_program,
+            'avatar_url' => $user->avatar_path ? \Illuminate\Support\Facades\Storage::url($user->avatar_path) : null,
+            'role' => $user->role,
+            'status' => $user->status,
+            'warning' => $user->isWarning(),
+        ];
+
+        // Include office info for staff users
+        if (in_array($user->role, ['service_staff', 'office_admin', 'system_admin'], true)) {
+            $data['offices'] = $user->relationLoaded('offices')
+                ? $user->offices->map(fn ($o) => [
+                    'id' => $o->id,
+                    'name' => $o->name,
+                    'code' => $o->code ?? null,
+                ])->values()->all()
+                : [];
+        }
+
+        return $data;
+    }
+}

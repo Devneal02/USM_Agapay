@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "ms-azuretools.vscode-docker",
+    "Vue.volar",
+    "esbenp.prettier-vscode",
+    "bmewburn.vscode-intelephense-client",
+    "onecentlin.laravel-extra-intellisense",
+    "onecentlin.laravel-blade"
+  ]
+}

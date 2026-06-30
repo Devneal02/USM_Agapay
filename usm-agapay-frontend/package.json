@@ -1,0 +1,28 @@
+{
+  "name": "usm-agapay-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "lint:i18n": "node scripts/lint-i18n.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "laravel-echo": "^1.17.1",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^2.2.6",
+    "playwright": "^1.61.1",
+    "pusher-js": "^8.4.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "tailwindcss": "^4.0.0",
+    "vite": "^8.0.0"
+  }
+}

@@ -1,0 +1,673 @@
+<?php
+
+namespace App\Domain\Ticket\Services;
+
+use App\Domain\ARTA\Services\ARTADateCalculator;
+use App\Domain\Audit\Models\AuditLog;
+use App\Domain\Auth\Models\User;
+use App\Domain\Notification\Models\Notification;
+use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeFlag;
+use App\Domain\Service\Models\Service as UniversityService;
+use App\Domain\Ticket\Models\Ticket;
+use App\Events\NotificationSent;
+use App\Events\TicketAssigned;
+use App\Events\TicketStatusChanged;
+use App\Events\TicketUpdated;
+use App\Services\FileUploadSecurity;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+
+class TicketService
+{
+    private const OPEN_STATUSES = [
+        'submitted',
+        'open',
+        'in_progress',
+        'resolved',
+        'waiting_for_evaluation',
+    ];
+
+    public function __construct(
+        private readonly ARTADateCalculator $artaCalculator,
+        private readonly FileUploadSecurity $fileSecurity,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  array<int, string>  $statuses
+     */
+    public function listFor(User $user, array $filters, array $statuses, int $perPage): LengthAwarePaginator
+    {
+        $query = $this->visibleTicketsQuery($user)
+            ->with(['client', 'service', 'office', 'originOffice', 'currentOffice', 'artaMetric', 'assignment.staff', 'assignment.assignedBy'])
+            ->latest();
+
+        $this->applyFilters($query, $filters, $statuses);
+
+        return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function createForClient(User $client, array $data): Ticket
+    {
+        if ($client->role !== 'client') {
+            throw ValidationException::withMessages([
+                'role' => 'Only client accounts can create tickets.',
+            ]);
+        }
+
+        $this->ensureClientCanCreateTicket($client);
+
+        $service = UniversityService::query()
+            ->with('office')
+            ->whereKey($data['service_id'])
+            ->where('active', true)
+            ->first();
+
+        if (! $service || ! $service->office?->active) {
+            throw ValidationException::withMessages([
+                'service_id' => 'The selected service is unavailable.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($client, $data, $service): Ticket {
+            $ticket = Ticket::create([
+                'id' => (string) Str::ulid(),
+                'client_id' => $client->id,
+                'office_id' => $service->office_id,
+                'service_id' => $service->id,
+                'origin_office_id' => $service->office_id,
+                'current_office_id' => $service->office_id,
+                'title' => $data['title'],
+                'description' => $data['description'],
+                'status' => 'submitted',
+            ]);
+
+            $startDate = now()->startOfDay();
+            $targetDays = $this->artaCalculator->targetWorkingDays($service->arta_classification);
+
+            $ticket->artaMetric()->create([
+                'start_date' => $startDate->toDateString(),
+                'due_date' => $this->artaCalculator
+                    ->calculate($service->office_id, $startDate, $service->arta_classification)
+                    ->due_date
+                    ->toDateString(),
+                'remaining_time' => $targetDays,
+                'breached' => false,
+            ]);
+
+            $this->recordActivity($ticket, $client, 'ticket.created', [
+                'service_id' => $service->id,
+                'office_id' => $service->office_id,
+                'status' => 'submitted',
+                'arta_target_days' => $targetDays,
+            ]);
+
+            return $this->loadTicket($ticket);
+        });
+    }
+
+    public function findVisible(User $user, string $ticketId): Ticket
+    {
+        return $this->visibleTicketsQuery($user)
+            ->with([
+                'client',
+                'service',
+                'office',
+                'originOffice',
+                'currentOffice',
+                'artaMetric',
+                'assignment.staff',
+                'assignment.assignedBy',
+                'comments.user',
+                'attachments.user',
+                'transfers.originOffice',
+                'transfers.destinationOffice',
+                'transfers.originService',
+                'transfers.destinationService',
+                'transfers.transferredBy',
+                'activities.actor',
+            ])
+            ->findOrFail($ticketId);
+    }
+
+    public function openTicket(User $actor, string $ticketId, ?string $note = null): Ticket
+    {
+        return DB::transaction(function () use ($actor, $ticketId, $note): Ticket {
+            $ticket = $this->lockProcessableTicket($actor, $ticketId);
+
+            if ($ticket->status !== 'submitted') {
+                throw new ConflictHttpException('Only submitted tickets can be opened.');
+            }
+
+            $previousStatus = $ticket->status;
+            $ticket->update([
+                'status' => 'open',
+            ]);
+
+            $this->recordActivity($ticket, $actor, 'ticket.opened', [
+                'old_status' => $previousStatus,
+                'new_status' => 'open',
+            ]);
+
+            return $this->loadTicket($ticket->refresh());
+        });
+    }
+
+    public function acceptTicket(User $actor, string $ticketId): Ticket
+    {
+        return DB::transaction(function () use ($actor, $ticketId): Ticket {
+            $ticket = $this->lockProcessableTicket($actor, $ticketId);
+
+            if (! in_array($ticket->status, ['submitted', 'open'], true)) {
+                throw new ConflictHttpException('Only open or submitted tickets can be accepted.');
+            }
+
+            $assignment = $ticket->assignment()->first();
+            if (! $assignment || (int) $assignment->staff_id !== $actor->id) {
+                throw new ConflictHttpException('You can only accept tickets assigned to you.');
+            }
+
+            $previousStatus = $ticket->status;
+            $ticket->update([
+                'status' => 'in_progress',
+            ]);
+
+            $this->recordActivity($ticket, $actor, 'ticket.accepted', [
+                'old_status' => $previousStatus,
+                'new_status' => 'in_progress',
+            ]);
+
+            return $this->loadTicket($ticket->refresh());
+        });
+    }
+
+
+    public function resolve(User $actor, string $ticketId, string $resolutionNote): Ticket
+    {
+        return DB::transaction(function () use ($actor, $ticketId, $resolutionNote): Ticket {
+            $ticket = $this->lockProcessableTicket($actor, $ticketId);
+
+            if (! in_array($ticket->status, ['in_progress'], true)) {
+                throw new ConflictHttpException('Ticket cannot be resolved from its current status.');
+            }
+
+            $this->ensureStaffCanProcess($actor, $ticket);
+
+            $previousStatus = $ticket->status;
+            $ticket->update([
+                'status' => 'waiting_for_evaluation',
+                'resolved_at' => now(),
+                'resolution_note' => $resolutionNote,
+            ]);
+
+            $this->recordActivity($ticket, $actor, 'ticket.resolved', [
+                'old_status' => $previousStatus,
+                'new_status' => 'waiting_for_evaluation',
+            ]);
+
+            dispatch(new \App\Jobs\RecalculateOfficeScoreJob($ticket->current_office_id))->afterCommit();
+
+            return $this->loadTicket($ticket->refresh());
+        });
+    }
+
+    public function cancel(User $actor, string $ticketId, string $reason): Ticket
+    {
+        return DB::transaction(function () use ($actor, $ticketId, $reason): Ticket {
+            $ticket = $this->visibleTicketsQuery($actor)
+                ->lockForUpdate()
+                ->findOrFail($ticketId);
+
+            if (in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
+                throw new ConflictHttpException('Ticket is already closed or cancelled.');
+            }
+
+            $previousStatus = $ticket->status;
+            $newStatus = $actor->isClient() ? 'cancelled_by_client' : 'cancelled_by_office';
+
+            if (! $actor->isClient()) {
+                $this->ensureCanProcessTicket($actor, $ticket);
+            }
+
+            $ticket->assignment()->delete();
+            $ticket->update([
+                'status' => $newStatus,
+                'cancellation_reason' => $reason,
+                'closed_at' => now(),
+            ]);
+
+            if (! $actor->isClient()) {
+                OfficeFlag::create([
+                    'office_id' => $ticket->current_office_id,
+                    'ticket_id' => $ticket->id,
+                    'cancelled_by' => $actor->id,
+                    'reason' => $reason,
+                ]);
+
+                $ticket->office()->increment('flag_count');
+            }
+
+            $this->recordActivity($ticket, $actor, 'ticket.cancelled', [
+                'old_status' => $previousStatus,
+                'new_status' => $newStatus,
+                'reason' => $reason,
+            ]);
+
+            return $this->loadTicket($ticket->refresh());
+        });
+    }
+
+
+    public function transfer(User $actor, string $ticketId, string $toOfficeId, string $reason): Ticket
+    {
+        return DB::transaction(function () use ($actor, $ticketId, $toOfficeId, $reason): Ticket {
+            $ticket = $this->lockProcessableTicket($actor, $ticketId);
+
+            if (in_array($ticket->status, ['resolved', 'waiting_for_evaluation', 'closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
+                throw new ConflictHttpException('Ticket cannot be transferred from its current status.');
+            }
+
+            if ((int) $ticket->current_office_id === (int) $toOfficeId) {
+                throw ValidationException::withMessages([
+                    'to_office_id' => 'Select a different destination office.',
+                ]);
+            }
+
+            $destination = Office::query()
+                ->whereKey($toOfficeId)
+                ->where('active', true)
+                ->firstOrFail();
+
+            $previousStatus = $ticket->status;
+            $fromOfficeId = (int) $ticket->current_office_id;
+
+            $ticket->transfers()->create([
+                'origin_service_id' => $ticket->service_id,
+                'origin_office_id' => $fromOfficeId,
+                'destination_service_id' => $ticket->service_id,
+                'destination_office_id' => $destination->id,
+                'transfer_reason' => $reason,
+                'transferred_by' => $actor->id,
+                'transferred_at' => now(),
+            ]);
+
+            $ticket->assignment()->delete();
+            $ticket->update([
+                'current_office_id' => $destination->id,
+                'transfer_count' => $ticket->transfer_count + 1,
+                'status' => 'submitted',
+            ]);
+
+            $this->recordActivity($ticket, $actor, 'ticket.transferred', [
+                'old_status' => $previousStatus,
+                'new_status' => 'submitted',
+                'origin_office_id' => $fromOfficeId,
+                'destination_office_id' => $destination->id,
+                'reason' => $reason,
+            ]);
+
+            return $this->loadTicket($ticket->refresh());
+        });
+    }
+
+    public function addComment(User $actor, string $ticketId, string $body): Ticket
+    {
+        return DB::transaction(function () use ($actor, $ticketId, $body): Ticket {
+            $ticket = $this->visibleTicketsQuery($actor)
+                ->lockForUpdate()
+                ->findOrFail($ticketId);
+
+            if (in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
+                throw new ConflictHttpException('Ticket discussion is closed.');
+            }
+
+            if ($actor->role === 'office_admin') {
+                throw new ConflictHttpException('Office Admins are read-only in ticket discussions.');
+            }
+
+            $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
+            $isClient = (int) $ticket->client_id === (int) $actor->id;
+
+            if ($actor->role === 'client' && in_array($ticket->status, ['submitted'], true)) {
+                throw new ConflictHttpException('You cannot add a comment until the office has opened the ticket.');
+            }
+
+            if ($actor->role === 'service_staff') {
+                if ($isAssignedStaff) {
+                    if (in_array($ticket->status, ['submitted', 'open'], true)) {
+                        throw new ConflictHttpException('You cannot comment on this ticket until you have accepted it.');
+                    }
+                } elseif ($isClient) {
+                    if (in_array($ticket->status, ['submitted'], true)) {
+                        throw new ConflictHttpException('You cannot add a comment until the office has opened the ticket.');
+                    }
+                } else {
+                    throw new ConflictHttpException('You cannot comment on this ticket until it is opened and assigned to you.');
+                }
+            }
+
+            $ticket->comments()->create([
+                'user_id' => $actor->id,
+                'body' => $body,
+            ]);
+
+            // Comment timeline recording removed
+
+            return $this->loadTicket($ticket->refresh());
+        });
+    }
+
+    /**
+     * @param  array<int, UploadedFile>  $files
+     */
+    public function addAttachments(User $actor, string $ticketId, array $files): Ticket
+    {
+        return DB::transaction(function () use ($actor, $ticketId, $files): Ticket {
+            $ticket = $this->visibleTicketsQuery($actor)
+                ->lockForUpdate()
+                ->findOrFail($ticketId);
+
+            if (in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
+                throw new ConflictHttpException('Ticket attachments are closed.');
+            }
+
+            if ($actor->role === 'office_admin') {
+                throw new ConflictHttpException('Office Admins are read-only in ticket discussions.');
+            }
+
+            $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
+            $isClient = (int) $ticket->client_id === (int) $actor->id;
+
+            if ($actor->role === 'service_staff') {
+                if ($isAssignedStaff) {
+                    if (in_array($ticket->status, ['submitted', 'open'], true)) {
+                        throw new ConflictHttpException('You cannot add attachments to this ticket until you have accepted it.');
+                    }
+                } elseif ($isClient) {
+                    if (in_array($ticket->status, ['submitted'], true)) {
+                        throw new ConflictHttpException('You cannot add attachments until the office has opened the ticket.');
+                    }
+                } else {
+                    throw new ConflictHttpException('You cannot add attachments to this ticket until it is opened and assigned to you.');
+                }
+            }
+
+            $this->fileSecurity->ensureBucketExists();
+
+            foreach ($files as $file) {
+                $extension = strtolower($file->getClientOriginalExtension());
+                $filename = (string) Str::uuid().($extension ? ".{$extension}" : '');
+                $path = "ticket-attachments/{$ticket->id}";
+                $storedPath = Storage::disk(config('filesystems.default'))->putFileAs($path, $file, $filename);
+
+                if (! $storedPath) {
+                    Log::warning('TicketService: attachment upload returned empty', [
+                        'ticket_id' => $ticket->id,
+                        'filename' => $file->getClientOriginalName(),
+                        'disk' => config('filesystems.default'),
+                    ]);
+                    throw ValidationException::withMessages([
+                        'files' => 'Attachment upload failed. The storage service may be unavailable. Please try again in a moment.',
+                    ]);
+                }
+
+                $ticket->attachments()->create([
+                    'user_id' => $actor->id,
+                    'filename' => $filename,
+                    'original_name' => \App\Http\Middleware\InputSanitization::sanitizeFilename($file->getClientOriginalName()),
+                    'mime_type' => (string) $file->getMimeType(),
+                    'size_bytes' => (int) $file->getSize(),
+                    'path' => $storedPath,
+                ]);
+            }
+
+            // Attachment timeline recording removed
+
+            return $this->loadTicket($ticket->refresh());
+        });
+    }
+
+    public function checkClientCanCreateTicket(User $client): array
+    {
+        $hasActiveTicket = Ticket::query()
+            ->where('client_id', $client->id)
+            ->whereIn('status', self::OPEN_STATUSES)
+            ->exists();
+
+        if ($hasActiveTicket) {
+            return [
+                'allowed' => false,
+                'reason' => 'You already have an active ticket. Please wait until it is completed and submit the required evaluation before creating a new ticket.',
+            ];
+        }
+
+        return ['allowed' => true];
+    }
+
+    private function ensureClientCanCreateTicket(User $client): void
+    {
+        $check = $this->checkClientCanCreateTicket($client);
+        
+        if (! $check['allowed']) {
+            $key = str_contains($check['reason'], 'evaluation') ? 'evaluation' : 'ticket';
+            throw ValidationException::withMessages([
+                $key => $check['reason'],
+            ]);
+        }
+    }
+
+    private function visibleTicketsQuery(User $user): Builder
+    {
+        $query = Ticket::query();
+
+        return match ($user->role) {
+            'system_admin' => $query,
+            'service_staff' => $query->where(function (Builder $q) use ($user) {
+                $q->where('client_id', $user->id)
+                  ->orWhere(function (Builder $q2) use ($user) {
+                      $q2->whereIn('current_office_id', $user->offices()->pluck('offices.id'))
+                         ->whereHas('assignment', fn (Builder $q3) => $q3->where('staff_id', $user->id));
+                  });
+            }),
+            'office_admin' => $query->where(function (Builder $q) use ($user) {
+                $q->where('client_id', $user->id)
+                  ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'));
+            }),
+            default => $query->where('client_id', $user->id),
+        };
+    }
+
+    private function lockProcessableTicket(User $actor, string $ticketId): Ticket
+    {
+        $ticket = $this->visibleTicketsQuery($actor)
+            ->with('assignment')
+            ->lockForUpdate()
+            ->findOrFail($ticketId);
+
+        $this->ensureCanProcessTicket($actor, $ticket);
+
+        return $ticket;
+    }
+
+    private function ensureCanProcessTicket(User $actor, Ticket $ticket): void
+    {
+        if ($actor->isSystemAdmin()) {
+            return;
+        }
+
+        if (($actor->isServiceStaff() || $actor->isOfficeAdmin()) && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
+            return;
+        }
+
+        throw new AuthorizationException('You are not allowed to process this ticket.');
+    }
+
+    private function ensureStaffCanProcess(User $actor, Ticket $ticket): void
+    {
+        if (! $actor->isServiceStaff()) {
+            return;
+        }
+
+        $assignment = $ticket->assignment()->first();
+
+
+        if ($assignment && (int) $assignment->staff_id !== (int) $actor->id) {
+            throw new ConflictHttpException('Only the assigned staff can process this ticket.');
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  array<int, string>  $statuses
+     */
+    private function applyFilters(Builder $query, array $filters, array $statuses): void
+    {
+        $expandedStatuses = collect($statuses)
+            ->flatMap(fn (string $status) => $status === 'open' ? self::OPEN_STATUSES : [$status])
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($expandedStatuses !== []) {
+            $query->whereIn('status', $expandedStatuses);
+        }
+
+        if (! empty($filters['office_id'])) {
+            $query->where('current_office_id', $filters['office_id']);
+        }
+
+        if (! empty($filters['service_id'])) {
+            $query->where('service_id', $filters['service_id']);
+        }
+
+        if (! empty($filters['search'])) {
+            $search = trim((string) $filters['search']);
+            // Escape LIKE wildcards to prevent pattern injection
+            $search = addcslashes($search, '%_\\');
+
+            $query->where(function (Builder $query) use ($search): void {
+                $query->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+    }
+
+    private function loadTicket(Ticket $ticket): Ticket
+    {
+        return $ticket->load([
+            'client',
+            'service',
+            'office',
+            'originOffice',
+            'currentOffice',
+            'artaMetric',
+            'assignment.staff',
+            'assignment.assignedBy',
+            'comments.user',
+            'attachments.user',
+            'transfers.originOffice',
+            'transfers.destinationOffice',
+            'transfers.originService',
+            'transfers.destinationService',
+            'transfers.transferredBy',
+            'activities.actor',
+            'evaluation',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function recordActivity(Ticket $ticket, User $actor, string $action, array $payload): void
+    {
+        $ticket->activities()->create([
+            'actor_id' => $actor->id,
+            'action' => $action,
+            'payload' => $payload,
+        ]);
+
+        AuditLog::create([
+            'id' => (string) Str::uuid(),
+            'actor_id' => $actor->id,
+            'action' => $action,
+            'entity_type' => 'Ticket',
+            'entity_id' => $ticket->id,
+            'payload' => $payload,
+            'created_at' => now(),
+        ]);
+
+        $this->notifyTicketParticipants($ticket, $actor, $action, $payload);
+
+        $freshTicket = $this->loadTicket($ticket->refresh());
+        event(new TicketUpdated($freshTicket));
+
+        if (array_key_exists('new_status', $payload)) {
+            event(new TicketStatusChanged($freshTicket, (string) $payload['new_status']));
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function notifyTicketParticipants(Ticket $ticket, User $actor, string $action, array $payload): void
+    {
+        $recipientIds = collect();
+
+        if ($actor->isClient()) {
+            $roles = $action === 'ticket.created' 
+                ? ['office_admin'] 
+                : ['service_staff', 'office_admin'];
+
+            $recipientIds = User::query()
+                ->where('status', 'active')
+                ->whereIn('role', $roles)
+                ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
+                ->pluck('id');
+        } else {
+            $recipientIds->push($ticket->client_id);
+
+            if ($action === 'ticket.transferred') {
+                $recipientIds = $recipientIds->merge(User::query()
+                    ->where('status', 'active')
+                    ->whereIn('role', ['service_staff', 'office_admin'])
+                    ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
+                    ->pluck('id'));
+            }
+        }
+
+        $recipientIds
+            ->unique()
+            ->reject(fn (mixed $userId) => (int) $userId === (int) $actor->id)
+            ->each(function (mixed $userId) use ($ticket, $action, $payload): void {
+                $notification = Notification::create([
+                    'id' => (string) Str::uuid(),
+                    'user_id' => (int) $userId,
+                    'type' => $action,
+                    'data' => [
+                        'ticket_id' => $ticket->id,
+                        'title' => $ticket->title,
+                        'status' => $ticket->status,
+                        'action' => $action,
+                        'payload' => array_merge($payload, [
+                            'service' => $ticket->service?->name ?? 'Unknown Service',
+                            'priority' => ucfirst($ticket->service?->priority_level ?? 'Normal'),
+                        ]),
+                    ],
+                ]);
+
+                event(new NotificationSent($notification));
+            });
+    }
+}

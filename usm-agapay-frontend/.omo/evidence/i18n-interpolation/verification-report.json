@@ -1,0 +1,22 @@
+{
+  "timestamp": "2026-06-15T20:40:54.522Z",
+  "base": "http://agapay.localhost:8088",
+  "user": {
+    "id": 234,
+    "email": "qa.client@usm.test",
+    "role": "client"
+  },
+  "itemCount": 4,
+  "screenshots": {
+    "bellClosed": "/home/russel/Desktop/Projects/USM_Agapay/frontend/.omo/evidence/i18n-interpolation/bell-closed.png",
+    "bellOpen": "/home/russel/Desktop/Projects/USM_Agapay/frontend/.omo/evidence/i18n-interpolation/bell-open.png",
+    "afterClick": "/home/russel/Desktop/Projects/USM_Agapay/frontend/.omo/evidence/i18n-interpolation/bell-clicked-navigation.png"
+  },
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 405 (Not Allowed)",
+    "Failed to load resource: the server responded with a status of 405 (Not Allowed)"
+  ],
+  "useFormatErrors": [],
+  "pageErrors": [],
+  "pass": true
+}

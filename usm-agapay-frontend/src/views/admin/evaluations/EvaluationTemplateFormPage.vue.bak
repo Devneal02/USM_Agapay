@@ -1,0 +1,431 @@
+<template>
+  <div class="p-6 max-w-[1400px] mx-auto">
+    <AppPageHeader
+      :title="t('evaluationBuilder.title')"
+      :subtitle="t('evaluationBuilder.subtitle')"
+    >
+      <template #actions>
+        <button type="button" @click="previewOpen = true" class="px-3 py-2 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted transition-colors">{{ t('evaluationBuilder.preview') }}</button>
+        <button type="button" @click="handleSave" :disabled="loading || saving" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
+          <Loader2 v-if="saving" :size="16" class="animate-spin" />
+          {{ saving ? 'Saving...' : (isEdit ? t('evaluationBuilder.save') : 'Create Template') }}
+        </button>
+      </template>
+    </AppPageHeader>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <!-- Question Types Palette -->
+      <div class="bg-card border border-border rounded-lg p-4 h-fit sticky top-6">
+        <SectionLabel tag="h3" mb="3">{{ t('evaluationBuilder.questionTypesLabel') }}</SectionLabel>
+        <div class="space-y-1">
+          <button
+            v-for="type in questionTypes"
+            :key="type"
+            @click="addQuestion(type)"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-foreground hover:bg-emerald-50 dark:hover:bg-emerald-500/10 hover:text-emerald-700 transition-colors group"
+          >
+            <span class="text-muted-foreground group-hover:text-emerald-600">
+              <component :is="typeIcons[type]" :size="14" />
+            </span>
+            {{ typeLabels[type] }}
+            <Plus :size="12" class="ml-auto text-muted-foreground group-hover:text-emerald-600" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Question List + Canvas -->
+      <div class="lg:col-span-2 space-y-3">
+        <div v-if="errorMessage" class="error-strip mb-4" role="alert">
+          <AlertCircle :size="18" aria-hidden="true" />
+          <span>{{ errorMessage }}</span>
+        </div>
+
+        <div class="bg-card border border-border rounded-lg p-4 mb-4 space-y-4">
+          <SectionLabel tag="h3" mb="2">Template Settings</SectionLabel>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-foreground mb-1">Name <span class="text-red-500">*</span></label>
+              <input
+                v-model="formData.name"
+                placeholder="e.g. Standard Service Evaluation"
+                class="input"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-foreground mb-1">Description</label>
+              <textarea
+                v-model="formData.description"
+                placeholder="Optional description"
+                rows="2"
+                class="textarea"
+              ></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-foreground mb-1">Office Ownership <span class="text-red-500">*</span></label>
+                <div class="relative">
+                  <select v-model="formData.office_id" class="select">
+                    <option value="" disabled>Select an Office</option>
+                    <option v-for="office in availableOffices" :key="office.id" :value="office.id">
+                      {{ office.name }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex items-center mt-6">
+                <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
+                  <input type="checkbox" v-model="formData.active" class="rounded border-border text-primary focus:ring-primary" />
+                  Active (available for use)
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="loading" class="py-12 flex justify-center">
+          <Loader2 class="animate-spin text-muted-foreground" :size="24" />
+        </div>
+        <template v-else>
+          <div
+            v-for="(q, idx) in questions"
+            :key="q.id"
+            draggable="true"
+            @dragstart="onDragStart($event, idx)"
+            @drop="onDrop($event, idx)"
+            @dragenter.prevent
+            @dragover.prevent
+            @click="setSelected(q.id)"
+            :class="['bg-card border rounded-lg p-4 cursor-pointer transition-all relative', selected === q.id ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/30']"
+          >
+            <div class="flex items-start gap-3">
+              <div class="text-muted-foreground/40 cursor-grab mt-0.5 shrink-0 hover:text-foreground">
+                <GripVertical :size="14" />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="text-xs px-1.5 py-0.5 bg-muted rounded text-muted-foreground flex items-center gap-1">
+                    <component :is="typeIcons[q.question_type]" :size="14" />
+                    {{ typeLabels[q.question_type] }}
+                  </span>
+                  <span v-if="q.required" class="text-xs text-red-500 font-medium">{{ t('evaluationBuilder.required') }}</span>
+                </div>
+                <div class="text-sm text-foreground font-medium">{{ q.question_text || 'Untitled Question' }}</div>
+
+                <!-- Preview -->
+                <div v-if="q.question_type === 'five_star'" class="flex gap-1 mt-2">
+                  <Star v-for="n in 5" :key="n" :size="18" class="text-muted-foreground/30" />
+                </div>
+                <div v-if="q.question_type === 'likert'" class="flex gap-1 mt-2">
+                  <div v-for="(l, lIdx) in previewLikert" :key="lIdx" class="text-center">
+                    <div class="w-8 h-8 border border-border rounded-full mx-auto mb-1" />
+                    <div class="text-xs text-muted-foreground hidden sm:block" style="font-size: 9px; width: 40px;">{{ l }}</div>
+                  </div>
+                </div>
+                <div v-if="q.question_type === 'numeric'" class="flex gap-1 mt-2">
+                  <div v-for="n in 10" :key="n" class="w-6 h-6 border border-border rounded text-xs flex items-center justify-center text-muted-foreground">{{ n }}</div>
+                </div>
+                <div v-if="q.question_type === 'yes_no'" class="flex gap-2 mt-2">
+                  <div class="px-4 py-1.5 border border-border rounded-md text-sm text-muted-foreground">{{ t('evaluationBuilder.yesPreview') }}</div>
+                  <div class="px-4 py-1.5 border border-border rounded-md text-sm text-muted-foreground">{{ t('evaluationBuilder.noPreview') }}</div>
+                </div>
+                <div v-if="q.question_type === 'open_text'" class="mt-2 h-16 border border-dashed border-border rounded-md bg-muted/30" />
+                
+                <!-- Options Preview -->
+                <div v-if="['multiple_choice', 'multi_select'].includes(q.question_type)" class="mt-2 space-y-1">
+                  <div v-for="(opt, oIdx) in q.options" :key="oIdx" class="flex items-center gap-2">
+                    <div :class="['w-4 h-4 border border-border', q.question_type === 'multi_select' ? 'rounded-sm' : 'rounded-full']"></div>
+                    <span class="text-sm text-muted-foreground">{{ opt || `Option ${oIdx + 1}` }}</span>
+                  </div>
+                  <div v-if="!q.options || q.options.length === 0" class="text-xs text-muted-foreground italic">No options added</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span class="text-xs text-muted-foreground mr-2">Q{{ idx + 1 }}</span>
+                <button @click.stop="deleteQuestion(q.id)" class="p-1 text-muted-foreground/40 hover:text-red-500 transition-colors">
+                  <Trash2 :size="16" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button
+            @click="addQuestion('open_text')"
+            class="w-full flex items-center justify-center gap-2 py-4 border-2 border-dashed border-border rounded-lg text-sm text-muted-foreground hover:border-primary/50 hover:text-primary hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-colors"
+          >
+            <Plus :size="16" /> {{ t('evaluationBuilder.addQuestion') }}
+          </button>
+        </template>
+      </div>
+
+      <!-- Properties Panel -->
+      <div class="bg-card border border-border rounded-lg p-4 h-fit sticky top-6">
+        <SectionLabel tag="h3" mb="3">{{ t('evaluationBuilder.propertiesLabel') }}</SectionLabel>
+        <div v-if="selectedQ" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-foreground mb-1.5">{{ t('evaluationBuilder.questionText') }} <span class="text-red-500">*</span></label>
+            <textarea
+              v-model="selectedQ.question_text"
+              rows="3"
+              class="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary bg-background"
+            ></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-foreground mb-1.5">{{ t('evaluationBuilder.questionType') }}</label>
+            <div class="relative">
+              <select
+                v-model="selectedQ.question_type"
+                class="w-full border border-border rounded-lg px-3 py-2.5 text-sm bg-background appearance-none pr-8 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              >
+                <option v-for="t_type in questionTypes" :key="t_type" :value="t_type">{{ typeLabels[t_type] }}</option>
+              </select>
+              <ChevronDown :size="14" class="absolute right-3 top-3 text-muted-foreground pointer-events-none" />
+            </div>
+          </div>
+          
+          <!-- Dynamic Options Editor -->
+          <div v-if="['multiple_choice', 'multi_select'].includes(selectedQ.question_type)">
+            <label class="block text-xs font-medium text-foreground mb-1.5">Options</label>
+            <div class="space-y-2 mb-2">
+              <div v-for="(opt, oIdx) in selectedQ.options" :key="oIdx" class="flex items-center gap-2">
+                <input v-model="selectedQ.options[oIdx]" class="input flex-1 py-1 px-2 text-sm h-8" :placeholder="`Option ${oIdx + 1}`" />
+                <button @click="removeOption(selectedQ, oIdx)" class="p-1 text-muted-foreground hover:text-red-500">
+                  <X :size="14" />
+                </button>
+              </div>
+            </div>
+            <button @click="addOption(selectedQ)" class="text-xs text-primary font-medium flex items-center gap-1 hover:underline">
+              <Plus :size="12" /> Add Option
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between py-3 border-t border-border mt-4">
+            <label class="text-sm font-medium text-foreground">{{ t('evaluationBuilder.required') }}</label>
+            <button
+              @click="selectedQ.required = !selectedQ.required"
+              :class="['w-10 h-5 rounded-full transition-colors relative', selectedQ.required ? 'bg-primary' : 'bg-muted']"
+            >
+              <div :class="['absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform', selectedQ.required ? 'translate-x-5' : 'translate-x-0.5']" />
+            </button>
+          </div>
+          <button
+            @click="deleteQuestion(selectedQ.id)"
+            class="w-full flex items-center justify-center gap-2 py-2 text-red-500 border border-red-200 dark:border-red-500/20 rounded-lg text-sm hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors mt-2"
+          >
+            <Trash2 :size="14" /> {{ t('evaluationBuilder.deleteQuestion') }}
+          </button>
+        </div>
+        <div v-else class="text-center py-12 text-muted-foreground">
+          <AlignLeft :size="24" class="mx-auto mb-2 opacity-30" />
+          <p class="text-sm">Select a question to edit properties</p>
+        </div>
+      </div>
+    </div>
+    
+    <TemplatePreviewModal v-if="previewOpen" :template="{ name: formData.name, description: formData.description, questions }" @close="previewOpen = false" />
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { Plus, Trash2, GripVertical, Star, ChevronDown, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X } from 'lucide-vue-next';
+import AppPageHeader from '@/components/AppPageHeader.vue';
+import SectionLabel from '@/components/SectionLabel.vue';
+import TemplatePreviewModal from './TemplatePreviewModal.vue';
+import { useI18n } from '@/composables/useI18n';
+import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
+import { useOfficesStore } from '@/stores/offices';
+import { useAuthStore } from '@/stores/auth';
+import { apiErrorMessage } from '@/utils/format';
+
+const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
+const store = useEvaluationTemplatesStore();
+const officesStore = useOfficesStore();
+const auth = useAuthStore();
+
+const templateId = computed(() => route.params.id);
+const isEdit = computed(() => !!templateId.value);
+const errorMessage = ref(null);
+const loading = ref(false);
+const saving = ref(false);
+const previewOpen = ref(false);
+
+const formData = ref({
+  name: '',
+  description: '',
+  office_id: '',
+  active: true,
+});
+
+const availableOffices = computed(() => {
+    if (auth.isSystemAdmin) return officesStore.items;
+    return auth.user?.offices?.length ? auth.user.offices : officesStore.items;
+});
+
+const typeIcons = {
+  five_star: Star,
+  likert: List,
+  numeric: Hash,
+  yes_no: ToggleLeft,
+  multiple_choice: List,
+  multi_select: CheckSquare,
+  open_text: AlignLeft,
+};
+
+const typeLabels = ref({
+  five_star: 'Five-Star Rating',
+  likert: 'Likert Scale',
+  numeric: 'Numeric Scale',
+  yes_no: 'Yes / No',
+  multiple_choice: 'Multiple Choice',
+  multi_select: 'Multi-Select',
+  open_text: 'Open Text',
+});
+
+const previewLikert = computed(() => [
+  t('evaluationBuilder.previewLikert.0'),
+  t('evaluationBuilder.previewLikert.1'),
+  t('evaluationBuilder.previewLikert.2'),
+  t('evaluationBuilder.previewLikert.3'),
+  t('evaluationBuilder.previewLikert.4'),
+]);
+
+const questionTypes = Object.keys(typeIcons);
+
+const questions = ref([]);
+const selected = ref(null);
+const selectedQ = computed(() => questions.value.find(q => q.id === selected.value));
+
+onMounted(async () => {
+  officesStore.fetchOffices();
+  
+  if (isEdit.value) {
+    loading.value = true;
+    try {
+      const template = await store.fetchTemplate(templateId.value);
+      formData.value.name = template.name;
+      formData.value.description = template.description || '';
+      formData.value.office_id = template.office_id || '';
+      formData.value.active = template.active;
+      if (template.questions && template.questions.length > 0) {
+        questions.value = template.questions.map(q => ({
+          ...q,
+          id: q.id || `q${Math.random()}`
+        }));
+        selected.value = questions.value[0].id;
+      }
+    } catch (err) {
+      errorMessage.value = 'Failed to load template data.';
+    } finally {
+      loading.value = false;
+    }
+  } else {
+    // defaults
+    if (availableOffices.value.length) {
+      formData.value.office_id = availableOffices.value[0].id;
+    }
+  }
+});
+
+let draggedItemIndex = null;
+
+const onDragStart = (event, index) => {
+  draggedItemIndex = index;
+  event.dataTransfer.effectAllowed = 'move';
+};
+
+const onDrop = (event, index) => {
+  if (draggedItemIndex === null || draggedItemIndex === index) return;
+  const draggedItem = questions.value[draggedItemIndex];
+  questions.value.splice(draggedItemIndex, 1);
+  questions.value.splice(index, 0, draggedItem);
+  draggedItemIndex = null;
+  // reorder logic is handled visually, sort_order is mapped on save
+};
+
+const addQuestion = (type) => {
+  const newQ = {
+    id: `q${Date.now()}`,
+    question_type: type,
+    question_text: `New ${typeLabels.value[type]} Question`,
+    required: true,
+    options: ['multiple_choice', 'multi_select'].includes(type) ? ['Option 1', 'Option 2'] : null,
+  };
+  questions.value.push(newQ);
+  selected.value = newQ.id;
+};
+
+const setSelected = (id) => {
+  selected.value = id;
+};
+
+const deleteQuestion = (id) => {
+  questions.value = questions.value.filter(q => q.id !== id);
+  if (selected.value === id) {
+    selected.value = questions.value.length ? questions.value[0].id : null;
+  }
+};
+
+const addOption = (question) => {
+  if (!question.options) question.options = [];
+  question.options.push(`Option ${question.options.length + 1}`);
+};
+
+const removeOption = (question, index) => {
+  question.options.splice(index, 1);
+};
+
+const handleSave = async () => {
+  errorMessage.value = null;
+  
+  if (!formData.value.name) {
+    errorMessage.value = 'Template name is required.';
+    return;
+  }
+  if (!formData.value.office_id) {
+    errorMessage.value = 'Office ownership is required.';
+    return;
+  }
+  if (questions.value.length === 0) {
+    errorMessage.value = 'Please add at least one question.';
+    return;
+  }
+  
+  const invalidQ = questions.value.find(q => !q.question_text || q.question_text.trim() === '');
+  if (invalidQ) {
+    errorMessage.value = 'All questions must have a question text.';
+    selected.value = invalidQ.id;
+    return;
+  }
+
+  const payload = {
+    name: formData.value.name,
+    description: formData.value.description,
+    office_id: formData.value.office_id,
+    active: formData.value.active,
+    questions: questions.value.map((q, idx) => ({
+      question_text: q.question_text,
+      question_type: q.question_type,
+      options: ['multiple_choice', 'multi_select'].includes(q.question_type) ? q.options : null,
+      required: q.required,
+      sort_order: idx + 1,
+    })),
+  };
+
+  saving.value = true;
+  try {
+    if (isEdit.value) {
+      await store.updateTemplate(templateId.value, payload);
+    } else {
+      await store.createTemplate(payload);
+    }
+    router.push('/admin/evaluations');
+  } catch (err) {
+    errorMessage.value = apiErrorMessage(err, 'Failed to save template.');
+  } finally {
+    saving.value = false;
+  }
+};
+</script>

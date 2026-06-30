@@ -1,0 +1,841 @@
+<template>
+  <div class="app-page">
+    <AppPageHeader
+      :kicker="t('ticket.detail.kicker')"
+      :title="ticket?.title ?? t('ticket.detail.fallbackTitle', { id })"
+      :subtitle="ticketSubtitle"
+    >
+      <template #actions>
+        <div
+          v-if="canProcess || canClientCancel"
+          class="flex flex-wrap items-center gap-2"
+        >
+          <button
+            v-if="canOpen"
+            type="button"
+            class="btn btn-primary"
+            :disabled="tickets.loading"
+            @click="openTicket"
+          >
+            <Play :size="15" aria-hidden="true" />
+            {{ t("queue.actions.open") }}
+          </button>
+          <button
+            v-if="canAssign"
+            type="button"
+            class="btn btn-primary"
+            :disabled="tickets.loading"
+            @click="openAssignModal('assign')"
+          >
+            <UserCheck :size="15" aria-hidden="true" />
+            {{ t("ticket.detail.actions.assign") }}
+          </button>
+          <button
+            v-if="canReassign"
+            type="button"
+            class="btn btn-ghost border border-input"
+            :disabled="tickets.loading"
+            @click="openAssignModal('reassign')"
+          >
+            <UserCheck :size="15" aria-hidden="true" />
+            {{ t("ticket.detail.actions.reassign") }}
+          </button>
+          <button
+            v-if="canTransfer"
+            type="button"
+            class="btn bg-orange-500 hover:bg-orange-600 text-white border-none"
+            :disabled="tickets.loading"
+            @click="transferDialogOpen = true"
+          >
+            <ArrowRightLeft :size="15" aria-hidden="true" />
+            {{ t("ticket.detail.actions.transfer") }}
+          </button>
+          <button
+            v-if="canAccept"
+            type="button"
+            class="btn btn-primary"
+            :disabled="tickets.loading"
+            @click="acceptTicket"
+          >
+            <Play :size="15" aria-hidden="true" />
+            {{ t("queue.actions.accept", "Accept Ticket") }}
+          </button>
+          <button
+            v-if="canResolve"
+            type="button"
+            class="btn btn-primary"
+            :disabled="tickets.loading"
+            @click="openResolveModal"
+          >
+            <CheckCircle2 :size="15" aria-hidden="true" />
+            {{ t("ticket.detail.actions.resolve") }}
+          </button>
+          <button
+            v-if="
+              (canProcess || canClientCancel) &&
+              !['resolved', 'waiting_for_evaluation'].includes(ticket?.status)
+            "
+            type="button"
+            class="btn btn-danger"
+            :disabled="tickets.loading"
+            @click="modal = 'cancel'"
+          >
+            <XCircle :size="15" aria-hidden="true" />
+            {{ t("ticket.detail.actions.cancel") }}
+          </button>
+        </div>
+      </template>
+    </AppPageHeader>
+
+    <div
+      v-if="tickets.loading && !ticket"
+      class="panel panel-body text-sm text-muted-foreground"
+    >
+      {{ t("ticket.detail.loading") }}
+    </div>
+    <div v-else-if="ticket" class="grid min-w-0 gap-4 xl:grid-cols-12">
+      <div class="space-y-4 order-1 xl:order-2 xl:col-span-4">
+        <section
+          v-if="ticket.arta_metric && !auth.isClient"
+          :class="[
+            'relative overflow-hidden rounded-xl border px-5 py-4 flex items-start gap-3',
+            ticket.arta_metric.breached
+              ? 'border-red-300/60 bg-red-50 dark:bg-red-500/10'
+              : ticket.arta_metric.warned_at
+                ? 'border-amber-300/60 bg-amber-50 dark:bg-amber-500/10'
+                : 'border-emerald-300/60 bg-emerald-50 dark:bg-emerald-500/10',
+          ]"
+        >
+          <div
+            :class="[
+              'shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-full',
+              ticket.arta_metric.breached
+                ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                : ticket.arta_metric.warned_at
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                  : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+            ]"
+          >
+            <ShieldAlert :size="16" aria-hidden="true" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <p
+              :class="[
+                'text-[11px] tracking-[0.14em] uppercase font-medium',
+                ticket.arta_metric.breached
+                  ? 'text-red-700 dark:text-red-300'
+                  : ticket.arta_metric.warned_at
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-emerald-700 dark:text-emerald-300',
+              ]"
+            >
+              {{ t("ticket.detail.arta.compliance") }}
+            </p>
+            <p class="mt-0.5 text-sm text-foreground">
+              {{ t("ticket.detail.arta.due") }}
+              <span class="font-medium">{{
+                formatDate(ticket.arta_metric.due_date)
+              }}</span>
+              <span class="mx-1.5 text-muted-foreground">·</span>
+              <span class="font-mono-tabular text-foreground">{{
+                ticket.arta_metric.remaining_time
+              }}</span>
+              {{ t("ticket.detail.arta.remaining") }}
+            </p>
+          </div>
+        </section>
+
+        <section
+          v-if="
+            ticket.status === 'open' &&
+            ticket.assignment?.staff?.id === auth.user?.id &&
+            auth.isStaff
+          "
+          class="relative overflow-hidden rounded-xl border border-blue-300/60 bg-blue-50 px-5 py-4 flex items-start gap-3 dark:border-blue-500/30 dark:bg-blue-500/10"
+        >
+          <div
+            class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300"
+          >
+            <UserCheck :size="16" aria-hidden="true" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <p
+              class="text-[11px] tracking-[0.14em] uppercase font-medium text-blue-700 dark:text-blue-300"
+            >
+              {{ t("ticket.detail.assigned.title", "Assigned to You") }}
+            </p>
+            <p class="mt-0.5 text-sm text-foreground">
+              {{
+                t(
+                  "ticket.detail.assigned.description",
+                  "This ticket was assigned to you by ",
+                )
+              }}
+              <span class="font-medium">{{
+                ticket.assignment?.assigned_by?.name
+              }}</span>
+              {{ t("ticket.detail.assigned.on", " on ") }}
+              <span class="font-medium">{{
+                formatDate(ticket.assignment?.created_at)
+              }}</span
+              >.
+              {{
+                t(
+                  "ticket.detail.assigned.action",
+                  "Please accept the ticket to start working on it.",
+                )
+              }}
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header flex-wrap">
+            <h2 class="panel-title text-base font-semibold">
+              {{ t("ticket.detail.sections.timeline", "Timeline") }}
+            </h2>
+          </div>
+
+          <div v-if="actionError" class="mx-4 mt-4 error-strip" role="alert">
+            <AlertCircle :size="18" aria-hidden="true" />
+            <span>{{ actionError }}</span>
+          </div>
+
+          <div class="panel-body">
+            <div class="space-y-0">
+              <div
+                v-for="(activity, index) in timeline"
+                :key="activity.id ?? `${activity.action}-${index}`"
+                class="flex gap-3"
+              >
+                <div class="flex flex-col items-center">
+                  <span
+                    class="flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground"
+                  >
+                    <Activity :size="14" aria-hidden="true" />
+                  </span>
+                  <span
+                    v-if="index < timeline.length - 1"
+                    class="my-1 w-px flex-1 bg-slate-200"
+                  />
+                </div>
+                <div class="min-w-0 flex-1 pb-4">
+                  <p class="text-sm font-semibold text-foreground">
+                    {{ timelineLabel(activity.action) }}
+                  </p>
+                  <p class="mt-0.5 text-xs text-muted-foreground">
+                    {{
+                      activity.actor?.name ??
+                      t("ticket.detail.timeline.actorSystem")
+                    }}
+                    · {{ formatDateTime(activity.created_at) }}
+                  </p>
+                  <p
+                    v-if="activity.payload?.note || activity.payload?.reason"
+                    class="mt-2 text-sm text-muted-foreground text-pretty"
+                  >
+                    {{ activity.payload.note || activity.payload.reason }}
+                  </p>
+                </div>
+              </div>
+
+              <EmptyState
+                v-if="!timeline.length"
+                :title="t('ticket.detail.timeline.noEntries')"
+                :description="t('ticket.detail.timeline.noEntriesDesc')"
+              >
+                <template #icon><Activity :size="22" /></template>
+              </EmptyState>
+            </div>
+          </div>
+        </section>
+
+        <section
+          v-if="showEvaluation"
+          class="panel bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30"
+        >
+          <div
+            class="panel-body flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          >
+            <div>
+              <h2
+                class="text-base font-semibold text-amber-900 dark:text-amber-100"
+              >
+                {{ t("ticket.detail.evaluation.title") }}
+              </h2>
+              <p class="mt-1 text-sm text-amber-800 dark:text-amber-200/80">
+                You must complete your evaluation before filing a new ticket.
+                Please submit your feedback to proceed.
+              </p>
+            </div>
+            <button
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 shrink-0"
+              @click="
+                $router.push({
+                  path: '/evaluations/form',
+                  query: { ticket_id: ticket.id },
+                })
+              "
+            >
+              Evaluate Ticket <ArrowRight :size="16" />
+            </button>
+          </div>
+        </section>
+
+        <section
+          v-if="showStaffEvaluationPanel"
+          class="panel border-primary/20"
+        >
+          <div class="panel-header">
+            <h2 class="panel-title text-base font-semibold">
+              Client Evaluation Results
+            </h2>
+            <span class="text-xs text-muted-foreground" v-if="staffEvaluation">
+              Submitted: {{ formatDateTime(staffEvaluation.submitted_at) }}
+            </span>
+          </div>
+          <div class="panel-body">
+            <div v-if="loadingStaffEvaluation" class="flex justify-center p-4">
+              <span
+                class="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"
+              ></span>
+            </div>
+            <div v-else-if="staffEvaluation" class="space-y-4">
+              <div
+                v-for="response in staffEvaluation.responses"
+                :key="response.id"
+                class="border-b border-border last:border-0 pb-3 last:pb-0"
+              >
+                <p class="text-sm font-medium text-foreground mb-1">
+                  {{
+                    staffEvaluation.template?.questions?.find(
+                      (q) => q.id === response.question_id,
+                    )?.question_text || "Unknown Question"
+                  }}
+                </p>
+                <p class="text-sm text-muted-foreground whitespace-pre-wrap">
+                  {{
+                    Array.isArray(response.answer_parsed)
+                      ? response.answer_parsed.join(", ")
+                      : response.answer_parsed
+                  }}
+                </p>
+              </div>
+            </div>
+            <div v-else class="text-sm text-muted-foreground py-4 text-center">
+              Failed to load evaluation details.
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside
+        class="panel flex h-[70dvh] min-h-[28rem] flex-col overflow-hidden xl:sticky xl:top-4 xl:h-[calc(100dvh-7rem)] order-2 xl:order-1 xl:col-span-8"
+      >
+        <div class="panel-header shrink-0 flex items-center justify-between">
+          <h2 class="panel-title text-lg font-semibold">
+            {{ t("ticket.detail.discussion") }}
+          </h2>
+          <StatusPill :value="ticket.status" />
+        </div>
+
+        <div
+          class="panel-body p-0 flex-1 flex flex-col overflow-hidden min-h-0"
+        >
+          <TicketDiscussion
+            :ticket-id="ticket.id"
+            :comments="ticket.comments"
+            :attachments="ticket.attachments"
+            :is-closed="isDiscussionClosed"
+            :closed-message="discussionClosedMessage"
+            @submit-comment="sendComment"
+            @submit-attachment="sendAttachment"
+          />
+        </div>
+      </aside>
+    </div>
+    <Transition name="modal">
+      <div v-if="modal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-panel" @click.stop>
+          <div class="modal-header">
+            <h2 class="modal-title">{{ modalTitle }}</h2>
+            <button
+              type="button"
+              class="rounded p-1 text-muted-foreground hover:bg-muted"
+              :aria-label="t('ticket.detail.modal.close')"
+              @click="modal = null"
+            >
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div class="modal-body space-y-4">
+            <div v-if="modal === 'resolve'" class="form-field">
+              <label for="resolution-note" class="form-label">{{
+                t("ticket.detail.modal.resolutionNote")
+              }}</label>
+              <textarea
+                id="resolution-note"
+                v-model.trim="resolutionNote"
+                class="textarea"
+              />
+            </div>
+
+            <div v-else class="form-field">
+              <p class="warning-strip">
+                <AlertCircle :size="18" aria-hidden="true" />
+                <span>{{ t("ticket.detail.modal.cancellationNote") }}</span>
+              </p>
+              <label for="cancel-reason" class="form-label">{{
+                t("ticket.detail.modal.cancellationReason")
+              }}</label>
+              <textarea
+                id="cancel-reason"
+                v-model.trim="cancelReason"
+                class="textarea"
+              />
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" @click="modal = null">
+              {{ t("ticket.detail.modal.cancel") }}
+            </button>
+            <button
+              type="button"
+              :class="[
+                'btn',
+                modal === 'cancel' ? 'btn-danger' : 'btn-primary',
+              ]"
+              :disabled="modalDisabled || tickets.loading"
+              @click="confirmModal"
+            >
+              {{ t("ticket.detail.modal.confirm") }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
+
+    <TicketTransferDialog
+      v-model:open="transferDialogOpen"
+      :ticket-id="props.id"
+      :current-service-id="ticket?.service?.id ?? null"
+      @transferred="onTransferred"
+    />
+
+    <AssignModal
+      :is-open="isAssignModalOpen"
+      :ticket-id="props.id"
+      :mode="assignMode"
+      @close="isAssignModalOpen = false"
+      @success="onAssigned"
+    />
+  </div>
+</template>
+
+<script setup>
+import { computed, h, onMounted, reactive, ref, watch } from "vue";
+import { RouterLink, useRouter } from "vue-router";
+import {
+  Activity,
+  AlertCircle,
+  ArrowLeft,
+  ArrowRightLeft,
+  CheckCircle2,
+  Download,
+  MessageSquare,
+  Paperclip,
+  Play,
+  Send,
+  ShieldAlert,
+  Star,
+  UserCheck,
+  X,
+  XCircle,
+} from "lucide-vue-next";
+import StatusPill from "@/components/StatusPill.vue";
+import EmptyState from "@/components/EmptyState.vue";
+import TicketDiscussion from "@/components/TicketDiscussion.vue";
+import TicketTransferDialog from "@/components/TicketTransferDialog.vue";
+import AssignModal from "@/modules/office-admin/components/AssignModal.vue";
+import AnimatedTransition from "@/components/animations/AnimatedTransition.vue";
+import AppPageHeader from "@/components/AppPageHeader.vue";
+import { useAuthStore } from "@/stores/auth";
+import { useEvaluationsStore } from "@/stores/evaluations";
+import { useOfficesStore } from "@/stores/offices";
+import { useTicketsStore } from "@/stores/tickets";
+import { useRealtime } from "@/composables/useRealtime";
+import { useAttachmentDownload } from "@/composables/useAttachmentDownload";
+import { useI18n } from "@/composables/useI18n";
+import {
+  apiErrorMessage,
+  bytes,
+  formatDate,
+  formatDateTime,
+  isClosedTicket,
+  roleLabel,
+  statusLabel,
+} from "@/utils/format";
+
+const props = defineProps({ id: { type: String, required: true } });
+
+const auth = useAuthStore();
+const tickets = useTicketsStore();
+const offices = useOfficesStore();
+const evaluations = useEvaluationsStore();
+const realtime = useRealtime();
+const { t } = useI18n();
+const router = useRouter();
+
+const activeTab = ref("timeline");
+const actionError = ref(null);
+const modal = ref(null);
+const transferDialogOpen = ref(false);
+const isAssignModalOpen = ref(false);
+const assignMode = ref("assign");
+const resolutionNote = ref("");
+const cancelReason = ref("");
+const evaluationError = ref(null);
+const evaluationAnswers = reactive({});
+
+const staffEvaluation = ref(null);
+const loadingStaffEvaluation = ref(false);
+
+const timelineLabel = (action) => {
+  const map = {
+    "ticket.created": t("timeline.events.created", "Ticket created"),
+    "ticket.updated": t("timeline.events.updated", "Ticket updated"),
+    "ticket.status_changed": t(
+      "timeline.events.statusChanged",
+      "Status changed",
+    ),
+    "ticket.assigned": t("timeline.events.assigned", "Staff assigned"),
+    "ticket.transferred": t(
+      "timeline.events.transferred",
+      "Ticket transferred",
+    ),
+    "ticket.evaluation_submitted": t(
+      "timeline.events.evaluated",
+      "Evaluation submitted",
+    ),
+    "ticket.accepted": t("timeline.events.accepted", "Assignment accepted"),
+    "ticket.cancelled": t("timeline.events.cancelled", "Ticket cancelled"),
+    "ticket.opened": t("timeline.events.opened", "Ticket opened"),
+    "ticket.resolved": t("timeline.events.resolved", "Ticket resolved"),
+    "ticket.commented": t("timeline.events.commented", "Comment added"),
+    "ticket.attachments_added": t(
+      "timeline.events.attachments",
+      "Attachments added",
+    ),
+  };
+  return map[action] || t("common.unknown");
+};
+
+const tabs = computed(() => [
+  { key: "timeline", label: t("ticket.detail.tabs.timeline") },
+  { key: "details", label: t("ticket.detail.tabs.details") },
+]);
+
+const ticket = computed(() => tickets.current);
+const ticketSubtitle = computed(() => {
+  if (!ticket.value) return props.id;
+  const parts = [props.id];
+  if (ticket.value.service) parts.push(ticket.value.service.name);
+  if (ticket.value.current_office) parts.push(ticket.value.current_office.name);
+  return parts.join(" · ");
+});
+const isClosed = computed(() =>
+  ticket.value ? isClosedTicket(ticket.value.status) : false,
+);
+
+const discussionClosedMessage = computed(() => {
+  if (!ticket.value) return "";
+  if (isClosedTicket(ticket.value?.status))
+    return t("discussion.closed.closed");
+  if (ticket.value.status === "submitted")
+    return t("discussion.closed.submitted");
+  if (auth.isStaff && !auth.isOfficeAdmin) {
+    if (ticket.value.assignment?.staff?.id !== auth.user?.id)
+      return t("discussion.closed.notAssigned");
+    if (ticket.value.status === "open")
+      return t(
+        "discussion.closed.mustAccept",
+        "You must accept the ticket before you can participate in the discussion.",
+      );
+  }
+  return "";
+});
+
+const isDiscussionClosed = computed(() => !!discussionClosedMessage.value);
+const canProcess = computed(
+  () =>
+    ticket.value &&
+    !isClosed.value &&
+    (auth.isStaff || auth.isSystemAdmin || auth.isOfficeAdmin),
+);
+const canResolve = computed(() => {
+  if (!canProcess.value || ticket.value?.status !== "in_progress") return false;
+  return auth.isStaff && ticket.value?.assignment?.staff?.id === auth.user?.id;
+});
+const canAccept = computed(() => {
+  return (
+    auth.isStaff &&
+    ticket.value?.status === "open" &&
+    ticket.value?.assignment?.staff?.id === auth.user?.id
+  );
+});
+const canOpen = computed(
+  () => auth.isOfficeAdmin && ticket.value?.status === "submitted",
+);
+const canAssign = computed(
+  () =>
+    auth.isOfficeAdmin &&
+    ticket.value?.status === "open" &&
+    !ticket.value?.assignment?.staff?.id,
+);
+const canReassign = computed(
+  () =>
+    auth.isOfficeAdmin &&
+    ["open", "in_progress"].includes(ticket.value?.status) &&
+    ticket.value?.assignment?.staff?.id,
+);
+
+const canTransfer = computed(
+  () =>
+    auth.isOfficeAdmin &&
+    canProcess.value &&
+    ticket.value?.status === "submitted",
+);
+const canClientCancel = computed(
+  () => auth.isClient && ticket.value && !isClosed.value,
+);
+const showEvaluation = computed(
+  () => auth.isClient && ticket.value?.status === "waiting_for_evaluation",
+);
+const showStaffEvaluationPanel = computed(
+  () => !auth.isClient && ticket.value?.evaluation?.id,
+);
+const timeline = computed(() => ticket.value?.activities ?? []);
+
+const modalTitle = computed(
+  () =>
+    ({
+      resolve: t("ticket.detail.modal.resolveTitle"),
+      cancel: t("ticket.detail.modal.cancelTitle"),
+    })[modal.value] ?? t("ticket.detail.modal.confirmAction"),
+);
+
+const modalDisabled = computed(() => {
+  if (modal.value === "resolve") return resolutionNote.value.length < 10;
+  if (modal.value === "cancel") return cancelReason.value.length < 5;
+  return true;
+});
+
+watch(
+  () => props.id,
+  async (newId, oldId) => {
+    if (oldId) {
+      realtime.unsubscribeFromTicket(oldId);
+    }
+    await loadTicket();
+    if (newId) {
+      realtime.subscribeToTicketChannel(newId);
+    }
+  },
+);
+
+watch(
+  () => ticket.value?.evaluation?.id,
+  async (evalId) => {
+    if (evalId && !auth.isClient) {
+      loadingStaffEvaluation.value = true;
+      try {
+        staffEvaluation.value = await evaluations.fetchEvaluation(evalId);
+      } catch (err) {
+        console.error("Failed to load evaluation:", err);
+      } finally {
+        loadingStaffEvaluation.value = false;
+      }
+    }
+  },
+  { immediate: true },
+);
+
+onMounted(async () => {
+  await loadTicket();
+  if (props.id) {
+    realtime.subscribeToTicketChannel(props.id);
+  }
+  if (auth.isStaff || auth.isOfficeAdmin || auth.isSystemAdmin) {
+    await offices.fetchOffices();
+  }
+});
+
+async function loadTicket() {
+  actionError.value = null;
+
+  try {
+    await tickets.fetchTicket(props.id);
+    if (showEvaluation.value) {
+      await loadEvaluationTemplate();
+    }
+  } catch (err) {
+    actionError.value = apiErrorMessage(
+      err,
+      t("ticket.detail.errors.loadFailed"),
+    );
+  }
+}
+
+async function loadEvaluationTemplate() {
+  Object.keys(evaluationAnswers).forEach(
+    (key) => delete evaluationAnswers[key],
+  );
+
+  try {
+    await evaluations.fetchTicketTemplate(props.id);
+  } catch {
+    // Error is displayed in the evaluation panel.
+  }
+}
+
+async function run(action) {
+  actionError.value = null;
+
+  try {
+    await action();
+    await loadTicket();
+    modal.value = null;
+  } catch (err) {
+    actionError.value = apiErrorMessage(
+      err,
+      t("ticket.detail.errors.actionFailed"),
+    );
+  }
+}
+
+function openTicket() {
+  run(() => tickets.openTicket(props.id));
+}
+
+async function acceptTicket() {
+  try {
+    await tickets.acceptTicket(props.id);
+    toast.success(
+      t("ticket.detail.success.accept", "Ticket accepted successfully"),
+    );
+    await loadTicket();
+  } catch (e) {
+    toast.error(
+      e.message || t("ticket.detail.errors.accept", "Failed to accept ticket"),
+    );
+  }
+}
+
+function openResolveModal() {
+  modal.value = "resolve";
+}
+
+async function sendComment(body) {
+  if (!body) return;
+  await run(() => tickets.addComment(props.id, body));
+}
+
+async function sendAttachment(files) {
+  if (!files || files.length === 0) return;
+  await run(() => tickets.addAttachments(props.id, files));
+}
+
+function confirmModal() {
+  if (modal.value === "resolve") {
+    run(() => tickets.resolveTicket(props.id, resolutionNote.value));
+  } else if (modal.value === "cancel") {
+    run(() => tickets.cancelTicket(props.id, cancelReason.value));
+  }
+}
+
+async function onTransferred() {
+  transferDialogOpen.value = false;
+  toast.success(
+    t("ticket.detail.success.transfer", "Ticket transferred successfully"),
+  );
+  tickets.removeTicket(props.id);
+  router.push("/tickets");
+}
+
+function openAssignModal(mode) {
+  assignMode.value = mode;
+  isAssignModalOpen.value = true;
+}
+
+async function onAssigned() {
+  isAssignModalOpen.value = false;
+  await loadTicket();
+}
+
+function optionsFor(question) {
+  if (question.question_type === "yes_no")
+    return [t("common.yes"), t("common.no")];
+  if (question.question_type === "likert") {
+    return [
+      t("ticket.detail.evaluation.likert.stronglyDisagree"),
+      t("ticket.detail.evaluation.likert.disagree"),
+      t("ticket.detail.evaluation.likert.neutral"),
+      t("ticket.detail.evaluation.likert.agree"),
+      t("ticket.detail.evaluation.likert.stronglyAgree"),
+    ];
+  }
+  return question.options ?? [];
+}
+
+function multiValue(questionId) {
+  if (!Array.isArray(evaluationAnswers[questionId])) {
+    evaluationAnswers[questionId] = [];
+  }
+  return evaluationAnswers[questionId];
+}
+
+function toggleMulti(questionId, option) {
+  const current = multiValue(questionId);
+  if (current.includes(option)) {
+    evaluationAnswers[questionId] = current.filter((item) => item !== option);
+  } else {
+    evaluationAnswers[questionId] = [...current, option];
+  }
+}
+
+async function submitEvaluation() {
+  evaluationError.value = null;
+
+  try {
+    await evaluations.submitEvaluation(props.id, { ...evaluationAnswers });
+    window.location.reload();
+  } catch (err) {
+    evaluationError.value = apiErrorMessage(
+      err,
+      t("ticket.detail.evaluation.submitFailed"),
+    );
+  }
+}
+
+const { downloadAttachment: downloadAttachment_ } = useAttachmentDownload();
+function downloadAttachment(attachment) {
+  if (!attachment?.id) return;
+  return downloadAttachment_(props.id, attachment);
+}
+
+const InfoRow = (props) =>
+  h("div", { class: "rounded-lg border border-border p-3" }, [
+    h(
+      "p",
+      { class: "text-xs font-semibold text-muted-foreground" },
+      props.label,
+    ),
+    h(
+      "p",
+      { class: "mt-1 text-sm font-semibold text-foreground text-pretty" },
+      props.value,
+    ),
+  ]);
+</script>
