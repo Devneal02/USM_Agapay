@@ -106,6 +106,7 @@ const saveButtonLabel = computed(() => {
             v-else
             :src="authStore.user.avatar_url"
             :alt="authStore.user.name"
+            referrerpolicy="no-referrer"
             :class="[
               'w-16 h-16 rounded-full object-cover',
               'transition-all duration-300 ease-out motion-reduce:transition-none',
@@ -131,7 +132,6 @@ const saveButtonLabel = computed(() => {
         </div>
         <div class="flex-1 min-w-0">
           <div class="text-lg font-semibold text-foreground">{{ authStore.user?.name || 'User' }}</div>
-          <div class="font-mono-tabular text-sm text-muted-foreground">{{ authStore.user?.id ? `ID: ${authStore.user.id}` : t('profile.clientIdNotSpecified') }}</div>
           <span class="inline-flex items-center gap-1 mt-1 text-[11px] uppercase tracking-[0.14em] bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300 rounded-full px-2 py-0.5 font-medium">
             <Shield :size="10" /> {{ t(`role.${authStore.user?.role || 'client'}`) }}
           </span>

@@ -14,6 +14,7 @@ readonly class GoogleUserDTO
         public string  $googleId,
         public string  $name,
         public string  $email,
+        public ?string $avatar = null,
     ) {}
 
     /**
@@ -25,6 +26,7 @@ readonly class GoogleUserDTO
             googleId: $socialiteUser->getId(),
             name:     $socialiteUser->getName(),
             email:    $socialiteUser->getEmail(),
+            avatar:   $socialiteUser->getAvatar(),
         );
     }
 }

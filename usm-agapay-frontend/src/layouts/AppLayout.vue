@@ -266,7 +266,15 @@
             :aria-label="t('common.profile')"
             :aria-expanded="profileOpen"
           >
+            <img
+              v-if="authStore.user?.avatar_url"
+              :src="authStore.user.avatar_url"
+              :alt="authStore.user?.name"
+              class="w-7 h-7 rounded-full object-cover"
+              referrerpolicy="no-referrer"
+            />
             <div
+              v-else
               class="w-7 h-7 rounded-full bg-primary flex items-center justify-center"
             >
               <span class="text-white text-xs font-semibold">{{

@@ -75,6 +75,7 @@ class GoogleController extends Controller
         try {
             $socialiteUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Google OAuth failed: ' . $e->getMessage(), ['exception' => $e]);
             return redirect("{$spaBase}/auth/error?reason=oauth_failed");
         }
 

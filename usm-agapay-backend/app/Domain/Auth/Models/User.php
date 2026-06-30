@@ -42,6 +42,7 @@ class User extends Authenticatable
         'phone',
         'college_program',
         'avatar_path',
+        'google_avatar_url',
     ];
 
     /**
