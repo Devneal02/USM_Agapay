@@ -13,8 +13,8 @@
       </template>
     </AppPageHeader>
 
-    <div class="toolbar flex-col sm:flex-row">
-      <div class="relative w-full sm:min-w-[220px] sm:flex-1">
+    <div class="toolbar">
+      <div class="relative min-w-[220px] flex-1">
         <Search
           :size="16"
           class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
@@ -23,38 +23,36 @@
         <input
           v-model.trim="filters.search"
           type="search"
-          class="input pl-9 min-h-[44px]"
+          class="input pl-9"
           :placeholder="t('ticket.list.searchPlaceholder')"
           :aria-label="t('ticket.list.searchAria')"
         >
       </div>
 
-      <select
-        v-model="filters.status"
-        class="select w-full sm:max-w-[220px] min-h-[44px]"
-        :aria-label="t('ticket.list.filterStatus')"
-      >
-        <option value="">{{ t('ticket.list.allStatuses') }}</option>
-        <option v-for="status in statuses" :key="status.value" :value="status.value">
-          {{ status.label }}
-        </option>
-      </select>
+      <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+        <select
+          v-model="filters.status"
+          class="select flex-1 sm:max-w-[155px]"
+          :aria-label="t('ticket.list.filterStatus')"
+        >
+          <option value="">{{ t('ticket.list.allStatuses') }}</option>
+          <option v-for="status in statuses" :key="status.value" :value="status.value">
+            {{ status.label }}
+          </option>
+        </select>
 
-      <select
-        v-model="filters.service_id"
-        class="select w-full sm:max-w-[260px] min-h-[44px]"
-        :aria-label="t('ticket.list.columns.service')"
-      >
-        <option value="">{{ t('ticket.list.allServices') }}</option>
-        <option v-for="service in services.items" :key="service.id" :value="service.id">
-          {{ service.name }}
-        </option>
-      </select>
+        <select
+          v-model="filters.service_id"
+          class="select flex-1 sm:max-w-[155px]"
+          :aria-label="t('ticket.list.columns.service')"
+        >
+          <option value="">{{ t('ticket.list.allServices') }}</option>
+          <option v-for="service in services.items" :key="service.id" :value="service.id">
+            {{ service.name }}
+          </option>
+        </select>
+      </div>
 
-      <button type="button" class="btn btn-ghost w-full sm:w-auto min-h-[44px]" @click="resetFilters">
-        <RotateCcw :size="15" aria-hidden="true" />
-        {{ t('ticket.list.reset') }}
-      </button>
 
       <div class="ml-auto hidden md:flex items-center gap-1 border-l border-border pl-4">
         <button
@@ -231,6 +229,17 @@
         </div>
       </div>
       </TransitionGroup>
+
+      <EmptyState
+        v-if="!tickets.loading && !tickets.items.length && !tickets.error"
+        :title="t('ticket.list.noResults')"
+        :description="t('ticket.list.noResultsDesc')"
+        :action-label="auth.isClient ? t('ticket.list.createTicket') : ''"
+        @action="$router.push('/tickets/new')"
+        class="col-span-full"
+      >
+        <template #icon><Inbox :size="22" /></template>
+      </EmptyState>
     </div>
 
     <div class="space-y-3 md:hidden">
@@ -402,14 +411,6 @@ async function loadTickets() {
     }
 }
 
-function resetFilters() {
-    filters.search = '';
-    filters.status = '';
-    filters.service_id = '';
-    filters.page = 1;
-    loadTickets();
-}
-
 function goToPage(page) {
     filters.page = page;
     loadTickets();
@@ -436,3 +437,24 @@ function artaDueClass(ticket) {
     return 'text-emerald-600';
 }
 </script>
+
+<style scoped>
+@media (max-width: 639px) {
+  .toolbar {
+    padding: 0.5rem;
+    gap: 0.375rem;
+  }
+
+  .toolbar .select {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.8125rem;
+  }
+
+  .toolbar .input {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.8125rem;
+  }
+}
+</style>

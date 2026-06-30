@@ -11,20 +11,22 @@
         <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <input v-model.trim="filters.search" type="search" class="input pl-9" :placeholder="t('admin.users.searchPlaceholder')">
       </div>
-      <select v-model="filters.role" class="select max-w-[190px]" :aria-label="t('admin.users.filterRoleAria')">
-        <option value="">{{ t('admin.users.allRoles') }}</option>
-        <option value="client">{{ t('role.client') }}</option>
-        <option value="service_staff">{{ t('role.service_staff') }}</option>
-        <option value="office_admin">{{ t('role.office_admin') }}</option>
-        <option value="system_admin">{{ t('role.system_admin') }}</option>
-      </select>
-      <select v-model="filters.status" class="select max-w-[170px]" :aria-label="t('admin.users.filterStatusAria')">
-        <option value="">{{ t('admin.users.allStatuses') }}</option>
-        <option value="active">{{ t('status.active') }}</option>
-        <option value="warning">{{ t('status.warning-user') }}</option>
-        <option value="suspended">{{ t('status.suspended') }}</option>
-        <option value="disabled">{{ t('status.disabled') }}</option>
-      </select>
+      <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+        <select v-model="filters.role" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterRoleAria')">
+          <option value="">{{ t('admin.users.allRoles') }}</option>
+          <option value="client">{{ t('role.client') }}</option>
+          <option value="service_staff">{{ t('role.service_staff') }}</option>
+          <option value="office_admin">{{ t('role.office_admin') }}</option>
+          <option value="system_admin">{{ t('role.system_admin') }}</option>
+        </select>
+        <select v-model="filters.status" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterStatusAria')">
+          <option value="">{{ t('admin.users.allStatuses') }}</option>
+          <option value="active">{{ t('status.active') }}</option>
+          <option value="warning">{{ t('status.warning-user') }}</option>
+          <option value="suspended">{{ t('status.suspended') }}</option>
+          <option value="disabled">{{ t('status.disabled') }}</option>
+        </select>
+      </div>
     </div>
 
     <div v-if="users.error" class="error-strip mb-4" role="alert">
@@ -461,3 +463,24 @@ async function saveStatusChange() {
     }
 }
 </script>
+
+<style scoped>
+@media (max-width: 639px) {
+  .toolbar {
+    padding: 0.5rem;
+    gap: 0.375rem;
+  }
+
+  .toolbar .select {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.8125rem;
+  }
+
+  .toolbar .input {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.8125rem;
+  }
+}
+</style>
