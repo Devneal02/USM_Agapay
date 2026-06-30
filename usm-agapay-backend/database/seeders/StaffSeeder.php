@@ -42,37 +42,7 @@ class StaffSeeder extends Seeder
         $createUser('QA Office Admin 2', 'qa.office.admin2@usm.test', 'office_admin');
 
         // 2. Structured Office Staff (Admin + 2 Staff members per office)
-        foreach ($offices as $office) {
-            $code = strtolower($office->code);
-            $officeName = $office->name;
-
-            // Office Admin 1
-            $createUser(
-                "{$officeName} Admin 1",
-                "{$code}.admin1@usm.edu.ph",
-                'office_admin'
-            );
-            
-            // Office Admin 2 (Extra for testing assignment)
-            $createUser(
-                "{$officeName} Admin 2",
-                "{$code}.admin2@usm.edu.ph",
-                'office_admin'
-            );
-
-            // Fixed Service Staff 1 & 2
-            $createUser(
-                "{$officeName} Staff 1",
-                "{$code}.staff1@usm.edu.ph",
-                'service_staff'
-            );
-
-            $createUser(
-                "{$officeName} Staff 2",
-                "{$code}.staff2@usm.edu.ph",
-                'service_staff'
-            );
-        }
+        // (Removed to keep only QA demo accounts)
 
         // Insert all users into DB
         foreach ($usersToInsert as $user) {

@@ -157,4 +157,25 @@ class User extends Authenticatable
             ->exists();
     }
 
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Role::class,
+            'user_roles',
+            'user_id',
+            'role_id'
+        );
+    }
+
+    public function hasPermissionTo(string $permissionSlug): bool
+    {
+        if ($this->isSystemAdmin()) {
+            return true;
+        }
+
+        return $this->roles()
+            ->whereHas('permissions', function ($query) use ($permissionSlug) {
+                $query->where('slug', $permissionSlug);
+            })->exists();
+    }
 }

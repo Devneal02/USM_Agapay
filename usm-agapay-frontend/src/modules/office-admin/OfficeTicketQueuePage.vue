@@ -5,32 +5,34 @@
       subtitle="Assign, reassign, and transfer tickets routed to your office."
     >
       <template #actions>
-        <div class="inline-flex rounded-md border border-border bg-muted p-1">
+
+        <!-- View toggle -->
+        <div class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
           <button
             type="button"
-            class="inline-flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground"
-            :class="
-              viewMode === 'grid'
-                ? 'bg-background text-foreground shadow-sm'
-                : ''
-            "
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+            :class="viewMode === 'grid'
+              ? 'bg-card shadow-sm text-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+            @click="viewMode = 'grid'"
             title="Grid view"
-            @click="setViewMode('grid')"
+            :aria-pressed="viewMode === 'grid'"
           >
-            <LayoutGrid size="16" />
+            <LayoutGrid :size="14" />
+            Grid
           </button>
           <button
             type="button"
-            class="inline-flex h-8 w-8 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground"
-            :class="
-              viewMode === 'table'
-                ? 'bg-background text-foreground shadow-sm'
-                : ''
-            "
-            title="Table view"
-            @click="setViewMode('table')"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+            :class="viewMode === 'kanban'
+              ? 'bg-card shadow-sm text-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+            @click="viewMode = 'kanban'"
+            title="Kanban view"
+            :aria-pressed="viewMode === 'kanban'"
           >
-            <List size="16" />
+            <Trello :size="14" />
+            Kanban
           </button>
         </div>
         <button
@@ -56,7 +58,7 @@
           class="h-10 w-full rounded-md border border-input bg-background px-3 pl-9 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
-      <div class="w-full sm:w-48 shrink-0">
+      <div v-show="viewMode !== 'kanban'" class="w-full sm:w-48 shrink-0">
         <select
           v-model="statusFilter"
           class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
@@ -84,7 +86,7 @@
     </div>
 
     <div
-      v-else-if="filteredTickets.length === 0"
+      v-else-if="filteredTickets.length === 0 && viewMode !== 'kanban'"
       class="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 py-16 text-center"
     >
       <Inbox size="28" class="text-muted-foreground" />
@@ -96,112 +98,122 @@
       </p>
     </div>
 
-    <div
-      v-else-if="viewMode === 'grid'"
-      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 pb-4"
-    >
-      <article
-        v-for="ticket in filteredTickets"
-        :key="ticket.id"
-        class="flex flex-col rounded-xl border border-border bg-background p-4 shadow-sm transition-colors hover:border-primary/40 cursor-pointer"
-        @click="goToTicket(ticket)"
-      >
-        <div class="flex items-center justify-between mb-3">
-          <StatusBadge :status="ticket.status" size="sm" class="[&>svg]:hidden !px-2 !py-0.5 font-semibold border-none" />
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-             {{ formatDateTimeShort(ticket.created_at) }}
-          </span>
-        </div>
-
-        <h3 class="mb-2 line-clamp-2 text-[15px] font-bold leading-tight text-foreground">
-          {{ ticket.title || ticket.service?.name || "Untitled Ticket" }}
-        </h3>
-
-        <div class="space-y-1.5">
-          <div class="flex items-center gap-2 text-sm text-muted-foreground">
-            <User :size="14" class="shrink-0" />
-            <span class="truncate">{{ ticket.client?.name || "Unknown client" }}</span>
-          </div>
-          <div class="flex items-start gap-2 text-sm text-muted-foreground">
-            <FileText :size="14" class="shrink-0 mt-0.5" />
-            <span class="line-clamp-2 leading-snug">{{ ticket.service?.name }} &middot; {{ ticket.service?.office?.name }}</span>
-          </div>
-          <div v-if="ticket.assignment?.staff?.name" class="flex items-center gap-2 text-sm text-muted-foreground">
-            <UserCheck2 :size="14" class="shrink-0" />
-            <span class="truncate">Assigned to: {{ ticket.assignment.staff.name }}</span>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-border/60">
-          <span class="font-mono text-[11px] font-semibold text-muted-foreground">
-            #{{ ticketNumber(ticket) }}
-          </span>
-        </div>
-      </article>
+    <!-- Kanban View (Desktop) -->
+    <div v-if="viewMode === 'kanban'" class="hidden md:block w-full mt-4">
+      <TicketKanbanBoard :tickets="filteredTickets" @card-click="goToTicket" />
     </div>
 
-    <DataTable
-      v-else
-      :columns="tableColumns"
-      :rows="filteredTickets"
-      :row-key="(row) => row.id"
-      :on-row-click="goToTicket"
-      :page-size="15"
-      empty-message="No office tickets found"
-    >
-      <template #number="{ row }">
-        <span class="font-mono text-xs font-semibold text-primary">
-          #{{ ticketNumber(row) }}
-        </span>
-      </template>
-      <template #status="{ row }">
-        <StatusBadge :status="row.status" size="sm" />
-      </template>
-      <template #priority="{ row }">
-        <PriorityBadge
-          :priority="row.service?.priority_level || 'medium'"
-          size="sm"
-        />
-      </template>
-      <template #arta="{ row }">
-        <span
-          class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium"
-          :class="artaClass(row)"
-        >
-          <Clock size="13" />
-          {{ artaLabel(row) }}
-        </span>
-      </template>
-      <template #actions="{ row }">
-        <div class="flex items-center justify-end gap-2">
-          <button
-            v-if="isWaiting(row)"
-            type="button"
-            class="rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground"
-            @click.stop="openAssignModal(row, 'assign')"
-          >
-            Assign
-          </button>
-          <button
-            v-if="canReassign(row)"
-            type="button"
-            class="rounded-md border border-input px-2 py-1 text-xs font-medium hover:bg-accent"
-            @click.stop="openAssignModal(row, 'reassign')"
-          >
-            Reassign
-          </button>
-          <button
-            v-if="canTransfer(row)"
-            type="button"
-            class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-input hover:bg-accent"
-            title="Transfer ticket"
-            @click.stop="openTransferModal(row)"
-          >
-            <ArrowRightLeft size="14" />
-          </button>
+    <!-- Grid View (Desktop) -->
+    <div v-if="viewMode === 'grid'" class="hidden md:grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 pb-4">
+      <div
+        v-for="ticket in filteredTickets"
+        :key="ticket.id"
+        class="bg-card border border-border rounded-xl shadow-sm hover:border-emerald-500/50 hover:shadow-md cursor-pointer transition-all flex flex-col overflow-hidden group relative"
+        @click="goToTicket(ticket)"
+      >
+        <div class="p-5 flex-1 flex flex-col">
+          <div class="flex justify-between items-center mb-4">
+            <StatusPill :value="ticket.status" />
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/80">
+              {{ formatDateTimeShort(ticket.created_at) }}
+            </span>
+          </div>
+
+          <h3 class="font-semibold text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mb-2">
+            {{ ticket.title || ticket.service?.name || "Untitled Ticket" }}
+          </h3>
+
+          <p class="text-sm text-muted-foreground flex items-center gap-1.5 mb-4">
+            <User :size="14" class="opacity-70" />
+            <span class="truncate">{{ ticket.client?.name || "Unknown client" }}</span>
+          </p>
+
+          <div class="mt-auto pt-4 border-t border-border/40 space-y-1.5">
+            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 mb-1">
+              <FileText :size="14" class="text-primary/70" />
+              <span class="truncate">{{ ticket.service?.name }}</span>
+            </p>
+            <p v-if="ticket.service?.office?.name" class="text-xs text-muted-foreground ml-5 truncate">
+              {{ ticket.service.office.name }}
+            </p>
+            <div v-if="ticket.assignment?.staff?.name" class="flex items-center gap-1.5 text-xs text-muted-foreground ml-5 truncate">
+              <UserCheck2 :size="12" class="text-primary/70" />
+              <span>Assigned to: {{ ticket.assignment.staff.name }}</span>
+            </div>
+          </div>
         </div>
-      </template>
-    </DataTable>
+
+        <div class="px-5 py-3 bg-muted/30 border-t border-border/50 flex items-center justify-between mt-auto">
+          <span class="font-mono text-xs font-medium bg-card border border-border px-1.5 py-0.5 rounded shadow-sm">
+            #{{ ticketNumber(ticket) }}
+          </span>
+          <span v-if="artaLabel(ticket) !== 'No ARTA target'" class="text-xs font-medium flex items-center gap-1" :class="[
+            artaClass(ticket) === 'status-pill-red' ? 'text-red-600 dark:text-red-400' :
+            artaClass(ticket) === 'status-pill-amber' ? 'text-amber-600 dark:text-amber-500' :
+            'text-emerald-600 dark:text-emerald-400'
+          ]">
+            <Clock :size="12" />
+            {{ artaLabel(ticket) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid View (Mobile) -->
+    <div class="block md:hidden grid grid-cols-1 gap-4 pb-4">
+      <div
+        v-for="ticket in filteredTickets"
+        :key="ticket.id"
+        class="bg-card border border-border rounded-xl shadow-sm hover:border-emerald-500/50 hover:shadow-md cursor-pointer transition-all flex flex-col overflow-hidden group relative"
+        @click="goToTicket(ticket)"
+      >
+        <div class="p-5 flex-1 flex flex-col">
+          <div class="flex justify-between items-center mb-4">
+            <StatusPill :value="ticket.status" />
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/80">
+              {{ formatDateTimeShort(ticket.created_at) }}
+            </span>
+          </div>
+
+          <h3 class="font-semibold text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mb-2">
+            {{ ticket.title || ticket.service?.name || "Untitled Ticket" }}
+          </h3>
+
+          <p class="text-sm text-muted-foreground flex items-center gap-1.5 mb-4">
+            <User :size="14" class="opacity-70" />
+            <span class="truncate">{{ ticket.client?.name || "Unknown client" }}</span>
+          </p>
+
+          <div class="mt-auto pt-4 border-t border-border/40 space-y-1.5">
+            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 mb-1">
+              <FileText :size="14" class="text-primary/70" />
+              <span class="truncate">{{ ticket.service?.name }}</span>
+            </p>
+            <p v-if="ticket.service?.office?.name" class="text-xs text-muted-foreground ml-5 truncate">
+              {{ ticket.service.office.name }}
+            </p>
+            <div v-if="ticket.assignment?.staff?.name" class="flex items-center gap-1.5 text-xs text-muted-foreground ml-5 truncate">
+              <UserCheck2 :size="12" class="text-primary/70" />
+              <span>Assigned to: {{ ticket.assignment.staff.name }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-5 py-3 bg-muted/30 border-t border-border/50 flex items-center justify-between mt-auto">
+          <span class="font-mono text-xs font-medium bg-card border border-border px-1.5 py-0.5 rounded shadow-sm">
+            #{{ ticketNumber(ticket) }}
+          </span>
+          <span v-if="artaLabel(ticket) !== 'No ARTA target'" class="text-xs font-medium flex items-center gap-1" :class="[
+            artaClass(ticket) === 'status-pill-red' ? 'text-red-600 dark:text-red-400' :
+            artaClass(ticket) === 'status-pill-amber' ? 'text-amber-600 dark:text-amber-500' :
+            'text-emerald-600 dark:text-emerald-400'
+          ]">
+            <Clock :size="12" />
+            {{ artaLabel(ticket) }}
+          </span>
+        </div>
+      </div>
+    </div>
 
     <AssignModal
       :is-open="isAssignModalOpen"
@@ -234,7 +246,7 @@ import {
   FileText,
   Inbox,
   LayoutGrid,
-  List,
+  Trello,
   Loader2,
   MessageCircleQuestion,
   RefreshCcw,
@@ -246,10 +258,11 @@ import {
 } from "lucide-vue-next";
 import api from "@/services/api";
 import { useFormat } from "@/composables/useFormat";
-import DataTable from "@/components/DataTable.vue";
-import PriorityBadge from "@/components/PriorityBadge.vue";
+
 import StatusBadge from "@/components/StatusBadge.vue";
+import StatusPill from "@/components/StatusPill.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
+import TicketKanbanBoard from "@/components/TicketKanbanBoard.vue";
 import AssignModal from "./components/AssignModal.vue";
 import TransferModal from "./components/TransferModal.vue";
 
@@ -259,8 +272,7 @@ const tickets = ref([]);
 const isLoading = ref(false);
 const searchQuery = ref("");
 const statusFilter = ref("");
-const savedView = localStorage.getItem("usm_office_queue_view");
-const viewMode = ref(["grid", "table"].includes(savedView) ? savedView : "grid");
+const viewMode = ref("kanban");
 const selectedTicket = ref(null);
 const assignMode = ref("assign");
 const isAssignModalOpen = ref(false);
@@ -278,34 +290,6 @@ function formatDateTimeShort(dateString) {
   }).toUpperCase();
 }
 
-const tableColumns = [
-  {
-    key: "number",
-    header: "Ticket",
-    accessor: (row) => row.tracking_number || row.ticket_number || row.id,
-  },
-  {
-    key: "client",
-    header: "Client",
-    sortable: true,
-    accessor: (row) => row.client?.name || "Unknown client",
-  },
-  {
-    key: "service",
-    header: "Service",
-    sortable: true,
-    accessor: (row) => row.service?.name || "Unassigned service",
-  },
-  { key: "status", header: "Status", sortable: true },
-  {
-    key: "priority",
-    header: "Priority",
-    sortable: true,
-    accessor: (row) => row.service?.priority_level || "medium",
-  },
-  { key: "arta", header: "ARTA", sortable: false },
-  { key: "actions", header: "", align: "right" },
-];
 
 async function fetchTickets() {
   isLoading.value = true;
@@ -331,11 +315,6 @@ async function fetchTickets() {
 }
 
 onMounted(fetchTickets);
-
-function setViewMode(mode) {
-  viewMode.value = mode;
-  localStorage.setItem("usm_office_queue_view", mode);
-}
 
 const filteredTickets = computed(() => {
   let result = tickets.value;

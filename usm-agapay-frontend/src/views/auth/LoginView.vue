@@ -14,9 +14,9 @@
       <!-- Top: brand mark -->
       <div class="relative z-10 motion-safe:animate-rise" style="animation-delay: 60ms;">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-md flex items-center justify-center motion-safe:transition-transform motion-safe:duration-300"
-               style="background: var(--color-primary); color: var(--color-primary-foreground); box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--color-primary) 45%, transparent);">
-            <GraduationCap :size="18" aria-hidden="true" />
+          <div class="w-9 h-9 rounded-md bg-white flex items-center justify-center motion-safe:transition-transform motion-safe:duration-300 overflow-hidden"
+               style="box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--color-primary) 45%, transparent);">
+            <img src="/logo.png" alt="USM Agapay Logo" class="w-full h-full object-contain p-0.5" />
           </div>
           <div>
             <p class="text-base font-medium text-foreground leading-none">{{ t('brand.name') }}</p>
@@ -60,9 +60,8 @@
       <div class="w-full max-w-[360px] motion-safe:animate-rise" style="animation-delay: 240ms;">
         <!-- Mobile brand mark -->
         <div class="flex items-center gap-3 mb-10 lg:hidden">
-          <div class="w-10 h-10 rounded-md flex items-center justify-center"
-               style="background: var(--color-primary); color: var(--color-primary-foreground);">
-            <GraduationCap :size="20" aria-hidden="true" />
+          <div class="w-10 h-10 rounded-md bg-white flex items-center justify-center overflow-hidden shadow-sm">
+            <img src="/logo.png" alt="USM Agapay Logo" class="w-full h-full object-contain p-0.5" />
           </div>
           <div>
             <p class="text-base font-medium text-foreground leading-none">{{ t('brand.name') }}</p>

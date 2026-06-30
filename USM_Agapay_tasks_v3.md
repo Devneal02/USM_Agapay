@@ -1,5 +1,7 @@
 # USM Agapay — Vibecoding Prompt Guide
+
 ### For Antigravity IDE + Codex CLI
+
 **Stack:** Laravel 12 · PHP 8.4 · Vue 3 · Microsoft SQL Server · MinIO · Laravel Reverb
 
 ---
@@ -14,6 +16,7 @@
 ## PHASE 0 — Project Scaffolding
 
 ### Prompt 0.1 — Initialize Laravel Backend
+
 ```
 Scaffold a new Laravel 12 project named "usm-agapay-backend" with PHP 8.4.
 
@@ -50,6 +53,7 @@ Add a root health-check route returning JSON:
 ---
 
 ### Prompt 0.2 — Initialize Vue 3 Frontend
+
 ```
 Scaffold a new Vue 3 project named "usm-agapay-frontend" using Vite.
 
@@ -99,6 +103,7 @@ For local development with hot-reload, developers can run `npm run dev` outside 
 ## PHASE 1 — Authentication & Account Management
 
 ### Prompt 1.1 — Google OAuth Backend
+
 ```
 In the Laravel usm-agapay-backend project, implement Google OAuth authentication in the Auth module.
 
@@ -126,6 +131,7 @@ Write an AccountStatusMiddleware that checks user status on every authenticated 
 ---
 
 ### Prompt 1.2 — Auth Store & Login Page (Vue)
+
 ```
 In usm-agapay-frontend, implement authentication in src/modules/auth/.
 
@@ -161,6 +167,7 @@ In usm-agapay-frontend, implement authentication in src/modules/auth/.
 ## PHASE 2 — User, Office & Service Management
 
 ### Prompt 2.1 — User Management (Backend)
+
 ```
 In the User module of usm-agapay-backend:
 
@@ -178,6 +185,7 @@ In the User module of usm-agapay-backend:
 ---
 
 ### Prompt 2.2 — Office Management (Backend)
+
 ```
 In the Office module of usm-agapay-backend:
 
@@ -205,6 +213,7 @@ Seed 8 default offices: Registrar, Accounting, Cashier, ICT, Library, Human Reso
 ---
 
 ### Prompt 2.3 — Service Management (Backend)
+
 ```
 In the Service module of usm-agapay-backend:
 
@@ -226,6 +235,7 @@ Seed example services: Transcript Request (Registrar, complex), Password Reset (
 ---
 
 ### Prompt 2.4 — Office & Service Management UI (Vue)
+
 ```
 In usm-agapay-frontend, build the Office Admin portal modules under src/modules/office-admin/:
 
@@ -249,6 +259,7 @@ Use a shared DataTable.vue component (sortable columns, search input, pagination
 ## PHASE 3 — Ticket Lifecycle
 
 ### Prompt 3.1 — Ticket Database & Model (Backend)
+
 ```
 In the Ticket module of usm-agapay-backend:
 
@@ -270,6 +281,7 @@ Create an ActiveTicketCheck service: query if the authenticated user has any tic
 ---
 
 ### Prompt 3.2 — Ticket Creation & Single Active Ticket Rule (Backend)
+
 ```
 In the Ticket module, implement ticket creation:
 
@@ -297,6 +309,7 @@ In the Ticket module, implement ticket creation:
 ---
 
 ### Prompt 3.3 — Ticket Lifecycle Status Transitions (Backend)
+
 ```
 In the Ticket module, implement status management:
 
@@ -322,6 +335,7 @@ Every status change must: log a ticket_activity record, fire a real-time TicketS
 ---
 
 ### Prompt 3.4 — Ticket Create Flow UI (Vue)
+
 ```
 In src/modules/client/ in usm-agapay-frontend, build the 4-step ticket creation wizard:
 
@@ -352,6 +366,7 @@ Disable the entire form and show a blocking notice if the user has an active tic
 ---
 
 ### Prompt 3.5 — My Tickets & Ticket Detail (Vue)
+
 ```
 In src/modules/client/, build:
 
@@ -375,6 +390,7 @@ In src/modules/client/, build:
 ## PHASE 4 — Assignment & Transfer
 
 ### Prompt 4.1 — Assignment System (Backend)
+
 ```
 In the Assignment module of usm-agapay-backend:
 
@@ -405,6 +421,7 @@ Protect all endpoints: auth:sanctum + office.access middleware.
 ---
 
 ### Prompt 4.2 — Transfer System (Backend)
+
 ```
 In the Transfer module of usm-agapay-backend:
 
@@ -431,6 +448,7 @@ Create TransferController:
 ---
 
 ### Prompt 4.3 — Assignment & Transfer UI (Vue)
+
 ```
 In src/modules/office-admin/, build:
 
@@ -458,6 +476,7 @@ In src/modules/office-admin/, build:
 ## PHASE 5 — Discussion, Tracking & Cancellation
 
 ### Prompt 5.1 — Discussion System (Backend)
+
 ```
 In the Discussion module:
 
@@ -486,6 +505,7 @@ Return CommentResource: id, body, user (id, name, avatar, role), attachments (id
 ---
 
 ### Prompt 5.2 — Cancellation Policy (Backend)
+
 ```
 In the Ticket module, implement cancellation:
 
@@ -511,6 +531,7 @@ Create office_flags table: id, office_id, ticket_id, reason, flagged_by, flagged
 ---
 
 ### Prompt 5.3 — Discussion UI (Vue)
+
 ```
 In src/modules/shared/components/, build TicketDiscussion.vue — a reusable discussion panel used on both the client and staff ticket detail pages.
 
@@ -537,6 +558,7 @@ In src/modules/staff/, build TicketProcessingPage.vue:
 ## PHASE 6 — Evaluation System
 
 ### Prompt 6.1 — Evaluation Templates (Backend)
+
 ```
 In the Evaluation module:
 
@@ -566,6 +588,7 @@ Create EvaluationController:
 ---
 
 ### Prompt 6.2 — Evaluation UI (Vue)
+
 ```
 In src/modules/client/, build EvaluationPage.vue:
 
@@ -595,6 +618,7 @@ Block navigation away from this page with a confirmation dialog if form is parti
 ## PHASE 7 — ARTA Compliance System
 
 ### Prompt 7.1 — ARTA Engine (Backend)
+
 ```
 In the ARTA module:
 
@@ -620,6 +644,7 @@ Create ARTAController:
 ---
 
 ### Prompt 7.2 — ARTA Dashboard UI (Vue)
+
 ```
 In src/modules/office-admin/ and src/modules/system-admin/, build ARTADashboardPage.vue:
 
@@ -643,6 +668,7 @@ Add a small ARTA countdown indicator on every ticket card in the queue page. Sho
 ## PHASE 8 — Notifications
 
 ### Prompt 8.1 — Notification System (Backend)
+
 ```
 In the Notification module:
 
@@ -673,6 +699,7 @@ All routes: auth:sanctum protected.
 ---
 
 ### Prompt 8.2 — Notification UI (Vue)
+
 ```
 In src/modules/shared/, build the notification system:
 
@@ -704,6 +731,7 @@ In src/modules/shared/, build the notification system:
 ## PHASE 9 — Reporting & Analytics
 
 ### Prompt 9.1 — Reports Backend
+
 ```
 In the Report module:
 
@@ -732,6 +760,7 @@ Create a report_snapshots table for caching heavy report queries (snapshot_type,
 ---
 
 ### Prompt 9.2 — Reports & Dashboard UI (Vue)
+
 ```
 Build reporting UIs across the portals:
 
@@ -764,6 +793,7 @@ Use recharts or Chart.js for all charts. Keep charts responsive.
 ## PHASE 10 — Security, Audit & RBAC
 
 ### Prompt 10.1 — Security Middleware Stack (Backend)
+
 ```
 In usm-agapay-backend, implement the complete middleware stack:
 
@@ -798,6 +828,7 @@ Register all middleware in Kernel.php with correct priority ordering.
 ---
 
 ### Prompt 10.2 — Audit Logging (Backend)
+
 ```
 In the Audit module:
 
@@ -826,6 +857,7 @@ Create AuditController (system_admin only):
 ---
 
 ### Prompt 10.3 — System Admin Portal UI (Vue)
+
 ```
 In src/modules/system-admin/, build:
 
@@ -853,6 +885,7 @@ All pages use consistent DataTable.vue with server-side pagination.
 ## PHASE 11 — Real-Time Integration & Polish
 
 ### Prompt 11.1 — Real-Time Wiring (Vue)
+
 ```
 In usm-agapay-frontend, complete the Laravel Echo / Reverb real-time wiring:
 
@@ -881,6 +914,7 @@ In usm-agapay-frontend, complete the Laravel Echo / Reverb real-time wiring:
 ---
 
 ### Prompt 11.2 — Final UI Polish & Shared Components
+
 ```
 In usm-agapay-frontend, build and finalize all shared components:
 
@@ -915,6 +949,7 @@ In usm-agapay-frontend, build and finalize all shared components:
 ## PHASE 12 — Deployment & Production Readiness
 
 ### Prompt 12.1 — Deployment Configuration
+
 ```
 The Docker orchestration lives in the separate usm-agapay-deploy repo (not in backend or frontend).
 Do NOT create docker-compose.yml inside usm-agapay-backend or usm-agapay-frontend —
@@ -965,6 +1000,7 @@ Work to do IN usm-agapay-frontend:
 ---
 
 ### Prompt 12.2 — Production Readiness Checklist Validation
+
 ```
 In usm-agapay-backend, create a diagnostic artisan command: artisan app:health-check
 
@@ -994,6 +1030,7 @@ This command should be run as the final step before going live.
 ---
 
 ### Prompt 13.1 — ARTA Working-Day Calculator (Verified Algorithm)
+
 ```
 In usm-agapay-backend, implement a rigorously tested ARTA working-day calculator
 in the ARTA module.
@@ -1045,6 +1082,7 @@ Mock the database in tests using SQLite :memory: — the backend-test Docker ser
 ---
 
 ### Prompt 13.2 — Secure File Downloads via Pre-Signed MinIO URLs
+
 ```
 In usm-agapay-backend, implement secure file download authorization for all ticket attachments.
 
@@ -1096,6 +1134,7 @@ authorized and delivered via a short-lived pre-signed URL.
 ---
 
 ### Prompt 13.3 — ClamAV Virus Scanning Integration
+
 ```
 In usm-agapay-backend, integrate ClamAV virus scanning into the file upload pipeline.
 
@@ -1145,6 +1184,7 @@ In usm-agapay-backend, integrate ClamAV virus scanning into the file upload pipe
 ---
 
 ### Prompt 13.4 — Office Performance Score Real-Time Recalculation
+
 ```
 In usm-agapay-backend, implement a live performance score system for offices so that
 reports always reflect current data rather than stale snapshots.
@@ -1200,6 +1240,7 @@ reports always reflect current data rather than stale snapshots.
 ---
 
 ### Prompt 13.5 — Evaluation Template Assignment UI & Full Template Manager
+
 ```
 In usm-agapay-frontend, build the complete Evaluation Template management flow
 that closes the gap between template creation and service assignment.
@@ -1215,9 +1256,9 @@ In src/modules/system-admin/evaluations/:
 
 2. EvaluationTemplateFormPage.vue (create and edit):
    Route: /admin/evaluation-templates/create and /admin/evaluation-templates/{id}/edit
-   
+
    Header section: Template Name (required), Description.
-   
+
    Question Builder (the core of this page):
    - "Add Question" button opens an inline question editor row.
    - Each question row has:
@@ -1231,7 +1272,7 @@ In src/modules/system-admin/evaluations/:
      f. Delete question button with confirmation
    - Questions reorder via drag-and-drop (use @vueuse/core useSortable or a lightweight DnD lib).
    - Minimum 1 question required to save.
-   
+
    Preview panel (right side or modal):
    - Live preview of how the form will look to the client as questions are added/edited.
    - Renders the same dynamic form components as EvaluationPage.vue (reuse them).
@@ -1264,6 +1305,7 @@ In src/modules/system-admin/evaluations/:
 ---
 
 ### Prompt 13.6 — API-Wide Pagination, Sorting & Filter Standardization
+
 ```
 In usm-agapay-backend, audit and standardize all paginated list endpoints to use
 a consistent query parameter interface and response envelope.
@@ -1335,6 +1377,7 @@ a consistent query parameter interface and response envelope.
 ---
 
 ### Prompt 13.7 — Mobile-Responsive UI Audit & Fixes
+
 ```
 In usm-agapay-frontend, perform a complete mobile responsiveness audit and implement fixes
 so the entire system is fully usable on 375px–430px viewport widths (iPhone SE to iPhone 15 Pro Max).
@@ -1398,6 +1441,7 @@ Apply the following responsive patterns across all pages:
 ---
 
 ### Prompt 13.8 — End-to-End Feature Tests (Full System Verification)
+
 ```
 In usm-agapay-backend, write a comprehensive feature test suite that validates every
 major flow in the system end-to-end, using Laravel's HTTP testing tools against
@@ -1483,105 +1527,107 @@ Configure a TestCase base class with:
 
 ## QUICK REFERENCE — Complete Prompt Execution Order
 
-| Phase | Prompt | What It Builds |
-|-------|--------|----------------|
-| 0 | 0.1 | Laravel 12/PHP 8.4 API scaffold, packages, modular folder structure, health-check route |
-| 0 | 0.2 | Vue 3 frontend, router, Pinia stores, layouts, Nginx SPA config |
-| 1 | 1.1 | Google OAuth backend, QA demo login, user model, Sanctum tokens |
-| 1 | 1.2 | Login page, QA demo dropdown, OAuth callback, route guards |
-| 2 | 2.1 | Admin user CRUD, role & status management |
-| 2 | 2.2 | Offices, schedules, office seeder |
-| 2 | 2.3 | Services, ARTA classification, service seeder |
-| 2 | 2.4 | Office/service admin UI, schedule editor |
-| 3 | 3.1 | Ticket schema, model, ticket number generator |
-| 3 | 3.2 | Ticket creation and single-ticket rule |
-| 3 | 3.3 | Status transitions, resolve, client cancel |
-| 3 | 3.4 | 4-step ticket creation wizard (Vue) |
-| 3 | 3.5 | My tickets list, ticket detail, activity feed (Vue) |
-| 4 | 4.1 | Assignment & reassignment, office queue endpoint |
-| 4 | 4.2 | Transfer flow, transfer history |
-| 4 | 4.3 | Kanban queue, assign modal, transfer modal (Vue) |
-| 5 | 5.1 | Discussion comments, attachments, real-time events |
-| 5 | 5.2 | Cancellation (client + office), office flags |
-| 5 | 5.3 | Chat discussion panel, staff processing page (Vue) |
-| 6 | 6.1 | Evaluation templates, question types, submission, ticket close |
-| 6 | 6.2 | Dynamic evaluation form with required gate (Vue) |
-| 7 | 7.1 | ARTA engine framework, warning/breach detection, scheduler |
-| 7 | 7.2 | ARTA compliance dashboard, countdown indicators (Vue) |
-| 8 | 8.1 | Notification event classes, DB storage, Reverb broadcast |
-| 9 | 9.2 | Notification bell, panel, toast, real-time subscribe (Vue) |
-| 10 | 10.1 | Office, staff, service, evaluation, university report endpoints |
-| 10 | 10.2 | Reporting dashboards, charts, rankings (Vue) |
-| 11 | 11.1 | Security middleware stack (headers, rate limits, file guard) |
-| 11 | 11.2 | Immutable audit logging system |
-| 10 | 10.3 | System admin portal: users, audit, settings (Vue) |
-| 12 | 12.1 | Laravel Echo channel wiring, private channel auth |
-| 12 | 12.2 | Shared UI components, global error handling, accessibility |
-| 13 | 13.1 | Dockerfiles (backend php:8.4-cli, frontend multi-stage), QA seeders, CI pipelines |
-| 13 | 13.2 | Production health-check artisan command |
-| **13** | **13.1** | **ARTA working-day algorithm — verified with PHPUnit tests** |
-| **13** | **13.2** | **Secure pre-signed MinIO downloads + authorization tests** |
-| **13** | **13.3** | **ClamAV virus scanning integration + Docker service** |
-| **13** | **13.4** | **Office performance score real-time recalculation + live dashboard** |
-| **13** | **13.5** | **Evaluation template manager + service assignment UI (Vue)** |
-| **13** | **13.6** | **API-wide pagination, sorting & filter standardization** |
-| **13** | **13.7** | **Mobile-responsive audit & fixes across all pages (Vue)** |
-| **13** | **13.8** | **End-to-end feature test suite (full system verification)** |
+| Phase  | Prompt   | What It Builds                                                                          |
+| ------ | -------- | --------------------------------------------------------------------------------------- |
+| 0      | 0.1      | Laravel 12/PHP 8.4 API scaffold, packages, modular folder structure, health-check route |
+| 0      | 0.2      | Vue 3 frontend, router, Pinia stores, layouts, Nginx SPA config                         |
+| 1      | 1.1      | Google OAuth backend, QA demo login, user model, Sanctum tokens                         |
+| 1      | 1.2      | Login page, QA demo dropdown, OAuth callback, route guards                              |
+| 2      | 2.1      | Admin user CRUD, role & status management                                               |
+| 2      | 2.2      | Offices, schedules, office seeder                                                       |
+| 2      | 2.3      | Services, ARTA classification, service seeder                                           |
+| 2      | 2.4      | Office/service admin UI, schedule editor                                                |
+| 3      | 3.1      | Ticket schema, model, ticket number generator                                           |
+| 3      | 3.2      | Ticket creation and single-ticket rule                                                  |
+| 3      | 3.3      | Status transitions, resolve, client cancel                                              |
+| 3      | 3.4      | 4-step ticket creation wizard (Vue)                                                     |
+| 3      | 3.5      | My tickets list, ticket detail, activity feed (Vue)                                     |
+| 4      | 4.1      | Assignment & reassignment, office queue endpoint                                        |
+| 4      | 4.2      | Transfer flow, transfer history                                                         |
+| 4      | 4.3      | Kanban queue, assign modal, transfer modal (Vue)                                        |
+| 5      | 5.1      | Discussion comments, attachments, real-time events                                      |
+| 5      | 5.2      | Cancellation (client + office), office flags                                            |
+| 5      | 5.3      | Chat discussion panel, staff processing page (Vue)                                      |
+| 6      | 6.1      | Evaluation templates, question types, submission, ticket close                          |
+| 6      | 6.2      | Dynamic evaluation form with required gate (Vue)                                        |
+| 7      | 7.1      | ARTA engine framework, warning/breach detection, scheduler                              |
+| 7      | 7.2      | ARTA compliance dashboard, countdown indicators (Vue)                                   |
+| 8      | 8.1      | Notification event classes, DB storage, Reverb broadcast                                |
+| 9      | 9.2      | Notification bell, panel, toast, real-time subscribe (Vue)                              |
+| 10     | 10.1     | Office, staff, service, evaluation, university report endpoints                         |
+| 10     | 10.2     | Reporting dashboards, charts, rankings (Vue)                                            |
+| 11     | 11.1     | Security middleware stack (headers, rate limits, file guard)                            |
+| 11     | 11.2     | Immutable audit logging system                                                          |
+| 10     | 10.3     | System admin portal: users, audit, settings (Vue)                                       |
+| 12     | 12.1     | Laravel Echo channel wiring, private channel auth                                       |
+| 12     | 12.2     | Shared UI components, global error handling, accessibility                              |
+| 13     | 13.1     | Dockerfiles (backend php:8.4-cli, frontend multi-stage), QA seeders, CI pipelines       |
+| 13     | 13.2     | Production health-check artisan command                                                 |
+| **13** | **13.1** | **ARTA working-day algorithm — verified with PHPUnit tests**                            |
+| **13** | **13.2** | **Secure pre-signed MinIO downloads + authorization tests**                             |
+| **13** | **13.3** | **ClamAV virus scanning integration + Docker service**                                  |
+| **13** | **13.4** | **Office performance score real-time recalculation + live dashboard**                   |
+| **13** | **13.5** | **Evaluation template manager + service assignment UI (Vue)**                           |
+| **13** | **13.6** | **API-wide pagination, sorting & filter standardization**                               |
+| **13** | **13.7** | **Mobile-responsive audit & fixes across all pages (Vue)**                              |
+| **13** | **13.8** | **End-to-end feature test suite (full system verification)**                            |
 
 ---
 
 ## System Coverage Checklist
 
-| Implementation Plan Section | Covered By | Status |
-|-----------------------------|-----------|--------|
-| System Architecture (Laravel 12/PHP 8.4/Vue 3/MSSQL/MinIO/Reverb) | 0.1, 0.2 | ✅ |
-| Split-Repo Docker Architecture (backend + frontend + deploy) | 13.1 | ✅ |
-| QA Demo Users + Non-OAuth Local Login | 1.1, 1.2, 13.1 | ✅ |
-| User Types & Roles | 1.1, 2.1 | ✅ |
-| Google OAuth + Sanctum | 1.1, 1.2 | ✅ |
-| Account Statuses (active/warning/suspended/disabled) | 1.1, 8.1, 14.1 | ✅ |
-| Office Management | 2.2, 2.4 | ✅ |
-| Office Schedule Management | 2.2, 2.4, 14.2 | ✅ |
-| Service Management + ARTA Classification | 2.3, 2.4 | ✅ |
-| Required Documents per Service | 2.3, 3.4 | ✅ |
-| Single Active Ticket Rule | 3.2, 14.9 | ✅ |
-| Ticket Creation Flow (4 steps) | 3.2, 3.4 | ✅ |
-| Full Ticket Lifecycle (8 statuses) | 3.1, 3.3, 14.9 | ✅ |
-| Ticket Assignment & Reassignment | 4.1, 4.3 | ✅ |
-| Ticket Transfer System | 4.2, 4.3 | ✅ |
-| Ticket Tracking & Activity Feed | 3.5, 11.2 | ✅ |
-| Discussion (comments + attachments) | 5.1, 5.3 | ✅ |
-| File Type & Size Validation | 11.1, 14.3 | ✅ |
-| Secure File Downloads | 14.3 | ✅ |
-| Virus Scanning (ClamAV) | 14.4 | ✅ |
-| Client Cancellation | 5.2 | ✅ |
-| Office Cancellation + Flags | 5.2 | ✅ |
-| Evaluation Template Management (7 question types) | 6.1, 14.6 | ✅ |
-| Evaluation Template → Service Assignment | 14.6 | ✅ |
-| Mandatory Evaluation Gate | 6.1, 6.2 | ✅ |
-| ARTA Compliance (3/7/20 days) | 7.1, 14.2 | ✅ |
-| ARTA Warning (80%) & Breach (100%) | 7.1, 14.2 | ✅ |
-| ARTA Dashboard | 7.2 | ✅ |
-| Real-Time Notifications (9 types) | 8.1, 8.2 | ✅ |
-| Notification Bell + Center + Toast | 9.2 | ✅ |
-| Office Reports | 10.1, 10.2 | ✅ |
-| Staff Reports | 10.1, 10.2 | ✅ |
-| Service Reports | 10.1 | ✅ |
-| Evaluation Reports | 10.1, 10.2 | ✅ |
-| University Dashboard | 10.1, 10.2 | ✅ |
-| Office Performance Score (formula) | 10.1, 14.5 | ✅ |
-| Performance Score Real-Time Update | 14.5 | ✅ |
-| RBAC (4 roles, all scopes) | 11.1, 18.2 | ✅ |
-| Full Middleware Stack (12 middleware) | 11.1 | ✅ |
-| Rate Limiting (4 endpoints) | 11.1, 14.7 | ✅ |
-| Immutable Audit Logging | 11.2 | ✅ |
-| Audit Log Viewer (admin) | 11.3 | ✅ |
-| API Pagination & Filtering | 14.7 | ✅ |
-| Mobile Responsiveness | 14.8 | ✅ |
-| End-to-End Test Coverage | 14.9 | ✅ |
-| Docker + CI Deployment | 13.1 | ✅ |
-| Production Health Check | 13.2 | ✅ |
+| Implementation Plan Section                                       | Covered By     | Status |
+| ----------------------------------------------------------------- | -------------- | ------ |
+| System Architecture (Laravel 12/PHP 8.4/Vue 3/MSSQL/MinIO/Reverb) | 0.1, 0.2       | ✅     |
+| Split-Repo Docker Architecture (backend + frontend + deploy)      | 13.1           | ✅     |
+| QA Demo Users + Non-OAuth Local Login                             | 1.1, 1.2, 13.1 | ✅     |
+| User Types & Roles                                                | 1.1, 2.1       | ✅     |
+| Google OAuth + Sanctum                                            | 1.1, 1.2       | ✅     |
+| Account Statuses (active/warning/suspended/disabled)              | 1.1, 8.1, 14.1 | ✅     |
+| Office Management                                                 | 2.2, 2.4       | ✅     |
+| Office Schedule Management                                        | 2.2, 2.4, 14.2 | ✅     |
+| Service Management + ARTA Classification                          | 2.3, 2.4       | ✅     |
+| Required Documents per Service                                    | 2.3, 3.4       | ✅     |
+| Single Active Ticket Rule                                         | 3.2, 14.9      | ✅     |
+| Ticket Creation Flow (4 steps)                                    | 3.2, 3.4       | ✅     |
+| Full Ticket Lifecycle (8 statuses)                                | 3.1, 3.3, 14.9 | ✅     |
+| Ticket Assignment & Reassignment                                  | 4.1, 4.3       | ✅     |
+| Ticket Transfer System                                            | 4.2, 4.3       | ✅     |
+| Ticket Tracking & Activity Feed                                   | 3.5, 11.2      | ✅     |
+| Discussion (comments + attachments)                               | 5.1, 5.3       | ✅     |
+| File Type & Size Validation                                       | 11.1, 14.3     | ✅     |
+| Secure File Downloads                                             | 14.3           | ✅     |
+| Virus Scanning (ClamAV)                                           | 14.4           | ✅     |
+| Client Cancellation                                               | 5.2            | ✅     |
+| Office Cancellation + Flags                                       | 5.2            | ✅     |
+| Evaluation Template Management (7 question types)                 | 6.1, 14.6      | ✅     |
+| Evaluation Template → Service Assignment                          | 14.6           | ✅     |
+| Mandatory Evaluation Gate                                         | 6.1, 6.2       | ✅     |
+| ARTA Compliance (3/7/20 days)                                     | 7.1, 14.2      | ✅     |
+| ARTA Warning (80%) & Breach (100%)                                | 7.1, 14.2      | ✅     |
+| ARTA Dashboard                                                    | 7.2            | ✅     |
+| Real-Time Notifications (9 types)                                 | 8.1, 8.2       | ✅     |
+| Notification Bell + Center + Toast                                | 9.2            | ✅     |
+| Office Reports                                                    | 10.1, 10.2     | ✅     |
+| Staff Reports                                                     | 10.1, 10.2     | ✅     |
+| Service Reports                                                   | 10.1           | ✅     |
+| Evaluation Reports                                                | 10.1, 10.2     | ✅     |
+| University Dashboard                                              | 10.1, 10.2     | ✅     |
+| Office Performance Score (formula)                                | 10.1, 14.5     | ✅     |
+| Performance Score Real-Time Update                                | 14.5           | ✅     |
+| RBAC (4 roles, all scopes)                                        | 11.1, 18.2     | ✅     |
+| Full Middleware Stack (12 middleware)                             | 11.1           | ✅     |
+| Rate Limiting (4 endpoints)                                       | 11.1, 14.7     | ✅     |
+| Immutable Audit Logging                                           | 11.2           | ✅     |
+| Audit Log Viewer (admin)                                          | 11.3           | ✅     |
+| API Pagination & Filtering                                        | 14.7           | ✅     |
+| Mobile Responsiveness                                             | 14.8           | ✅     |
+| End-to-End Test Coverage                                          | 14.9           | ✅     |
+| Docker + CI Deployment                                            | 13.1           | ✅     |
+| Production Health Check                                           | 13.2           | ✅     |
 
 ---
 
-*USM Agapay Vibecoding Prompt Guide — V3.0 — Based on Implementation Plan V6.0 + Docker Setup Guide — Split-Repo Architecture — Complete Coverage*
+_USM Agapay Vibecoding Prompt Guide — V3.0 — Based on Implementation Plan V6.0 + Docker Setup Guide — Split-Repo Architecture — Complete Coverage_
+
+office admin should be allowed to chat to ticket assigned to their office, fix the backend and frontend

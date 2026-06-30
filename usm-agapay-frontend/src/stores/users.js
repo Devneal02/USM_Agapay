@@ -74,6 +74,24 @@ export const useUsersStore = defineStore("users", () => {
     }
   }
 
+  async function changeUserRole(id, payload) {
+    saving.value = true;
+    error.value = null;
+
+    try {
+      const { data } = await api.put(`/admin/users/${id}/role`, payload);
+      const user = data.data ?? data;
+      const index = items.value.findIndex((item) => item.id === id);
+      if (index !== -1) items.value[index] = user;
+      return user;
+    } catch (err) {
+      error.value = apiErrorMessage(err, "Failed to change user role.");
+      throw err;
+    } finally {
+      saving.value = false;
+    }
+  }
+
   return {
     items,
     loading,
@@ -83,5 +101,7 @@ export const useUsersStore = defineStore("users", () => {
     fetchUsers,
     updateUser,
     changeUserStatus,
+    changeUserRole,
   };
 });
+

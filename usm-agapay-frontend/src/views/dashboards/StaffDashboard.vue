@@ -64,6 +64,36 @@
               {{ t('dashboard.staff.assigned.title') }}
             </h2>
           </div>
+          <div class="flex items-center gap-2">
+            <div class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+                :class="viewMode === 'list'
+                  ? 'bg-card shadow-sm text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+                @click="viewMode = 'list'"
+                :aria-label="t('ticket.list.tableView')"
+                :aria-pressed="viewMode === 'list'"
+              >
+                <List :size="14" />
+                List
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+                :class="viewMode === 'kanban'
+                  ? 'bg-card shadow-sm text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+                @click="viewMode = 'kanban'"
+                aria-label="Kanban View"
+                :aria-pressed="viewMode === 'kanban'"
+              >
+                <Trello :size="14" />
+                Kanban
+              </button>
+            </div>
+          </div>
           <RouterLink
             to="/staff/assigned"
             class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none"
@@ -77,6 +107,9 @@
         </div>
         <div v-else-if="myAssignedTickets.length === 0" class="p-8 text-center">
           <p class="text-base text-foreground">{{ t('dashboard.staff.assigned.empty') }}</p>
+        </div>
+        <div v-else-if="viewMode === 'kanban'" class="w-full">
+          <TicketKanbanBoard :tickets="myAssignedTickets" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
         </div>
         <TransitionGroup v-else name="ticket-list" tag="ul" class="divide-y divide-border">
           <li v-for="ticket in myAssignedTickets" :key="ticket.id">
@@ -174,14 +207,15 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Ticket, AlertTriangle, CheckCircle2, Clock, ArrowRight, User, Building2 } from 'lucide-vue-next';
+import { AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock, List, Trello, Ticket } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import EditorialStatCard from '@/components/EditorialStatCard.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import PriorityBadge from '@/components/PriorityBadge.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
 import { useReportsStore } from '@/stores/reports';
@@ -196,6 +230,8 @@ const reports = useReportsStore();
 const notifications = useNotificationsStore();
 const { t } = useI18n();
 const { formatDate, formatDateTime } = useFormat();
+
+const viewMode = ref('list');
 
 const openTicketsCount = computed(() => reports.tickets?.open || 0);
 const resolvedTicketsCount = computed(() => reports.tickets?.resolved || 0);

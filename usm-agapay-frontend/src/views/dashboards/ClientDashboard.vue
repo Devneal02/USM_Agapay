@@ -62,6 +62,9 @@
               {{ t('dashboard.client.recentTickets') }}
             </h2>
           </div>
+          <div class="flex items-center gap-2">
+            <!-- Toggles removed for client (list view only) -->
+          </div>
           <RouterLink
             to="/tickets"
             class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none"
@@ -79,7 +82,7 @@
             {{ t('dashboard.client.noTicketsDesc') }}
           </p>
         </div>
-        <TransitionGroup v-else name="ticket-list" tag="ul" class="divide-y divide-border">
+        <TransitionGroup name="ticket-list" tag="ul" class="divide-y divide-border">
           <li v-for="ticket in recentTickets" :key="ticket.id">
             <RouterLink
               :to="`/tickets/${ticket.id}`"
@@ -175,11 +178,12 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { ref, computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Ticket, CheckCircle2, Bell, Plus, Star, ArrowRight, ShieldAlert, Activity, Archive, XCircle } from 'lucide-vue-next';
+import { Ticket, CheckCircle2, Bell, Plus, Star, ArrowRight, ShieldAlert, Activity, Archive, XCircle, List, Trello } from 'lucide-vue-next';
 import StatusBadge from '@/components/StatusBadge.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
@@ -193,6 +197,8 @@ const tickets = useTicketsStore();
 const notifications = useNotificationsStore();
 const { t } = useI18n();
 const { formatDateTime } = useFormat();
+
+const viewMode = ref('list');
 
 const greeting = computed(() => {
   const h = new Date().getHours();

@@ -520,10 +520,6 @@ const discussionClosedMessage = computed(() => {
     return t('workspace.discussionClosed', 'Discussion is closed for this ticket.');
   }
   
-  if (auth.user?.role === 'office_admin') {
-    return t('workspace.officeAdminReadOnly', 'Office Admins are read-only in ticket discussions.');
-  }
-  
   if (auth.user?.role === 'service_staff') {
     const isAssignedStaff = ticket.value.assignment?.staff_id === auth.user.id;
     if (isAssignedStaff) {

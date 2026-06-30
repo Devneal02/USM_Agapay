@@ -112,4 +112,50 @@ class UserController extends Controller
 
         return (new UserResource($user->load('offices')))->response();
     }
+
+    public function updateRole(Request $request, User $user): JsonResponse
+    {
+        $data = $request->validate([
+            'role' => ['required', 'string', 'exists:roles,slug'],
+        ]);
+
+        $newRoleSlug = (string) $data['role'];
+
+        if ($request->user()->is($user) && $newRoleSlug !== 'system_admin') {
+            throw new ConflictHttpException('You cannot demote your own account.');
+        }
+
+        $previousRole = $user->role;
+
+        // Sync to roles table (for RBAC)
+        $roleRecord = \App\Domain\Auth\Models\Role::where('slug', $newRoleSlug)->first();
+        if ($roleRecord) {
+            $user->roles()->sync([$roleRecord->id]);
+        }
+
+        if ($previousRole === $newRoleSlug) {
+            return (new UserResource($user->load('offices')))->response();
+        }
+
+        // Update raw string column
+        $user->role = $newRoleSlug;
+        $user->save();
+
+        AuditLog::create([
+            'id' => (string) Str::uuid(),
+            'actor_id' => $request->user()->id,
+            'action' => 'user.role_changed',
+            'entity_type' => 'User',
+            'entity_id' => (string) $user->id,
+            'payload' => [
+                'from' => $previousRole,
+                'to' => $newRoleSlug,
+            ],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => now(),
+        ]);
+
+        return (new UserResource($user->load('offices')))->response();
+    }
 }

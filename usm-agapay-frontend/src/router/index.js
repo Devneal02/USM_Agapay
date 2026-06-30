@@ -63,6 +63,7 @@ const UniversityDashboardView = () =>
 const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
 const AdminOffices = () => import("@/views/admin/AdminOffices.vue");
 const AdminUsers = () => import("@/views/admin/AdminUsers.vue");
+const RoleManagement = () => import("@/views/admin/RoleManagement.vue");
 const AdminServices = () => import("@/views/admin/AdminServices.vue");
 const AdminStaff = () => import("@/views/admin/AdminStaff.vue");
 const AdminAudit = () => import("@/views/admin/AdminAudit.vue");
@@ -472,6 +473,18 @@ const routes = [
       layout: "app",
       titleKey: "page.manageUsers",
       breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Users" }],
+    },
+  },
+  {
+    path: "/admin/roles",
+    name: "admin-roles",
+    component: RoleManagement,
+    meta: {
+      requiresAuth: true,
+      roles: ["system_admin"],
+      layout: "app",
+      titleKey: "page.manageRoles",
+      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Roles" }],
     },
   },
   {

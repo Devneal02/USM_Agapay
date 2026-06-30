@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             OfficeSeeder::class,
             StaffSeeder::class,
-            EvaluationSeeder::class,
+            // EvaluationSeeder::class,
             ServiceSeeder::class,
             // TicketSeeder::class,
             // NotificationSeeder::class,

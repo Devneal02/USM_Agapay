@@ -333,10 +333,6 @@ class TicketService
                 throw new ConflictHttpException('Ticket discussion is closed.');
             }
 
-            if ($actor->role === 'office_admin') {
-                throw new ConflictHttpException('Office Admins are read-only in ticket discussions.');
-            }
-
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
             $isClient = (int) $ticket->client_id === (int) $actor->id;
 
@@ -381,10 +377,6 @@ class TicketService
 
             if (in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
                 throw new ConflictHttpException('Ticket attachments are closed.');
-            }
-
-            if ($actor->role === 'office_admin') {
-                throw new ConflictHttpException('Office Admins are read-only in ticket discussions.');
             }
 
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;

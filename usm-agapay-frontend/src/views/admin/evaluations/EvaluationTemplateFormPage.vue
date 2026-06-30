@@ -148,9 +148,8 @@
         </template>
       </div>
 
-    </div>
-    
     <TemplatePreviewModal v-if="previewOpen" :template="{ name: formData.name, description: formData.description, questions }" @close="previewOpen = false" />
+  </div>
 </template>
 
 <script setup>

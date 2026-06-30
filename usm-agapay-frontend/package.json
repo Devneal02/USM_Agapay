@@ -9,11 +9,14 @@
     "lint:i18n": "node scripts/lint-i18n.js"
   },
   "dependencies": {
+    "@primevue/themes": "^4.5.4",
+    "@u40butch/kanban": "^1.0.1",
     "axios": "^1.7.9",
     "laravel-echo": "^1.17.1",
     "lucide-vue-next": "^1.0.0",
     "pinia": "^2.2.6",
     "playwright": "^1.61.1",
+    "primevue": "^4.5.5",
     "pusher-js": "^8.4.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"

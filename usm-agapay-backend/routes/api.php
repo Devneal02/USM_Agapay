@@ -188,7 +188,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('{id}', [AuditController::class, 'show']);
     });
 
-    // System Admin — spam dashboard
+    // System Admin namespace
     Route::prefix('admin')->middleware('role:system_admin')->group(function () {
 
         // System-admin user management (V6 §4.2, §18).
@@ -197,5 +197,14 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('users', [AdminUserController::class, 'index']);
         Route::get('users/{user}', [AdminUserController::class, 'show']);
         Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus']);
+        Route::put('users/{user}/role', [AdminUserController::class, 'updateRole'])
+            ->middleware('spotie:roles.manage');
+
+        // Spotie Role Management
+        Route::get('roles/permissions', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'permissions'])
+            ->middleware('spotie:roles.manage');
+        Route::apiResource('roles', \App\Http\Controllers\SystemAdmin\RoleController::class)
+            ->only(['index', 'show', 'update'])
+            ->middleware('spotie:roles.manage');
     });
 });

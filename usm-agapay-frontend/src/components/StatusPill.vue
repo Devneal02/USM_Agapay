@@ -43,17 +43,17 @@ const toneClass = computed(() => {
 
   return (
     {
-      submitted: "bg-slate-100 text-slate-700",
-      open: "bg-sky-100 text-sky-700",
-      in_progress: "bg-teal-100 text-teal-700",
-      resolved: "bg-emerald-100 text-emerald-700",
-      waiting_for_evaluation: "bg-amber-100 text-amber-700",
-      closed: "bg-slate-100 text-slate-700",
-      transferred: "bg-violet-100 text-violet-700",
-      cancelled_by_client: "bg-red-100 text-red-700",
-      cancelled_by_office: "bg-red-100 text-red-700",
-      cancelled: "bg-red-100 text-red-700",
-    }[props.value] ?? "bg-slate-100 text-slate-700"
+      submitted: "bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-400",
+      open: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400",
+      in_progress: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400",
+      resolved: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400",
+      waiting_for_evaluation: "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-400",
+      closed: "bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400",
+      transferred: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400",
+      cancelled_by_client: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400",
+      cancelled_by_office: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400",
+      cancelled: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400",
+    }[props.value] ?? "bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400"
   );
 });
 </script>

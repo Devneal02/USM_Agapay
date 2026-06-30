@@ -25,10 +25,11 @@ class UserSeeder extends Seeder
                 'updated_at'        => $now,
             ], $user);
         };
-        $fixedUsers = [
+        // ── QA Demo Accounts ────────────────────────────────────────────────────────
+        $qaUsers = [
             [
-                'name'              => 'System Administrator',
-                'email'             => 'admin@usm.edu.ph',
+                'name'              => 'QA System Admin',
+                'email'             => 'qa.system.admin@usm.test',
                 'email_verified_at' => $now,
                 'password'          => Hash::make('password'),
                 'role'              => 'system_admin',
@@ -36,12 +37,6 @@ class UserSeeder extends Seeder
                 'created_at'        => $now,
                 'updated_at'        => $now,
             ],
-        ];
-
-        DB::table('users')->insert(array_map($normalizeUser, $fixedUsers));
-
-        // ── QA Clients ────────────────────────────────────────────────────────
-        $qaUsers = [
             [
                 'name'              => 'QA Client One',
                 'email'             => 'qa.client1@usm.test',
@@ -64,31 +59,7 @@ class UserSeeder extends Seeder
             ],
         ];
 
-        // ── A warned/suspended client for edge-case testing ──────────────────
-        $problemUsers = [
-            [
-                'name'              => 'Problem Reporter',
-                'email'             => 'problem.client@client.usm.edu.ph',
-                'email_verified_at' => $now,
-                'password'          => Hash::make('password'),
-                'role'              => 'client',
-                'status'            => 'warning',
-                'created_at'        => $now->subDays(90),
-                'updated_at'        => $now,
-            ],
-            [
-                'name'              => 'Suspended Client',
-                'email'             => 'suspended.client@client.usm.edu.ph',
-                'email_verified_at' => $now,
-                'password'          => Hash::make('password'),
-                'role'              => 'client',
-                'status'            => 'suspended',
-                'created_at'        => $now->subDays(120),
-                'updated_at'        => $now,
-            ],
-        ];
-
-        DB::table('users')->insert(array_map($normalizeUser, array_merge($qaUsers, $problemUsers)));
+        DB::table('users')->insert(array_map($normalizeUser, $qaUsers));
 
         // ── Assign roles via user_roles pivot ────────────────────────────────
         $roleMap = DB::table('roles')->pluck('id', 'slug');

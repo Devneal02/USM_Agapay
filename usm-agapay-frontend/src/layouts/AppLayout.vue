@@ -31,9 +31,9 @@
       >
         <div class="flex items-center gap-2.5 overflow-hidden w-full">
           <div
-            class="w-8 h-8 rounded-md bg-primary flex items-center justify-center shrink-0 shadow-sm shadow-primary/20"
+            class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden"
           >
-            <GraduationCap size="18" class="text-primary-foreground" />
+            <img src="/logo.png" alt="USM Agapay Logo" class="w-full h-full object-contain p-0.5" />
           </div>
           <div
             v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
@@ -645,6 +645,14 @@ const navItems = computed(() => {
       roles: ["system_admin"],
     },
     {
+      name: "admin-roles",
+      label: "Roles & Permissions",
+      to: "/admin/roles",
+      icon: Shield,
+      group: "Admin",
+      roles: ["system_admin"],
+    },
+    {
       name: "evaluations",
       label: "Evaluations",
       icon: Star,
@@ -850,6 +858,12 @@ const mobileNavItems = computed(() => {
         labelKey: "nav.mobile.users",
         to: "/admin/users",
         icon: Users,
+      },
+      {
+        name: "admin-roles",
+        label: "Roles",
+        to: "/admin/roles",
+        icon: Shield,
       },
       {
         name: "arta",
