@@ -82,7 +82,7 @@ class TicketSeeder extends Seeder
         $ticketRows = [];
         $ticketIds = [];
 
-        $count = 350; // Increased to 350 tickets for more extensive testing
+        $count = 50; // Reduced to 50 tickets for a cleaner QA environment
 
         for ($i = 0; $i < $count; $i++) {
             $service = $services[$i % count($services)];

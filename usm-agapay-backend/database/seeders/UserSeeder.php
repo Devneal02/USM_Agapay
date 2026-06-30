@@ -40,44 +40,29 @@ class UserSeeder extends Seeder
 
         DB::table('users')->insert(array_map($normalizeUser, $fixedUsers));
 
-        // ── Client clients ──────────────────────────────────────────────────
-        $clientFirstNames = ['Juan', 'Carla', 'Miguel', 'Sofia', 'Rafael', 'Pia', 'Marco', 'Isabela', 'Luis', 'Kristine', 'Aaron', 'Trisha', 'Patrick', 'Camille', 'Edward'];
-        $clientLastNames  = ['Bautista', 'Villanueva', 'Torres', 'Flores', 'Castro', 'Ramos', 'Aquino', 'Ocampo', 'Navarro', 'Soriano', 'Pascual', 'Aguilar', 'Santiago', 'Luna', 'Padilla'];
-
-        $clientUsers = [];
-        for ($i = 0; $i < 20; $i++) {
-            $first = $clientFirstNames[$i % count($clientFirstNames)];
-            $last  = $clientLastNames[$i % count($clientLastNames)];
-            $idx   = str_pad($i + 1, 4, '0', STR_PAD_LEFT);
-            $clientUsers[] = [
-                'name'              => "$first $last",
-                'email'             => strtolower("{$first}.{$last}{$idx}@client.usm.edu.ph"),
+        // ── QA Clients ────────────────────────────────────────────────────────
+        $qaUsers = [
+            [
+                'name'              => 'QA Client One',
+                'email'             => 'qa.client1@usm.test',
                 'email_verified_at' => $now,
                 'password'          => Hash::make('password'),
                 'role'              => 'client',
                 'status'            => 'active',
-                'created_at'        => $now->subDays(rand(1, 180)),
+                'created_at'        => $now->subDays(10),
                 'updated_at'        => $now,
-            ];
-        }
-
-        // ── Alumni clients ───────────────────────────────────────────────────
-        $alumniUsers = [];
-        for ($i = 0; $i < 5; $i++) {
-            $first = $clientFirstNames[($i + 5) % count($clientFirstNames)];
-            $last  = $clientLastNames[($i + 7) % count($clientLastNames)];
-            $idx   = str_pad($i + 1, 4, '0', STR_PAD_LEFT);
-            $alumniUsers[] = [
-                'name'              => "$first $last",
-                'email'             => strtolower("{$first}.alumni{$idx}@alumni.usm.edu.ph"),
+            ],
+            [
+                'name'              => 'QA Client Two',
+                'email'             => 'qa.client2@usm.test',
                 'email_verified_at' => $now,
                 'password'          => Hash::make('password'),
                 'role'              => 'client',
                 'status'            => 'active',
-                'created_at'        => $now->subDays(rand(30, 365)),
+                'created_at'        => $now->subDays(5),
                 'updated_at'        => $now,
-            ];
-        }
+            ],
+        ];
 
         // ── A warned/suspended client for edge-case testing ──────────────────
         $problemUsers = [
@@ -103,7 +88,7 @@ class UserSeeder extends Seeder
             ],
         ];
 
-        DB::table('users')->insert(array_map($normalizeUser, array_merge($clientUsers, $alumniUsers, $problemUsers)));
+        DB::table('users')->insert(array_map($normalizeUser, array_merge($qaUsers, $problemUsers)));
 
         // ── Assign roles via user_roles pivot ────────────────────────────────
         $roleMap = DB::table('roles')->pluck('id', 'slug');

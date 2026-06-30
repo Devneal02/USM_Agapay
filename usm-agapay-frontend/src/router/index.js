@@ -256,7 +256,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       roles: ["system_admin"],
-      layout: "staff",
+      layout: "app",
       titleKey: "page.evaluationBuilder",
       breadcrumb: [{ label: "Evaluations" }],
     },
@@ -268,7 +268,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       roles: ["system_admin"],
-      layout: "staff",
+      layout: "app",
       titleKey: "page.evaluationBuilder",
       breadcrumb: [{ label: "Evaluations", to: "/admin/evaluations" }, { label: "Create" }],
     },
@@ -280,7 +280,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       roles: ["system_admin"],
-      layout: "staff",
+      layout: "app",
       titleKey: "page.evaluationBuilder",
       breadcrumb: [{ label: "Evaluations", to: "/admin/evaluations" }, { label: "Edit" }],
     },
@@ -292,7 +292,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       roles: ["system_admin"],
-      layout: "staff",
+      layout: "app",
       titleKey: "page.evaluationBuilder",
       breadcrumb: [{ label: "Evaluations", to: "/admin/evaluations" }, { label: "Assign Services" }],
     },

@@ -41,19 +41,7 @@ class StaffSeeder extends Seeder
         $createUser('QA Office Admin 1', 'qa.office.admin1@usm.test', 'office_admin');
         $createUser('QA Office Admin 2', 'qa.office.admin2@usm.test', 'office_admin');
 
-        // 2. Fixed Staff from old UserSeeder
-        $createUser('Maria Santos', 'maria.santos@usm.edu.ph', 'service_staff');
-        $createUser('Jose Reyes', 'jose.reyes@usm.edu.ph', 'service_staff');
-        $createUser('Ana Dela Cruz', 'ana.delacruz@usm.edu.ph', 'service_staff');
-        $createUser('Ricardo Mendoza', 'ricardo.mendoza@usm.edu.ph', 'service_staff');
-        $createUser('Lourdes Garcia', 'lourdes.garcia@usm.edu.ph', 'service_staff');
-        $createUser('Julio Office Admin', 'office.admin@usm.edu.ph', 'office_admin');
-        $createUser('Elena Office Admin', 'elena.admin@usm.edu.ph', 'office_admin');
-
-        $faker = \Faker\Factory::create();
-
-        // 3. Structured Office Staff (Admin + 2 Staff members per office)
-        // Also adding 5 additional random service staff and 1 extra admin per office for testing
+        // 2. Structured Office Staff (Admin + 2 Staff members per office)
         foreach ($offices as $office) {
             $code = strtolower($office->code);
             $officeName = $office->name;
@@ -67,7 +55,7 @@ class StaffSeeder extends Seeder
             
             // Office Admin 2 (Extra for testing assignment)
             $createUser(
-                $faker->name() . " (Admin)",
+                "{$officeName} Admin 2",
                 "{$code}.admin2@usm.edu.ph",
                 'office_admin'
             );
@@ -84,15 +72,6 @@ class StaffSeeder extends Seeder
                 "{$code}.staff2@usm.edu.ph",
                 'service_staff'
             );
-            
-            // Random Service Staff (5 per office)
-            for ($i = 3; $i <= 7; $i++) {
-                $createUser(
-                    $faker->name(),
-                    "{$code}.staff{$i}@usm.edu.ph",
-                    'service_staff'
-                );
-            }
         }
 
         // Insert all users into DB
@@ -129,23 +108,7 @@ class StaffSeeder extends Seeder
             } elseif ($email === 'qa.staff2@usm.test' || $email === 'qa.office.admin2@usm.test') {
                 $officeId = $officeMap['ICT'] ?? null;
             }
-            // Fixed staff distribution (fallback/legacy compatibility)
-            elseif (in_array($email, [
-                'maria.santos@usm.edu.ph', 'jose.reyes@usm.edu.ph', 'ana.delacruz@usm.edu.ph',
-                'ricardo.mendoza@usm.edu.ph', 'lourdes.garcia@usm.edu.ph',
-                'office.admin@usm.edu.ph', 'elena.admin@usm.edu.ph'
-            ])) {
-                // Distribute legacy staff deterministically
-                $legacyEmails = [
-                    'maria.santos@usm.edu.ph', 'jose.reyes@usm.edu.ph', 'ana.delacruz@usm.edu.ph',
-                    'ricardo.mendoza@usm.edu.ph', 'lourdes.garcia@usm.edu.ph',
-                    'office.admin@usm.edu.ph', 'elena.admin@usm.edu.ph'
-                ];
-                $idx = array_search($email, $legacyEmails);
-                $officeCodes = ['REG', 'OSA', 'FAO', 'ITS', 'LIB', 'HSU', 'HRMO'];
-                $code = $officeCodes[$idx % count($officeCodes)];
-                $officeId = $officeMap[$code] ?? null;
-            }
+
             // Structured staff matching '[code].adminX@...' or '[code].staffX@...'
             elseif (preg_match('/^([a-z]+)\.(admin\d+|staff\d+)@usm\.edu\.ph$/', $email, $matches)) {
                 $code = strtoupper($matches[1]);

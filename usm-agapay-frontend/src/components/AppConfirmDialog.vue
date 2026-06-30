@@ -213,5 +213,3 @@ onBeforeUnmount(() => {
   }
 }
 </style>
-</content>
-</invoke>

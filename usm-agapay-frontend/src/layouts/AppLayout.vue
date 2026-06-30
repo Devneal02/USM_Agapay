@@ -71,64 +71,117 @@
             {{ t(groupKey(group.name)) }}
           </div>
           <div class="space-y-0.5">
-            <RouterLink
-              v-for="item in group.items"
-              :key="item.name"
-              :to="item.to"
-              custom
-              v-slot="{ isActive, navigate }"
-            >
-              <button
-                @click="
-                  () => {
-                    navigate();
-                    ui.closeMobileSidebar();
-                  }
-                "
-                :title="
-                  ui.sidebarCollapsed && !ui.sidebarOpen
-                    ? item.label
-                    : undefined
-                "
-                :aria-label="item.label"
-                :aria-current="isActive ? 'page' : undefined"
-                :class="[
-                  'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
-                  isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
-                    : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
-                ]"
-              >
-                <component
-                  :is="item.icon"
-                  :size="16"
+            <template v-for="item in group.items" :key="item.name">
+              <div v-if="item.children" class="space-y-0.5">
+                <button
+                  @click="openMenus[item.name] = !openMenus[item.name]"
+                  :title="ui.sidebarCollapsed && !ui.sidebarOpen ? item.label : undefined"
+                  :aria-label="item.label"
                   :class="[
-                    'shrink-0',
-                    isActive
-                      ? 'text-sidebar-accent-foreground'
-                      : 'text-sidebar-foreground/70',
+                    'w-full flex items-center justify-between px-2 py-1.5 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                   ]"
-                />
-                <span
-                  v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
-                  class="flex-1 text-left truncate"
-                  >{{ item.label }}</span
                 >
-
-                <span
-                  v-if="(!ui.sidebarCollapsed || ui.sidebarOpen) && item.badge"
-                  class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
-                >
-                  {{ item.badge }}
-                </span>
-                <span
-                  v-else-if="
-                    ui.sidebarCollapsed && !ui.sidebarOpen && item.badge
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <component
+                      :is="item.icon"
+                      :size="16"
+                      class="shrink-0 text-sidebar-foreground/70"
+                    />
+                    <span
+                      v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
+                      class="flex-1 text-left truncate"
+                    >{{ item.label }}</span>
+                  </div>
+                  <ChevronDown
+                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
+                    :size="14"
+                    :class="['shrink-0 text-sidebar-foreground/50 transition-transform duration-200', openMenus[item.name] ? 'rotate-180' : '']"
+                  />
+                </button>
+                <!-- Children -->
+                <div v-show="(!ui.sidebarCollapsed || ui.sidebarOpen) && openMenus[item.name]" class="pl-7 pr-2 py-1 space-y-0.5">
+                  <RouterLink
+                    v-for="child in item.children"
+                    :key="child.name"
+                    :to="child.to"
+                    custom
+                    v-slot="{ isActive, navigate }"
+                  >
+                    <button
+                      @click="() => { navigate(); ui.closeMobileSidebar(); }"
+                      :aria-label="child.label"
+                      :aria-current="isActive ? 'page' : undefined"
+                      :class="[
+                        'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                        isActive
+                          ? 'bg-sidebar-accent/50 text-sidebar-accent-foreground font-medium'
+                          : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground',
+                      ]"
+                    >
+                      <span class="flex-1 text-left truncate">{{ child.label }}</span>
+                    </button>
+                  </RouterLink>
+                </div>
+              </div>
+              <RouterLink
+                v-else
+                :to="item.to"
+                custom
+                v-slot="{ isActive, navigate }"
+              >
+                <button
+                  @click="
+                    () => {
+                      navigate();
+                      ui.closeMobileSidebar();
+                    }
                   "
-                  class="absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full"
-                />
-              </button>
-            </RouterLink>
+                  :title="
+                    ui.sidebarCollapsed && !ui.sidebarOpen
+                      ? item.label
+                      : undefined
+                  "
+                  :aria-label="item.label"
+                  :aria-current="isActive ? 'page' : undefined"
+                  :class="[
+                    'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    isActive
+                      ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
+                      : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
+                  ]"
+                >
+                  <component
+                    :is="item.icon"
+                    :size="16"
+                    :class="[
+                      'shrink-0',
+                      isActive
+                        ? 'text-sidebar-accent-foreground'
+                        : 'text-sidebar-foreground/70',
+                    ]"
+                  />
+                  <span
+                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
+                    class="flex-1 text-left truncate"
+                    >{{ item.label }}</span
+                  >
+
+                  <span
+                    v-if="(!ui.sidebarCollapsed || ui.sidebarOpen) && item.badge"
+                    class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
+                  >
+                    {{ item.badge }}
+                  </span>
+                  <span
+                    v-else-if="
+                      ui.sidebarCollapsed && !ui.sidebarOpen && item.badge
+                    "
+                    class="absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full"
+                  />
+                </button>
+              </RouterLink>
+            </template>
           </div>
         </div>
       </nav>
@@ -379,6 +432,7 @@ const realtime = useRealtime();
 const route = useRoute();
 
 const profileOpen = ref(false);
+const openMenus = ref({});
 
 // Directive for click outside
 const vClickOutside = {
@@ -591,18 +645,34 @@ const navItems = computed(() => {
       roles: ["system_admin"],
     },
     {
+      name: "evaluations",
+      label: "Evaluations",
+      icon: Star,
+      group: "Admin",
+      roles: ["system_admin"],
+      children: [
+        {
+          name: "evaluation-templates",
+          label: "Evaluation Templates",
+          to: "/admin/evaluations",
+        },
+        {
+          name: "evaluation-settings",
+          label: "Evaluation Settings",
+          to: "/admin/evaluations/settings",
+        },
+        {
+          name: "template-builder",
+          label: "Template Builder",
+          to: "/admin/evaluations/create",
+        }
+      ]
+    },
+    {
       name: "arta-compliance",
       labelKey: "nav.items.artaSettings",
       to: "/admin/arta",
       icon: AlertTriangle,
-      group: "Admin",
-      roles: ["system_admin"],
-    },
-    {
-      name: "evaluation-builder",
-      labelKey: "nav.items.evaluationBuilder",
-      to: "/admin/evaluations",
-      icon: Star,
       group: "Admin",
       roles: ["system_admin"],
     },
@@ -634,7 +704,14 @@ const navItems = computed(() => {
 
   return all
     .filter((item) => item.roles.includes(authStore.role))
-    .map((item) => ({ ...item, label: t(item.labelKey) }));
+    .map((item) => ({ 
+      ...item, 
+      label: item.labelKey ? t(item.labelKey) : item.label,
+      children: item.children ? item.children.map(c => ({
+        ...c,
+        label: c.labelKey ? t(c.labelKey) : c.label
+      })) : undefined
+    }));
 });
 
 const navGroups = computed(() => {

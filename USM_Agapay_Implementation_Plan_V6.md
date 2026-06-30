@@ -305,7 +305,7 @@ Allows structured communication between clients and staff within the context of 
 
 ### 13.1 Evaluation Template Management
 
-Evaluation templates are managed exclusively by the System Administrator. The System Admin Portal features a dynamic **Template Form Builder** that allows administrators to dynamically construct custom evaluation templates by adding, configuring, and ordering various question types. 
+Evaluation templates are managed exclusively by the System Administrator. The System Admin Portal features a dynamic **Template Form Builder** that allows administrators to dynamically construct custom evaluation templates by adding, configuring, and ordering various question types.
 
 Once created, System Administrators assign these templates to specific **Offices** or **Services**. When office staff resolve a ticket belonging to that office/service, the system automatically prompts the client to fill out the exact evaluation template assigned to it.
 
@@ -436,15 +436,16 @@ Monitors compliance with the Anti-Red Tape Act (ARTA) by tracking service deadli
 
 ### 19.4 Notifications
 
-| Feature | Details |
-| ------- | ------- |
-| API Endpoint | `GET /api/notifications` – returns list of notifications for the authenticated user. |
-| Store | Pinia store `useNotificationsStore` manages `items`, `unreadCount`, `loading`, `error` and provides actions `fetchNotifications`, `markAsRead`, `markAllAsRead`, `pushNotification`. |
-| UI Component | `NotificationsView.vue` displays notifications, shows unread count, loading state, error handling, and allows marking individual or all notifications as read. |
-| Real‑time | WebSocket pushes new notifications via `pushNotification` action. |
-| Security | Requests include CSRF token (Sanctum) and Bearer token; 401 responses trigger logout. |
+| Feature      | Details                                                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| API Endpoint | `GET /api/notifications` – returns list of notifications for the authenticated user.                                                                                                 |
+| Store        | Pinia store `useNotificationsStore` manages `items`, `unreadCount`, `loading`, `error` and provides actions `fetchNotifications`, `markAsRead`, `markAllAsRead`, `pushNotification`. |
+| UI Component | `NotificationsView.vue` displays notifications, shows unread count, loading state, error handling, and allows marking individual or all notifications as read.                       |
+| Real‑time    | WebSocket pushes new notifications via `pushNotification` action.                                                                                                                    |
+| Security     | Requests include CSRF token (Sanctum) and Bearer token; 401 responses trigger logout.                                                                                                |
 
 ---
+
 ### 19.3 File Security
 
 | Field               | Detail                                                           |
