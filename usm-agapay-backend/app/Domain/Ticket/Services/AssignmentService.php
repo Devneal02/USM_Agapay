@@ -2,6 +2,8 @@
 
 namespace App\Domain\Ticket\Services;
 
+use App\Domain\ARTA\Models\ARTAMetric;
+use App\Domain\ARTA\Services\ARTADateCalculator;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
 use App\Domain\Notification\Models\Notification;
@@ -52,6 +54,8 @@ class AssignmentService
                 'assigned_by' => $admin->id,
                 'assigned_at' => now(),
             ]);
+
+            $this->ensureArtaMetric($ticket);
 
             $ticket->update([
                 'status' => 'in_progress',
@@ -115,6 +119,8 @@ class AssignmentService
             if ($previousStatus !== 'in_progress') {
                 $ticket->update(['status' => 'in_progress']);
             }
+
+            $this->ensureArtaMetric($ticket);
 
             $this->recordActivity($ticket, $admin, 'ticket.reassigned', [
                 'old_staff_id' => $oldStaffId,
@@ -357,6 +363,31 @@ class AssignmentService
         ]);
 
         event(new NotificationSent($notification));
+    }
+
+    private function ensureArtaMetric(Ticket $ticket): void
+    {
+        if ($ticket->artaMetric()->exists()) {
+            return;
+        }
+
+        $ticket->load('service');
+        $service = $ticket->service;
+
+        if (! $service?->arta_classification) {
+            return;
+        }
+
+        $calculator = app(ARTADateCalculator::class);
+        $startDate = now();
+        $dates = $calculator->calculate($service->office_id, $startDate, $service->arta_classification);
+
+        $ticket->artaMetric()->create([
+            'start_date' => $startDate,
+            'due_date' => $dates->due_date,
+            'remaining_time' => $calculator->getRemainingWorkingDays($service->office_id, $startDate, $dates->due_date),
+            'breached' => false,
+        ]);
     }
 
     private function loadTicket(Ticket $ticket): Ticket
