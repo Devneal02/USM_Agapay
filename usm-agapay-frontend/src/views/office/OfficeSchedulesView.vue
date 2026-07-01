@@ -238,17 +238,28 @@
       </div>
     </div>
   </div>
+
+  <AppConfirmDialog
+    v-model:open="confirmLeaveOpen"
+    title="Unsaved Changes"
+    description="You have unsaved changes. Are you sure you want to leave?"
+    confirm-label="Leave"
+    cancel-label="Stay"
+    @confirm="onConfirmLeave"
+    @cancel="onCancelLeave"
+  />
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, onBeforeRouteLeave } from 'vue-router';
 import {
   AlertCircle, ArrowRight, Ban, CalendarDays, Clock,
   Copy, Loader2, RefreshCcw, Save, Sunrise, Sunset,
   XCircle, Zap, ChevronDown,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
@@ -307,6 +318,39 @@ const rows = reactive(
 const loading = ref(false);
 const saving = ref(false);
 const error = ref(null);
+const saved = ref(true);
+
+/* ── Dirty tracking ──────────────────────────────────────── */
+// mirrors the same pattern as EvaluationTemplateFormPage
+const dirty = computed(() => !saved.value);
+
+// mark dirty on any user edit; skip mutations triggered by load() itself
+watch(rows, () => {
+  if (!loading.value) saved.value = false;
+}, { deep: true });
+
+/* ── Leave guard ─────────────────────────────────────────── */
+const confirmLeaveOpen = ref(false);
+let pendingNavigation = null;
+
+onBeforeRouteLeave((_to, _from, next) => {
+  if (dirty.value) {
+    pendingNavigation = next;
+    confirmLeaveOpen.value = true;
+    return;
+  }
+  next();
+});
+
+function onConfirmLeave() {
+  pendingNavigation?.();
+  pendingNavigation = null;
+}
+
+function onCancelLeave() {
+  pendingNavigation?.(false);
+  pendingNavigation = null;
+}
 
 const resolvedOfficeId = computed(() => {
   if (props.officeId) return Number(props.officeId);
@@ -444,6 +488,7 @@ async function load() {
       rows[idx].close_time = row.close_time ? row.close_time.slice(0, 5) : '';
       rows[idx].is_closed = Boolean(row.is_closed);
     });
+    saved.value = true; // fresh load — no unsaved changes
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.loadFailed', 'Failed to load schedule.'));
   } finally {
@@ -468,6 +513,7 @@ async function save() {
   try {
     await api.put(`/offices/${resolvedOfficeId.value}/schedules`, payload);
     ui.toastSuccess(t('office.schedules.toast.saved'));
+    saved.value = true;
     await load();
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.saveFailed', 'Failed to save schedule.'));
