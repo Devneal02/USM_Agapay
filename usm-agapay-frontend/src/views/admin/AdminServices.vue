@@ -33,6 +33,13 @@
         >
       </div>
 
+      <select v-if="availableOffices.length > 1" v-model="officeFilter" class="select max-w-[180px]" aria-label="Filter by office">
+        <option value="">All Offices</option>
+        <option v-for="off in availableOffices" :key="off.id" :value="off.id">
+          {{ off.code || off.name }}
+        </option>
+      </select>
+
       <select v-model="activeFilter" class="select max-w-[180px]" :aria-label="t('admin.services.filterAria')">
         <option value="">{{ t('admin.services.allServices') }}</option>
         <option value="1">{{ t('status.active') }}</option>
@@ -384,6 +391,7 @@ const evaluationTemplates = useEvaluationTemplatesStore();
 
 const search = ref('');
 const activeFilter = ref('');
+const officeFilter = ref('');
 const modalOpen = ref(false);
 const saveError = ref(null);
 const togglingId = ref(null);
@@ -413,7 +421,7 @@ const availableTemplates = computed(() => {
     return evaluationTemplates.items.filter(t => t.office_id === form.office_id && t.active);
 });
 
-watch([search, activeFilter], () => {
+watch([search, activeFilter, officeFilter], () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(loadServices, 250);
 });
@@ -431,6 +439,7 @@ function loadServices() {
         manage: 1,
         q: search.value || undefined,
         active: activeFilter.value || undefined,
+        office_id: officeFilter.value || undefined,
         per_page: 100,
     });
 }

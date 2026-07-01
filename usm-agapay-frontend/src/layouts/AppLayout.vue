@@ -580,14 +580,6 @@ const navItems = computed(() => {
       group: "Office Admin",
       roles: ["office_admin"],
     },
-    {
-      name: "manage-services",
-      labelKey: "nav.items.manageServices",
-      to: "/admin/services",
-      icon: Settings,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
 
     // System Admin
     {
@@ -613,6 +605,14 @@ const navItems = computed(() => {
       icon: Building2,
       group: "Admin",
       roles: ["system_admin"],
+    },
+    {
+      name: "manage-services",
+      labelKey: "nav.items.manageServices",
+      to: "/admin/services",
+      icon: Settings,
+      group: authStore.role === 'office_admin' ? 'Office Admin' : 'Admin',
+      roles: ["office_admin", "system_admin"],
     },
     {
       name: "user-management",

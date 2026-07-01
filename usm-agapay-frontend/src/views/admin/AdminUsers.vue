@@ -118,7 +118,6 @@
             <th>{{ t('admin.users.columnUser') }}</th>
             <th>{{ t('admin.users.columnRole') }}</th>
             <th>{{ t('admin.users.columnStatus') }}</th>
-            <th>{{ t('admin.users.columnIdentifier') }}</th>
             <th>{{ t('admin.users.columnOffices') }}</th>
             <th class="text-right">{{ t('common.actions') }}</th>
           </tr>
@@ -126,7 +125,7 @@
         <tbody>
           <template v-if="users.loading">
             <tr>
-              <td :colspan="6" class="p-0">
+              <td :colspan="5" class="p-0">
                 <SkeletonLoader type="table-row" :lines="6" />
               </td>
             </tr>
@@ -144,9 +143,6 @@
                 </span>
               </td>
               <td class="text-xs text-muted-foreground">
-                {{ user.employee_id || user.alumni_id || '—' }}
-              </td>
-              <td class="text-xs text-muted-foreground">
                 {{ (user.offices ?? []).map((office) => office.code).join(', ') || '—' }}
               </td>
               <td class="text-right">
@@ -157,7 +153,7 @@
               </td>
             </tr>
             <tr v-if="!users.items.length">
-              <td colspan="6">
+              <td colspan="5">
                 <EmptyState
                   variant="editorial"
                   :title="t('admin.users.emptyTitle')"
