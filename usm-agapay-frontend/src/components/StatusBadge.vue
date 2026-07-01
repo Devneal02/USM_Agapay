@@ -44,13 +44,14 @@ const props = defineProps({
 
 const STATUS_CONFIG = {
   // Ticket lifecycle
-  "submitted":         { className: "text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-900 dark:bg-slate-200 dark:border-slate-300", Icon: Inbox },
-  "open":              { className: "text-sky-700 bg-sky-100 border-sky-200 dark:text-sky-900 dark:bg-sky-200 dark:border-sky-300", Icon: Circle },
-  "in_progress":       { className: "text-teal-700 bg-teal-100 border-teal-200 dark:text-teal-900 dark:bg-teal-200 dark:border-teal-300", Icon: Loader2 },
+  "submitted":         { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-900 dark:bg-blue-200 dark:border-blue-300", Icon: Inbox },
+  "open":              { className: "text-violet-700 bg-violet-100 border-violet-200 dark:text-violet-900 dark:bg-violet-200 dark:border-violet-300", Icon: Circle },
+  "in_progress":       { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-900 dark:bg-amber-200 dark:border-amber-300", Icon: Loader2 },
+  "pending":           { className: "text-yellow-700 bg-yellow-100 border-yellow-200 dark:text-yellow-900 dark:bg-yellow-200 dark:border-yellow-300", Icon: Clock },
   "resolved":          { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-900 dark:bg-emerald-200 dark:border-emerald-300", Icon: CheckCircle2 },
-  "waiting_for_evaluation": { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-900 dark:bg-amber-100 dark:border-amber-200", Icon: MessageCircleQuestion },
+  "waiting_for_evaluation": { className: "text-purple-700 bg-purple-100 border-purple-200 dark:text-purple-900 dark:bg-purple-200 dark:border-purple-300", Icon: MessageCircleQuestion },
   "closed":            { className: "text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-900 dark:bg-slate-200 dark:border-slate-300", Icon: XCircle },
-  "transferred":       { className: "text-violet-700 bg-violet-100 border-violet-200 dark:text-violet-900 dark:bg-violet-200 dark:border-violet-300", Icon: ArrowRightCircle },
+  "transferred":       { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-900 dark:bg-blue-200 dark:border-blue-300", Icon: ArrowRightCircle },
   "cancelled_by_client": { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: XCircle },
   "cancelled_by_office": { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: XCircle },
   "cancelled":         { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: XCircle },

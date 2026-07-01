@@ -98,7 +98,7 @@
             @click="openAssignPanel(template)"
           >
             <Link2 :size="13" />
-            Assign Services
+            Assign
           </button>
           <router-link
             :to="`/admin/evaluations/${template.id}/edit`"

@@ -13,13 +13,9 @@
             <div class="flex items-center gap-2 mb-1.5 flex-wrap">
               <span class="text-xs font-mono text-muted-foreground">{{ ticket.id }}</span>
               <AnimatedTransition :key="ticket.status" variant="scale" :duration="200">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 transition-colors duration-300 ease-out">
-                  {{ statusLabel }}
-                </span>
+                <StatusPill :value="ticket.status" />
               </AnimatedTransition>
-              <span v-if="ticket.service?.priority_level" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700 transition-colors duration-300 ease-out">
-                {{ ticket.service.priority_level }}
-              </span>
+              <StatusPill v-if="ticket.service?.priority_level" type="priority" :value="ticket.service.priority_level" />
             </div>
             <h1 class="text-pretty text-foreground font-semibold" :style="{ fontSize: '16px' }">{{ ticket.title }}</h1>
           </div>
@@ -261,6 +257,7 @@ import { useRouter } from 'vue-router'
 import TicketDiscussion from '@/components/TicketDiscussion.vue';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SectionLabel from '@/components/SectionLabel.vue';
+import StatusPill from '@/components/StatusPill.vue';
 import {
   Clock, AlertTriangle, MessageSquare, Paperclip,
   ArrowRightLeft, CheckCircle2, XCircle, User,

@@ -161,7 +161,6 @@ import SectionLabel from '@/components/SectionLabel.vue';
 import TemplatePreviewModal from './TemplatePreviewModal.vue';
 import { useI18n } from '@/composables/useI18n';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
-import { useOfficesStore } from '@/stores/offices';
 import { useAuthStore } from '@/stores/auth';
 import { apiErrorMessage } from '@/utils/format';
 
@@ -169,7 +168,6 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const store = useEvaluationTemplatesStore();
-const officesStore = useOfficesStore();
 const auth = useAuthStore();
 
 const templateId = computed(() => route.params.id);
@@ -182,13 +180,7 @@ const previewOpen = ref(false);
 const formData = ref({
   name: '',
   description: '',
-  office_id: null,
   active: true,
-});
-
-const availableOffices = computed(() => {
-    if (auth.isSystemAdmin) return officesStore.items;
-    return auth.user?.offices?.length ? auth.user.offices : officesStore.items;
 });
 
 const typeIcons = {
@@ -226,15 +218,12 @@ const selected = ref(null);
 const selectedQ = computed(() => questions.value.find(q => q.id === selected.value));
 
 onMounted(async () => {
-  officesStore.fetchOffices();
-  
   if (isEdit.value) {
     loading.value = true;
     try {
       const template = await store.fetchTemplate(templateId.value);
       formData.value.name = template.name;
       formData.value.description = template.description || '';
-      formData.value.office_id = template.office_id || '';
       formData.value.active = template.active;
       if (template.questions && template.questions.length > 0) {
         questions.value = template.questions.map(q => ({
@@ -309,10 +298,7 @@ const handleSave = async () => {
     errorMessage.value = 'Template name is required.';
     return;
   }
-  if (!formData.value.office_id) {
-    errorMessage.value = 'Office ownership is required.';
-    return;
-  }
+
   if (questions.value.length === 0) {
     errorMessage.value = 'Please add at least one question.';
     return;
@@ -328,7 +314,6 @@ const handleSave = async () => {
   const payload = {
     name: formData.value.name,
     description: formData.value.description,
-    office_id: formData.value.office_id,
     active: formData.value.active,
     questions: questions.value.map((q, idx) => ({
       question_text: q.question_text,

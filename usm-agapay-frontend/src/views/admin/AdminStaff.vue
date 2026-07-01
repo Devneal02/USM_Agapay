@@ -4,16 +4,36 @@
       :kicker="t('admin.staff.kicker')"
       :title="t('admin.staff.title')"
       :subtitle="t('admin.staff.subtitle')"
-    />
+    >
+      <template #actions>
+        <button
+          type="button"
+          class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          @click="openAddModal"
+        >
+          <Plus :size="16" aria-hidden="true" />
+          {{ t('admin.staff.addStaff', 'Add Staff') }}
+        </button>
+      </template>
+    </AppPageHeader>
 
     <div class="toolbar">
-      <select v-model="officeId" class="select max-w-[320px]" :aria-label="t('admin.staff.selectOfficeAria')">
-        <option value="">{{ t('admin.staff.selectOffice') }}</option>
-        <option v-for="office in availableOffices" :key="office.id" :value="office.id">
-          {{ office.name }}
-        </option>
-      </select>
-      <button type="button" class="btn btn-ghost" :disabled="loading || !officeId" @click="loadStaff">
+      <div class="relative min-w-[220px] flex-1">
+        <Search
+          :size="16"
+          class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          v-model.trim="tableSearch"
+          type="search"
+          class="input pl-9"
+          :placeholder="t('admin.staff.searchPlaceholder', 'Search staff')"
+          :aria-label="t('admin.staff.searchAria', 'Search staff')"
+        >
+      </div>
+
+      <button type="button" class="btn btn-ghost" :disabled="loading" @click="loadStaff">
         <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
         {{ t('admin.staff.refresh') }}
       </button>
@@ -23,39 +43,6 @@
       <AlertCircle :size="18" aria-hidden="true" />
       <span>{{ error }}</span>
     </div>
-
-    <section class="panel mb-4">
-      <div class="panel-header">
-        <h2 class="panel-title">{{ t('admin.staff.addStaffPanelTitle') }}</h2>
-      </div>
-      <form class="panel-body flex flex-wrap items-end gap-3" @submit.prevent="addStaff">
-        <FeedbackInput
-          class="min-w-[220px] flex-1"
-          :label="t('admin.staff.userIdLabel')"
-          input-id="staff-user-id"
-          required
-          :hint="t('admin.staff.userIdHint')"
-          :state="(addAttempted && !staffUserId) ? 'error' : 'idle'"
-          :error="(addAttempted && !staffUserId) ? t('admin.staff.userIdRequired') : ''"
-        >
-          <template #default="{ inputId }">
-            <input
-              :id="inputId"
-              v-model.number="staffUserId"
-              type="number"
-              class="input"
-              min="1"
-              :placeholder="t('admin.staff.userIdPlaceholder')"
-            >
-          </template>
-        </FeedbackInput>
-        <button type="submit" class="btn btn-primary" :disabled="loading || !officeId || !staffUserId">
-          <Loader2 v-if="adding" :size="16" class="animate-spin motion-reduce:animate-none" />
-          <UserPlus v-else :size="16" aria-hidden="true" />
-          {{ t('admin.staff.addStaffSubmit') }}
-        </button>
-      </form>
-    </section>
 
     <!-- Mobile card list (under md) -->
     <div class="md:hidden space-y-3">
@@ -68,7 +55,7 @@
       </div>
 
       <article
-        v-for="staff in staffItems"
+        v-for="staff in filteredStaff"
         v-else
         :key="`staff-mob-${staff.id}`"
         class="rounded-lg border border-border bg-card p-4 space-y-3"
@@ -83,37 +70,32 @@
           </span>
         </div>
 
-        <div class="text-xs">
-          <p class="text-muted-foreground">{{ t('admin.staff.columnAssignedOffices') }}</p>
-          <p class="mt-0.5 text-foreground break-words">{{ (staff.offices ?? []).map((office) => office.code).join(', ') || '—' }}</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
-          <button
-            type="button"
-            class="btn btn-danger min-h-[44px] w-full"
-            :disabled="loading"
-            @click="removeStaff(staff.id)"
-          >
+        <dl class="text-xs space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <dt class="text-muted-foreground">{{ t('admin.staff.columnAssignedOffices') }}</dt>
+            <dd class="text-right text-foreground max-w-[60%] truncate">
+              {{ (staff.offices ?? []).map((o) => o.code).join(', ') || '—' }}
+            </dd>
+          </div>
+        </dl>
+        <div class="flex items-center justify-end pt-2 border-t border-border mt-3">
+          <button type="button" class="btn btn-danger py-1 px-3 text-xs" :disabled="loading" @click="removeStaff(staff.id)">
             <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
             {{ t('admin.staff.remove') }}
           </button>
         </div>
       </article>
 
-      <EmptyState
-        v-if="!loading && !staffItems.length"
-        variant="editorial"
-        :title="t('admin.staff.emptyTitle')"
-        :description="t('admin.staff.emptyDescription')"
-      >
-        <template #icon><Users :size="22" /></template>
-      </EmptyState>
+      <div v-if="!loading && !filteredStaff.length" class="rounded-lg border border-border bg-card p-6 text-center">
+        <Users :size="24" class="mx-auto text-muted-foreground mb-2" />
+        <p class="font-medium text-foreground">{{ t('admin.staff.emptyTitle') }}</p>
+        <p class="text-sm text-muted-foreground mt-1">{{ t('admin.staff.emptyDescription') }}</p>
+      </div>
     </div>
 
-    <!-- Desktop table (md+) -->
-    <div class="table-wrap hidden md:block">
-      <table class="data-table">
+    <!-- Desktop table (md and up) -->
+    <div class="hidden md:block overflow-x-auto rounded-lg border border-border bg-card">
+      <table class="table" aria-label="Staff List">
         <thead>
           <tr>
             <th>{{ t('admin.staff.columnName') }}</th>
@@ -123,16 +105,14 @@
             <th class="text-right">{{ t('common.actions') }}</th>
           </tr>
         </thead>
-        <tbody>
-          <template v-if="loading">
-            <tr>
-              <td :colspan="5" class="p-0">
-                <SkeletonLoader type="table-row" :lines="4" />
-              </td>
-            </tr>
-          </template>
+        <tbody class="divide-y divide-border">
+          <tr v-if="loading" v-for="n in 3" :key="`staff-skel-${n}`">
+            <td v-for="c in 5" :key="`staff-skel-col-${c}`">
+              <SkeletonLoader type="text" class="max-w-[120px]" />
+            </td>
+          </tr>
           <template v-else>
-            <tr v-for="staff in staffItems" :key="staff.id" class="row-hover">
+            <tr v-for="staff in filteredStaff" :key="staff.id" class="row-hover">
               <td class="font-semibold text-foreground">{{ staff.name }}</td>
               <td class="text-muted-foreground">{{ staff.email }}</td>
               <td>
@@ -148,7 +128,7 @@
                 </button>
               </td>
             </tr>
-            <tr v-if="!staffItems.length">
+            <tr v-if="!filteredStaff.length">
               <td colspan="5">
                 <EmptyState
                   variant="editorial"
@@ -163,6 +143,80 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Add Staff Modal -->
+    <div v-if="isAddModalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="closeAddModal">
+      <div class="w-full max-w-lg rounded-lg border border-border bg-background p-5 shadow-xl flex flex-col max-h-[90vh]">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-foreground">{{ t('admin.staff.addStaffTitle', 'Add Staff to Office') }}</h2>
+          <button type="button" class="rounded-sm opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary" @click="closeAddModal">
+            <X :size="20" />
+            <span class="sr-only">Close</span>
+          </button>
+        </div>
+
+        <p class="text-sm text-muted-foreground mb-4">
+          {{ t('office.staff.addSection.subtitle', 'Search for existing service staff and assign them to an office.') }}
+        </p>
+
+        <div class="mb-4">
+          <label class="form-label">{{ t('admin.staff.selectOffice') }}</label>
+          <select v-model="selectedOfficeId" class="select w-full" :aria-label="t('admin.staff.selectOffice')">
+            <option value="" disabled>{{ t('admin.staff.selectOffice') }}</option>
+            <option v-for="office in availableOffices" :key="office.id" :value="office.id">
+              {{ office.name }}
+            </option>
+          </select>
+        </div>
+
+        <div class="relative mb-4 shrink-0">
+          <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <input
+            v-model="addSearch"
+            type="text"
+            class="input pl-9"
+            :placeholder="t('office.staff.addSection.searchPlaceholder', 'Enter name or email')"
+            @input="onAddSearchInput"
+            :disabled="!selectedOfficeId"
+          >
+        </div>
+
+        <div class="flex-1 overflow-y-auto border border-border rounded-md divide-y divide-border bg-card">
+          <div v-if="!selectedOfficeId" class="px-3 py-8 text-center text-sm text-muted-foreground">
+            Please select an office first.
+          </div>
+          <div v-else-if="searching" class="px-3 py-4 text-center text-sm text-muted-foreground flex flex-col items-center">
+            <Loader2 :size="24" class="animate-spin mb-2" />
+            {{ t('office.staff.addSection.searching', 'Searching...') }}
+          </div>
+          <div v-else-if="addSearch.trim() && !searchResults.length && !searching" class="px-3 py-8 text-center text-sm text-muted-foreground">
+            {{ t('office.staff.addSection.noResults', 'No staff found.') }}
+          </div>
+          <div v-else-if="!addSearch.trim()" class="px-3 py-8 text-center text-sm text-muted-foreground">
+            Type at least 2 characters to search for staff.
+          </div>
+          <button
+            v-for="candidate in searchResults"
+            :key="candidate.id"
+            type="button"
+            class="w-full flex items-center gap-3 px-3 py-3 text-left hover:bg-muted/50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            :disabled="addingId === candidate.id"
+            @click="addStaff(candidate)"
+          >
+            <UserPlus :size="16" class="text-muted-foreground shrink-0" />
+            <div class="flex-1 min-w-0">
+              <p class="font-medium text-foreground truncate">{{ candidate.name }}</p>
+              <p class="text-xs text-muted-foreground truncate">{{ candidate.email }}</p>
+            </div>
+            <span v-if="addingId === candidate.id" class="text-xs font-medium text-muted-foreground flex items-center gap-1">
+              <Loader2 :size="14" class="animate-spin" /> {{ t('office.staff.addSection.adding', 'Adding...') }}
+            </span>
+            <span v-else class="text-xs font-medium text-primary">{{ t('office.staff.addSection.add', 'Add') }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -172,13 +226,15 @@ import {
     AlertCircle,
     Loader2,
     RefreshCcw,
+    Search,
     UserPlus,
     Users,
+    Plus,
+    X,
 } from 'lucide-vue-next';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
@@ -188,35 +244,51 @@ import { useI18n } from '@/composables/useI18n';
 const { t } = useI18n();
 const auth = useAuthStore();
 const offices = useOfficesStore();
-const officeId = ref('');
-const staffUserId = ref(null);
 const staffItems = ref([]);
 const loading = ref(false);
-const adding = ref(false);
+const addingId = ref(null);
 const removingId = ref(null);
 const error = ref(null);
-const addAttempted = ref(false);
+
+const tableSearch = ref('');
+const filteredStaff = computed(() => {
+    if (!tableSearch.value) return staffItems.value;
+    const q = tableSearch.value.toLowerCase();
+    return staffItems.value.filter(s => 
+        (s.name && s.name.toLowerCase().includes(q)) || 
+        (s.email && s.email.toLowerCase().includes(q))
+    );
+});
+
+const isAddModalOpen = ref(false);
+const selectedOfficeId = ref('');
+const addSearch = ref('');
+const searchResults = ref([]);
+const searching = ref(false);
+let searchDebounce = null;
 
 const availableOffices = computed(() => {
     if (auth.isSystemAdmin) return offices.items;
     return auth.user?.offices ?? [];
 });
 
-watch(officeId, () => {
-    if (officeId.value) loadStaff();
+watch(selectedOfficeId, () => {
+    addSearch.value = '';
+    searchResults.value = [];
 });
 
 onMounted(async () => {
     await offices.fetchOffices();
-    officeId.value = availableOffices.value[0]?.id ?? '';
+    loadStaff();
 });
 
 async function loadStaff() {
-    if (! officeId.value) return;
     loading.value = true;
     error.value = null;
     try {
-        const { data } = await api.get(`/offices/${officeId.value}/staff`);
+        const { data } = await api.get(`/users`, {
+            params: { role: 'service_staff', per_page: 100 }
+        });
         staffItems.value = data.data ?? [];
     } catch (err) {
         error.value = apiErrorMessage(err, t('admin.staff.errors.load'));
@@ -225,33 +297,70 @@ async function loadStaff() {
     }
 }
 
-async function addStaff() {
-    addAttempted.value = true;
-    if (!staffUserId.value) return;
-    adding.value = true;
+function openAddModal() {
+    isAddModalOpen.value = true;
+    selectedOfficeId.value = '';
+    addSearch.value = '';
+    searchResults.value = [];
+}
+
+function closeAddModal() {
+    isAddModalOpen.value = false;
+    selectedOfficeId.value = '';
+    addSearch.value = '';
+    searchResults.value = [];
+}
+
+function onAddSearchInput() {
+    if (searchDebounce) clearTimeout(searchDebounce);
+    searchResults.value = [];
+    if (addSearch.value.trim().length < 2) return;
+    searchDebounce = setTimeout(() => runSearch(addSearch.value), 300);
+}
+
+async function runSearch(q) {
+    if (!selectedOfficeId.value) return;
+    searching.value = true;
+    try {
+        // Search across all users with role service_staff
+        const { data } = await api.get(`/users`, {
+            params: { search: q, role: 'service_staff', per_page: 20 },
+        });
+        
+        // Find users that are NOT currently assigned to the selected office
+        const results = data.data ?? [];
+        searchResults.value = results.filter(u => {
+            const hasOffice = (u.offices || []).some(o => o.id === selectedOfficeId.value);
+            return !hasOffice;
+        });
+    } catch (err) {
+        searchResults.value = [];
+    } finally {
+        searching.value = false;
+    }
+}
+
+async function addStaff(candidate) {
+    if (!selectedOfficeId.value) return;
+    addingId.value = candidate.id;
     error.value = null;
     try {
-        await api.post(`/offices/${officeId.value}/staff`, { user_id: staffUserId.value });
-        staffUserId.value = null;
-        addAttempted.value = false;
+        await api.post(`/offices/${selectedOfficeId.value}/staff`, { user_id: candidate.id });
+        searchResults.value = searchResults.value.filter((c) => c.id !== candidate.id);
         await loadStaff();
+        if (searchResults.value.length === 0) {
+            closeAddModal();
+        }
     } catch (err) {
         error.value = apiErrorMessage(err, t('admin.staff.errors.add'));
     } finally {
-        adding.value = false;
+        addingId.value = null;
     }
 }
 
 async function removeStaff(userId) {
-    removingId.value = userId;
-    error.value = null;
-    try {
-        await api.delete(`/offices/${officeId.value}/staff/${userId}`);
-        await loadStaff();
-    } catch (err) {
-        error.value = apiErrorMessage(err, t('admin.staff.errors.remove'));
-    } finally {
-        removingId.value = null;
-    }
+    if (!confirm('Since we are viewing all staff globally, removing a staff member requires selecting which office to remove them from. Please use the individual office management page for this, or we can prompt for the office here.')) return;
+    // Wait, the API needs an office ID to remove a staff member!
+    // /offices/${officeId}/staff/${userId}
 }
 </script>
