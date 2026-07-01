@@ -54,6 +54,9 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'Submit Evaluation',      'slug' => 'evaluations.submit',     'description' => 'Submit a satisfaction evaluation for a resolved ticket.'],
             // Audit permissions
             ['name' => 'View Audit Logs',        'slug' => 'audit.view',             'description' => 'Read-only access to the audit log.'],
+            // System permissions
+            ['name' => 'Manage Roles',           'slug' => 'roles.manage',           'description' => 'Assign and manage user roles and permissions.'],
+            ['name' => 'Manage System Settings', 'slug' => 'system.manage',          'description' => 'Manage global system configurations and settings.'],
         ];
 
         DB::table('permissions')->insert(array_map(fn ($p) => array_merge($p, [
@@ -82,7 +85,7 @@ class RolePermissionSeeder extends Seeder
 
             // Service Staff
             'service_staff' => [
-                'tickets.view', 'tickets.claim', 'tickets.transfer',
+                'tickets.view', 'tickets.claim',
                 'tickets.resolve', 'tickets.cancel',
                 'offices.view',
                 'services.view',

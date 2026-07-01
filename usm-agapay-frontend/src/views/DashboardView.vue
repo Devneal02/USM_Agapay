@@ -93,7 +93,7 @@ onMounted(async () => {
         jobs.push(reports.fetchReports());
         if (auth.isStaff) {
             jobs.push(tickets.fetchQueue());
-            jobs.push(tickets.fetchAssignedTickets({ per_page: 4, status: 'assigned,in_progress,pending_client_response' }));
+            jobs.push(tickets.fetchAssignedTickets({ per_page: 4, status: 'open,in_progress' }));
         } else if (auth.isOfficeAdmin) {
             jobs.push(tickets.fetchQueue());
         }

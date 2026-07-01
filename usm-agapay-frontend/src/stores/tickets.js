@@ -237,13 +237,6 @@ export const useTicketsStore = defineStore("tickets", () => {
     return actionTicket(id, "resolve", { resolution_note: resolutionNote });
   }
 
-  async function transferTicket(id, toOfficeId, transferReason) {
-    return actionTicket(id, "transfer", {
-      to_office_id: toOfficeId,
-      transfer_reason: transferReason,
-    });
-  }
-
   async function cancelTicket(id, reason) {
     return actionTicket(id, "cancel", { reason });
   }
@@ -394,7 +387,6 @@ export const useTicketsStore = defineStore("tickets", () => {
     markInProgress,
     requestClientResponse,
     resolveTicket,
-    transferTicket,
     cancelTicket,
     addComment,
     addAttachments,

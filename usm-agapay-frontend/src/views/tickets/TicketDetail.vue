@@ -3,8 +3,28 @@
     <AppPageHeader
       :kicker="t('ticket.detail.kicker')"
       :title="ticket?.title ?? t('ticket.detail.fallbackTitle', { id })"
-      :subtitle="ticketSubtitle"
     >
+      <template #subtitle>
+        <div class="flex flex-col gap-3 mt-3">
+          <p v-if="ticket?.description" class="text-base text-foreground/90 whitespace-pre-wrap">
+            {{ ticket.description }}
+          </p>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <span class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md">
+              <Hash :size="14" />
+              {{ id }}
+            </span>
+            <span v-if="ticket?.service" class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md">
+              <Layers :size="14" />
+              {{ ticket.service.name }}
+            </span>
+            <span v-if="ticket?.current_office" class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md">
+              <Building2 :size="14" />
+              {{ ticket.current_office.name }}
+            </span>
+          </div>
+        </div>
+      </template>
       <template #actions>
         <div
           v-if="canProcess || canClientCancel"
@@ -411,6 +431,7 @@
       v-model:open="transferDialogOpen"
       :ticket-id="props.id"
       :current-service-id="ticket?.service?.id ?? null"
+      :current-office-id="ticket?.current_office_id ?? null"
       @transferred="onTransferred"
     />
 
@@ -443,6 +464,9 @@ import {
   UserCheck,
   X,
   XCircle,
+  Hash,
+  Layers,
+  Building2,
 } from "lucide-vue-next";
 import StatusPill from "@/components/StatusPill.vue";
 import EmptyState from "@/components/EmptyState.vue";
@@ -528,13 +552,6 @@ const tabs = computed(() => [
 ]);
 
 const ticket = computed(() => tickets.current);
-const ticketSubtitle = computed(() => {
-  if (!ticket.value) return props.id;
-  const parts = [props.id];
-  if (ticket.value.service) parts.push(ticket.value.service.name);
-  if (ticket.value.current_office) parts.push(ticket.value.current_office.name);
-  return parts.join(" · ");
-});
 const isClosed = computed(() =>
   ticket.value ? isClosedTicket(ticket.value.status) : false,
 );
@@ -543,6 +560,8 @@ const discussionClosedMessage = computed(() => {
   if (!ticket.value) return "";
   if (isClosedTicket(ticket.value?.status))
     return t("discussion.closed.closed");
+  // Office admin can discuss any non-closed ticket in their office
+  if (auth.isOfficeAdmin) return "";
   if (ticket.value.status === "submitted")
     return t("discussion.closed.submitted");
   if (auth.isStaff && !auth.isOfficeAdmin) {
@@ -729,8 +748,7 @@ async function onTransferred() {
   toast.success(
     t("ticket.detail.success.transfer", "Ticket transferred successfully"),
   );
-  tickets.removeTicket(props.id);
-  router.push("/tickets");
+  await loadTicket();
 }
 
 function openAssignModal(mode) {

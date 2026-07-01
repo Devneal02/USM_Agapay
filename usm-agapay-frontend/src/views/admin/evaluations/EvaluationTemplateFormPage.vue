@@ -13,7 +13,7 @@
       </template>
     </AppPageHeader>
 
-    <div class="max-w-3xl mx-auto space-y-4">
+    <div class="w-full mx-auto space-y-4">
       <!-- Top Error Strip -->
       <div v-if="errorMessage" class="error-strip mb-4" role="alert">
         <AlertCircle :size="18" aria-hidden="true" />
@@ -148,9 +148,8 @@
         </template>
       </div>
 
-    </div>
-    
     <TemplatePreviewModal v-if="previewOpen" :template="{ name: formData.name, description: formData.description, questions }" @close="previewOpen = false" />
+  </div>
 </template>
 
 <script setup>

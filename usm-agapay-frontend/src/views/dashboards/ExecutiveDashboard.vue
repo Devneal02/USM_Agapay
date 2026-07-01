@@ -74,27 +74,82 @@
         </div>
       </section>
     </div>
+
+    <!-- Kanban Section -->
+    <div class="bg-card border border-border rounded-lg p-4 mt-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-medium">Global Ticket Kanban</h2>
+        <div class="flex items-center gap-2">
+            <div class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+                :class="viewMode === 'hidden'
+                  ? 'bg-card shadow-sm text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+                @click="viewMode = 'hidden'"
+                :aria-label="'Hidden'"
+                :aria-pressed="viewMode === 'hidden'"
+              >
+                <EyeOff :size="14" />
+                Hide
+              </button>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+                :class="viewMode === 'kanban'
+                  ? 'bg-card shadow-sm text-foreground'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+                @click="viewMode = 'kanban'"
+                aria-label="Kanban View"
+                :aria-pressed="viewMode === 'kanban'"
+              >
+                <Trello :size="14" />
+                Kanban
+              </button>
+            </div>
+        </div>
+      </div>
+      <div v-if="viewMode === 'kanban'" class="w-full">
+        <TicketKanbanBoard v-if="!tickets.loading" :tickets="tickets.items" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
+        <div v-else class="text-center py-8">Loading board...</div>
+      </div>
+      <div v-else class="text-sm text-muted-foreground text-center py-8 border border-dashed border-border rounded-md">
+        Select Kanban view to see the global tickets board.
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Ticket, AlertTriangle, ShieldCheck, Users, ArrowRight } from 'lucide-vue-next';
+import { Ticket, AlertTriangle, ShieldCheck, Users, ArrowRight, Trello, EyeOff } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import EditorialStatCard from '@/components/EditorialStatCard.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useReportsStore } from '@/stores/reports';
+import { useTicketsStore } from '@/stores/tickets';
 import { useI18n } from '@/composables/useI18n';
 import { useFormat } from '@/composables/useFormat';
 
 const reports = useReportsStore();
+const tickets = useTicketsStore();
 const { t } = useI18n();
 const auth = useAuthStore();
 const { formatNumber } = useFormat();
 
 const notAvailable = computed(() => t('dashboard.executive.metrics.notAvailable', 'N/A'));
+
+const viewMode = ref('hidden');
+
+watch(viewMode, (newMode) => {
+  if (newMode === 'kanban' && tickets.items.length === 0) {
+    tickets.fetchTickets({ per_page: 50 }); // Fetch a batch for the board
+  }
+});
 
 const execCards = computed(() => [
   {

@@ -81,6 +81,13 @@ class UserController extends Controller
                 ->only(['name', 'role', 'status'])
                 ->all());
 
+            if (array_key_exists('role', $data)) {
+                $roleRecord = \App\Domain\Auth\Models\Role::where('slug', $data['role'])->first();
+                if ($roleRecord) {
+                    $user->roles()->sync([$roleRecord->id]);
+                }
+            }
+
             if (array_key_exists('office_ids', $data)) {
                 $role = $data['role'] ?? $user->role;
 

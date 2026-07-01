@@ -4,9 +4,9 @@
       <h1 class="mt-1 text-2xl md:text-3xl font-semibold text-foreground leading-tight text-balance">
         {{ title }}
       </h1>
-      <p v-if="subtitle" class="mt-2 text-sm text-muted-foreground max-w-2xl text-pretty">
-        {{ subtitle }}
-      </p>
+      <div v-if="subtitle || $slots.subtitle" class="mt-2 text-sm text-muted-foreground max-w-3xl text-pretty">
+        <slot name="subtitle">{{ subtitle }}</slot>
+      </div>
     </div>
     <div v-if="$slots.actions" class="page-header-actions flex flex-wrap items-center gap-2 w-full sm:w-auto sm:shrink-0">
       <slot name="actions" />

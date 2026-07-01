@@ -14,9 +14,20 @@ import router from './router';
 // Laravel Echo / Pusher (Reverb WebSocket) — must be imported after window is available
 import './services/echo';
 
+import PrimeVue from 'primevue/config';
+import Aura from '@primevue/themes/aura';
+
 const app = createApp(App);
 
 app.use(createPinia());
 app.use(router);
+app.use(PrimeVue, {
+    theme: {
+        preset: Aura,
+        options: {
+            darkModeSelector: '.dark',
+        }
+    }
+});
 
 app.mount('#app');

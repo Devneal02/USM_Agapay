@@ -168,6 +168,7 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   ticketId: { type: [String, Number], required: true },
   currentServiceId: { type: [String, Number], default: null },
+  currentOfficeId: { type: [String, Number], default: null },
 });
 const emit = defineEmits(['update:open', 'transferred', 'error']);
 
@@ -254,7 +255,10 @@ async function fetchServices() {
     });
 
     services.value = (Array.isArray(data.data) ? data.data : []).filter(
-      (service) => service.active !== false && String(service.id) !== String(props.currentServiceId)
+      (service) => 
+        service.active !== false && 
+        String(service.id) !== String(props.currentServiceId) &&
+        (!props.currentOfficeId || String(service.office_id) !== String(props.currentOfficeId))
     );
   } catch (err) {
     loadError.value = apiErrorMessage(err, 'Failed to load services.');

@@ -34,7 +34,15 @@ class GoogleAuthService
 
             if ($user) {
                 // Back-fill google_id so future lookups are faster
-                $user->update(['google_id' => $dto->googleId]);
+                $user->update([
+                    'google_id'         => $dto->googleId,
+                    'google_avatar_url' => $dto->avatar,
+                ]);
+            }
+        } else {
+            // Refresh avatar URL on every login so it stays current
+            if ($dto->avatar && $user->google_avatar_url !== $dto->avatar) {
+                $user->update(['google_avatar_url' => $dto->avatar]);
             }
         }
 
@@ -46,6 +54,7 @@ class GoogleAuthService
                 'name'               => $dto->name,
                 'email'              => $dto->email,
                 'email_verified_at'  => now(),  // Google-verified email
+                'google_avatar_url'  => $dto->avatar,
                 'role'               => 'client',   // default; admin upgrades manually
                 'status'             => 'active',
             ]);

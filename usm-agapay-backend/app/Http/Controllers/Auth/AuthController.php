@@ -214,7 +214,9 @@ class AuthController extends Controller
             'email' => $user->email,
             'phone' => $user->phone,
             'college_program' => $user->college_program,
-            'avatar_url' => $user->avatar_path ? \Illuminate\Support\Facades\Storage::url($user->avatar_path) : null,
+            'avatar_url' => $user->avatar_path
+                ? \Illuminate\Support\Facades\Storage::url($user->avatar_path)
+                : $user->google_avatar_url,
             'role' => $user->role,
             'status' => $user->status,
             'warning' => $user->isWarning(),

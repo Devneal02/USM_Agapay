@@ -6,6 +6,36 @@
       :subtitle="t('ticket.list.subtitle')"
     >
       <template #actions>
+        <!-- View toggle — always visible in header for non-clients -->
+        <div v-if="!auth.isClient" class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+            :class="viewMode === 'grid'
+              ? 'bg-card shadow-sm text-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+            @click="viewMode = 'grid'"
+            :aria-label="t('ticket.list.gridView')"
+            :aria-pressed="viewMode === 'grid'"
+          >
+            <LayoutGrid :size="14" />
+            Grid
+          </button>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
+            :class="viewMode === 'kanban'
+              ? 'bg-card shadow-sm text-foreground'
+              : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
+            @click="viewMode = 'kanban'"
+            aria-label="Kanban View"
+            :aria-pressed="viewMode === 'kanban'"
+          >
+            <Trello :size="14" />
+            Kanban
+          </button>
+        </div>
+
         <RouterLink v-if="auth.isClient" to="/tickets/new" class="btn btn-primary">
           <Plus :size="16" aria-hidden="true" />
           {{ t('ticket.list.createTicket') }}
@@ -13,23 +43,23 @@
       </template>
     </AppPageHeader>
 
+    <!-- Filter toolbar -->
     <div class="toolbar">
       <div class="relative min-w-[220px] flex-1">
         <Search
-          :size="16"
-          class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+          class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
           aria-hidden="true"
         />
         <input
           v-model.trim="filters.search"
           type="search"
           class="input pl-9"
-          :placeholder="t('ticket.list.searchPlaceholder')"
+          :placeholder="auth.isClient ? t('ticket.list.searchPlaceholderClient') : t('ticket.list.searchPlaceholder')"
           :aria-label="t('ticket.list.searchAria')"
         >
       </div>
 
-      <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+      <div v-show="viewMode !== 'kanban'" class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
         <select
           v-model="filters.status"
           class="select flex-1 sm:max-w-[155px]"
@@ -42,6 +72,7 @@
         </select>
 
         <select
+          v-if="!auth.isClient"
           v-model="filters.service_id"
           class="select flex-1 sm:max-w-[155px]"
           :aria-label="t('ticket.list.columns.service')"
@@ -53,27 +84,10 @@
         </select>
       </div>
 
-
-      <div class="ml-auto hidden md:flex items-center gap-1 border-l border-border pl-4">
-        <button
-          type="button"
-          class="p-2 rounded transition-colors"
-          :class="viewMode === 'table' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' : 'text-muted-foreground hover:bg-muted'"
-          @click="viewMode = 'table'"
-          :aria-label="t('ticket.list.tableView')"
-        >
-          <List :size="16" />
-        </button>
-        <button
-          type="button"
-          class="p-2 rounded transition-colors"
-          :class="viewMode === 'grid' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400' : 'text-muted-foreground hover:bg-muted'"
-          @click="viewMode = 'grid'"
-          :aria-label="t('ticket.list.gridView')"
-        >
-          <LayoutGrid :size="16" />
-        </button>
-      </div>
+      <button v-if="!auth.isClient" type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
+        <RotateCcw class="mr-2 h-4 w-4" aria-hidden="true" />
+        {{ t('ticket.list.reset') }}
+      </button>
     </div>
 
     <div v-if="tickets.error" class="error-strip mb-4" role="alert">
@@ -81,87 +95,17 @@
       <span>{{ tickets.error }}</span>
     </div>
 
-    <!-- Table View -->
-    <div v-if="viewMode === 'table'" class="table-wrap hidden md:block">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ t('ticket.list.columns.ticket') }}</th>
-            <th>{{ t('ticket.list.columns.subject') }}</th>
-            <th>{{ t('ticket.list.columns.service') }}</th>
-            <th>{{ t('ticket.list.columns.status') }}</th>
-            <th v-if="!auth.isClient">{{ t('ticket.list.columns.artaDue') }}</th>
-            <th>{{ t('ticket.list.columns.updated') }}</th>
-            <th class="text-right">{{ t('ticket.list.columns.action') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="tickets.loading">
-            <td :colspan="auth.isClient ? 6 : 7" class="p-0">
-              <SkeletonLoader type="table-row" :lines="6" />
-            </td>
-          </tr>
-
-          <tr
-            v-for="ticket in tickets.items"
-            v-else
-            :key="ticket.id"
-            class="table-row-action transition-colors duration-200 ease-out hover:bg-emerald-50/60 dark:hover:bg-emerald-500/5 motion-reduce:transition-none"
-            @click="$router.push(`/tickets/${ticket.id}`)"
-          >
-            <td>
-              <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ ticket.id }}</span>
-            </td>
-            <td>
-              <div class="max-w-[22rem]">
-                <p class="truncate font-semibold text-foreground">{{ ticket.title }}</p>
-                <p class="mt-0.5 truncate text-xs text-muted-foreground">{{ ticket.client?.name ?? t('common.currentUser') }}</p>
-              </div>
-            </td>
-            <td>
-              <p class="font-medium text-foreground">{{ ticket.service?.name ?? '—' }}</p>
-              <p class="mt-0.5 text-xs text-muted-foreground">{{ ticket.current_office?.name ?? ticket.office?.name ?? '—' }}</p>
-            </td>
-            <td><StatusPill :value="ticket.status" /></td>
-            <td v-if="!auth.isClient">
-              <p :class="artaDueClass(ticket)" class="text-xs font-semibold tabular-nums">
-                {{ ticket.arta_metric?.due_date ? formatDate(ticket.arta_metric.due_date) : '—' }}
-              </p>
-              <p v-if="ticket.arta_metric?.remaining_time !== undefined" class="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                {{ Number(ticket.arta_metric.remaining_time).toFixed(1) }} {{ t('ticket.list.workingDays') }}
-              </p>
-            </td>
-            <td class="text-xs text-muted-foreground tabular-nums">{{ formatDateTime(ticket.updated_at) }}</td>
-            <td class="text-right">
-              <button
-                type="button"
-                class="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-                :aria-label="`Open ${ticket.id}`"
-                @click.stop="$router.push(`/tickets/${ticket.id}`)"
-              >
-                <MoreHorizontal :size="16" aria-hidden="true" />
-              </button>
-            </td>
-          </tr>
-
-          <tr v-if="!tickets.loading && !tickets.items.length">
-            <td :colspan="auth.isClient ? 6 : 7">
-              <EmptyState
-                :title="t('ticket.list.noResults')"
-                :description="t('ticket.list.noResultsDesc')"
-                :action-label="auth.isClient ? t('ticket.list.createTicket') : ''"
-                @action="$router.push('/tickets/new')"
-              >
-                <template #icon><Inbox :size="22" /></template>
-              </EmptyState>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- Kanban View (Desktop) - Only for staff -->
+    <div v-if="!auth.isClient && viewMode === 'kanban'" class="hidden md:block w-full mt-4">
+      <TicketKanbanBoard v-if="!tickets.loading" :tickets="tickets.items" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
+      <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <SkeletonLoader v-for="n in 5" :key="n" type="card" />
+      </div>
     </div>
 
-    <!-- Grid View -->
-    <div v-else-if="viewMode === 'grid'" class="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+
+    <!-- Grid View (Desktop) -->
+    <div v-if="auth.isClient || viewMode === 'grid'" class="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <div v-if="tickets.loading" class="col-span-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <SkeletonLoader
           v-for="n in 6"
@@ -176,7 +120,7 @@
         enter-active-class="transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0"
         enter-from-class="opacity-0 translate-y-2"
         enter-to-class="opacity-100 translate-y-0"
-        leave-active-class="transition-all duration-200 ease-in absolute motion-reduce:transition-none motion-reduce:duration-0"
+        leave-active-class="transition-all duration-200 ease-in motion-reduce:transition-none motion-reduce:duration-0"
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
         move-class="transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0"
@@ -282,18 +226,28 @@
       </RouterLink>
       </TransitionGroup>
 
-      <EmptyState
+      <div
         v-if="!tickets.loading && !tickets.items.length && !tickets.error"
-        :title="t('ticket.list.noResults')"
-        :description="t('ticket.list.noResultsDesc')"
-        :action-label="auth.isClient ? t('ticket.list.createTicket') : ''"
-        @action="$router.push('/tickets/new')"
+        class="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 py-16 text-center mt-4"
       >
-        <template #icon><Inbox :size="22" /></template>
-      </EmptyState>
+        <Inbox size="32" class="mb-3 text-muted-foreground" />
+        <h3 class="text-lg font-semibold text-foreground">{{ t('ticket.list.noResults') }}</h3>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground">
+          {{ t('ticket.list.noResultsDesc') }}
+        </p>
+        <RouterLink
+          v-if="auth.isClient"
+          to="/tickets/new"
+          class="mt-4 btn btn-primary"
+        >
+          <Plus :size="16" aria-hidden="true" />
+          {{ t('ticket.list.createTicket') }}
+        </RouterLink>
+      </div>
     </div>
 
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <!-- Pagination — hidden in kanban mode -->
+    <div v-show="viewMode !== 'kanban'" class="mt-4 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-muted-foreground tabular-nums">
         {{ t('ticket.list.showingOf', { count: tickets.items.length, total: tickets.pagination.total }) }}
       </p>
@@ -320,17 +274,16 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, watch, computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import {
     AlertCircle,
     Inbox,
-    MoreHorizontal,
     Plus,
     RotateCcw,
-    Search,
-    List,
     LayoutGrid,
+    Trello,
+    Search,
     User,
     FileText,
     Clock,
@@ -339,6 +292,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useServicesStore } from '@/stores/services';
 import { useTicketsStore } from '@/stores/tickets';
@@ -353,17 +307,27 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const { formatDateTime: formatDateTimeLocale } = useFormat();
 
-const viewMode = ref('grid');
+const viewMode = ref(auth.isClient ? 'grid' : 'kanban');
 
-const statuses = [
-    'open',
-    'in_progress',
-    'resolved',
-    'waiting_for_evaluation',
-    'closed',
-    'cancelled_by_client',
-    'cancelled_by_office',
-].map((value) => ({ value, label: value === 'open' ? t('ticket.list.openStatus') : statusLabel(value) }));
+const statuses = computed(() => {
+    const list = [
+        'submitted',
+        'open',
+        'in_progress',
+        'resolved',
+        'waiting_for_evaluation',
+        'closed',
+        'transferred',
+    ];
+    
+    if (auth.isClient) {
+        list.push('cancelled');
+    } else {
+        list.push('cancelled_by_client', 'cancelled_by_office');
+    }
+    
+    return list.map((value) => ({ value, label: value === 'open' ? t('ticket.list.openStatus') : statusLabel(value) }));
+});
 
 const filters = reactive({
     search: '',
@@ -394,9 +358,14 @@ onMounted(async () => {
 });
 
 function params() {
+    let statusParam = filters.status || undefined;
+    if (statusParam === 'cancelled') {
+        statusParam = 'cancelled_by_client,cancelled_by_office';
+    }
+
     return {
         search: filters.search || undefined,
-        status: filters.status || undefined,
+        status: statusParam,
         service_id: filters.service_id || undefined,
         page: filters.page,
         per_page: 15,
