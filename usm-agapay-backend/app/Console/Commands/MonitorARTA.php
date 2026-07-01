@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domain\ARTA\Models\ARTAMetric;
+use App\Domain\ARTA\Services\ARTADateCalculator;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
 use App\Domain\Notification\Models\Notification;
@@ -20,9 +21,15 @@ class MonitorARTA extends Command
 
     protected $description = 'Update ARTA remaining time and create warning/breach events for open tickets.';
 
+    public function __construct(
+        private readonly ARTADateCalculator $artaCalculator,
+    ) {
+        parent::__construct();
+    }
+
     public function handle(): int
     {
-        $now = CarbonImmutable::now()->startOfDay();
+        $now = CarbonImmutable::now();
         $processed = 0;
         $warned = 0;
         $breached = 0;
@@ -30,7 +37,6 @@ class MonitorARTA extends Command
         ARTAMetric::query()
             ->with('ticket.service')
             ->whereHas('ticket', fn (Builder $query) => $query->whereIn('status', [
-                'submitted',
                 'open',
                 'in_progress',
             ]))
@@ -49,7 +55,11 @@ class MonitorARTA extends Command
                         default => 3,
                     };
 
-                    $remainingDays = max($now->diffInWeekdays(CarbonImmutable::instance($metric->due_date), false), 0);
+                    $remainingDays = $this->artaCalculator->getRemainingWorkingDays(
+                        $ticket->office_id,
+                        $now,
+                        CarbonImmutable::instance($metric->due_date),
+                    );
                     $elapsedDays = max($targetDays - $remainingDays, 0);
                     $elapsedRatio = $targetDays === 0 ? 1 : $elapsedDays / $targetDays;
                     $isBreached = $now->greaterThanOrEqualTo(CarbonImmutable::instance($metric->due_date));

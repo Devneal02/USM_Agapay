@@ -150,6 +150,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     // ARTA Compliance
     Route::prefix('arta')->middleware('role:service_staff,office_admin,system_admin')->group(function () {
         Route::get('/', [ARTAController::class, 'index']);
+        Route::get('trend', [ARTAController::class, 'trend']);
         Route::post('/', [ARTAController::class, 'store']);
         Route::get('{id}', [ARTAController::class, 'show']);
         Route::put('{id}', [ARTAController::class, 'update']);

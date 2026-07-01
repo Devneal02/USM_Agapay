@@ -351,40 +351,10 @@
 
       <!-- Page Content -->
       <main
-        class="flex-1 overflow-y-auto bg-background px-4 py-4 sm:px-5 md:p-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6"
+        class="flex-1 overflow-y-auto bg-background px-4 py-4 sm:px-5 md:p-6"
       >
         <slot />
       </main>
-
-      <!-- Mobile Bottom Nav -->
-      <nav
-        class="md:hidden fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-md border-t border-border z-40 flex h-16 px-2 pb-[env(safe-area-inset-bottom)]"
-        style="padding-bottom: max(env(safe-area-inset-bottom), 0.5rem)"
-      >
-        <RouterLink
-          v-for="item in mobileNavItems"
-          :key="item.name"
-          :to="item.to"
-          custom
-          v-slot="{ isActive, navigate }"
-        >
-          <button
-            @click="navigate"
-            :aria-current="isActive ? 'page' : undefined"
-            :class="[
-              'flex-1 flex flex-col items-center justify-center gap-0.5 rounded-md mx-0.5 transition-colors duration-150 active:scale-95 transform-gpu',
-              isActive
-                ? 'text-sidebar-accent-foreground bg-sidebar-accent'
-                : 'text-muted-foreground hover:bg-muted',
-            ]"
-          >
-            <component :is="item.icon" size="18" />
-            <span style="font-size: 10px; font-weight: 500">{{
-              item.label
-            }}</span>
-          </button>
-        </RouterLink>
-      </nav>
     </div>
   </div>
 </template>
@@ -659,6 +629,14 @@ const navItems = computed(() => {
       icon: Shield,
       group: "Admin",
       roles: ["system_admin"],
+    },
+    {
+      name: "arta-compliance",
+      labelKey: "nav.items.artaSettings",
+      to: "/admin/arta",
+      icon: AlertTriangle,
+      group: authStore.role === 'office_admin' ? 'Office Admin' : 'Admin',
+      roles: ["system_admin", "office_admin"],
     },
     {
       name: "evaluations",

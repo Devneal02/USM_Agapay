@@ -44,8 +44,8 @@
     </AppPageHeader>
 
     <!-- Filter toolbar -->
-    <div class="flex flex-col sm:flex-row gap-3 max-w-2xl">
-      <div class="relative flex-1">
+    <div class="toolbar">
+      <div class="relative min-w-[220px] flex-1">
         <Search
           class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
           aria-hidden="true"
@@ -53,16 +53,16 @@
         <input
           v-model.trim="filters.search"
           type="search"
-          class="h-10 w-full rounded-md border border-input bg-background px-3 pl-9 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
+          class="input pl-9"
           :placeholder="auth.isClient ? t('ticket.list.searchPlaceholderClient') : t('ticket.list.searchPlaceholder')"
           :aria-label="t('ticket.list.searchAria')"
         >
       </div>
 
-      <div v-show="viewMode !== 'kanban'" class="w-full sm:w-48 shrink-0">
+      <div v-show="viewMode !== 'kanban'" class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
         <select
           v-model="filters.status"
-          class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
+          class="select flex-1 sm:max-w-[155px]"
           :aria-label="t('ticket.list.filterStatus')"
         >
           <option value="">{{ t('ticket.list.allStatuses') }}</option>
@@ -70,12 +70,11 @@
             {{ status.label }}
           </option>
         </select>
-      </div>
 
-      <div v-if="!auth.isClient" v-show="viewMode !== 'kanban'" class="w-full sm:w-48 shrink-0">
         <select
+          v-if="!auth.isClient"
           v-model="filters.service_id"
-          class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
+          class="select flex-1 sm:max-w-[155px]"
           :aria-label="t('ticket.list.columns.service')"
         >
           <option value="">{{ t('ticket.list.allServices') }}</option>
@@ -85,7 +84,9 @@
         </select>
       </div>
 
-      <button v-if="!auth.isClient" type="button" class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
+      </div>
+
+      <button v-if="!auth.isClient" type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
         <RotateCcw class="mr-2 h-4 w-4" aria-hidden="true" />
         {{ t('ticket.list.reset') }}
       </button>
@@ -102,6 +103,7 @@
       <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <SkeletonLoader v-for="n in 5" :key="n" type="card" />
       </div>
+    </div>
     </div>
 
 
@@ -165,7 +167,7 @@
            <div v-if="!auth.isClient" class="flex items-center justify-end w-1/2 text-right">
               <p v-if="ticket.arta_metric?.remaining_time !== undefined" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1">
                 <Clock :size="12" />
-                {{ ticket.arta_metric.remaining_time }} {{ t('ticket.list.daysLeft') }}
+                {{ Number(ticket.arta_metric.remaining_time).toFixed(1) }} {{ t('ticket.list.daysLeft') }}
               </p>
               <p v-else class="text-xs text-muted-foreground font-medium">
                 {{ ticket.arta_metric?.due_date ? formatDate(ticket.arta_metric.due_date) : t('ticket.list.noDueDate') }}
@@ -174,6 +176,17 @@
         </div>
       </div>
       </TransitionGroup>
+
+      <EmptyState
+        v-if="!tickets.loading && !tickets.items.length && !tickets.error"
+        :title="t('ticket.list.noResults')"
+        :description="t('ticket.list.noResultsDesc')"
+        :action-label="auth.isClient ? t('ticket.list.createTicket') : ''"
+        @action="$router.push('/tickets/new')"
+        class="col-span-full"
+      >
+        <template #icon><Inbox :size="22" /></template>
+      </EmptyState>
     </div>
 
     <div class="space-y-3 md:hidden">
@@ -370,14 +383,6 @@ async function loadTickets() {
     }
 }
 
-function resetFilters() {
-    filters.search = '';
-    filters.status = '';
-    filters.service_id = '';
-    filters.page = 1;
-    loadTickets();
-}
-
 function goToPage(page) {
     filters.page = page;
     loadTickets();
@@ -404,3 +409,24 @@ function artaDueClass(ticket) {
     return 'text-emerald-600';
 }
 </script>
+
+<style scoped>
+@media (max-width: 639px) {
+  .toolbar {
+    padding: 0.5rem;
+    gap: 0.375rem;
+  }
+
+  .toolbar .select {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.8125rem;
+  }
+
+  .toolbar .input {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.8125rem;
+  }
+}
+</style>

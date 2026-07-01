@@ -24,9 +24,9 @@ class ARTAMetric extends Model
     protected function casts(): array
     {
         return [
-            'start_date' => 'date',
-            'due_date' => 'date',
-            'remaining_time' => 'integer',
+            'start_date' => 'datetime',
+            'due_date' => 'datetime',
+            'remaining_time' => 'decimal:1',
             'breached' => 'boolean',
             'warned_at' => 'datetime',
         ];

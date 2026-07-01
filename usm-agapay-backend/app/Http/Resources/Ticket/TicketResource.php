@@ -123,9 +123,9 @@ class TicketResource extends JsonResource
         }
 
         return [
-            'start_date' => $this->artaMetric->start_date?->toDateString(),
-            'due_date' => $this->artaMetric->due_date?->toDateString(),
-            'remaining_time' => $this->artaMetric->remaining_time,
+            'start_date' => $this->artaMetric->start_date?->toISOString(),
+            'due_date' => $this->artaMetric->due_date?->toISOString(),
+            'remaining_time' => (float) $this->artaMetric->remaining_time,
             'breached' => $this->artaMetric->breached,
             'warned_at' => $this->artaMetric->warned_at?->toISOString(),
         ];

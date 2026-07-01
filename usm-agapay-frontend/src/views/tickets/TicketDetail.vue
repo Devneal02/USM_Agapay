@@ -71,16 +71,6 @@
             {{ t("ticket.detail.actions.transfer") }}
           </button>
           <button
-            v-if="canAccept"
-            type="button"
-            class="btn btn-primary"
-            :disabled="tickets.loading"
-            @click="acceptTicket"
-          >
-            <Play :size="15" aria-hidden="true" />
-            {{ t("queue.actions.accept", "Accept Ticket") }}
-          </button>
-          <button
             v-if="canResolve"
             type="button"
             class="btn btn-primary"
@@ -158,7 +148,7 @@
               }}</span>
               <span class="mx-1.5 text-muted-foreground">·</span>
               <span class="font-mono-tabular text-foreground">{{
-                ticket.arta_metric.remaining_time
+                Number(ticket.arta_metric.remaining_time).toFixed(1)
               }}</span>
               {{ t("ticket.detail.arta.remaining") }}
             </p>
@@ -597,13 +587,6 @@ const canResolve = computed(() => {
   if (!canProcess.value || ticket.value?.status !== "in_progress") return false;
   return auth.isStaff && ticket.value?.assignment?.staff?.id === auth.user?.id;
 });
-const canAccept = computed(() => {
-  return (
-    auth.isStaff &&
-    ticket.value?.status === "open" &&
-    ticket.value?.assignment?.staff?.id === auth.user?.id
-  );
-});
 const canOpen = computed(
   () => auth.isOfficeAdmin && ticket.value?.status === "submitted",
 );
@@ -736,20 +719,6 @@ async function run(action) {
 
 function openTicket() {
   run(() => tickets.openTicket(props.id));
-}
-
-async function acceptTicket() {
-  try {
-    await tickets.acceptTicket(props.id);
-    toast.success(
-      t("ticket.detail.success.accept", "Ticket accepted successfully"),
-    );
-    await loadTicket();
-  } catch (e) {
-    toast.error(
-      e.message || t("ticket.detail.errors.accept", "Failed to accept ticket"),
-    );
-  }
 }
 
 function openResolveModal() {
