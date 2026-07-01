@@ -84,8 +84,6 @@
         </select>
       </div>
 
-      </div>
-
       <button v-if="!auth.isClient" type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
         <RotateCcw class="mr-2 h-4 w-4" aria-hidden="true" />
         {{ t('ticket.list.reset') }}
@@ -103,7 +101,6 @@
       <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <SkeletonLoader v-for="n in 5" :key="n" type="card" />
       </div>
-    </div>
     </div>
 
 
