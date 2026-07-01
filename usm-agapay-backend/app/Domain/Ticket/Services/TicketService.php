@@ -8,6 +8,7 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Notification\Models\Notification;
 use App\Domain\Office\Models\Office;
 use App\Domain\Office\Models\OfficeFlag;
+use App\Domain\Office\Services\OfficeScheduleService;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
 use App\Events\NotificationSent;
@@ -39,6 +40,7 @@ class TicketService
     public function __construct(
         private readonly ARTADateCalculator $artaCalculator,
         private readonly FileUploadSecurity $fileSecurity,
+        private readonly OfficeScheduleService $officeSchedule,
     ) {}
 
     /**
@@ -80,6 +82,8 @@ class TicketService
                 'service_id' => 'The selected service is unavailable.',
             ]);
         }
+
+        $this->officeSchedule->ensureOfficeIsOpen($service->office_id);
 
         return DB::transaction(function () use ($client, $data, $service): Ticket {
             $ticket = Ticket::create([
@@ -134,6 +138,8 @@ class TicketService
         return DB::transaction(function () use ($actor, $ticketId, $note): Ticket {
             $ticket = $this->lockProcessableTicket($actor, $ticketId);
 
+            $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
+
             if ($ticket->status !== 'submitted') {
                 throw new ConflictHttpException('Only submitted tickets can be opened.');
             }
@@ -171,6 +177,8 @@ class TicketService
         return DB::transaction(function () use ($actor, $ticketId): Ticket {
             $ticket = $this->lockProcessableTicket($actor, $ticketId);
 
+            $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
+
             if (! in_array($ticket->status, ['submitted', 'open'], true)) {
                 throw new ConflictHttpException('Only open or submitted tickets can be accepted.');
             }
@@ -199,6 +207,8 @@ class TicketService
     {
         return DB::transaction(function () use ($actor, $ticketId, $resolutionNote): Ticket {
             $ticket = $this->lockProcessableTicket($actor, $ticketId);
+
+            $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
 
             if (! in_array($ticket->status, ['in_progress'], true)) {
                 throw new ConflictHttpException('Ticket cannot be resolved from its current status.');
@@ -239,6 +249,7 @@ class TicketService
             $newStatus = $actor->isClient() ? 'cancelled_by_client' : 'cancelled_by_office';
 
             if (! $actor->isClient()) {
+                $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
                 $this->ensureCanProcessTicket($actor, $ticket);
             }
 
@@ -276,6 +287,8 @@ class TicketService
     {
         return DB::transaction(function () use ($actor, $ticketId, $toOfficeId, $reason): Ticket {
             $ticket = $this->lockProcessableTicket($actor, $ticketId);
+
+            $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
 
             if (in_array($ticket->status, ['resolved', 'waiting_for_evaluation', 'closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
                 throw new ConflictHttpException('Ticket cannot be transferred from its current status.');

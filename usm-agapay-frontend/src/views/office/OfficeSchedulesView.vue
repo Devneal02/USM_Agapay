@@ -467,10 +467,7 @@ async function save() {
 
   try {
     await api.put(`/offices/${resolvedOfficeId.value}/schedules`, payload);
-    ui.toastSuccess(
-      t('office.schedules.toast.saved'),
-      { title: t('office.schedules.toastTitle') },
-    );
+    ui.toastSuccess(t('office.schedules.toast.saved'));
     await load();
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.saveFailed', 'Failed to save schedule.'));

@@ -240,10 +240,7 @@ async function addStaff(candidate) {
   addingId.value = candidate.id;
   try {
     await api.post(`/offices/${resolvedOfficeId.value}/staff`, { user_id: candidate.id });
-    ui.toastSuccess(
-      t('office.staff.toast.added', { name: candidate.name }),
-      { title: t('office.staff.toastTitle') },
-    );
+    ui.toastSuccess(t('office.staff.toast.added', { name: candidate.name }));
     searchResults.value = searchResults.value.filter((c) => c.id !== candidate.id);
     await loadStaff();
   } catch (err) {
@@ -258,10 +255,7 @@ async function removeStaff(userId) {
   removingId.value = userId;
   try {
     await api.delete(`/offices/${resolvedOfficeId.value}/staff/${userId}`);
-    ui.toastSuccess(
-      t('office.staff.toast.removed'),
-      { title: t('office.staff.toastTitle') },
-    );
+    ui.toastSuccess(t('office.staff.toast.removed'));
     await loadStaff();
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.staff.errors.removeFailed', 'Failed to remove staff.'));
