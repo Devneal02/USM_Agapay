@@ -662,14 +662,7 @@ const navItems = computed(() => {
         }
       ]
     },
-    {
-      name: "arta-compliance",
-      labelKey: "nav.items.artaSettings",
-      to: "/admin/arta",
-      icon: AlertTriangle,
-      group: "Admin",
-      roles: ["system_admin"],
-    },
+
 
     // Common
 

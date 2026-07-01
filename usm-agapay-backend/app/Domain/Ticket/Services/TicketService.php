@@ -148,17 +148,19 @@ class TicketService
                 'new_status' => 'open',
             ]);
 
-            $ticket->load('service');
-            $startDate = now();
-            $service = $ticket->service;
+            if (! $ticket->artaMetric()->exists()) {
+                $ticket->load('service');
+                $startDate = now();
+                $service = $ticket->service;
 
-            $dates = $this->artaCalculator->calculate($service->office_id, $startDate, $service->arta_classification);
-            $ticket->artaMetric()->create([
-                'start_date' => $startDate,
-                'due_date' => $dates->due_date,
-                'remaining_time' => $this->artaCalculator->getRemainingWorkingDays($service->office_id, $startDate, $dates->due_date),
-                'breached' => false,
-            ]);
+                $dates = $this->artaCalculator->calculate($service->office_id, $startDate, $service->arta_classification);
+                $ticket->artaMetric()->create([
+                    'start_date' => $startDate,
+                    'due_date' => $dates->due_date,
+                    'remaining_time' => $this->artaCalculator->getRemainingWorkingDays($service->office_id, $startDate, $dates->due_date),
+                    'breached' => false,
+                ]);
+            }
 
             return $this->loadTicket($ticket->refresh());
         });
