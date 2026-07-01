@@ -79,7 +79,7 @@
           </div>
         </dl>
         <div class="flex items-center justify-end pt-2 border-t border-border mt-3">
-          <button type="button" class="btn btn-danger py-1 px-3 text-xs" :disabled="loading" @click="removeStaff(staff.id)">
+          <button type="button" class="btn btn-danger py-1 px-3 text-xs" :disabled="loading" @click="removeStaff(staff)">
             <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
             {{ t('admin.staff.remove') }}
           </button>
@@ -94,8 +94,8 @@
     </div>
 
     <!-- Desktop table (md and up) -->
-    <div class="hidden md:block overflow-x-auto rounded-lg border border-border bg-card">
-      <table class="table" aria-label="Staff List">
+    <div class="table-wrap hidden md:block">
+      <table class="data-table" aria-label="Staff List">
         <thead>
           <tr>
             <th>{{ t('admin.staff.columnName') }}</th>
@@ -122,7 +122,7 @@
               </td>
               <td class="text-xs text-muted-foreground">{{ (staff.offices ?? []).map((office) => office.code).join(', ') || '—' }}</td>
               <td class="text-right">
-                <button type="button" class="btn btn-danger" :disabled="loading" @click="removeStaff(staff.id)">
+                <button type="button" class="btn btn-danger" :disabled="loading" @click="removeStaff(staff)">
                   <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
                   {{ t('admin.staff.remove') }}
                 </button>
@@ -286,10 +286,25 @@ async function loadStaff() {
     loading.value = true;
     error.value = null;
     try {
-        const { data } = await api.get(`/users`, {
-            params: { role: 'service_staff', per_page: 100 }
-        });
-        staffItems.value = data.data ?? [];
+        if (auth.isSystemAdmin) {
+            const { data } = await api.get(`/users`, {
+                params: { role: 'service_staff', per_page: 100 }
+            });
+            staffItems.value = data.data ?? [];
+        } else {
+            const myOffices = auth.user?.offices ?? [];
+            const staffMap = new Map();
+            for (const office of myOffices) {
+                const { data } = await api.get(`/offices/${office.id}/staff`);
+                const staffList = data.data ?? [];
+                for (const staff of staffList) {
+                    if (!staffMap.has(staff.id)) {
+                        staffMap.set(staff.id, staff);
+                    }
+                }
+            }
+            staffItems.value = Array.from(staffMap.values());
+        }
     } catch (err) {
         error.value = apiErrorMessage(err, t('admin.staff.errors.load'));
     } finally {
@@ -322,17 +337,10 @@ async function runSearch(q) {
     if (!selectedOfficeId.value) return;
     searching.value = true;
     try {
-        // Search across all users with role service_staff
-        const { data } = await api.get(`/users`, {
-            params: { search: q, role: 'service_staff', per_page: 20 },
+        const { data } = await api.get(`/offices/${selectedOfficeId.value}/staff/search`, {
+            params: { q: q },
         });
-        
-        // Find users that are NOT currently assigned to the selected office
-        const results = data.data ?? [];
-        searchResults.value = results.filter(u => {
-            const hasOffice = (u.offices || []).some(o => o.id === selectedOfficeId.value);
-            return !hasOffice;
-        });
+        searchResults.value = data.data ?? [];
     } catch (err) {
         searchResults.value = [];
     } finally {
@@ -358,9 +366,39 @@ async function addStaff(candidate) {
     }
 }
 
-async function removeStaff(userId) {
-    if (!confirm('Since we are viewing all staff globally, removing a staff member requires selecting which office to remove them from. Please use the individual office management page for this, or we can prompt for the office here.')) return;
-    // Wait, the API needs an office ID to remove a staff member!
-    // /offices/${officeId}/staff/${userId}
+async function removeStaff(staff) {
+    const manageableOffices = (staff.offices || []).filter(o => 
+        auth.isSystemAdmin || (auth.user?.offices || []).some(myOffice => myOffice.id === o.id)
+    );
+
+    if (manageableOffices.length === 0) {
+        alert("You don't have permission to remove this staff from any of their offices.");
+        return;
+    }
+
+    let officeToRemove = manageableOffices[0];
+    if (manageableOffices.length > 1) {
+        const officeCodes = manageableOffices.map(o => o.code).join(', ');
+        const code = window.prompt(`This staff is in multiple offices you manage (${officeCodes}). Enter the code of the office to remove them from:`);
+        if (!code) return;
+        officeToRemove = manageableOffices.find(o => o.code.toLowerCase() === code.toLowerCase());
+        if (!officeToRemove) {
+            alert("Invalid office code.");
+            return;
+        }
+    }
+
+    if (!confirm(`Are you sure you want to remove ${staff.name} from ${officeToRemove.name}?`)) return;
+
+    removingId.value = staff.id;
+    error.value = null;
+    try {
+        await api.delete(`/offices/${officeToRemove.id}/staff/${staff.id}`);
+        await loadStaff();
+    } catch (err) {
+        error.value = apiErrorMessage(err, t('admin.staff.errors.remove'));
+    } finally {
+        removingId.value = null;
+    }
 }
 </script>

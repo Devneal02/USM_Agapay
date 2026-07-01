@@ -1,1528 +1,1538 @@
 {
-    "login": {
-        "title": "Maayong pagbalik",
-        "subtitle": "Gamita ang imong USM institutional account aron magpadayon.",
-        "signInLabel": "Sign in",
-        "email": "Email",
-        "emailPlaceholder": "ikaw@usm.edu.ph",
-        "password": "Password",
-        "passwordPlaceholder": "Ibutang ang imong password",
-        "submit": "Sign in",
-        "submitting": "Nag-sign in…",
-        "forgotPassword": "Nakalimot sa password?",
-        "demoLogin": "Padayon gamit ang demo account",
-        "continueWithGoogle": "Padayon gamit ang USM Google",
-        "redirecting": "Gi-redirect…",
-        "demoRoles": {
-            "client": {
-                "label": "Kliyente",
-                "tag": "Estudyante"
-            },
-            "service_staff": {
-                "label": "Staff",
-                "tag": "Frontline"
-            },
-            "office_admin": {
-                "label": "Admin sa Opisina",
-                "tag": "Departamento"
-            },
-            "system_admin": {
-                "label": "System Admin",
-                "tag": "Platform"
-            }
-        },
-        "errors": {
-            "suspended": "Ang imong account gisuspinde. Palihog kontaka ang administrator.",
-            "disabled": "Ang imong account na-disable. Palihog kontaka ang administrator.",
-            "conflict": "Adunay nakit-an nga conflict sa imong account. Palihog kontaka ang support.",
-            "oauthFailed": "Napakyas ang Google sign-in. Palihog sulayi pag-usab.",
-            "oauthState": "Napakyas ang pag-verify sa sign-in. Palihog sugati pag-usab ang Google sign-in.",
-            "generic": "May wala damha nga sayop nga nahitabo.",
-            "googleStartFailed": "Dili masugdan ang Google sign-in. Susiha ang imong backend OAuth configuration.",
-            "signInFailed": "Napakyas ang sign-in. Palihog sulayi pag-usab."
-        },
-        "terms": "Pagsaad, miuyon ka sa USM nga",
-        "termsAnd": "ug",
-        "termsOfService": "Mga Termino sa Serbisyo",
-        "privacyPolicy": "Palisiya sa Privacy",
-        "editorial": {
-            "kicker": "Tinugyan 1952 · Kabacan, Cotabato",
-            "headline": "Ang imong campus,",
-            "headlineAccent": "naglihok.",
-            "description": "USA ka unified ticketing platform alang sa University of Southern Mindanao — gitukod alang sa transparency, accountability, ug ang inadlaw-adlaw nga trabaho sa mga estudyante, faculty, ug mga opisina.",
-            "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
-        },
-        "copyright": "© {year} University of Southern Mindanao"
+  "login": {
+    "title": "Maayong pagbalik",
+    "subtitle": "Gamita ang imong USM institutional account aron magpadayon.",
+    "signInLabel": "Sign in",
+    "email": "Email",
+    "emailPlaceholder": "ikaw@usm.edu.ph",
+    "password": "Password",
+    "passwordPlaceholder": "Ibutang ang imong password",
+    "submit": "Sign in",
+    "submitting": "Nag-sign in…",
+    "forgotPassword": "Nakalimot sa password?",
+    "demoLogin": "Padayon gamit ang demo account",
+    "continueWithGoogle": "Padayon gamit ang USM Google",
+    "redirecting": "Gi-redirect…",
+    "demoRoles": {
+      "client": {
+        "label": "Kliyente",
+        "tag": "Estudyante"
+      },
+      "service_staff": {
+        "label": "Staff",
+        "tag": "Frontline"
+      },
+      "office_admin": {
+        "label": "Admin sa Opisina",
+        "tag": "Departamento"
+      },
+      "system_admin": {
+        "label": "System Admin",
+        "tag": "Platform"
+      }
     },
-    "brand": {
-        "name": "USM Agapay",
-        "tagline": "Platform sa Serbisyo sa Unibersidad"
+    "errors": {
+      "suspended": "Ang imong account gisuspinde. Palihog kontaka ang administrator.",
+      "disabled": "Ang imong account na-disable. Palihog kontaka ang administrator.",
+      "conflict": "Adunay nakit-an nga conflict sa imong account. Palihog kontaka ang support.",
+      "oauthFailed": "Napakyas ang Google sign-in. Palihog sulayi pag-usab.",
+      "oauthState": "Napakyas ang pag-verify sa sign-in. Palihog sugati pag-usab ang Google sign-in.",
+      "generic": "May wala damha nga sayop nga nahitabo.",
+      "googleStartFailed": "Dili masugdan ang Google sign-in. Susiha ang imong backend OAuth configuration.",
+      "signInFailed": "Napakyas ang sign-in. Palihog sulayi pag-usab."
     },
-    "common": {
-        "loading": "Nag-load…",
-        "error": "Adunay sayop nga nahitabo.",
-        "save": "I-save",
-        "cancel": "Kanselahon",
-        "retry": "Sulayi pag-usab",
-        "close": "Sirhan",
-        "search": "Pangitaa",
-        "yes": "Oo",
-        "no": "Dili",
-        "back": "Balik",
-        "next": "Sunod",
-        "previous": "Kaniadto",
-        "reset": "I-reset",
-        "clear": "I-clear",
-        "delete": "Tangtangon",
-        "edit": "I-edit",
-        "all": "Tanang",
-        "view": "Tan-awa",
-        "viewAll": "Tan-awa tanan",
-        "signOut": "Sign Out",
-        "profile": "Profile",
-        "settings": "Mga Setting",
-        "help": "Tabang",
-        "helpSupport": "Tabang ug Suporta",
-        "loadingDots": "Nag-load…",
-        "expand": "Palaparon",
-        "collapse": "Pag-ubsanon",
-        "noData": "Walay data",
-        "actions": "Mga Aksyon",
-        "currentUser": "Karon nga user",
-        "serviceFallback": "Serbisyo",
-        "serviceUnavailable": "Dili available ang opisina",
-        "none": "Wala",
-        "unknown": "Wala matiydui",
-        "refresh": "I-refresh",
-        "status": "Status",
-        "noDescription": "Walay deskripsiyon",
-        "disable": "I-disable",
-        "enable": "I-enable"
+    "terms": "Pagsaad, miuyon ka sa USM nga",
+    "termsAnd": "ug",
+    "termsOfService": "Mga Termino sa Serbisyo",
+    "privacyPolicy": "Palisiya sa Privacy",
+    "editorial": {
+      "kicker": "Tinugyan 1952 · Kabacan, Cotabato",
+      "headline": "Ang imong campus,",
+      "headlineAccent": "naglihok.",
+      "description": "USA ka unified ticketing platform alang sa University of Southern Mindanao — gitukod alang sa transparency, accountability, ug ang inadlaw-adlaw nga trabaho sa mga estudyante, faculty, ug mga opisina.",
+      "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
-    "nav": {
-        "groups": {
-            "main": "Panguna",
-            "staff": "Staff",
-            "officeAdmin": "Admin sa Opisina",
-            "admin": "Admin"
-        },
-        "items": {
-            "dashboard": "Dashboard",
-            "createTicket": "Paghimo og Ticket",
-            "myTickets": "Akong mga Ticket",
-            "evaluations": "Mga Evaluation",
-            "staffDashboard": "Akong mga Ticket",
-            "queue": "Queue sa Opisina",
-            "ticketWorkspace": "Workspace sa Ticket",
-            "reports": "Mga Report",
-            "officeOverview": "Kinatibuk-ang tan-aw",
-            "schedules": "Mga Iskedyul",
-            "manageServices": "Dumaloa ang mga Serbisyo",
-            "officeStaff": "Staff sa Opisina",
-            "officeReports": "Mga Report sa Opisina",
-            "universityDashboard": "Dashboard sa Unibersidad",
-            "offices": "Mga Opisina",
-            "users": "Mga User",
-            "artaSettings": "Mga Setting sa ARTA",
-            "notifications": "Mga Notipikasyon"
-        },
-        "mobile": {
-            "home": "Home",
-            "tickets": "Mga Ticket",
-            "alerts": "Mga Alerto",
-            "profile": "Profile",
-            "mine": "Ako",
-            "work": "Trabaho",
-            "office": "Opisina",
-            "services": "Mga Serbisyo",
-            "staff": "Staff",
-            "overview": "Kinatibuk-an",
-            "arta": "ARTA"
-        },
-        "header": {
-            "searchPlaceholder": "Pangitaa ang ticket, opisina, serbisyo...",
-            "toggleTheme": "I-toggle ang Tema",
-            "selectLanguage": "Pinulongan",
-            "expandSidebar": "Palaparon ang sidebar",
-            "collapseSidebar": "Pag-ubsanon ang sidebar"
-        },
-        "role": {
-            "systemAdmin": "System Admin",
-            "officeAdmin": "Admin sa Opisina",
-            "serviceStaff": "Service Staff",
-            "client": "Kliyente",
-            "signedIn": "Naka-sign in"
-        }
+    "copyright": "© {year} University of Southern Mindanao"
+  },
+  "brand": {
+    "name": "USM Agapay",
+    "tagline": "Platform sa Serbisyo sa Unibersidad"
+  },
+  "common": {
+    "loading": "Nag-load…",
+    "error": "Adunay sayop nga nahitabo.",
+    "save": "I-save",
+    "cancel": "Kanselahon",
+    "retry": "Sulayi pag-usab",
+    "close": "Sirhan",
+    "search": "Pangitaa",
+    "yes": "Oo",
+    "no": "Dili",
+    "back": "Balik",
+    "next": "Sunod",
+    "previous": "Kaniadto",
+    "reset": "I-reset",
+    "clear": "I-clear",
+    "delete": "Tangtangon",
+    "edit": "I-edit",
+    "all": "Tanang",
+    "view": "Tan-awa",
+    "viewAll": "Tan-awa tanan",
+    "signOut": "Sign Out",
+    "profile": "Profile",
+    "settings": "Mga Setting",
+    "help": "Tabang",
+    "helpSupport": "Tabang ug Suporta",
+    "loadingDots": "Nag-load…",
+    "expand": "Palaparon",
+    "collapse": "Pag-ubsanon",
+    "noData": "Walay data",
+    "actions": "Mga Aksyon",
+    "currentUser": "Karon nga user",
+    "serviceFallback": "Serbisyo",
+    "serviceUnavailable": "Dili available ang opisina",
+    "none": "Wala",
+    "unknown": "Wala matiydui",
+    "refresh": "I-refresh",
+    "status": "Status",
+    "noDescription": "Walay deskripsiyon",
+    "disable": "I-disable",
+    "enable": "I-enable"
+  },
+  "nav": {
+    "groups": {
+      "main": "Panguna",
+      "staff": "Staff",
+      "officeAdmin": "Admin sa Opisina",
+      "admin": "Admin"
     },
-    "dashboard": {
-        "client": {
-            "greetingMorning": "Maayong buntag",
-            "greetingAfternoon": "Maayong hapon",
-            "greetingEvening": "Maayong gabii",
-            "greetingSuffix": ",",
-            "fallbackName": "kaibigan",
-            "subtitle": "Ang imong mga hangyo sa serbisyo, sa usa ka kalma nga lugar. Subaya ang mga abli, ang nagalihok, ug ang nanginahanglan pa sa imong pagtagad.",
-            "newRequest": "Bag-ong ticket",
-            "activity": "Aktibidad",
-            "recentTickets": "Mga bag-o nga ticket",
-            "viewAll": "Tan-awa tanan",
-            "noTickets": "Walay ticket pa",
-            "noTicketsDesc": "Kon mag-file ka sa imong unang hangyo, makita kini dinhi.",
-            "inbox": "Inbox",
-            "notificationsTitle": "Mga Notipikasyon",
-            "nothingNew": "Walay bag-o.",
-            "stats": {
-                "total": {
-                    "label": "Tanan nga Ticket",
-                    "caption": "Tanan nimo nga na-file."
-                },
-                "cancelled": {
-                    "label": "Gikanselar nga mga Ticket",
-                    "caption": "Mga ticket nga gikanselar."
-                },
-                "resolved": {
-                    "label": "Naresolba nga mga Ticket",
-                    "caption": "Naghulat sa imong evaluation."
-                },
-                "closed": {
-                    "label": "Sirado nga mga Ticket",
-                    "caption": "Nahuman ug na-archive."
-                }
-            }
-        },
-        "error": {
-            "someDataFailed": "Dili na-load ang ubang data sa dashboard. I-refresh human sa backend.",
-            "loadFailed": "Napakyas ang pag-load sa data sa dashboard. Sulayi pag-usab."
-        },
-        "executive": {
-            "title": "University Dashboard",
-            "subtitle": "University-wide overview of ticket status, ARTA compliance, and performance metrics.",
-            "kicker": "Administration",
-            "stats": {
-                "total": {
-                    "label": "Total Tickets",
-                    "caption": "University-wide"
-                },
-                "open": {
-                    "label": "Open Tickets",
-                    "caption": "Active queue"
-                },
-                "compliance": {
-                    "label": "Compliance",
-                    "caption": "ARTA compliance rate"
-                },
-                "evaluations": {
-                    "label": "Evaluations",
-                    "caption": "Resolved-ticket feedback"
-                }
-            },
-            "performance": {
-                "kicker": "Performance",
-                "title": "Office Performance",
-                "resolved": "Resolved",
-                "empty": "No office report data yet."
-            },
-            "metrics": {
-                "notAvailable": "N/A"
-            },
-            "adminLinks": {
-                "users": "Users",
-                "offices": "Offices",
-                "services": "Services",
-                "arta": "ARTA Compliance"
-            },
-            "quickLinks": {
-                "kicker": "Management",
-                "title": "Quick Links"
-            }
-        },
-        "staff": {
-            "welcome": "Welcome back",
-            "fallbackName": "there",
-            "kicker": "Staff Dashboard",
-            "subtitle": "Your active queue, recent tickets, and pending tasks.",
-            "stats": {
-                "waiting": {
-                    "label": "Waiting",
-                    "caption": "Ready to claim"
-                },
-                "open": {
-                    "label": "In Progress",
-                    "caption": "Actively processing"
-                },
-                "resolved": {
-                    "label": "Resolved",
-                    "caption": "Closed recently"
-                },
-                "arta": {
-                    "label": "ARTA Risk",
-                    "caption": "Warnings and breaches"
-                }
-            },
-            "queue": {
-                "kicker": "Office queue",
-                "title": "Ticket Queue",
-                "subtitle": "Unclaimed tickets awaiting your office.",
-                "viewFull": "View full queue",
-                "viewTicket": "View ticket",
-                "empty": "Queue is empty",
-                "emptyDesc": "No new tickets to claim right now.",
-                "clientFallback": "Unknown Client",
-                "officeFallback": "Unknown Office"
-            },
-            "assigned": {
-                "kicker": "Akong mga buluhaton",
-                "title": "Akong Mga Na-assign nga Ticket",
-                "viewAll": "Tan-awa tanan",
-                "empty": "Wala kay naka-assign nga mga ticket."
-            },
-            "notifications": {
-                "kicker": "Updates",
-                "title": "Notifications"
-            },
-            "artaAlert": {
-                "kicker": "ARTA Warning",
-                "message": "You have tickets approaching their ARTA deadlines.",
-                "viewQueue": "View Queue"
-            }
-        }
+    "items": {
+      "dashboard": "Dashboard",
+      "createTicket": "Paghimo og Ticket",
+      "myTickets": "Akong mga Ticket",
+      "evaluations": "Mga Evaluation",
+      "staffDashboard": "Akong mga Ticket",
+      "queue": "Queue sa Opisina",
+      "ticketWorkspace": "Workspace sa Ticket",
+      "reports": "Mga Report",
+      "officeOverview": "Kinatibuk-ang tan-aw",
+      "schedules": "Mga Iskedyul",
+      "manageServices": "Dumaloa ang mga Serbisyo",
+      "officeStaff": "Staff sa Opisina",
+      "officeReports": "Mga Report sa Opisina",
+      "universityDashboard": "Dashboard sa Unibersidad",
+      "offices": "Mga Opisina",
+      "users": "Mga User",
+      "artaSettings": "Mga Setting sa ARTA",
+      "notifications": "Mga Notipikasyon",
+      "evaluationBuilder": "Evaluation Builder",
+      "profile": "Profile",
+      "myAssignedTickets": "Tickets",
+      "allTickets": "Tickets"
     },
-    "ticket": {
-        "list": {
-            "kickerClient": "Mga ticket sa kliyente",
-            "kickerStaff": "Makita nga mga ticket",
-            "titleClient": "Akong mga Ticket",
-            "titleStaff": "Mga Ticket",
-            "subtitle": "Pangitaa, i-filter, ug ablia ang mga hangyo sa serbisyo sa tibuok lifecycle.",
-            "createTicket": "Paghimo og Ticket",
-            "searchPlaceholder": "Pangitaa ang titulo o deskripsiyon",
-            "searchPlaceholderClient": "Pangitaa ang ticket number, opisina, serbisyo, o status",
-            "searchAria": "Pangitaa ang mga ticket",
-            "filterStatus": "I-filter pinaagi sa status",
-            "allStatuses": "Tanang status",
-            "allServices": "Tanang serbisyo",
-            "reset": "I-reset",
-            "tableView": "Table view",
-            "gridView": "Grid view",
-            "columns": {
-                "ticket": "Ticket",
-                "subject": "Subject",
-                "service": "Serbisyo",
-                "status": "Status",
-                "artaDue": "ARTA Due",
-                "updated": "Na-update",
-                "action": "Aksyon"
-            },
-            "openStatus": "Abli",
-            "workingDays": "working days",
-            "daysLeft": "na adlaw ang natitira",
-            "noDueDate": "Walay due date",
-            "showingOf": "Gipakita ang {count} sa {total} ka ticket",
-            "previous": "Kaniadto",
-            "next": "Sunod",
-            "noResults": "Walay nakit-an nga ticket",
-            "noResultsDesc": "Ayusaha ang imong filter o paghimo og bag-ong hangyo sa serbisyo."
-        },
-        "create": {
-            "kicker": "Bag-ong ticket",
-            "title": "Paghimo og Ticket",
-            "subtitle": "Pangitaa ang serbisyo sa unibersidad ug ibutang ang imong kabalaka. Ang mga attachment kay opsyonal.",
-            "myTickets": "Akong mga Ticket",
-            "notAllowed": "Dili Gitugot ang Aksyon",
-            "goToMyTickets": "Adto sa Akong mga Ticket",
-            "spamWarning": "Ang imong pagsumite gi-flag isip posibleng duplicate (spam score {score}). Ang balik-balik nga susamang pagsumite mahimong temporaryo nga mag-block sa paghimo og ticket.",
-            "sections": {
-                "service": "Serbisyo",
-                "details": "Mga Detalye sa Ticket",
-                "attachments": "Mga Attachment"
-            },
-            "fields": {
-                "searchServices": "Pangitaa ang mga serbisyo",
-                "serviceHint": "Ang naka-assign nga opisina gitakda nga awtomatiko gikan sa serbisyo.",
-                "serviceSearchPlaceholder": "Transcript, certification, ID, clearance...",
-                "title": "Titulo",
-                "titlePlaceholder": "Mubo nga paghulagway sa hangyo",
-                "description": "Deskripsiyon",
-                "descriptionPlaceholder": "I-apil ang mga may kalabutan nga petsa, ID, detalye sa transaksyon, ug unsa ang gikinahanglan nga resulta.",
-                "charactersCount": "{count}/5000 ka character",
-                "loadingServices": "Nag-load sa mga serbisyo...",
-                "allOffices": "Tanang ({count})",
-                "showingOf": "Gipakita ang {shown} sa {total} ka serbisyo",
-                "typeToFilter": " — mag-type aron ma-filter pa",
-                "noDescription": "Walay gihatag nga deskripsiyon.",
-                "noMatchTitle": "Walay nagtugma nga serbisyo",
-                "noMatchDesc": "Walay serbisyong nagtugma sa imong pagpangita.",
-                "noMatchDescFiltered": "Walay serbisyo sa {office} nga nagtugma sa imong pagpangita.",
-                "clearFilters": "I-clear ang mga filter",
-                "selectService": "Palihog pagpili og serbisyo gikan sa listahan sa taas.",
-                "titleRequired": "Ang titulo kinahanglan dili moubos sa 5 ka character.",
-                "descriptionRequired": "Ang deskripsiyon kinahanglan dili moubos sa 10 ka character."
-            },
-            "attachments": {
-                "allowedTypes": "PDF, DOCX, XLSX, JPG, PNG hangtod sa 10 MB",
-                "dropPrompt": "Pilia ang mga file, i-drag, o i-paste dinhi",
-                "dropHint": "Mag-upload og mga dokumento nga nagsuporta (opsyonal).",
-                "oversize": "Mas dako sa 10 MB ang {name}. Ang maximum nga gidak-on sa file kay 10 MB."
-            },
-            "review": {
-                "review": "Pagrepaso",
-                "selectedService": "Napiling serbisyo",
-                "requiredDocuments": "Gikinahanglan nga mga dokumento",
-                "selectServiceFirst": "Pilia una ang serbisyo. I-route sa system ang ticket sa husto nga opisina.",
-                "submit": "Isumite ang Ticket",
-                "submitFailed": "Dili ma-isumite ang ticket."
-            },
-            "warning": {
-                "onlyOneActive": "Usa lang ka aktibong ticket ang gitugotan kada kliyente. Ang naresolba nga ticket kinahanglang i-evaluate sa dili pa ang bag-ong ticket."
-            }
-        },
-        "detail": {
-            "kicker": "Workspace sa ticket",
-            "fallbackTitle": "Ticket {id}",
-            "back": "Balik",
-            "loading": "Nag-load sa ticket...",
-            "tabs": {
-                "timeline": "Timeline",
-                "details": "Mga Detalye"
-            },
-            "actions": {
-                "claim": "I-claim",
-                "inProgress": "Gisugdan na",
-                "transfer": "I-transfer",
-                "resolve": "I-resolve",
-                "cancel": "Kanselahon"
-            },
-            "arta": {
-                "compliance": "Pagsunod sa ARTA",
-                "due": "Due",
-                "remaining": "ang natitira"
-            },
-            "info": {
-                "client": "Kliyente",
-                "email": "Email",
-                "service": "Serbisyo",
-                "currentOffice": "Karon nga opisina",
-                "created": "Gihimo",
-                "updated": "Na-update",
-                "transfers": "Mga Transfer",
-                "assignedTo": "Naka-assign sa",
-                "unassigned": "Wala pa naka-assign"
-            },
-            "sections": {
-                "description": "Deskripsiyon",
-                "resolution": "Resolusyon",
-                "attachments": "Mga Attachment",
-                "noAttachments": "Walay na-upload nga attachment.",
-                "downloadAttachment": "I-download ang {name}"
-            },
-            "timeline": {
-                "noEntries": "Walay entry sa timeline pa",
-                "noEntriesDesc": "Makita dinhi ang kalihokan sa ticket samtang giproseso sa staff ang hangyo.",
-                "actorSystem": "System"
-            },
-            "evaluation": {
-                "title": "Evaluation sa Serbisyo",
-                "loading": "Nag-load sa evaluation form...",
-                "fallbackDesc": "Palihog i-evaluate ang natapos nga hangyo sa serbisyo.",
-                "submit": "Isumite ang Evaluation",
-                "submitFailed": "Dili ma-isumite ang evaluation.",
-                "selectAnswer": "Pilia ang tubag",
-                "writeResponse": "Isulat ang imong tubag",
-                "noTemplate": "Walay aktibo nga evaluation template nga available alang sa ticket nga ini.",
-                "likert": {
-                    "stronglyDisagree": "Dili mouyon pag-ayo",
-                    "disagree": "Dili mouyon",
-                    "neutral": "Neutral",
-                    "agree": "Mouyon",
-                    "stronglyAgree": "Mouyon pag-ayo"
-                },
-                "starsAria": "Rating: {stars} out of 5 stars"
-            },
-            "modal": {
-                "resolveTitle": "I-resolve ang Ticket",
-                "cancelTitle": "Kanselahon ang Ticket",
-                "confirmAction": "Kumpirmaha ang Aksyon",
-                "resolutionNote": "Resolution note",
-                "cancellationReason": "Rason sa pagkansela",
-                "cancellationNote": "Ang pagkansela sirad-an niini nga ticket ug itala ang rason sa audit trail.",
-                "confirm": "Kumpirmaha",
-                "cancel": "Kanselahon",
-                "close": "Sirhi ang modal"
-            },
-            "discussion": "Diskusyon",
-            "errors": {
-                "loadFailed": "Napakyas ang pag-load sa ticket.",
-                "actionFailed": "Napakyas ang aksyon."
-            }
-        }
+    "mobile": {
+      "home": "Home",
+      "tickets": "Mga Ticket",
+      "alerts": "Mga Alerto",
+      "profile": "Profile",
+      "mine": "Ako",
+      "work": "Trabaho",
+      "office": "Opisina",
+      "services": "Mga Serbisyo",
+      "staff": "Staff",
+      "overview": "Kinatibuk-an",
+      "arta": "ARTA"
     },
-    "notifications": {
-        "page": {
-            "kicker": "Notification center",
-            "title": "Mga Notipikasyon",
-            "subtitle": "Tanaawa ang mga update, komento, transfer, evaluation, ug mga alerto sa ARTA.",
-            "markAllRead": "Markahi tanan isip nabasa",
-            "unreadCount": "{count} wala pa mabasa",
-            "activity": "Aktibidad",
-            "recentActivity": "Bag-o nga Aktibidad",
-            "loading": "Nag-load sa mga notipikasyon...",
-            "empty": "Walay notipikasyon",
-            "emptyDesc": "Lalabas dinhi ang mga importanteng update kung molihok ang mga ticket sa workflow.",
-            "read": "Nabasa",
-            "openTicket": "Ablihi ang ticket"
-        },
-        "bell": {
-            "ariaClosed": "Mga Notipikasyon",
-            "ariaUnread": "Mga Notipikasyon, {count} ang wala pa mabasa",
-            "inbox": "Inbox",
-            "title": "Mga Notipikasyon",
-            "newSuffix": "· {count} bag-o",
-            "markAllRead": "Markahi tanan isip nabasa",
-            "loading": "Nag-load…",
-            "empty": "Walay notipikasyon",
-            "emptyDesc": "Lalabas dinhi ang mga update samtang molihok ang mga ticket.",
-            "unreadAria": "Wala pa mabasa",
-            "viewAll": "Tan-awa ang tanang notipikasyon →",
-            "currentStatus": "Karon nga status: {status}."
-        },
-        "time": {
-            "justNow": "karon ra",
-            "minutesAgo": "{m} ka minuto ang miagi",
-            "hoursAgo": "{h} ka oras ang miagi",
-            "daysAgo": "{d} ka adlaw ang miagi"
-        },
-        "summary": {
-            "actionOnly": "{action}",
-            "withStatus": "{action} to {status}",
-            "withTicket": "{action} on {ticket}"
-        },
-        "client": {
-            "ticket_opened": {
-                "title": "Ticket Submitted Successfully",
-                "message": "Your ticket \"{title}\" has been submitted and is awaiting assignment."
-            },
-            "ticket_assigned": {
-                "title": "Ticket Assigned",
-                "message": "Your ticket \"{title}\" has been assigned to a service staff member and is now being processed."
-            },
-            "ticket_accepted": {
-                "title": "Ticket Accepted",
-                "message": "Your ticket \"{title}\" has been accepted and is now being processed."
-            },
-            "ticket_commented": {
-                "title": "New Ticket Update",
-                "message": "A new message has been added to ticket \"{title}\". Please review the latest update."
-            },
-            "pending_client_response": {
-                "title": "Action Required",
-                "message": "Ticket \"{title}\" requires additional information from you before processing can continue."
-            },
-            "ticket_transferred": {
-                "title": "Ticket Transferred",
-                "message": "Your ticket \"{title}\" has been transferred to the appropriate service."
-            },
-            "ticket_resolved": {
-                "title": "Ticket Resolved",
-                "message": "Ticket \"{title}\" has been marked as resolved."
-            },
-            "evaluation_required": {
-                "title": "Evaluation Required",
-                "message": "Please complete the service evaluation for ticket \"{title}\". You must submit the evaluation before creating another ticket."
-            },
-            "ticket_closed": {
-                "title": "Ticket Closed",
-                "message": "Thank you for your feedback. Ticket \"{title}\" has been successfully closed."
-            },
-            "ticket_cancelled": {
-                "title": "Ticket Cancelled",
-                "message": "Ticket \"{title}\" has been cancelled. Reason: {reason}"
-            }
-        },
-        "staff": {
-            "ticket_assigned": {
-                "title": "New Ticket Assigned",
-                "message": "Ticket \"{title}\" has been assigned to you. Service: {service}. Priority: {priority}."
-            },
-            "ticket_reassigned": {
-                "title": "Ticket Reassigned",
-                "message": "Ticket \"{title}\" has been reassigned to you."
-            },
-            "ticket_accepted": {
-                "title": "Ticket Accepted",
-                "message": "You have accepted ticket \"{title}\"."
-            },
-            "ticket_commented": {
-                "title": "Client Responded",
-                "message": "The client has added a new message to ticket \"{title}\"."
-            },
-            "arta_warning": {
-                "title": "ARTA Warning",
-                "message": "Ticket \"{title}\" has reached 80% of its allowable processing time."
-            },
-            "arta_breached": {
-                "title": "ARTA Breach",
-                "message": "Ticket \"{title}\" has exceeded its ARTA deadline and requires immediate attention."
-            },
-            "ticket_transferred": {
-                "title": "Ticket Transferred",
-                "message": "Ticket \"{title}\" has been transferred and removed from your workload."
-            }
-        },
-        "office_admin": {
-            "ticket_opened": {
-                "title": "New Ticket Received",
-                "message": "A new ticket requires assignment. Ticket: \"{title}\"."
-            },
-            "ticket_assigned": {
-                "title": "Ticket Assigned",
-                "message": "Ticket \"{title}\" has been assigned to a service staff member."
-            },
-            "ticket_accepted": {
-                "title": "Ticket Accepted",
-                "message": "Ticket \"{title}\" has been accepted by the assigned staff."
-            },
-            "ticket_waiting": {
-                "title": "Assignment Required",
-                "message": "Ticket \"{title}\" has remained unassigned for more than 24 hours."
-            },
-            "ticket_commented": {
-                "title": "Ticket Updated",
-                "message": "A new update was posted on ticket \"{title}\"."
-            },
-            "arta_warning": {
-                "title": "ARTA Warning",
-                "message": "Ticket \"{title}\" is approaching its ARTA deadline."
-            },
-            "arta_breached": {
-                "title": "ARTA Breach",
-                "message": "Ticket \"{title}\" has exceeded its allowable processing period."
-            },
-            "ticket_cancelled": {
-                "title": "Ticket Cancelled",
-                "message": "Ticket \"{title}\" was cancelled. Reason: {reason}"
-            },
-            "ticket_transferred": {
-                "title": "Transferred Ticket Received",
-                "message": "Ticket \"{title}\" has been transferred into your office and requires assignment."
-            }
-        },
-        "system_admin": {
-            "arta_breached": {
-                "title": "ARTA Breach Detected",
-                "message": "An office exceeded the ARTA deadline for ticket \"{title}\"."
-            },
-            "user_suspended": {
-                "title": "User Suspended",
-                "message": "A user has been automatically suspended."
-            },
-            "user_disabled": {
-                "title": "Account Disabled",
-                "message": "A user has been automatically disabled."
-            },
-            "security_event": {
-                "title": "Security Alert",
-                "message": "Multiple failed login attempts detected."
-            },
-            "office_performance": {
-                "title": "Office Performance Alert",
-                "message": "An office has exceeded the configured ARTA breach threshold this month."
-            }
-        }
-    },
-    "page": {
-        "login": "Sign In",
-        "signingIn": "Nag-sign In…",
-        "accountError": "Sayop sa Account",
-        "dashboard": "Dashboard",
-        "createTicket": "Paghimo og Ticket",
-        "myTickets": "Akong mga Ticket",
-        "ticketDetail": "Detalye sa Ticket",
-        "notifications": "Mga Notipikasyon",
-        "settings": "Mga Setting",
-        "help": "Tabang ug Suporta",
-        "profile": "Profile",
-        "evaluationRequired": "Kinahanglan ang Evaluation",
-        "serviceEvaluation": "Evaluation sa Serbisyo",
-        "evaluationBuilder": "Evaluation Builder",
-        "ticketWorkspace": "Workspace sa Ticket",
-        "ticketQueue": "Queue sa Ticket",
-        "officeReports": "Mga Report sa Opisina",
-        "officeSchedules": "Mga Iskedyul sa Opisina",
-        "officeStaff": "Staff sa Opisina",
-        "staffReports": "Mga Report sa Staff",
-        "universityDashboard": "Dashboard sa Unibersidad",
-        "adminOverview": "Kinatibuk-ang tan-aw sa Admin",
-        "manageOffices": "Dumaloa ang mga Opisina",
-        "manageRoles": "Dumaloa ang mga Role",
-        "manageUsers": "Dumaloa ang mga User",
-        "manageServices": "Dumaloa ang mga Serbisyo",
-        "manageOfficeStaff": "Dumaloa ang Staff sa Opisina",
-        "auditLogs": "Mga Audit Log",
-        "artaCompliance": "Pagsunod sa ARTA",
-        "systemHealth": "Kahimsog sa System",
-        "notFound": "404 Wala Makita"
-    },
-    "status": {
-        "submitted": "Gisumiter",
-        "waiting_for_claim": "Naghulat sa Pag-claim",
-        "waiting_for_assignment": "Naghulat sa Assignment",
-        "claimed": "Gi-claim",
-        "assigned": "Gi-assign",
-        "in_progress": "Gisugdan",
-        "pending_client_response": "Naghulat sa Kliyente",
-        "resolved": "Naresolba",
-        "closed": "Sirado",
-        "cancelled_by_client": "Gikanselar sa Kliyente",
-        "cancelled_by_office": "Gikanselar sa Opisina",
-        "transferred": "Gibalhin",
-        "cancelled": "Gikanselar",
-        "open": "Abli",
-        "waiting-claim": "Naghulat sa Pag-claim",
-        "in-progress": "Gisugdan",
-        "pending-client": "Naghulat sa Kliyente",
-        "cancelled-client": "Gikanselar (Kliyente)",
-        "cancelled-office": "Gikanselar (Opisina)",
-        "on-track": "Naa sa Plano",
-        "warning": "Pahimangno",
-        "breached": "Nalapas sa Oras",
-        "compliant": "Nagsunod",
-        "breach": "Nalapas sa Oras",
-        "active": "Aktibo",
-        "warning-user": "Adunay Pahimangno",
-        "suspended": "Gisuspenso",
-        "disabled": "Dili Aktibo",
-        "inactive": "Dili Aktibo"
+    "header": {
+      "searchPlaceholder": "Pangitaa ang ticket, opisina, serbisyo...",
+      "toggleTheme": "I-toggle ang Tema",
+      "selectLanguage": "Pinulongan",
+      "expandSidebar": "Palaparon ang sidebar",
+      "collapseSidebar": "Pag-ubsanon ang sidebar"
     },
     "role": {
-        "client": "Kliyente",
-        "service_staff": "Staff sa Serbisyo",
-        "office_admin": "Admin sa Opisina",
-        "system_admin": "Tigdumala sa Sistema"
-    },
-    "arta": {
-        "simple": "Yano",
-        "complex": "Komplikado",
-        "highly_technical": "Nag-una sa Teknikal"
-    },
-    "priority": {
-        "low": "Ubos",
-        "medium": "Tunga-tunga",
-        "high": "Taas",
-        "critical": "Kritikal"
-    },
-    "file": {
-        "sizeB": "B",
-        "sizeKB": "KB",
-        "sizeMB": "MB"
-    },
-    "transfer": {
-        "title": "I-transfer ang ticket",
-        "description": "Ibalhin kini nga ticket sa lain nga opisina. Ang kliyente ug ang bag-ong opisina paga-abisuhan.",
-        "destinationLabel": "Destinasyong serbisyo",
-        "searchPlaceholder": "Pangitaa ang mga serbisyo pinaagi sa ngalan o paghulagway",
-        "selectPlaceholder": "Pilia ang destinasyong opisina",
-        "officesAvailable": "{count} (ka) opisina ang available",
-        "currentOffice": "karon: {name}",
-        "reasonLabel": "Rason sa pag-transfer",
-        "reasonPlaceholder": "Ngano nga gi-transfer kini nga ticket?",
-        "reasonHint": "Dili moubos sa 5 ka character. Makita sa kliyente.",
-        "submit": "I-transfer ang ticket",
-        "unknownOffice": "wala matiydui",
-        "errors": {
-            "loadOffices": "Napakyas ang pag-load sa mga opisina.",
-            "transfer": "Napakyas ang pag-transfer sa ticket."
-        }
-    },
-    "discussion": {
-        "dropTitle": "Ihulog ang mga file dinhi aron i-upload",
-        "dropHint": "Mag-upload og daghang file sa ticket nga ini",
-        "emptyTitle": "Walay mensahe pa",
-        "emptyDesc": "Magpadala og mensahe o mag-attach og file aron sugdan ang diskusyon.",
-        "inputPlaceholder": "Mag-type og mensahe...",
-        "attach": "I-attach",
-        "send": "Ipadala",
-        "removeFile": "Tangtangon ang file",
-        "downloadImage": "I-download ang Imahe",
-        "downloadFile": "I-download ang File",
-        "download": "I-download",
-        "uploadedBy": "Gi-upload ni {author}",
-        "fileNameFallback": "file",
+      "systemAdmin": "System Admin",
+      "officeAdmin": "Admin sa Opisina",
+      "serviceStaff": "Service Staff",
+      "client": "Kliyente",
+      "signedIn": "Naka-sign in"
+    }
+  },
+  "dashboard": {
+    "client": {
+      "greetingMorning": "Maayong buntag",
+      "greetingAfternoon": "Maayong hapon",
+      "greetingEvening": "Maayong gabii",
+      "greetingSuffix": ",",
+      "fallbackName": "kaibigan",
+      "subtitle": "Ang imong mga hangyo sa serbisyo, sa usa ka kalma nga lugar. Subaya ang mga abli, ang nagalihok, ug ang nanginahanglan pa sa imong pagtagad.",
+      "newRequest": "Bag-ong ticket",
+      "activity": "Aktibidad",
+      "recentTickets": "Mga bag-o nga ticket",
+      "viewAll": "Tan-awa tanan",
+      "noTickets": "Walay ticket pa",
+      "noTicketsDesc": "Kon mag-file ka sa imong unang hangyo, makita kini dinhi.",
+      "inbox": "Inbox",
+      "notificationsTitle": "Mga Notipikasyon",
+      "nothingNew": "Walay bag-o.",
+      "stats": {
+        "total": {
+          "label": "Tanan nga Ticket",
+          "caption": "Tanan nimo nga na-file."
+        },
+        "cancelled": {
+          "label": "Gikanselar nga mga Ticket",
+          "caption": "Mga ticket nga gikanselar."
+        },
+        "resolved": {
+          "label": "Naresolba nga mga Ticket",
+          "caption": "Naghulat sa imong evaluation."
+        },
         "closed": {
-            "submitted": "Palihug paghulat nga ablihan sa opisina ang ticket.",
-            "notAssigned": "Kinahanglan nga ma-assign ka niini nga ticket aron makaapil sa diskusyon.",
-            "officeAdmin": "Ang mga Office Admin makatan-aw ra sa diskusyon.",
-            "closed": "Kini nga ticket sirado na. Ang diskusyon gi-lock na."
+          "label": "Sirado nga mga Ticket",
+          "caption": "Nahuman ug na-archive."
         }
+      }
     },
-    "dropZone": {
-        "prompt": "Mag-upload og mga file",
-        "release": "I-release aron i-upload",
-        "hintMultiple": "I-drag ug i-drop ang mga file, o i-click aron mag-browse",
-        "hintSingle": "I-drag ug i-drop ang file, o i-click aron mag-browse",
-        "removeAria": "Tangtangon ang {name}",
-        "errors": {
-            "onlyOne": "Usa lang ka file ang gitugotan.",
-            "exceeds": "Milapas sa {size} limit ang {name}."
-        }
+    "error": {
+      "someDataFailed": "Dili na-load ang ubang data sa dashboard. I-refresh human sa backend.",
+      "loadFailed": "Napakyas ang pag-load sa data sa dashboard. Sulayi pag-usab."
     },
-    "admin": {
-        "offices": {
-            "kicker": "Mga opisina sa unibersidad",
-            "title": "Dumaloa ang mga Opisina",
-            "subtitle": "Pag-amuma ang mga opisina nga nag-agi sa mga serbisyo, queue sa staff, iskedyul, ug pag-route sa ticket.",
-            "newOffice": "Bag-ong Opisina",
-            "searchPlaceholder": "Pangitaa ang mga opisina",
-            "table": {
-                "office": "Opisina",
-                "code": "Code",
-                "services": "Mga Serbisyo",
-                "staff": "Staff",
-                "score": "Score"
-            },
-            "editTitle": "I-edit ang Opisina",
-            "newTitle": "Bag-ong Opisina",
-            "empty": {
-                "title": "Walay nakit-an nga opisina",
-                "description": "Paghimo og mga opisina sa dili pa magdugang og mga serbisyo ug assignment sa staff."
-            },
-            "form": {
-                "name": "Ngalan",
-                "nameError": "Gikinahanglan ang ngalan sa opisina.",
-                "code": "Code",
-                "codeHint": "Mga uppercase nga letra, numero, underscore, ug gitling lang.",
-                "codeError": "Gikinahanglan ang code sa opisina.",
-                "description": "Deskripsiyon",
-                "descriptionHint": "Opsyonal. Gipakita sa mga kliyente sa ticket form.",
-                "submit": "I-save ang Opisina"
-            },
-            "errors": {
-                "save": "Dili ma-save ang opisina."
-            }
+    "executive": {
+      "title": "University Dashboard",
+      "subtitle": "University-wide overview of ticket status, ARTA compliance, and performance metrics.",
+      "kicker": "Administration",
+      "stats": {
+        "total": {
+          "label": "Total Tickets",
+          "caption": "University-wide"
         },
-        "services": {
-            "kicker": "Katalogo sa serbisyo",
-            "title": "Dumaloa ang mga Serbisyo",
-            "subtitle": "I-publish ang mga serbisyong pangitaon sa mga kliyente sa paghimo og ticket. Ang opisina gi-assign gikan sa serbisyo.",
-            "newService": "Bag-ong Serbisyo",
-            "searchPlaceholder": "Pangitaa ang mga serbisyo o opisina",
-            "searchAria": "Pangitaa ang mga serbisyo",
-            "filterAria": "I-filter ang mga aktibong serbisyo",
-            "allServices": "Tanang serbisyo",
-            "table": {
-                "service": "Serbisyo",
-                "office": "Opisina",
-                "priority": "Priority",
-                "arta": "ARTA",
-                "documents": "Mga Dokumento"
-            },
-            "documentsRequired": "{count} (ka) gikinahanglan",
-            "editTitle": "I-edit ang Serbisyo",
-            "newTitle": "Bag-ong Serbisyo",
-            "empty": {
-                "title": "Walay nakit-an nga serbisyo",
-                "description": "Paghimo una og serbisyo sa opisina aron ang mga kliyente makasumite og ticket nga dili mopili og opisina."
-            },
-            "form": {
-                "office": "Opisina",
-                "selectOffice": "Pilia ang opisina",
-                "name": "Ngalan sa serbisyo",
-                "description": "Deskripsiyon",
-                "descriptionHint": "Opsyonal. Makatabang sa mga kliyente sa pagpili sa hustong serbisyo.",
-                "priority": "Priority",
-                "arta": "ARTA classification",
-                "documents": "Gikinahanglan nga mga dokumento",
-                "documentsHint": "Usang dokumento kada linya. Makita kini sa mga kliyente sa dili pa mag-sumite.",
-                "documentsPlaceholder": "Usang dokumento kada linya",
-                "activeAndVisible": "Aktibo ug makita sa mga kliyente",
-                "submit": "I-save ang Serbisyo"
-            },
-            "errors": {
-                "save": "Dili ma-save ang serbisyo."
-            }
-        },
-        "staff": {
-            "kicker": "Staff sa opisina",
-            "title": "Dumaloa ang Staff sa Opisina",
-            "subtitle": "Pag-assign og aktibong service staff sa mga opisina aron makaila og moproseso og mga ticket.",
-            "selectOffice": "Pilia ang opisina",
-            "selectOfficeAria": "Pilia ang opisina",
-            "refresh": "I-refresh",
-            "addStaffPanelTitle": "Magdugang og Staff",
-            "userIdLabel": "Service staff user ID",
-            "userIdHint": "Ang account kinahanglan naa nay Service Staff role ug Aktibo nga status.",
-            "userIdPlaceholder": "Ibutang ang user ID",
-            "userIdRequired": "Ibutang ang balido nga user ID.",
-            "addStaffSubmit": "Magdugang og Staff",
-            "columnName": "Ngalan",
-            "columnEmail": "Email",
-            "columnStatus": "Status",
-            "columnAssignedOffices": "Mga Gi-assign nga Opisina",
-            "remove": "Tangtangon",
-            "emptyTitle": "Walay staff nga gi-assign",
-            "emptyDescription": "Magdugang og aktibong service staff account sa queue sa opisinang ini.",
-            "errors": {
-                "load": "Napakyas ang pag-load sa staff sa opisina.",
-                "add": "Napakyas ang pagdugang og staff.",
-                "remove": "Napakyas ang pagtangtang sa staff."
-            }
-        },
-        "users": {
-            "kicker": "Identidad",
-            "title": "Dumaloa ang mga User",
-            "subtitle": "Suri ang mga account, i-update ang mga role assignment, dumaloa ang status sa account, ug i-assign ang staff sa mga opisina.",
-            "searchPlaceholder": "Pangitaa ang mga user",
-            "filterRoleAria": "I-filter pinaagi sa role",
-            "allRoles": "Tanang role",
-            "filterStatusAria": "I-filter pinaagi sa status",
-            "allStatuses": "Tanang status",
-            "columnUser": "User",
-            "columnRole": "Role",
-            "columnStatus": "Status",
-            "columnIdentifier": "Identifier",
-            "columnOffices": "Mga Opisina",
-            "changeStatus": "Usba ang Status",
-            "emptyTitle": "Walay nakit-an nga user",
-            "emptyDescription": "Sulayi ang pag-adjust sa imong pagpangita o filter.",
-            "editModal": {
-                "title": "I-edit ang User",
-                "closeAria": "Sirhi ang modal",
-                "name": "Ngalan",
-                "nameRequired": "Gikinahanglan ang ngalan sa user.",
-                "role": "Role",
-                "status": "Status",
-                "officeAssignments": "Mga assignment sa opisina",
-                "officeAssignmentsHint": "Ang service staff ug office admin lang ang ma-assign sa mga opisina.",
-                "save": "I-save ang User"
-            },
-            "statusModal": {
-                "title": "Usba ang Status sa Account",
-                "newStatus": "Bag-ong status",
-                "reason": "Rason (opsyonal)",
-                "reasonHint": "Dili molapas sa 500 ka character. Itala sa audit log.",
-                "reasonPlaceholder": "Nganong gi-usab ang status nga ini?",
-                "submit": "I-update ang Status"
-            },
-            "errors": {
-                "save": "Dili ma-save ang user.",
-                "statusChange": "Dili ma-usab ang status."
-            },
-            "toast": {
-                "statusUpdated": "Na-update ang status sa {status}."
-            }
-        },
-        "dashboard": {
-            "kicker": "Administrasyon",
-            "title": "Kinatibuk-ang tan-aw sa Admin",
-            "subtitle": "Subaya ang volume sa serbisyo sa unibersidad, pagsunod, performance sa opisina, ug pagkumpleto sa evaluation.",
-            "refresh": "I-refresh",
-            "quickLinksAria": "Mga quick link sa admin",
-            "manageUsers": "Dumaloa ang mga User",
-            "auditLog": "Audit Log",
-            "offices": "Mga Opisina",
-            "artaCompliance": "Pagsunod sa ARTA",
-            "performance": {
-                "kicker": "Performance",
-                "title": "Performance sa Opisina",
-                "fullReports": "Tibuok nga mga report",
-                "columnOffice": "Opisina",
-                "columnServices": "Mga Serbisyo",
-                "columnStaff": "Staff",
-                "columnOpen": "Abli",
-                "columnScore": "Score",
-                "empty": "Walay data sa report sa opisina pa."
-            },
-            "compliance": {
-                "kicker": "Pagsunod",
-                "title": "Snapshot",
-                "tracked": "Gisubay nga mga ticket",
-                "onTrack": "Naa sa plano",
-                "warning": "Adunay pahimangno",
-                "breached": "Nalapas sa oras"
-            },
-            "stats": {
-                "totalLabel": "Tibuok nga Ticket",
-                "totalCaption": "Makita nga volume sa ticket",
-                "openLabel": "Abli nga Ticket",
-                "openCaption": "Nanginahanglan aksyon sa opisina",
-                "complianceLabel": "Pagsunod",
-                "complianceCaption": "Rate sa dili paglapas sa ARTA",
-                "evaluationsLabel": "Mga Evaluation",
-                "evaluationsCaption": "Feedback sa naresolba nga ticket"
-            }
-        }
-    },
-    "health": {
-        "kicker": "Mga Operasyon",
-        "title": "Kahimsog sa System",
-        "subtitle": "Live liveness check alang sa API, storage, ug WebSocket tiers. Automatic mo-refresh kada 30 ka segundo.",
-        "refreshNow": "I-refresh karon",
-        "aggregateStatus": "Tibuok nga status",
-        "lastUpdated": "Gi-update kataposan",
-        "pollsEvery": "nagpo-poll kada {seconds}s",
-        "statusAria": "Status sa system: {label}",
-        "checkStatusAria": "{label} status",
-        "statusOk": "OK",
-        "statusDown": "Down",
-        "statusUnknown": "Wala matiydui",
-        "latency": "Latency",
-        "milliseconds": "ms",
-        "error": "Sayop",
-        "errorNone": "wala",
-        "errors": {
-            "unreachable": "dili maabot"
-        },
-        "status": {
-            "healthy": "Ang Tanang System Himsog",
-            "degraded": "Degraded — usa o daghan pa ka check ang napakyas",
-            "unknown": "Wala matiydui ang status"
-        },
-        "checks": {
-            "database": {
-                "key": "Database",
-                "label": "Database",
-                "description": "Maabot ug motubag ang SQL Server primary database."
-            },
-            "storage": {
-                "key": "Object Storage",
-                "label": "Object Storage",
-                "description": "Modawat og writes ug makabalik og reads ang default storage disk."
-            },
-            "reverb": {
-                "key": "Reverb WebSocket",
-                "label": "Reverb WebSocket",
-                "description": "Maabot ang Reverb broadcast server sa iyang gi-configure nga port."
-            }
-        }
-    },
-    "queue": {
-        "kicker": "Queue sa opisina",
-        "title": "Queue sa Ticket",
-        "subtitle": "I-claim ang naghulat nga mga ticket, ipadayon ang aktibong trabaho, ug bantayi ang ARTA risk alang sa imong gi-assign nga opisina.",
-        "viewGrid": "Grid View",
-        "viewList": "List View",
-        "refresh": "I-refresh",
-        "loading": "Nag-load sa queue...",
-        "unclaimed": "Wala pa gi-claim",
-        "dropZone": {
-            "aria": "Ihulog dinhi aron i-claim ang ticket",
-            "release": "I-release aron i-claim",
-            "drag": "I-drag ang naghulat nga ticket dinhi",
-            "hint": "Ihulog ang card aron i-claim kini nga ticket alang sa pagproseso."
-        },
-        "actions": {
-            "claim": "I-claim",
-            "start": "Sugdi",
-            "open": "Ablihi"
-        },
-        "empty": {
-            "title": "Klaro ang queue",
-            "description": "Makita dinhi ang mga bag-ong hangyo sa serbisyo kung ma-route sila sa imong opisina."
-        },
-        "table": {
-            "ticket": "Ticket",
-            "client": "Kliyente",
-            "service": "Serbisyo",
-            "status": "Status",
-            "claimant": "Claimant",
-            "arta": "ARTA"
-        },
-        "stats": {
-            "waiting": {
-                "label": "Naghulat",
-                "caption": "Andam na i-claim"
-            },
-            "claimed": {
-                "label": "Gi-claim",
-                "caption": "Gi-assign sa staff"
-            },
-            "progress": {
-                "label": "Gisugdan",
-                "caption": "Aktibong giproseso"
-            },
-            "risk": {
-                "label": "ARTA Risk",
-                "caption": "Mga pahimangno ug paglapas"
-            }
-        }
-    },
-    "workspace": {
-        "arta": {
-            "breach": "Paglapas sa ARTA",
-            "dayRemaining": "ka adlaw ang natitira"
-        },
-        "release": "I-release",
-        "clientInfo": "Impormasyon sa Kliyente",
-        "description": "Deskripsiyon",
-        "attachments": "Mga Attachment ({count})",
-        "timeline": "Timeline sa Kalihokan",
-        "discussionThread": "Thread sa Diskusyon",
-        "clientFields": {
-            "name": "Ngalan",
-            "email": "Email",
-            "studentId": "Student ID",
-            "office": "Opisina",
-            "service": "Serbisyo",
-            "submitted": "Gisumiter",
-            "claimedBy": "Gi-claim ni"
-        },
-        "timelineEvents": {
-            "submitted": "Gisumiter ang ticket",
-            "claimed": "Gi-claim ang ticket",
-            "verificationStarted": "Nagsugod ang beripikasyon sa dokumentasyon",
-            "artaWarning": "Pahimangno sa ARTA: 5 ka adlaw ang natitira",
-            "artaAlert": "Alerto sa ARTA: 1 ka adlaw ang natitira — Gikinahanglan ang dinaliang aksyon"
-        },
-        "transferModal": {
-            "title": "I-transfer ang Ticket",
-            "destinationLabel": "Destinasyong Opisina",
-            "selectPlaceholder": "Pilia ang destinasyong opisina...",
-            "reasonLabel": "Rason sa Pag-transfer",
-            "reasonPlaceholder": "Ipaliwanag nganong gi-transfer kini nga ticket...",
-            "submit": "I-transfer ang Ticket"
-        },
-        "resolveModal": {
-            "title": "I-resolve ang Ticket",
-            "resolutionLabel": "Mga Tala sa Resolusyon",
-            "resolutionPlaceholder": "Ihulagway ang resolusyon ug unsa ang gibuhat...",
-            "internalLabel": "Internal nga mga Tala",
-            "internalPlaceholder": "Mga tala nga makita ra sa staff...",
-            "submit": "Markahi isip Naresolba"
-        },
-        "cancelModal": {
-            "title": "Kanselahon ang Ticket?",
-            "confirm": "Sigurado ka nga gusto mong kanselahon ang ticket {id}? Dili na kini mabawi.",
-            "keep": "Tipigi ang Ticket",
-            "yes": "Oo, Kanselahon"
-        }
-    },
-    "office": {
-        "staff": {
-            "kicker": "Mga operasyon sa opisina",
-            "title": "Staff sa Opisina",
-            "titleWithOffice": "{name} — Staff",
-            "subtitle": "Dumaloa ang roster sa service staff nga makahimo og claim ug makatapos sa mga ticket alang sa opisinang ini.",
-            "missingOfficeWarning": "Nawawala ang context sa opisina. Ablihi ang page nga ini gikan sa office dashboard.",
-            "addSection": {
-                "title": "Magdugang og Service Staff",
-                "subtitle": "Pangitaa pinaagi sa ngalan, email, o employee ID",
-                "searchLabel": "Pangitaa og service staff",
-                "searchPlaceholder": "pan. Maria o m.delacruz@usm.test",
-                "searching": "Nangita…",
-                "noResults": "Walay tugma.",
-                "adding": "Nagdugang",
-                "add": "Magdugang"
-            },
-            "currentSection": {
-                "title": "Karon nga Staff",
-                "assignedCount": "{count} (ka) gi-assign"
-            },
-            "table": {
-                "name": "Ngalan",
-                "email": "Email",
-                "status": "Status",
-                "otherOffices": "Uban pang mga Opisina"
-            },
-            "remove": "Tangtangon",
-            "empty": {
-                "title": "Walay staff nga gi-assign",
-                "description": "Pangitaa sa taas ug magdugang og aktibong service staff account sa queue sa opisinang ini."
-            },
-            "toastTitle": "Staff",
-            "toast": {
-                "added": "Gi-dugang si {name} sa opisinang ini.",
-                "removed": "Gi-tangtang ang staff gikan sa opisinang ini."
-            },
-            "errors": {
-                "loadFailed": "Napakyas ang pag-load sa staff sa opisina.",
-                "addFailed": "Napakyas ang pagdugang sa staff.",
-                "removeFailed": "Napakyas ang pagtangtang sa staff."
-            }
-        },
-        "reports": {
-            "kicker": "Mga Report",
-            "title": "Mga Report sa Opisina",
-            "subtitle": "Suri ang volume sa ticket, pagsunod sa ARTA, pagkumpleto sa evaluation, ug workload sa opisina.",
-            "stats": {
-                "totalTickets": {
-                    "label": "Tibuok nga Ticket",
-                    "caption": "Tanang makita nga hangyo"
-                },
-                "openTickets": {
-                    "label": "Abli nga Ticket",
-                    "caption": "Gisumiter hangtod pending"
-                },
-                "cancelled": {
-                    "label": "Gikanselar",
-                    "caption": "Mga pagkansela sa kliyente o opisina"
-                },
-                "evaluationRate": {
-                    "label": "Rate sa Evaluation",
-                    "caption": "Feedback sa naresolba nga ticket"
-                }
-            },
-            "statusCard": {
-                "kicker": "Status",
-                "title": "Status sa Ticket",
-                "empty": "Walay status data pa."
-            },
-            "artaCard": {
-                "kicker": "Pagsunod",
-                "title": "Pagsunod sa ARTA",
-                "complianceRate": "Rate sa pagsunod: {value}%",
-                "onTrack": "Naa sa plano",
-                "warnings": "Mga Pahimangno",
-                "breaches": "Mga Paglapas"
-            },
-            "rankingCard": {
-                "kicker": "Ranking",
-                "title": "Ranking sa Opisina",
-                "headers": {
-                    "office": "Opisina",
-                    "services": "Mga Serbisyo",
-                    "staff": "Staff",
-                    "openTickets": "Abli nga Ticket",
-                    "flags": "Mga Flag",
-                    "performance": "Performance"
-                },
-                "empty": "Walay data sa report sa opisina pa."
-            }
-        },
-        "schedules": {
-            "kicker": "Mga operasyon sa opisina",
-            "title": "Mga Iskedyul sa Opisina",
-            "titleWithOffice": "{name} — mga Iskedyul",
-            "subtitle": "Ibutang ang matag-linggo nga oras sa pag-abli aron makita sa mga kliyente ug staff.",
-            "missingOfficeWarning": "Nawawala ang context sa opisina. Gamita ang office switcher sa dashboard.",
-            "noOfficeSelected": "Walay piniling opisina.",
-            "sectionTitle": "Matag-Linggo nga Iskedyul",
-            "formatHint": "Ang mga oras naggamit sa 24-oras nga H:i format. Ang mga siradong adlaw dili tagdon ang time inputs.",
-            "openClosedCount": "{open} abli · {closed} sirado",
-            "table": {
-                "day": "Adlaw",
-                "opensAt": "Moa-abli sa",
-                "closesAt": "Magsirado sa",
-                "status": "Status"
-            },
-            "dayLabelSuffix": "Adlaw {day} sa semana",
-            "aria": {
-                "opensAtFor": "Moa-abli sa alang sa {day}",
-                "closesAtFor": "Magsirado sa alang sa {day}",
-                "closedAllDayOn": "Sirado sa tibuok adlaw nga {day}"
-            },
-            "status": {
-                "open": "Abli",
-                "closed": "Sirado"
-            },
-            "saveButton": "I-save ang Iskedyul",
-            "tips": {
-                "title": "Mga Tip",
-                "closedDays": "• Ibutang ang <strong>Sirado</strong> sa Dominggo o holidays — iwanang blangko ang mga time field.",
-                "overnight": "• Alang sa overnight coverage, ibutang ang close time nga ulahi kay sa open time sa samang adlaw.",
-                "immediate": "• Ang mga pag-usab magamit dayon sa publiko nga iskedyul sa opisina."
-            },
-            "days": {
-                "sunday": "Domingo",
-                "monday": "Lunes",
-                "tuesday": "Martes",
-                "wednesday": "Miyerkules",
-                "thursday": "Huwebes",
-                "friday": "Biyernes",
-                "saturday": "Sabado"
-            },
-            "toastTitle": "Mga Iskedyul",
-            "toast": {
-                "saved": "Na-save ang iskedyul."
-            },
-            "errors": {
-                "loadFailed": "Napakyas ang pag-load sa iskedyul.",
-                "saveFailed": "Napakyas ang pag-save sa iskedyul."
-            }
-        }
-    },
-    "reports": {
-        "kicker": "Mga Report",
-        "refresh": "I-refresh",
-        "complianceKicker": "Pagsunod",
-        "activityKicker": "Kalihokan",
-        "artaLabel": "ARTA",
-        "complianceRate": "Rate sa pagsunod: {value}%",
-        "arta": {
-            "onTrack": "Naa sa plano",
-            "warning": "Mga Pahimangno",
-            "breached": "Mga Paglapas"
-        },
-        "columns": {
-            "ticket": "Ticket",
-            "service": "Serbisyo",
-            "services": "Mga Serbisyo",
-            "office": "Opisina",
-            "status": "Status",
-            "updated": "Na-update",
-            "staff": "Staff",
-            "open": "Abli",
-            "flags": "Mga Flag",
-            "performance": "Performance"
-        },
-        "stats": {
-            "total": {
-                "label": "Tibuok nga Ticket",
-                "universityCaption": "University-wide",
-                "staffCaption": "Tanang gi-assign",
-                "officeCaption": "Tanang makita nga hangyo"
-            },
-            "open": {
-                "label": "Abli nga Ticket",
-                "universityCaption": "Aktibong queue",
-                "staffCaption": "Naghulat sa resolusyon",
-                "officeCaption": "Pending hangtod in-progress"
-            },
-            "resolved": {
-                "label": "Naresolba",
-                "caption": "Nasarado sa panahon"
-            },
-            "cancelled": {
-                "label": "Gikanselar",
-                "caption": "Tanang pagkansela"
-            },
-            "evaluationRate": {
-                "label": "Rate sa Evaluation",
-                "universityCaption": "Feedback sa naresolba nga ticket",
-                "staffCaption": "Rate sa feedback sa kliyente",
-                "officeCaption": "Feedback sa naresolba nga ticket"
-            }
-        },
-        "empty": {
-            "status": "Walay status data pa.",
-            "workload": "Walay workload data pa.",
-            "offices": "Walay data sa opisina pa.",
-            "staff": "Walay bag-ong ticket alang sa staff member nga ini.",
-            "office": "Walay bag-ong ticket alang sa opisinang ini."
-        },
-        "staff": {
-            "myTitle": "Akong mga Report",
-            "staffTitle": "Mga Report sa Staff",
-            "subtitle": "Personal nga workload, status sa ARTA, ug bag-ong kalihokan sa ticket.",
-            "workload": {
-                "kicker": "Workload",
-                "title": "Mga Ticket pinaagi sa Status"
-            },
-            "compliance": {
-                "title": "ARTA"
-            },
-            "recent": {
-                "kicker": "Kalihokan",
-                "title": "Bag-ong mga Ticket nga Gi-angkon"
-            },
-            "errors": {
-                "load": "Napakyas ang pag-load sa mga report sa staff."
-            }
-        },
-        "office": {
-            "titlePattern": "{name} — mga Report",
-            "fallbackTitle": "Mga Report sa Opisina",
-            "subtitle": "Volume sa ticket, pagsunod sa ARTA, ug pagkumpleto sa evaluation alang sa opisinang ini.",
-            "distribution": {
-                "kicker": "Distribusyon",
-                "title": "Status sa Ticket"
-            },
-            "compliance": {
-                "title": "Status sa ARTA"
-            },
-            "recent": {
-                "kicker": "Kalihokan",
-                "title": "Bag-ong mga Ticket (sa opisinang ini)"
-            },
-            "errors": {
-                "load": "Napakyas ang pag-load sa mga report sa opisina.",
-                "noOfficeSelected": "Walay piniling opisina."
-            }
-        }
-    },
-    "university": {
-        "subtitle": "University-wide nga dagan sa ticket, pagsunod sa ARTA, ug mga ranking sa performance sa opisina.",
-        "status": {
-            "kicker": "Status",
-            "title": "Mga Ticket pinaagi sa Status"
+        "open": {
+          "label": "Open Tickets",
+          "caption": "Active queue"
         },
         "compliance": {
-            "title": "Pagsunod sa ARTA"
+          "label": "Compliance",
+          "caption": "ARTA compliance rate"
         },
-        "ranking": {
-            "kicker": "Ranking",
-            "title": "Performance sa Opisina"
+        "evaluations": {
+          "label": "Evaluations",
+          "caption": "Resolved-ticket feedback"
         }
+      },
+      "performance": {
+        "kicker": "Performance",
+        "title": "Office Performance",
+        "resolved": "Resolved",
+        "empty": "No office report data yet."
+      },
+      "metrics": {
+        "notAvailable": "N/A"
+      },
+      "adminLinks": {
+        "users": "Users",
+        "offices": "Offices",
+        "services": "Services",
+        "arta": "ARTA Compliance"
+      },
+      "quickLinks": {
+        "kicker": "Management",
+        "title": "Quick Links"
+      }
     },
-    "evaluationForm": {
-        "kicker": "Evaluation sa serbisyo",
-        "title": "I-rate ang imong kasinatian",
-        "subtitle": "Ticket {id} · {ticketTitle} · {office}",
-        "progress": "{answered}/{total} (ka) nasulbad",
+    "staff": {
+      "welcome": "Welcome back",
+      "fallbackName": "there",
+      "kicker": "Staff Dashboard",
+      "subtitle": "Your active queue, recent tickets, and pending tasks.",
+      "stats": {
+        "waiting": {
+          "label": "Waiting",
+          "caption": "Ready to claim"
+        },
+        "open": {
+          "label": "In Progress",
+          "caption": "Actively processing"
+        },
+        "resolved": {
+          "label": "Resolved",
+          "caption": "Closed recently"
+        },
+        "arta": {
+          "label": "ARTA Risk",
+          "caption": "Warnings and breaches"
+        }
+      },
+      "queue": {
+        "kicker": "Office queue",
+        "title": "Ticket Queue",
+        "subtitle": "Unclaimed tickets awaiting your office.",
+        "viewFull": "View full queue",
+        "viewTicket": "View ticket",
+        "empty": "Queue is empty",
+        "emptyDesc": "No new tickets to claim right now.",
+        "clientFallback": "Unknown Client",
+        "officeFallback": "Unknown Office"
+      },
+      "assigned": {
+        "kicker": "Akong mga buluhaton",
+        "title": "Akong Mga Na-assign nga Ticket",
+        "viewAll": "Tan-awa tanan",
+        "empty": "Wala kay naka-assign nga mga ticket."
+      },
+      "notifications": {
+        "kicker": "Updates",
+        "title": "Notifications"
+      },
+      "artaAlert": {
+        "kicker": "ARTA Warning",
+        "message": "You have tickets approaching their ARTA deadlines.",
+        "viewQueue": "View Queue"
+      }
+    },
+    "welcomeName": "Welcome, {name}."
+  },
+  "ticket": {
+    "list": {
+      "kickerClient": "Mga ticket sa kliyente",
+      "kickerStaff": "Makita nga mga ticket",
+      "titleClient": "Akong mga Ticket",
+      "titleStaff": "Mga Ticket",
+      "subtitle": "Pangitaa, i-filter, ug ablia ang mga hangyo sa serbisyo sa tibuok lifecycle.",
+      "createTicket": "Paghimo og Ticket",
+      "searchPlaceholder": "Pangitaa ang titulo o deskripsiyon",
+      "searchPlaceholderClient": "Pangitaa ang ticket number, opisina, serbisyo, o status",
+      "searchAria": "Pangitaa ang mga ticket",
+      "filterStatus": "I-filter pinaagi sa status",
+      "allStatuses": "Tanang status",
+      "allServices": "Tanang serbisyo",
+      "reset": "I-reset",
+      "tableView": "Table view",
+      "gridView": "Grid view",
+      "columns": {
+        "ticket": "Ticket",
+        "subject": "Subject",
+        "service": "Serbisyo",
+        "status": "Status",
+        "artaDue": "ARTA Due",
+        "updated": "Na-update",
+        "action": "Aksyon"
+      },
+      "openStatus": "Abli",
+      "workingDays": "working days",
+      "daysLeft": "na adlaw ang natitira",
+      "noDueDate": "Walay due date",
+      "showingOf": "Gipakita ang {count} sa {total} ka ticket",
+      "previous": "Kaniadto",
+      "next": "Sunod",
+      "noResults": "Walay nakit-an nga ticket",
+      "noResultsDesc": "Ayusaha ang imong filter o paghimo og bag-ong hangyo sa serbisyo."
+    },
+    "create": {
+      "kicker": "Bag-ong ticket",
+      "title": "Paghimo og Ticket",
+      "subtitle": "Pangitaa ang serbisyo sa unibersidad ug ibutang ang imong kabalaka. Ang mga attachment kay opsyonal.",
+      "myTickets": "Akong mga Ticket",
+      "notAllowed": "Dili Gitugot ang Aksyon",
+      "goToMyTickets": "Adto sa Akong mga Ticket",
+      "spamWarning": "Ang imong pagsumite gi-flag isip posibleng duplicate (spam score {score}). Ang balik-balik nga susamang pagsumite mahimong temporaryo nga mag-block sa paghimo og ticket.",
+      "sections": {
+        "service": "Serbisyo",
+        "details": "Mga Detalye sa Ticket",
+        "attachments": "Mga Attachment"
+      },
+      "fields": {
+        "searchServices": "Pangitaa ang mga serbisyo",
+        "serviceHint": "Ang naka-assign nga opisina gitakda nga awtomatiko gikan sa serbisyo.",
+        "serviceSearchPlaceholder": "Transcript, certification, ID, clearance...",
+        "title": "Titulo",
+        "titlePlaceholder": "Mubo nga paghulagway sa hangyo",
+        "description": "Deskripsiyon",
+        "descriptionPlaceholder": "I-apil ang mga may kalabutan nga petsa, ID, detalye sa transaksyon, ug unsa ang gikinahanglan nga resulta.",
+        "charactersCount": "{count}/5000 ka character",
+        "loadingServices": "Nag-load sa mga serbisyo...",
+        "allOffices": "Tanang ({count})",
+        "showingOf": "Gipakita ang {shown} sa {total} ka serbisyo",
+        "typeToFilter": " — mag-type aron ma-filter pa",
+        "noDescription": "Walay gihatag nga deskripsiyon.",
+        "noMatchTitle": "Walay nagtugma nga serbisyo",
+        "noMatchDesc": "Walay serbisyong nagtugma sa imong pagpangita.",
+        "noMatchDescFiltered": "Walay serbisyo sa {office} nga nagtugma sa imong pagpangita.",
+        "clearFilters": "I-clear ang mga filter",
+        "selectService": "Palihog pagpili og serbisyo gikan sa listahan sa taas.",
+        "titleRequired": "Ang titulo kinahanglan dili moubos sa 5 ka character.",
+        "descriptionRequired": "Ang deskripsiyon kinahanglan dili moubos sa 10 ka character."
+      },
+      "attachments": {
+        "allowedTypes": "PDF, DOCX, XLSX, JPG, PNG hangtod sa 10 MB",
+        "dropPrompt": "Pilia ang mga file, i-drag, o i-paste dinhi",
+        "dropHint": "Mag-upload og mga dokumento nga nagsuporta (opsyonal).",
+        "oversize": "Mas dako sa 10 MB ang {name}. Ang maximum nga gidak-on sa file kay 10 MB."
+      },
+      "review": {
+        "review": "Pagrepaso",
+        "selectedService": "Napiling serbisyo",
+        "requiredDocuments": "Gikinahanglan nga mga dokumento",
+        "selectServiceFirst": "Pilia una ang serbisyo. I-route sa system ang ticket sa husto nga opisina.",
+        "submit": "Isumite ang Ticket",
+        "submitFailed": "Dili ma-isumite ang ticket."
+      },
+      "warning": {
+        "onlyOneActive": "Usa lang ka aktibong ticket ang gitugotan kada kliyente. Ang naresolba nga ticket kinahanglang i-evaluate sa dili pa ang bag-ong ticket."
+      }
+    },
+    "detail": {
+      "kicker": "Workspace sa ticket",
+      "fallbackTitle": "Ticket {id}",
+      "back": "Balik",
+      "loading": "Nag-load sa ticket...",
+      "tabs": {
+        "timeline": "Timeline",
+        "details": "Mga Detalye"
+      },
+      "actions": {
+        "claim": "I-claim",
+        "inProgress": "Gisugdan na",
+        "transfer": "I-transfer",
+        "resolve": "I-resolve",
+        "cancel": "Kanselahon",
+        "assign": "Assign",
+        "reassign": "Reassign"
+      },
+      "arta": {
+        "compliance": "Pagsunod sa ARTA",
+        "due": "Due",
+        "remaining": "ang natitira"
+      },
+      "info": {
+        "client": "Kliyente",
+        "email": "Email",
+        "service": "Serbisyo",
+        "currentOffice": "Karon nga opisina",
+        "created": "Gihimo",
+        "updated": "Na-update",
+        "transfers": "Mga Transfer",
+        "assignedTo": "Naka-assign sa",
+        "unassigned": "Wala pa naka-assign"
+      },
+      "sections": {
+        "description": "Deskripsiyon",
+        "resolution": "Resolusyon",
+        "attachments": "Mga Attachment",
+        "noAttachments": "Walay na-upload nga attachment.",
+        "downloadAttachment": "I-download ang {name}"
+      },
+      "timeline": {
+        "noEntries": "Walay entry sa timeline pa",
+        "noEntriesDesc": "Makita dinhi ang kalihokan sa ticket samtang giproseso sa staff ang hangyo.",
+        "actorSystem": "System"
+      },
+      "evaluation": {
+        "title": "Evaluation sa Serbisyo",
+        "loading": "Nag-load sa evaluation form...",
+        "fallbackDesc": "Palihog i-evaluate ang natapos nga hangyo sa serbisyo.",
         "submit": "Isumite ang Evaluation",
-        "submitting": "Gisumite…",
-        "backToDashboard": "Balik sa Dashboard",
-        "error": {
-            "ratingRequired": "Palihog pagpili og rating."
-        },
-        "star": {
-            "1": "Dili maayo",
-            "2": "Hinuon Dili Maayo",
-            "3": "Maayo",
-            "4": "Maayo Kaayo",
-            "5": "Labing Maayo",
-            "ariaLabel": "I-rate {n} sa 5"
-        },
-        "starLabels": [
-            "",
-            "Dili maayo",
-            "Hinuon Dili Maayo",
-            "Maayo",
-            "Maayo Kaayo",
-            "Labing Maayo"
-        ],
-        "numeric": {
-            "verySlow": "Napakalangan",
-            "veryFast": "Napakaliksi"
-        },
-        "text": {
-            "label": "Imong tubag",
-            "hint": "Opsyonal. Ipakigbahin ang nahatag pagtagad — positibo o negatibo.",
-            "placeholder": "Ipakigbahin ang imong mga hunahuna..."
-        },
-        "submitted": {
-            "title": "Salamat sa imong feedback!",
-            "message": "Ang imong evaluation alang sa ticket {id} nasumite na. Ang imong feedback makatabang kanato sa pagpalambo sa among mga serbisyo."
-        },
+        "submitFailed": "Dili ma-isumite ang evaluation.",
+        "selectAnswer": "Pilia ang tubag",
+        "writeResponse": "Isulat ang imong tubag",
+        "noTemplate": "Walay aktibo nga evaluation template nga available alang sa ticket nga ini.",
         "likert": {
-            "0": "Dili Mouyon Pag-ayo",
-            "1": "Dili Mouyon",
-            "2": "Neutral",
-            "3": "Mouyon",
-            "4": "Mouyon Pag-ayo"
+          "stronglyDisagree": "Dili mouyon pag-ayo",
+          "disagree": "Dili mouyon",
+          "neutral": "Neutral",
+          "agree": "Mouyon",
+          "stronglyAgree": "Mouyon pag-ayo"
         },
-        "questions": {
-            "q1": "Unsa ka kontento ka sa kinatibuk-ang serbisyo?",
-            "q2": "Ang staff maanindot ug propesyonal sa tibuok proseso.",
-            "q3": "Unsaon nimo pag-rate ang tulin sa pagproseso? (1 = Napakalangan, 10 = Napakaliksi)",
-            "q4": "Na-proseso ba ug nauli kanimo ang tanan nimong mga dokumento?",
-            "q5": "Aduna ka bay dugang nga mga komento o sugyot aron mapaayo ang among serbisyo?"
+        "starsAria": "Rating: {stars} out of 5 stars"
+      },
+      "modal": {
+        "resolveTitle": "I-resolve ang Ticket",
+        "cancelTitle": "Kanselahon ang Ticket",
+        "confirmAction": "Kumpirmaha ang Aksyon",
+        "resolutionNote": "Resolution note",
+        "cancellationReason": "Rason sa pagkansela",
+        "cancellationNote": "Ang pagkansela sirad-an niini nga ticket ug itala ang rason sa audit trail.",
+        "confirm": "Kumpirmaha",
+        "cancel": "Kanselahon",
+        "close": "Sirhi ang modal"
+      },
+      "discussion": "Diskusyon",
+      "errors": {
+        "loadFailed": "Napakyas ang pag-load sa ticket.",
+        "actionFailed": "Napakyas ang aksyon."
+      }
+    }
+  },
+  "notifications": {
+    "page": {
+      "kicker": "Notification center",
+      "title": "Mga Notipikasyon",
+      "subtitle": "Tanaawa ang mga update, komento, transfer, evaluation, ug mga alerto sa ARTA.",
+      "markAllRead": "Markahi tanan isip nabasa",
+      "unreadCount": "{count} wala pa mabasa",
+      "activity": "Aktibidad",
+      "recentActivity": "Bag-o nga Aktibidad",
+      "loading": "Nag-load sa mga notipikasyon...",
+      "empty": "Walay notipikasyon",
+      "emptyDesc": "Lalabas dinhi ang mga importanteng update kung molihok ang mga ticket sa workflow.",
+      "read": "Nabasa",
+      "openTicket": "Ablihi ang ticket"
+    },
+    "bell": {
+      "ariaClosed": "Mga Notipikasyon",
+      "ariaUnread": "Mga Notipikasyon, {count} ang wala pa mabasa",
+      "inbox": "Inbox",
+      "title": "Mga Notipikasyon",
+      "newSuffix": "· {count} bag-o",
+      "markAllRead": "Markahi tanan isip nabasa",
+      "loading": "Nag-load…",
+      "empty": "Walay notipikasyon",
+      "emptyDesc": "Lalabas dinhi ang mga update samtang molihok ang mga ticket.",
+      "unreadAria": "Wala pa mabasa",
+      "viewAll": "Tan-awa ang tanang notipikasyon →",
+      "currentStatus": "Karon nga status: {status}."
+    },
+    "time": {
+      "justNow": "karon ra",
+      "minutesAgo": "{m} ka minuto ang miagi",
+      "hoursAgo": "{h} ka oras ang miagi",
+      "daysAgo": "{d} ka adlaw ang miagi"
+    },
+    "summary": {
+      "actionOnly": "{action}",
+      "withStatus": "{action} to {status}",
+      "withTicket": "{action} on {ticket}"
+    },
+    "client": {
+      "ticket_opened": {
+        "title": "Ticket Submitted Successfully",
+        "message": "Your ticket \"{title}\" has been submitted and is awaiting assignment."
+      },
+      "ticket_assigned": {
+        "title": "Ticket Assigned",
+        "message": "Your ticket \"{title}\" has been assigned to a service staff member and is now being processed."
+      },
+      "ticket_accepted": {
+        "title": "Ticket Accepted",
+        "message": "Your ticket \"{title}\" has been accepted and is now being processed."
+      },
+      "ticket_commented": {
+        "title": "New Ticket Update",
+        "message": "A new message has been added to ticket \"{title}\". Please review the latest update."
+      },
+      "pending_client_response": {
+        "title": "Action Required",
+        "message": "Ticket \"{title}\" requires additional information from you before processing can continue."
+      },
+      "ticket_transferred": {
+        "title": "Ticket Transferred",
+        "message": "Your ticket \"{title}\" has been transferred to the appropriate service."
+      },
+      "ticket_resolved": {
+        "title": "Ticket Resolved",
+        "message": "Ticket \"{title}\" has been marked as resolved."
+      },
+      "evaluation_required": {
+        "title": "Evaluation Required",
+        "message": "Please complete the service evaluation for ticket \"{title}\". You must submit the evaluation before creating another ticket."
+      },
+      "ticket_closed": {
+        "title": "Ticket Closed",
+        "message": "Thank you for your feedback. Ticket \"{title}\" has been successfully closed."
+      },
+      "ticket_cancelled": {
+        "title": "Ticket Cancelled",
+        "message": "Ticket \"{title}\" has been cancelled. Reason: {reason}"
+      }
+    },
+    "staff": {
+      "ticket_assigned": {
+        "title": "New Ticket Assigned",
+        "message": "Ticket \"{title}\" has been assigned to you. Service: {service}. Priority: {priority}."
+      },
+      "ticket_reassigned": {
+        "title": "Ticket Reassigned",
+        "message": "Ticket \"{title}\" has been reassigned to you."
+      },
+      "ticket_accepted": {
+        "title": "Ticket Accepted",
+        "message": "You have accepted ticket \"{title}\"."
+      },
+      "ticket_commented": {
+        "title": "Client Responded",
+        "message": "The client has added a new message to ticket \"{title}\"."
+      },
+      "arta_warning": {
+        "title": "ARTA Warning",
+        "message": "Ticket \"{title}\" has reached 80% of its allowable processing time."
+      },
+      "arta_breached": {
+        "title": "ARTA Breach",
+        "message": "Ticket \"{title}\" has exceeded its ARTA deadline and requires immediate attention."
+      },
+      "ticket_transferred": {
+        "title": "Ticket Transferred",
+        "message": "Ticket \"{title}\" has been transferred and removed from your workload."
+      }
+    },
+    "office_admin": {
+      "ticket_opened": {
+        "title": "New Ticket Received",
+        "message": "A new ticket requires assignment. Ticket: \"{title}\"."
+      },
+      "ticket_assigned": {
+        "title": "Ticket Assigned",
+        "message": "Ticket \"{title}\" has been assigned to a service staff member."
+      },
+      "ticket_accepted": {
+        "title": "Ticket Accepted",
+        "message": "Ticket \"{title}\" has been accepted by the assigned staff."
+      },
+      "ticket_waiting": {
+        "title": "Assignment Required",
+        "message": "Ticket \"{title}\" has remained unassigned for more than 24 hours."
+      },
+      "ticket_commented": {
+        "title": "Ticket Updated",
+        "message": "A new update was posted on ticket \"{title}\"."
+      },
+      "arta_warning": {
+        "title": "ARTA Warning",
+        "message": "Ticket \"{title}\" is approaching its ARTA deadline."
+      },
+      "arta_breached": {
+        "title": "ARTA Breach",
+        "message": "Ticket \"{title}\" has exceeded its allowable processing period."
+      },
+      "ticket_cancelled": {
+        "title": "Ticket Cancelled",
+        "message": "Ticket \"{title}\" was cancelled. Reason: {reason}"
+      },
+      "ticket_transferred": {
+        "title": "Transferred Ticket Received",
+        "message": "Ticket \"{title}\" has been transferred into your office and requires assignment."
+      }
+    },
+    "system_admin": {
+      "arta_breached": {
+        "title": "ARTA Breach Detected",
+        "message": "An office exceeded the ARTA deadline for ticket \"{title}\"."
+      },
+      "user_suspended": {
+        "title": "User Suspended",
+        "message": "A user has been automatically suspended."
+      },
+      "user_disabled": {
+        "title": "Account Disabled",
+        "message": "A user has been automatically disabled."
+      },
+      "security_event": {
+        "title": "Security Alert",
+        "message": "Multiple failed login attempts detected."
+      },
+      "office_performance": {
+        "title": "Office Performance Alert",
+        "message": "An office has exceeded the configured ARTA breach threshold this month."
+      }
+    }
+  },
+  "page": {
+    "login": "Sign In",
+    "signingIn": "Nag-sign In…",
+    "accountError": "Sayop sa Account",
+    "dashboard": "Dashboard",
+    "createTicket": "Paghimo og Ticket",
+    "myTickets": "Akong mga Ticket",
+    "ticketDetail": "Detalye sa Ticket",
+    "notifications": "Mga Notipikasyon",
+    "settings": "Mga Setting",
+    "help": "Tabang ug Suporta",
+    "profile": "Profile",
+    "evaluationRequired": "Kinahanglan ang Evaluation",
+    "serviceEvaluation": "Evaluation sa Serbisyo",
+    "evaluationBuilder": "Evaluation Builder",
+    "ticketWorkspace": "Workspace sa Ticket",
+    "ticketQueue": "Queue sa Ticket",
+    "officeReports": "Mga Report sa Opisina",
+    "officeSchedules": "Mga Iskedyul sa Opisina",
+    "officeStaff": "Staff sa Opisina",
+    "staffReports": "Mga Report sa Staff",
+    "universityDashboard": "Dashboard sa Unibersidad",
+    "adminOverview": "Kinatibuk-ang tan-aw sa Admin",
+    "manageOffices": "Dumaloa ang mga Opisina",
+    "manageRoles": "Dumaloa ang mga Role",
+    "manageUsers": "Dumaloa ang mga User",
+    "manageServices": "Dumaloa ang mga Serbisyo",
+    "manageOfficeStaff": "Dumaloa ang Staff sa Opisina",
+    "auditLogs": "Mga Audit Log",
+    "artaCompliance": "Pagsunod sa ARTA",
+    "systemHealth": "Kahimsog sa System",
+    "notFound": "404 Wala Makita",
+    "myAssignedTickets": "My Assigned Tickets",
+    "allTickets": "All Tickets"
+  },
+  "status": {
+    "submitted": "Gisumiter",
+    "waiting_for_claim": "Naghulat sa Pag-claim",
+    "waiting_for_assignment": "Naghulat sa Assignment",
+    "claimed": "Gi-claim",
+    "assigned": "Gi-assign",
+    "in_progress": "Gisugdan",
+    "pending_client_response": "Naghulat sa Kliyente",
+    "resolved": "Naresolba",
+    "closed": "Sirado",
+    "cancelled_by_client": "Gikanselar sa Kliyente",
+    "cancelled_by_office": "Gikanselar sa Opisina",
+    "transferred": "Gibalhin",
+    "cancelled": "Gikanselar",
+    "open": "Abli",
+    "waiting-claim": "Naghulat sa Pag-claim",
+    "in-progress": "Gisugdan",
+    "pending-client": "Naghulat sa Kliyente",
+    "cancelled-client": "Gikanselar (Kliyente)",
+    "cancelled-office": "Gikanselar (Opisina)",
+    "on-track": "Naa sa Plano",
+    "warning": "Pahimangno",
+    "breached": "Nalapas sa Oras",
+    "compliant": "Nagsunod",
+    "breach": "Nalapas sa Oras",
+    "active": "Aktibo",
+    "warning-user": "Adunay Pahimangno",
+    "suspended": "Gisuspenso",
+    "disabled": "Dili Aktibo",
+    "inactive": "Dili Aktibo",
+    "waiting_for_evaluation": "Waiting for Evaluation"
+  },
+  "role": {
+    "client": "Kliyente",
+    "service_staff": "Staff sa Serbisyo",
+    "office_admin": "Admin sa Opisina",
+    "system_admin": "Tigdumala sa Sistema"
+  },
+  "arta": {
+    "simple": "Yano",
+    "complex": "Komplikado",
+    "highly_technical": "Nag-una sa Teknikal"
+  },
+  "priority": {
+    "low": "Ubos",
+    "medium": "Tunga-tunga",
+    "high": "Taas",
+    "critical": "Kritikal"
+  },
+  "file": {
+    "sizeB": "B",
+    "sizeKB": "KB",
+    "sizeMB": "MB"
+  },
+  "transfer": {
+    "title": "I-transfer ang ticket",
+    "description": "Ibalhin kini nga ticket sa lain nga opisina. Ang kliyente ug ang bag-ong opisina paga-abisuhan.",
+    "destinationLabel": "Destinasyong serbisyo",
+    "searchPlaceholder": "Pangitaa ang mga serbisyo pinaagi sa ngalan o paghulagway",
+    "selectPlaceholder": "Pilia ang destinasyong opisina",
+    "officesAvailable": "{count} (ka) opisina ang available",
+    "currentOffice": "karon: {name}",
+    "reasonLabel": "Rason sa pag-transfer",
+    "reasonPlaceholder": "Ngano nga gi-transfer kini nga ticket?",
+    "reasonHint": "Dili moubos sa 5 ka character. Makita sa kliyente.",
+    "submit": "I-transfer ang ticket",
+    "unknownOffice": "wala matiydui",
+    "errors": {
+      "loadOffices": "Napakyas ang pag-load sa mga opisina.",
+      "transfer": "Napakyas ang pag-transfer sa ticket."
+    }
+  },
+  "discussion": {
+    "dropTitle": "Ihulog ang mga file dinhi aron i-upload",
+    "dropHint": "Mag-upload og daghang file sa ticket nga ini",
+    "emptyTitle": "Walay mensahe pa",
+    "emptyDesc": "Magpadala og mensahe o mag-attach og file aron sugdan ang diskusyon.",
+    "inputPlaceholder": "Mag-type og mensahe...",
+    "attach": "I-attach",
+    "send": "Ipadala",
+    "removeFile": "Tangtangon ang file",
+    "downloadImage": "I-download ang Imahe",
+    "downloadFile": "I-download ang File",
+    "download": "I-download",
+    "uploadedBy": "Gi-upload ni {author}",
+    "fileNameFallback": "file",
+    "closed": {
+      "submitted": "Palihug paghulat nga ablihan sa opisina ang ticket.",
+      "notAssigned": "Kinahanglan nga ma-assign ka niini nga ticket aron makaapil sa diskusyon.",
+      "officeAdmin": "Ang mga Office Admin makatan-aw ra sa diskusyon.",
+      "closed": "Kini nga ticket sirado na. Ang diskusyon gi-lock na."
+    }
+  },
+  "dropZone": {
+    "prompt": "Mag-upload og mga file",
+    "release": "I-release aron i-upload",
+    "hintMultiple": "I-drag ug i-drop ang mga file, o i-click aron mag-browse",
+    "hintSingle": "I-drag ug i-drop ang file, o i-click aron mag-browse",
+    "removeAria": "Tangtangon ang {name}",
+    "errors": {
+      "onlyOne": "Usa lang ka file ang gitugotan.",
+      "exceeds": "Milapas sa {size} limit ang {name}."
+    }
+  },
+  "admin": {
+    "offices": {
+      "kicker": "Mga opisina sa unibersidad",
+      "title": "Dumaloa ang mga Opisina",
+      "subtitle": "Pag-amuma ang mga opisina nga nag-agi sa mga serbisyo, queue sa staff, iskedyul, ug pag-route sa ticket.",
+      "newOffice": "Bag-ong Opisina",
+      "searchPlaceholder": "Pangitaa ang mga opisina",
+      "table": {
+        "office": "Opisina",
+        "code": "Code",
+        "services": "Mga Serbisyo",
+        "staff": "Staff",
+        "score": "Score"
+      },
+      "editTitle": "I-edit ang Opisina",
+      "newTitle": "Bag-ong Opisina",
+      "empty": {
+        "title": "Walay nakit-an nga opisina",
+        "description": "Paghimo og mga opisina sa dili pa magdugang og mga serbisyo ug assignment sa staff."
+      },
+      "form": {
+        "name": "Ngalan",
+        "nameError": "Gikinahanglan ang ngalan sa opisina.",
+        "code": "Code",
+        "codeHint": "Mga uppercase nga letra, numero, underscore, ug gitling lang.",
+        "codeError": "Gikinahanglan ang code sa opisina.",
+        "description": "Deskripsiyon",
+        "descriptionHint": "Opsyonal. Gipakita sa mga kliyente sa ticket form.",
+        "submit": "I-save ang Opisina"
+      },
+      "errors": {
+        "save": "Dili ma-save ang opisina."
+      }
+    },
+    "services": {
+      "kicker": "Katalogo sa serbisyo",
+      "title": "Dumaloa ang mga Serbisyo",
+      "subtitle": "I-publish ang mga serbisyong pangitaon sa mga kliyente sa paghimo og ticket. Ang opisina gi-assign gikan sa serbisyo.",
+      "newService": "Bag-ong Serbisyo",
+      "searchPlaceholder": "Pangitaa ang mga serbisyo o opisina",
+      "searchAria": "Pangitaa ang mga serbisyo",
+      "filterAria": "I-filter ang mga aktibong serbisyo",
+      "allServices": "Tanang serbisyo",
+      "table": {
+        "service": "Serbisyo",
+        "office": "Opisina",
+        "priority": "Priority",
+        "arta": "ARTA",
+        "documents": "Mga Dokumento"
+      },
+      "documentsRequired": "{count} (ka) gikinahanglan",
+      "editTitle": "I-edit ang Serbisyo",
+      "newTitle": "Bag-ong Serbisyo",
+      "empty": {
+        "title": "Walay nakit-an nga serbisyo",
+        "description": "Paghimo una og serbisyo sa opisina aron ang mga kliyente makasumite og ticket nga dili mopili og opisina."
+      },
+      "form": {
+        "office": "Opisina",
+        "selectOffice": "Pilia ang opisina",
+        "name": "Ngalan sa serbisyo",
+        "description": "Deskripsiyon",
+        "descriptionHint": "Opsyonal. Makatabang sa mga kliyente sa pagpili sa hustong serbisyo.",
+        "priority": "Priority",
+        "arta": "ARTA classification",
+        "documents": "Gikinahanglan nga mga dokumento",
+        "documentsHint": "Usang dokumento kada linya. Makita kini sa mga kliyente sa dili pa mag-sumite.",
+        "documentsPlaceholder": "Usang dokumento kada linya",
+        "activeAndVisible": "Aktibo ug makita sa mga kliyente",
+        "submit": "I-save ang Serbisyo"
+      },
+      "errors": {
+        "save": "Dili ma-save ang serbisyo."
+      }
+    },
+    "staff": {
+      "kicker": "Staff sa opisina",
+      "title": "Dumaloa ang Staff sa Opisina",
+      "subtitle": "Pag-assign og aktibong service staff sa mga opisina aron makaila og moproseso og mga ticket.",
+      "selectOffice": "Pilia ang opisina",
+      "selectOfficeAria": "Pilia ang opisina",
+      "refresh": "I-refresh",
+      "addStaffPanelTitle": "Magdugang og Staff",
+      "userIdLabel": "Service staff user ID",
+      "userIdHint": "Ang account kinahanglan naa nay Service Staff role ug Aktibo nga status.",
+      "userIdPlaceholder": "Ibutang ang user ID",
+      "userIdRequired": "Ibutang ang balido nga user ID.",
+      "addStaffSubmit": "Magdugang og Staff",
+      "columnName": "Ngalan",
+      "columnEmail": "Email",
+      "columnStatus": "Status",
+      "columnAssignedOffices": "Mga Gi-assign nga Opisina",
+      "remove": "Tangtangon",
+      "emptyTitle": "Walay staff nga gi-assign",
+      "emptyDescription": "Magdugang og aktibong service staff account sa queue sa opisinang ini.",
+      "errors": {
+        "load": "Napakyas ang pag-load sa staff sa opisina.",
+        "add": "Napakyas ang pagdugang og staff.",
+        "remove": "Napakyas ang pagtangtang sa staff."
+      }
+    },
+    "users": {
+      "kicker": "Identidad",
+      "title": "Dumaloa ang mga User",
+      "subtitle": "Suri ang mga account, i-update ang mga role assignment, dumaloa ang status sa account, ug i-assign ang staff sa mga opisina.",
+      "searchPlaceholder": "Pangitaa ang mga user",
+      "filterRoleAria": "I-filter pinaagi sa role",
+      "allRoles": "Tanang role",
+      "filterStatusAria": "I-filter pinaagi sa status",
+      "allStatuses": "Tanang status",
+      "columnUser": "User",
+      "columnRole": "Role",
+      "columnStatus": "Status",
+      "columnIdentifier": "Identifier",
+      "columnOffices": "Mga Opisina",
+      "changeStatus": "Usba ang Status",
+      "emptyTitle": "Walay nakit-an nga user",
+      "emptyDescription": "Sulayi ang pag-adjust sa imong pagpangita o filter.",
+      "editModal": {
+        "title": "I-edit ang User",
+        "closeAria": "Sirhi ang modal",
+        "name": "Ngalan",
+        "nameRequired": "Gikinahanglan ang ngalan sa user.",
+        "role": "Role",
+        "status": "Status",
+        "officeAssignments": "Mga assignment sa opisina",
+        "officeAssignmentsHint": "Ang service staff ug office admin lang ang ma-assign sa mga opisina.",
+        "save": "I-save ang User"
+      },
+      "statusModal": {
+        "title": "Usba ang Status sa Account",
+        "newStatus": "Bag-ong status",
+        "reason": "Rason (opsyonal)",
+        "reasonHint": "Dili molapas sa 500 ka character. Itala sa audit log.",
+        "reasonPlaceholder": "Nganong gi-usab ang status nga ini?",
+        "submit": "I-update ang Status"
+      },
+      "errors": {
+        "save": "Dili ma-save ang user.",
+        "statusChange": "Dili ma-usab ang status."
+      },
+      "toast": {
+        "statusUpdated": "Na-update ang status sa {status}."
+      }
+    },
+    "dashboard": {
+      "kicker": "Administrasyon",
+      "title": "Kinatibuk-ang tan-aw sa Admin",
+      "subtitle": "Subaya ang volume sa serbisyo sa unibersidad, pagsunod, performance sa opisina, ug pagkumpleto sa evaluation.",
+      "refresh": "I-refresh",
+      "quickLinksAria": "Mga quick link sa admin",
+      "manageUsers": "Dumaloa ang mga User",
+      "auditLog": "Audit Log",
+      "offices": "Mga Opisina",
+      "artaCompliance": "Pagsunod sa ARTA",
+      "performance": {
+        "kicker": "Performance",
+        "title": "Performance sa Opisina",
+        "fullReports": "Tibuok nga mga report",
+        "columnOffice": "Opisina",
+        "columnServices": "Mga Serbisyo",
+        "columnStaff": "Staff",
+        "columnOpen": "Abli",
+        "columnScore": "Score",
+        "empty": "Walay data sa report sa opisina pa."
+      },
+      "compliance": {
+        "kicker": "Pagsunod",
+        "title": "Snapshot",
+        "tracked": "Gisubay nga mga ticket",
+        "onTrack": "Naa sa plano",
+        "warning": "Adunay pahimangno",
+        "breached": "Nalapas sa oras"
+      },
+      "stats": {
+        "totalLabel": "Tibuok nga Ticket",
+        "totalCaption": "Makita nga volume sa ticket",
+        "openLabel": "Abli nga Ticket",
+        "openCaption": "Nanginahanglan aksyon sa opisina",
+        "complianceLabel": "Pagsunod",
+        "complianceCaption": "Rate sa dili paglapas sa ARTA",
+        "evaluationsLabel": "Mga Evaluation",
+        "evaluationsCaption": "Feedback sa naresolba nga ticket"
+      }
+    }
+  },
+  "health": {
+    "kicker": "Mga Operasyon",
+    "title": "Kahimsog sa System",
+    "subtitle": "Live liveness check alang sa API, storage, ug WebSocket tiers. Automatic mo-refresh kada 30 ka segundo.",
+    "refreshNow": "I-refresh karon",
+    "aggregateStatus": "Tibuok nga status",
+    "lastUpdated": "Gi-update kataposan",
+    "pollsEvery": "nagpo-poll kada {seconds}s",
+    "statusAria": "Status sa system: {label}",
+    "checkStatusAria": "{label} status",
+    "statusOk": "OK",
+    "statusDown": "Down",
+    "statusUnknown": "Wala matiydui",
+    "latency": "Latency",
+    "milliseconds": "ms",
+    "error": "Sayop",
+    "errorNone": "wala",
+    "errors": {
+      "unreachable": "dili maabot"
+    },
+    "status": {
+      "healthy": "Ang Tanang System Himsog",
+      "degraded": "Degraded — usa o daghan pa ka check ang napakyas",
+      "unknown": "Wala matiydui ang status"
+    },
+    "checks": {
+      "database": {
+        "key": "Database",
+        "label": "Database",
+        "description": "Maabot ug motubag ang SQL Server primary database."
+      },
+      "storage": {
+        "key": "Object Storage",
+        "label": "Object Storage",
+        "description": "Modawat og writes ug makabalik og reads ang default storage disk."
+      },
+      "reverb": {
+        "key": "Reverb WebSocket",
+        "label": "Reverb WebSocket",
+        "description": "Maabot ang Reverb broadcast server sa iyang gi-configure nga port."
+      }
+    }
+  },
+  "queue": {
+    "kicker": "Queue sa opisina",
+    "title": "Queue sa Ticket",
+    "subtitle": "I-claim ang naghulat nga mga ticket, ipadayon ang aktibong trabaho, ug bantayi ang ARTA risk alang sa imong gi-assign nga opisina.",
+    "viewGrid": "Grid View",
+    "viewList": "List View",
+    "refresh": "I-refresh",
+    "loading": "Nag-load sa queue...",
+    "unclaimed": "Wala pa gi-claim",
+    "dropZone": {
+      "aria": "Ihulog dinhi aron i-claim ang ticket",
+      "release": "I-release aron i-claim",
+      "drag": "I-drag ang naghulat nga ticket dinhi",
+      "hint": "Ihulog ang card aron i-claim kini nga ticket alang sa pagproseso."
+    },
+    "actions": {
+      "claim": "I-claim",
+      "start": "Sugdi",
+      "open": "Ablihi"
+    },
+    "empty": {
+      "title": "Klaro ang queue",
+      "description": "Makita dinhi ang mga bag-ong hangyo sa serbisyo kung ma-route sila sa imong opisina."
+    },
+    "table": {
+      "ticket": "Ticket",
+      "client": "Kliyente",
+      "service": "Serbisyo",
+      "status": "Status",
+      "claimant": "Claimant",
+      "arta": "ARTA"
+    },
+    "stats": {
+      "waiting": {
+        "label": "Naghulat",
+        "caption": "Andam na i-claim"
+      },
+      "claimed": {
+        "label": "Gi-claim",
+        "caption": "Gi-assign sa staff"
+      },
+      "progress": {
+        "label": "Gisugdan",
+        "caption": "Aktibong giproseso"
+      },
+      "risk": {
+        "label": "ARTA Risk",
+        "caption": "Mga pahimangno ug paglapas"
+      }
+    }
+  },
+  "workspace": {
+    "arta": {
+      "breach": "Paglapas sa ARTA",
+      "dayRemaining": "ka adlaw ang natitira"
+    },
+    "release": "I-release",
+    "clientInfo": "Impormasyon sa Kliyente",
+    "description": "Deskripsiyon",
+    "attachments": "Mga Attachment ({count})",
+    "timeline": "Timeline sa Kalihokan",
+    "discussionThread": "Thread sa Diskusyon",
+    "clientFields": {
+      "name": "Ngalan",
+      "email": "Email",
+      "studentId": "Student ID",
+      "office": "Opisina",
+      "service": "Serbisyo",
+      "submitted": "Gisumiter",
+      "claimedBy": "Gi-claim ni"
+    },
+    "timelineEvents": {
+      "submitted": "Gisumiter ang ticket",
+      "claimed": "Gi-claim ang ticket",
+      "verificationStarted": "Nagsugod ang beripikasyon sa dokumentasyon",
+      "artaWarning": "Pahimangno sa ARTA: 5 ka adlaw ang natitira",
+      "artaAlert": "Alerto sa ARTA: 1 ka adlaw ang natitira — Gikinahanglan ang dinaliang aksyon"
+    },
+    "transferModal": {
+      "title": "I-transfer ang Ticket",
+      "destinationLabel": "Destinasyong Opisina",
+      "selectPlaceholder": "Pilia ang destinasyong opisina...",
+      "reasonLabel": "Rason sa Pag-transfer",
+      "reasonPlaceholder": "Ipaliwanag nganong gi-transfer kini nga ticket...",
+      "submit": "I-transfer ang Ticket"
+    },
+    "resolveModal": {
+      "title": "I-resolve ang Ticket",
+      "resolutionLabel": "Mga Tala sa Resolusyon",
+      "resolutionPlaceholder": "Ihulagway ang resolusyon ug unsa ang gibuhat...",
+      "internalLabel": "Internal nga mga Tala",
+      "internalPlaceholder": "Mga tala nga makita ra sa staff...",
+      "submit": "Markahi isip Naresolba"
+    },
+    "cancelModal": {
+      "title": "Kanselahon ang Ticket?",
+      "confirm": "Sigurado ka nga gusto mong kanselahon ang ticket {id}? Dili na kini mabawi.",
+      "keep": "Tipigi ang Ticket",
+      "yes": "Oo, Kanselahon"
+    }
+  },
+  "office": {
+    "staff": {
+      "kicker": "Mga operasyon sa opisina",
+      "title": "Staff sa Opisina",
+      "titleWithOffice": "{name} — Staff",
+      "subtitle": "Dumaloa ang roster sa service staff nga makahimo og claim ug makatapos sa mga ticket alang sa opisinang ini.",
+      "missingOfficeWarning": "Nawawala ang context sa opisina. Ablihi ang page nga ini gikan sa office dashboard.",
+      "addSection": {
+        "title": "Magdugang og Service Staff",
+        "subtitle": "Pangitaa pinaagi sa ngalan, email, o employee ID",
+        "searchLabel": "Pangitaa og service staff",
+        "searchPlaceholder": "pan. Maria o m.delacruz@usm.test",
+        "searching": "Nangita…",
+        "noResults": "Walay tugma.",
+        "adding": "Nagdugang",
+        "add": "Magdugang"
+      },
+      "currentSection": {
+        "title": "Karon nga Staff",
+        "assignedCount": "{count} (ka) gi-assign"
+      },
+      "table": {
+        "name": "Ngalan",
+        "email": "Email",
+        "status": "Status",
+        "otherOffices": "Uban pang mga Opisina"
+      },
+      "remove": "Tangtangon",
+      "empty": {
+        "title": "Walay staff nga gi-assign",
+        "description": "Pangitaa sa taas ug magdugang og aktibong service staff account sa queue sa opisinang ini."
+      },
+      "toastTitle": "Staff",
+      "toast": {
+        "added": "Gi-dugang si {name} sa opisinang ini.",
+        "removed": "Gi-tangtang ang staff gikan sa opisinang ini."
+      },
+      "errors": {
+        "loadFailed": "Napakyas ang pag-load sa staff sa opisina.",
+        "addFailed": "Napakyas ang pagdugang sa staff.",
+        "removeFailed": "Napakyas ang pagtangtang sa staff."
+      }
+    },
+    "reports": {
+      "kicker": "Mga Report",
+      "title": "Mga Report sa Opisina",
+      "subtitle": "Suri ang volume sa ticket, pagsunod sa ARTA, pagkumpleto sa evaluation, ug workload sa opisina.",
+      "stats": {
+        "totalTickets": {
+          "label": "Tibuok nga Ticket",
+          "caption": "Tanang makita nga hangyo"
+        },
+        "openTickets": {
+          "label": "Abli nga Ticket",
+          "caption": "Gisumiter hangtod pending"
+        },
+        "cancelled": {
+          "label": "Gikanselar",
+          "caption": "Mga pagkansela sa kliyente o opisina"
+        },
+        "evaluationRate": {
+          "label": "Rate sa Evaluation",
+          "caption": "Feedback sa naresolba nga ticket"
         }
-    },
-    "evaluationPrompt": {
-        "kicker": "Gikinahanglan ang evaluation",
-        "title": "I-rate ang imong kataposang serbisyo",
-        "subtitle": "Sa dili pa maghimo og bag-ong ticket, palihog i-rate ang serbisyong nadawat mo sa imong naresolba nga hangyo. Makatabang kini sa mga opisina nga molambo ubos sa Anti-Red Tape Act (ARTA).",
-        "pendingCount": "Aduna kay {count} (ka) naresolba nga ticket nga naghulat sa evaluation.",
-        "awaiting": "Naghulat sa evaluation",
-        "resolvedOn": "Naresolba sa {date}",
-        "evaluate": "I-evaluate",
-        "evaluateTicket": "I-evaluate ang {id}",
-        "backToDashboard": "Balik sa Dashboard",
-        "complianceNote": "Sumala sa pagsunod sa ARTA, ang mga evaluation gikinahanglan sa dili pa mag-sumite og bag-ong hangyo sa serbisyo.",
-        "demo": {
-            "title": "Pag-renew sa Library Card",
-            "office": "Library sa Unibersidad",
-            "resolvedDate": "Dis 5, 2024"
-        }
-    },
-    "evaluationBuilder": {
-        "title": "Evaluation Template Builder",
-        "subtitle": "Pagdesinyo og mga template sa survey alang sa evaluation sa kalidad sa serbisyo.",
-        "preview": "Preview",
-        "save": "I-save ang Template",
-        "saved": "✓ Na-save!",
-        "questionTypesLabel": "Mga Matang sa Pangutana",
-        "addQuestion": "Magdugang og Pangutana",
-        "typeLabels": {
-            "star": "Five-Star Rating",
-            "likert": "Likert Scale",
-            "numeric": "Numeric Rating",
-            "yesno": "Oo / Dili",
-            "choice": "Multiple Choice",
-            "multiselect": "Multi-Select",
-            "text": "Open Text"
+      },
+      "statusCard": {
+        "kicker": "Status",
+        "title": "Status sa Ticket",
+        "empty": "Walay status data pa."
+      },
+      "artaCard": {
+        "kicker": "Pagsunod",
+        "title": "Pagsunod sa ARTA",
+        "complianceRate": "Rate sa pagsunod: {value}%",
+        "onTrack": "Naa sa plano",
+        "warnings": "Mga Pahimangno",
+        "breaches": "Mga Paglapas"
+      },
+      "rankingCard": {
+        "kicker": "Ranking",
+        "title": "Ranking sa Opisina",
+        "headers": {
+          "office": "Opisina",
+          "services": "Mga Serbisyo",
+          "staff": "Staff",
+          "openTickets": "Abli nga Ticket",
+          "flags": "Mga Flag",
+          "performance": "Performance"
         },
-        "propertiesLabel": "Mga Kabtangan sa Pangutana",
-        "questionText": "Teksto sa Pangutana",
-        "questionType": "Matang sa Pangutana",
-        "required": "Gikinahanglan",
-        "deleteQuestion": "Tangtangon ang Pangutana",
-        "selectToEdit": "Pilia ang pangutana aron ma-edit ang mga kabtangan niini",
-        "newQuestionLabel": "Bag-ong {type} nga pangutana",
-        "previewLikert": {
-            "0": "Dili Mouyon Pag-ayo",
-            "1": "Dili Mouyon",
-            "2": "Neutral",
-            "3": "Mouyon",
-            "4": "Mouyon Pag-ayo"
-        },
-        "yesPreview": "Oo",
-        "noPreview": "Dili",
-        "sampleQuestions": {
-            "q1": "Unsa ka kontento ka sa kinatibuk-ang serbisyo?",
-            "q2": "Ang staff maanindot ug propesyonal.",
-            "q3": "Unsaon nimo pag-rate ang tulin sa pagproseso? (1–10)",
-            "q4": "Nauli ba kanimo ang tanan nimong mga dokumento?",
-            "q5": "Aduna ka bay dugang nga mga komento o sugyot?"
-        }
+        "empty": "Walay data sa report sa opisina pa."
+      }
     },
-    "profile": {
-        "page": {
-            "kicker": "Account",
-            "title": "Profile Settings",
-            "subtitle": "Manage your personal information and preferences."
-        },
-        "clientIdNotSpecified": "Client ID not specified",
-        "changePhoto": "Change photo",
-        "avatar": {
-            "uploading": "Uploading...",
-            "updated": "Avatar updated"
-        },
-        "personal": {
-            "kicker": "Personal Information",
-            "title": "Contact Details"
-        },
-        "fields": {
-            "fullName": "Full Name",
-            "email": "Email Address",
-            "phone": "Phone Number",
-            "collegeProgram": "College / Program"
-        },
-        "actions": {
-            "save": "Save changes",
-            "saving": "Saving...",
-            "saved": "Saved"
-        }
+    "schedules": {
+      "kicker": "Mga operasyon sa opisina",
+      "title": "Mga Iskedyul sa Opisina",
+      "titleWithOffice": "{name} — mga Iskedyul",
+      "subtitle": "Ibutang ang matag-linggo nga oras sa pag-abli aron makita sa mga kliyente ug staff.",
+      "missingOfficeWarning": "Nawawala ang context sa opisina. Gamita ang office switcher sa dashboard.",
+      "noOfficeSelected": "Walay piniling opisina.",
+      "sectionTitle": "Matag-Linggo nga Iskedyul",
+      "formatHint": "Ang mga oras naggamit sa 24-oras nga H:i format. Ang mga siradong adlaw dili tagdon ang time inputs.",
+      "openClosedCount": "{open} abli · {closed} sirado",
+      "table": {
+        "day": "Adlaw",
+        "opensAt": "Moa-abli sa",
+        "closesAt": "Magsirado sa",
+        "status": "Status"
+      },
+      "dayLabelSuffix": "Adlaw {day} sa semana",
+      "aria": {
+        "opensAtFor": "Moa-abli sa alang sa {day}",
+        "closesAtFor": "Magsirado sa alang sa {day}",
+        "closedAllDayOn": "Sirado sa tibuok adlaw nga {day}"
+      },
+      "status": {
+        "open": "Abli",
+        "closed": "Sirado"
+      },
+      "saveButton": "I-save ang Iskedyul",
+      "tips": {
+        "title": "Mga Tip",
+        "closedDays": "• Ibutang ang <strong>Sirado</strong> sa Dominggo o holidays — iwanang blangko ang mga time field.",
+        "overnight": "• Alang sa overnight coverage, ibutang ang close time nga ulahi kay sa open time sa samang adlaw.",
+        "immediate": "• Ang mga pag-usab magamit dayon sa publiko nga iskedyul sa opisina."
+      },
+      "days": {
+        "sunday": "Domingo",
+        "monday": "Lunes",
+        "tuesday": "Martes",
+        "wednesday": "Miyerkules",
+        "thursday": "Huwebes",
+        "friday": "Biyernes",
+        "saturday": "Sabado"
+      },
+      "toastTitle": "Mga Iskedyul",
+      "toast": {
+        "saved": "Na-save ang iskedyul."
+      },
+      "errors": {
+        "loadFailed": "Napakyas ang pag-load sa iskedyul.",
+        "saveFailed": "Napakyas ang pag-save sa iskedyul."
+      }
+    }
+  },
+  "reports": {
+    "kicker": "Mga Report",
+    "refresh": "I-refresh",
+    "complianceKicker": "Pagsunod",
+    "activityKicker": "Kalihokan",
+    "artaLabel": "ARTA",
+    "complianceRate": "Rate sa pagsunod: {value}%",
+    "arta": {
+      "onTrack": "Naa sa plano",
+      "warning": "Mga Pahimangno",
+      "breached": "Mga Paglapas"
     },
-    "help": {
-        "kicker": "Support",
-        "title": "Help & Support",
-        "subtitle": "Find answers to common questions or reach out to our team.",
-        "needDirectHelp": "Need Direct Help?",
-        "supportDescription": "Can't find what you're looking for? Our support team is here.",
-        "contactLabel": "Contact Us",
-        "emailSupport": "Email Support",
-        "faqLabel": "FAQ",
-        "faqTitle": "Frequently Asked Questions",
-        "supportTeam": "Support Team"
+    "columns": {
+      "ticket": "Ticket",
+      "service": "Serbisyo",
+      "services": "Mga Serbisyo",
+      "office": "Opisina",
+      "status": "Status",
+      "updated": "Na-update",
+      "staff": "Staff",
+      "open": "Abli",
+      "flags": "Mga Flag",
+      "performance": "Performance"
     },
-    "notFound": {
-        "message": "The page you are looking for does not exist or has been moved.",
-        "backHome": "Back to Home"
+    "stats": {
+      "total": {
+        "label": "Tibuok nga Ticket",
+        "universityCaption": "University-wide",
+        "staffCaption": "Tanang gi-assign",
+        "officeCaption": "Tanang makita nga hangyo"
+      },
+      "open": {
+        "label": "Abli nga Ticket",
+        "universityCaption": "Aktibong queue",
+        "staffCaption": "Naghulat sa resolusyon",
+        "officeCaption": "Pending hangtod in-progress"
+      },
+      "resolved": {
+        "label": "Naresolba",
+        "caption": "Nasarado sa panahon"
+      },
+      "cancelled": {
+        "label": "Gikanselar",
+        "caption": "Tanang pagkansela"
+      },
+      "evaluationRate": {
+        "label": "Rate sa Evaluation",
+        "universityCaption": "Feedback sa naresolba nga ticket",
+        "staffCaption": "Rate sa feedback sa kliyente",
+        "officeCaption": "Feedback sa naresolba nga ticket"
+      }
     },
-    "a": "A",
-    "action": "Action",
-    "cancel": "Cancel",
-    "close": "Close",
-    "confirm": "Confirm",
-    "error": "Error",
-    "file-removed": "File removed",
-    "files-dropped": "Files dropped",
-    "info": "Info",
-    "load": "Load",
-    "saved": "Saved",
-    "submit-attachment": "Submit Attachment",
-    "submit-comment": "Submit Comment",
-    "success": "Success",
-    "transferred": "Transferred",
-    "warning": "Warning"
+    "empty": {
+      "status": "Walay status data pa.",
+      "workload": "Walay workload data pa.",
+      "offices": "Walay data sa opisina pa.",
+      "staff": "Walay bag-ong ticket alang sa staff member nga ini.",
+      "office": "Walay bag-ong ticket alang sa opisinang ini."
+    },
+    "staff": {
+      "myTitle": "Akong mga Report",
+      "staffTitle": "Mga Report sa Staff",
+      "subtitle": "Personal nga workload, status sa ARTA, ug bag-ong kalihokan sa ticket.",
+      "workload": {
+        "kicker": "Workload",
+        "title": "Mga Ticket pinaagi sa Status"
+      },
+      "compliance": {
+        "title": "ARTA"
+      },
+      "recent": {
+        "kicker": "Kalihokan",
+        "title": "Bag-ong mga Ticket nga Gi-angkon"
+      },
+      "errors": {
+        "load": "Napakyas ang pag-load sa mga report sa staff."
+      }
+    },
+    "office": {
+      "titlePattern": "{name} — mga Report",
+      "fallbackTitle": "Mga Report sa Opisina",
+      "subtitle": "Volume sa ticket, pagsunod sa ARTA, ug pagkumpleto sa evaluation alang sa opisinang ini.",
+      "distribution": {
+        "kicker": "Distribusyon",
+        "title": "Status sa Ticket"
+      },
+      "compliance": {
+        "title": "Status sa ARTA"
+      },
+      "recent": {
+        "kicker": "Kalihokan",
+        "title": "Bag-ong mga Ticket (sa opisinang ini)"
+      },
+      "errors": {
+        "load": "Napakyas ang pag-load sa mga report sa opisina.",
+        "noOfficeSelected": "Walay piniling opisina."
+      }
+    }
+  },
+  "university": {
+    "subtitle": "University-wide nga dagan sa ticket, pagsunod sa ARTA, ug mga ranking sa performance sa opisina.",
+    "status": {
+      "kicker": "Status",
+      "title": "Mga Ticket pinaagi sa Status"
+    },
+    "compliance": {
+      "title": "Pagsunod sa ARTA"
+    },
+    "ranking": {
+      "kicker": "Ranking",
+      "title": "Performance sa Opisina"
+    }
+  },
+  "evaluationForm": {
+    "kicker": "Evaluation sa serbisyo",
+    "title": "I-rate ang imong kasinatian",
+    "subtitle": "Ticket {id} · {ticketTitle} · {office}",
+    "progress": "{answered}/{total} (ka) nasulbad",
+    "submit": "Isumite ang Evaluation",
+    "submitting": "Gisumite…",
+    "backToDashboard": "Balik sa Dashboard",
+    "error": {
+      "ratingRequired": "Palihog pagpili og rating."
+    },
+    "star": {
+      "1": "Dili maayo",
+      "2": "Hinuon Dili Maayo",
+      "3": "Maayo",
+      "4": "Maayo Kaayo",
+      "5": "Labing Maayo",
+      "ariaLabel": "I-rate {n} sa 5"
+    },
+    "starLabels": [
+      "",
+      "Dili maayo",
+      "Hinuon Dili Maayo",
+      "Maayo",
+      "Maayo Kaayo",
+      "Labing Maayo"
+    ],
+    "numeric": {
+      "verySlow": "Napakalangan",
+      "veryFast": "Napakaliksi"
+    },
+    "text": {
+      "label": "Imong tubag",
+      "hint": "Opsyonal. Ipakigbahin ang nahatag pagtagad — positibo o negatibo.",
+      "placeholder": "Ipakigbahin ang imong mga hunahuna..."
+    },
+    "submitted": {
+      "title": "Salamat sa imong feedback!",
+      "message": "Ang imong evaluation alang sa ticket {id} nasumite na. Ang imong feedback makatabang kanato sa pagpalambo sa among mga serbisyo."
+    },
+    "likert": {
+      "0": "Dili Mouyon Pag-ayo",
+      "1": "Dili Mouyon",
+      "2": "Neutral",
+      "3": "Mouyon",
+      "4": "Mouyon Pag-ayo"
+    },
+    "questions": {
+      "q1": "Unsa ka kontento ka sa kinatibuk-ang serbisyo?",
+      "q2": "Ang staff maanindot ug propesyonal sa tibuok proseso.",
+      "q3": "Unsaon nimo pag-rate ang tulin sa pagproseso? (1 = Napakalangan, 10 = Napakaliksi)",
+      "q4": "Na-proseso ba ug nauli kanimo ang tanan nimong mga dokumento?",
+      "q5": "Aduna ka bay dugang nga mga komento o sugyot aron mapaayo ang among serbisyo?"
+    }
+  },
+  "evaluationPrompt": {
+    "kicker": "Gikinahanglan ang evaluation",
+    "title": "I-rate ang imong kataposang serbisyo",
+    "subtitle": "Sa dili pa maghimo og bag-ong ticket, palihog i-rate ang serbisyong nadawat mo sa imong naresolba nga hangyo. Makatabang kini sa mga opisina nga molambo ubos sa Anti-Red Tape Act (ARTA).",
+    "pendingCount": "Aduna kay {count} (ka) naresolba nga ticket nga naghulat sa evaluation.",
+    "awaiting": "Naghulat sa evaluation",
+    "resolvedOn": "Naresolba sa {date}",
+    "evaluate": "I-evaluate",
+    "evaluateTicket": "I-evaluate ang {id}",
+    "backToDashboard": "Balik sa Dashboard",
+    "complianceNote": "Sumala sa pagsunod sa ARTA, ang mga evaluation gikinahanglan sa dili pa mag-sumite og bag-ong hangyo sa serbisyo.",
+    "demo": {
+      "title": "Pag-renew sa Library Card",
+      "office": "Library sa Unibersidad",
+      "resolvedDate": "Dis 5, 2024"
+    }
+  },
+  "evaluationBuilder": {
+    "title": "Evaluation Template Builder",
+    "subtitle": "Pagdesinyo og mga template sa survey alang sa evaluation sa kalidad sa serbisyo.",
+    "preview": "Preview",
+    "save": "I-save ang Template",
+    "saved": "✓ Na-save!",
+    "questionTypesLabel": "Mga Matang sa Pangutana",
+    "addQuestion": "Magdugang og Pangutana",
+    "typeLabels": {
+      "star": "Five-Star Rating",
+      "likert": "Likert Scale",
+      "numeric": "Numeric Rating",
+      "yesno": "Oo / Dili",
+      "choice": "Multiple Choice",
+      "multiselect": "Multi-Select",
+      "text": "Open Text"
+    },
+    "propertiesLabel": "Mga Kabtangan sa Pangutana",
+    "questionText": "Teksto sa Pangutana",
+    "questionType": "Matang sa Pangutana",
+    "required": "Gikinahanglan",
+    "deleteQuestion": "Tangtangon ang Pangutana",
+    "selectToEdit": "Pilia ang pangutana aron ma-edit ang mga kabtangan niini",
+    "newQuestionLabel": "Bag-ong {type} nga pangutana",
+    "previewLikert": {
+      "0": "Dili Mouyon Pag-ayo",
+      "1": "Dili Mouyon",
+      "2": "Neutral",
+      "3": "Mouyon",
+      "4": "Mouyon Pag-ayo"
+    },
+    "yesPreview": "Oo",
+    "noPreview": "Dili",
+    "sampleQuestions": {
+      "q1": "Unsa ka kontento ka sa kinatibuk-ang serbisyo?",
+      "q2": "Ang staff maanindot ug propesyonal.",
+      "q3": "Unsaon nimo pag-rate ang tulin sa pagproseso? (1–10)",
+      "q4": "Nauli ba kanimo ang tanan nimong mga dokumento?",
+      "q5": "Aduna ka bay dugang nga mga komento o sugyot?"
+    }
+  },
+  "profile": {
+    "page": {
+      "kicker": "Account",
+      "title": "Profile Settings",
+      "subtitle": "Manage your personal information and preferences."
+    },
+    "clientIdNotSpecified": "Client ID not specified",
+    "changePhoto": "Change photo",
+    "avatar": {
+      "uploading": "Uploading...",
+      "updated": "Avatar updated"
+    },
+    "personal": {
+      "kicker": "Personal Information",
+      "title": "Contact Details"
+    },
+    "fields": {
+      "fullName": "Full Name",
+      "email": "Email Address",
+      "phone": "Phone Number",
+      "collegeProgram": "College / Program"
+    },
+    "actions": {
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saved": "Saved"
+    }
+  },
+  "help": {
+    "kicker": "Support",
+    "title": "Help & Support",
+    "subtitle": "Find answers to common questions or reach out to our team.",
+    "needDirectHelp": "Need Direct Help?",
+    "supportDescription": "Can't find what you're looking for? Our support team is here.",
+    "contactLabel": "Contact Us",
+    "emailSupport": "Email Support",
+    "faqLabel": "FAQ",
+    "faqTitle": "Frequently Asked Questions",
+    "supportTeam": "Support Team"
+  },
+  "notFound": {
+    "message": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to Home"
+  },
+  "a": "A",
+  "action": "Action",
+  "cancel": "Cancel",
+  "close": "Close",
+  "confirm": "Confirm",
+  "error": "Error",
+  "file-removed": "File removed",
+  "files-dropped": "Files dropped",
+  "info": "Info",
+  "load": "Load",
+  "saved": "Saved",
+  "submit-attachment": "Submit Attachment",
+  "submit-comment": "Submit Comment",
+  "success": "Success",
+  "transferred": "Transferred",
+  "warning": "Warning"
 }

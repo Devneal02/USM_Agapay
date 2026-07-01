@@ -6,23 +6,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::table('evaluation_templates', function (Blueprint $table) {
-            //
-        });
+        // Try to alter the column. In SQL server, we need to drop foreign keys if they exist, but maybe we can just alter it if it's just making it nullable.
+        // Actually, Schema::table works with doctrine/dbal if it's installed. Let's use raw SQL.
+        \Illuminate\Support\Facades\DB::statement('ALTER TABLE evaluation_templates ALTER COLUMN office_id bigint NULL');
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::table('evaluation_templates', function (Blueprint $table) {
-            //
-        });
+        \Illuminate\Support\Facades\DB::statement('ALTER TABLE evaluation_templates ALTER COLUMN office_id bigint NOT NULL');
     }
 };

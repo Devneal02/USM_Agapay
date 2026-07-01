@@ -31,7 +31,9 @@ class EvaluationTemplateService
 
     public function find(User $actor, EvaluationTemplate $template): EvaluationTemplate
     {
-        $this->ensureCanManageOffice($actor, (int) $template->office_id);
+        if (!empty($template->office_id)) {
+            $this->ensureCanManageOffice($actor, (int) $template->office_id);
+        }
 
         return $template->load(['office', 'questions', 'services']);
     }
@@ -41,7 +43,11 @@ class EvaluationTemplateService
      */
     public function create(User $actor, array $data): EvaluationTemplate
     {
-        $this->ensureCanManageOffice($actor, (int) $data['office_id']);
+        if (!empty($data['office_id'])) {
+            $this->ensureCanManageOffice($actor, (int) $data['office_id']);
+        } else {
+            $data['office_id'] = null;
+        }
 
         return DB::transaction(function () use ($actor, $data): EvaluationTemplate {
             $template = EvaluationTemplate::create(collect($data)
@@ -60,7 +66,9 @@ class EvaluationTemplateService
      */
     public function update(User $actor, EvaluationTemplate $template, array $data): EvaluationTemplate
     {
-        $this->ensureCanManageOffice($actor, (int) $template->office_id);
+        if (!empty($template->office_id)) {
+            $this->ensureCanManageOffice($actor, (int) $template->office_id);
+        }
 
         return DB::transaction(function () use ($actor, $template, $data): EvaluationTemplate {
             $before = $template->only(['name', 'description', 'active']);
@@ -84,7 +92,9 @@ class EvaluationTemplateService
 
     public function archive(User $actor, EvaluationTemplate $template): void
     {
-        $this->ensureCanManageOffice($actor, (int) $template->office_id);
+        if (!empty($template->office_id)) {
+            $this->ensureCanManageOffice($actor, (int) $template->office_id);
+        }
 
         $template->update(['active' => false]);
         $this->audit($actor, 'evaluation_template.archived', $template, []);

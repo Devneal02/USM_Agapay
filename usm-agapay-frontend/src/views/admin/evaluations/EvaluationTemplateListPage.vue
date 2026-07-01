@@ -354,7 +354,7 @@ async function openAssignPanel(template) {
     serviceSearch.value = '';
     panelOpen.value = true;
 
-    servicesStore.fetchServices({ per_page: 500 });
+    servicesStore.fetchServices({ manage: true, per_page: 100 });
 
     if (!template.services) {
         try {

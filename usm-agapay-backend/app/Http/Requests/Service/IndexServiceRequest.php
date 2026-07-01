@@ -21,7 +21,7 @@ class IndexServiceRequest extends FormRequest
             'q' => ['nullable', 'string', 'max:100'],
             'manage' => ['nullable', 'boolean'],
             'page' => ['nullable', 'integer', 'min:1'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:500'],
         ];
     }
 }

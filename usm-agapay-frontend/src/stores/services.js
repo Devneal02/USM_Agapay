@@ -34,6 +34,7 @@ export const useServicesStore = defineStore('services', () => {
             return items.value;
         } catch (err) {
             error.value = apiErrorMessage(err, 'Failed to load services.');
+            console.error('fetchServices error:', err);
             throw err;
         } finally {
             loading.value = false;

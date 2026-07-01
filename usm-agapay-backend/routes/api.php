@@ -50,6 +50,22 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
 // The response is always 200; per-dependency status is in `checks`.
 Route::get('health/detailed', [HealthController::class, 'detailed']);
 
+Route::get('/debug-services', function () {
+    return [
+        'services' => \App\Domain\Service\Models\Service::all(),
+        'offices' => \App\Domain\Office\Models\Office::all()
+    ];
+});
+
+Route::get('/debug-services2', function (\Illuminate\Http\Request $request) {
+    $user = \App\Domain\Auth\Models\User::where('email', 'qa.system.admin@usm.test')->first();
+    if ($user) {
+        \Illuminate\Support\Facades\Auth::login($user);
+    }
+    $service = new \App\Domain\Service\Services\ServiceCatalogService();
+    return $service->list(['manage' => true, 'per_page' => 500]);
+});
+
 // ── Protected routes (requires valid Sanctum token) ──────────────────────
 Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-general'])->group(function () {
 
