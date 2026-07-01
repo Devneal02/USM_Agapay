@@ -296,6 +296,7 @@
             "subtitle": "Pangitaa, i-filter, ug ablia ang mga hangyo sa serbisyo sa tibuok lifecycle.",
             "createTicket": "Paghimo og Ticket",
             "searchPlaceholder": "Pangitaa ang titulo o deskripsiyon",
+            "searchPlaceholderClient": "Pangitaa ang ticket number, opisina, serbisyo, o status",
             "searchAria": "Pangitaa ang mga ticket",
             "filterStatus": "I-filter pinaagi sa status",
             "allStatuses": "Tanang status",

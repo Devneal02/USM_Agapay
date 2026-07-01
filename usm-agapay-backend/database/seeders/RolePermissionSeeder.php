@@ -85,7 +85,7 @@ class RolePermissionSeeder extends Seeder
 
             // Service Staff
             'service_staff' => [
-                'tickets.view', 'tickets.claim', 'tickets.transfer',
+                'tickets.view', 'tickets.claim',
                 'tickets.resolve', 'tickets.cancel',
                 'offices.view',
                 'services.view',

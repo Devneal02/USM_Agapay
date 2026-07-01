@@ -106,24 +106,37 @@ class TransferService
                 'created_at' => now(),
             ]);
 
-            $notification = Notification::create([
-                'id' => (string) Str::uuid(),
-                'user_id' => $ticket->client_id,
-                'type' => 'ticket.transferred',
-                'data' => [
-                    'ticket_id' => $ticket->id,
-                    'title' => $ticket->title,
-                    'status' => 'submitted',
-                    'message' => "Your ticket has been transferred to {$destinationService->office->name} - {$destinationService->name}.",
-                    'action_url' => "/tickets/{$ticket->id}",
-                    'payload' => [
-                        'service' => $ticket->service?->name ?? 'Unknown Service',
-                        'priority' => ucfirst($ticket->service?->priority_level ?? 'Normal'),
-                    ],
-                ],
-            ]);
+            $recipientIds = collect([$ticket->client_id]);
+            
+            $officeUsers = User::query()
+                ->where('status', 'active')
+                ->whereIn('role', ['service_staff', 'office_admin'])
+                ->whereHas('offices', fn (Builder $query) => $query->whereKey($destinationOfficeId))
+                ->pluck('id');
+                
+            $recipientIds = $recipientIds->merge($officeUsers)->unique()->reject(fn ($id) => (int)$id === (int)$transferredBy->id);
 
-            event(new NotificationSent($notification));
+            $recipientIds->each(function ($userId) use ($ticket, $destinationService) {
+                $notification = Notification::create([
+                    'id' => (string) Str::uuid(),
+                    'user_id' => $userId,
+                    'type' => 'ticket.transferred',
+                    'data' => [
+                        'ticket_id' => $ticket->id,
+                        'title' => $ticket->title,
+                        'status' => 'submitted',
+                        'action' => 'ticket.transferred',
+                        'message' => "Ticket has been transferred to {$destinationService->office->name} - {$destinationService->name}.",
+                        'action_url' => "/tickets/{$ticket->id}",
+                        'payload' => [
+                            'service' => $ticket->service?->name ?? 'Unknown Service',
+                            'priority' => ucfirst($ticket->service?->priority_level ?? 'Normal'),
+                        ],
+                    ],
+                ]);
+
+                event(new NotificationSent($notification));
+            });
 
             $ticket = $this->loadTicket($ticket->refresh());
 
@@ -150,7 +163,12 @@ class TransferService
 
         return match ($user->role) {
             'system_admin' => $query,
-            'service_staff', 'office_admin' => $query->whereIn('current_office_id', $user->offices()->pluck('offices.id')),
+            'service_staff', 'office_admin' => $query->where(function (Builder $q) use ($user) {
+                $q->whereIn('current_office_id', $user->offices()->pluck('offices.id'))
+                  ->orWhereHas('transfers', function (Builder $q2) use ($user) {
+                      $q2->whereIn('origin_office_id', $user->offices()->pluck('offices.id'));
+                  });
+            }),
             default => $query->where('client_id', $user->id),
         };
     }

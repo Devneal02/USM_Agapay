@@ -475,7 +475,10 @@ class TicketService
             }),
             'office_admin' => $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
-                  ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'));
+                  ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'))
+                  ->orWhereHas('transfers', function (Builder $q2) use ($user) {
+                      $q2->whereIn('origin_office_id', $user->offices()->pluck('offices.id'));
+                  });
             }),
             default => $query->where('client_id', $user->id),
         };

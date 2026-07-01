@@ -301,6 +301,7 @@
       "subtitle": "Search, filter, and open service requests across their full lifecycle.",
       "createTicket": "Create Ticket",
       "searchPlaceholder": "Search title or description",
+      "searchPlaceholderClient": "Search ticket number, office, service, or status",
       "searchAria": "Search tickets",
       "filterStatus": "Filter by status",
       "allStatuses": "All statuses",

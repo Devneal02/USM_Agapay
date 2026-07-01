@@ -296,6 +296,7 @@
             "subtitle": "Maghanap, mag-filter, at magbukas ng mga kahilingan sa serbisyo sa buong lifecycle.",
             "createTicket": "Gumawa ng Ticket",
             "searchPlaceholder": "Maghanap ng titulo o deskripsiyon",
+            "searchPlaceholderClient": "Maghanap ng ticket number, opisina, serbisyo, o status",
             "searchAria": "Maghanap ng mga ticket",
             "filterStatus": "Mag-filter ayon sa status",
             "allStatuses": "Lahat ng status",

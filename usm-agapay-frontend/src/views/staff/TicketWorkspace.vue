@@ -55,17 +55,6 @@
         <!-- Actions -->
         <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-border">
           <button
-            v-if="['open', 'in_progress', 'submitted'].includes(ticket.status)"
-            @click="modal = 'transfer'"
-            :class="[
-              'min-h-[40px] flex flex-1 items-center justify-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs text-foreground hover:bg-muted transition-all duration-200 sm:flex-none',
-              actionPulse === 'transfer' ? 'animate-pulse motion-reduce:animate-none' : ''
-            ]"
-          >
-            <ArrowRightLeft :size="12" /> {{ t('ticket.detail.actions.transfer', 'Transfer') }}
-          </button>
-          
-          <button
             v-if="['open', 'in_progress'].includes(ticket.status)"
             @click="modal = 'resolve'"
             :class="[
@@ -203,52 +192,6 @@
       />
     </div>
 
-    <!-- Transfer Modal -->
-    <AnimatedTransition variant="scale" :duration="200">
-    <div v-if="modal === 'transfer'" class="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div class="bg-card border border-border rounded-xl w-full max-w-md shadow-2xl">
-        <div class="flex items-center justify-between p-4 border-b border-border">
-          <h3 class="font-semibold text-foreground">{{ t('workspace.transferModal.title', 'Transfer Ticket') }}</h3>
-          <button @click="modal = null" class="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors"><X :size="16" /></button>
-        </div>
-        <div class="p-4 space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('workspace.transferModal.destinationLabel', 'Destination Office') }} <span class="text-red-500">*</span></label>
-            <div class="relative">
-              <select
-                v-model="transferOffice"
-                class="w-full border border-border rounded-lg px-3 py-2.5 text-sm text-foreground bg-input appearance-none pr-8 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-              >
-                <option value="">{{ t('workspace.transferModal.selectPlaceholder', 'Select an office...') }}</option>
-                <option v-for="o in offices.items" :key="o.id" :value="o.id">{{ o.name }}</option>
-              </select>
-              <ChevronDown :size="14" class="absolute right-3 top-3 text-muted-foreground pointer-events-none" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-foreground mb-1.5">{{ t('workspace.transferModal.reasonLabel', 'Reason for Transfer') }} <span class="text-red-500">*</span></label>
-            <textarea
-              v-model="transferReason"
-              :placeholder="t('workspace.transferModal.reasonPlaceholder', 'Why is this ticket being transferred?')"
-              rows="4"
-              class="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none bg-input focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
-            />
-          </div>
-        </div>
-        <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-border bg-muted/20">
-          <button @click="modal = null" class="btn btn-ghost">{{ t('common.cancel', 'Cancel') }}</button>
-          <button
-            :disabled="!transferOffice || !transferReason || actionLoading"
-            @click="submitTransfer"
-            class="btn btn-primary min-w-[100px]"
-          >
-            {{ actionLoading ? '...' : t('workspace.transferModal.submit', 'Transfer') }}
-          </button>
-        </div>
-      </div>
-    </div>
-    </AnimatedTransition>
-
     <!-- Resolve Modal -->
     <AnimatedTransition variant="scale" :duration="200">
     <div v-if="modal === 'resolve'" class="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
@@ -363,8 +306,6 @@ const comments = ref([])
 const attachments = ref([])
 
 // Form state
-const transferOffice = ref('')
-const transferReason = ref('')
 const resolutionNotes = ref('')
 const cancelReason = ref('')
 
@@ -556,20 +497,6 @@ const markInProgress = async () => {
     ui.toastError(tickets.error || 'Failed to start work on ticket')
   } finally {
     actionPulse.value = ''
-  }
-}
-
-const submitTransfer = async () => {
-  if (!transferOffice.value || !transferReason.value) return;
-  actionLoading.value = true;
-  try {
-    await tickets.transferTicket(props.id, transferOffice.value, transferReason.value)
-    ui.toastSuccess('Ticket transferred successfully')
-    modal.value = null
-  } catch(e) {
-    ui.toastError(tickets.error || 'Failed to transfer ticket')
-  } finally {
-    actionLoading.value = false;
   }
 }
 

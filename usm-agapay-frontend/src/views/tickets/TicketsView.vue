@@ -44,48 +44,49 @@
     </AppPageHeader>
 
     <!-- Filter toolbar -->
-    <div class="toolbar flex-col sm:flex-row">
-      <div class="relative w-full sm:min-w-[220px] sm:flex-1">
+    <div class="flex flex-col sm:flex-row gap-3 max-w-2xl">
+      <div class="relative flex-1">
         <Search
-          :size="16"
-          class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+          class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
           aria-hidden="true"
         />
         <input
           v-model.trim="filters.search"
           type="search"
-          class="input pl-9 min-h-[44px]"
-          :placeholder="t('ticket.list.searchPlaceholder')"
+          class="h-10 w-full rounded-md border border-input bg-background px-3 pl-9 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
+          :placeholder="auth.isClient ? t('ticket.list.searchPlaceholderClient') : t('ticket.list.searchPlaceholder')"
           :aria-label="t('ticket.list.searchAria')"
         >
       </div>
 
-      <select
-        v-show="viewMode !== 'kanban'"
-        v-model="filters.status"
-        class="select w-full sm:max-w-[220px] min-h-[44px]"
-        :aria-label="t('ticket.list.filterStatus')"
-      >
-        <option value="">{{ t('ticket.list.allStatuses') }}</option>
-        <option v-for="status in statuses" :key="status.value" :value="status.value">
-          {{ status.label }}
-        </option>
-      </select>
+      <div v-show="viewMode !== 'kanban'" class="w-full sm:w-48 shrink-0">
+        <select
+          v-model="filters.status"
+          class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
+          :aria-label="t('ticket.list.filterStatus')"
+        >
+          <option value="">{{ t('ticket.list.allStatuses') }}</option>
+          <option v-for="status in statuses" :key="status.value" :value="status.value">
+            {{ status.label }}
+          </option>
+        </select>
+      </div>
 
-      <select
-        v-show="viewMode !== 'kanban'"
-        v-model="filters.service_id"
-        class="select w-full sm:max-w-[260px] min-h-[44px]"
-        :aria-label="t('ticket.list.columns.service')"
-      >
-        <option value="">{{ t('ticket.list.allServices') }}</option>
-        <option v-for="service in services.items" :key="service.id" :value="service.id">
-          {{ service.name }}
-        </option>
-      </select>
+      <div v-if="!auth.isClient" v-show="viewMode !== 'kanban'" class="w-full sm:w-48 shrink-0">
+        <select
+          v-model="filters.service_id"
+          class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring"
+          :aria-label="t('ticket.list.columns.service')"
+        >
+          <option value="">{{ t('ticket.list.allServices') }}</option>
+          <option v-for="service in services.items" :key="service.id" :value="service.id">
+            {{ service.name }}
+          </option>
+        </select>
+      </div>
 
-      <button type="button" class="btn btn-ghost w-full sm:w-auto min-h-[44px]" @click="resetFilters">
-        <RotateCcw :size="15" aria-hidden="true" />
+      <button v-if="!auth.isClient" type="button" class="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
+        <RotateCcw class="mr-2 h-4 w-4" aria-hidden="true" />
         {{ t('ticket.list.reset') }}
       </button>
     </div>
@@ -215,15 +216,24 @@
       </RouterLink>
       </TransitionGroup>
 
-      <EmptyState
+      <div
         v-if="!tickets.loading && !tickets.items.length && !tickets.error"
-        :title="t('ticket.list.noResults')"
-        :description="t('ticket.list.noResultsDesc')"
-        :action-label="auth.isClient ? t('ticket.list.createTicket') : ''"
-        @action="$router.push('/tickets/new')"
+        class="flex flex-col items-center justify-center rounded-lg border border-dashed border-border bg-muted/20 py-16 text-center mt-4"
       >
-        <template #icon><Inbox :size="22" /></template>
-      </EmptyState>
+        <Inbox size="32" class="mb-3 text-muted-foreground" />
+        <h3 class="text-lg font-semibold text-foreground">{{ t('ticket.list.noResults') }}</h3>
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground">
+          {{ t('ticket.list.noResultsDesc') }}
+        </p>
+        <RouterLink
+          v-if="auth.isClient"
+          to="/tickets/new"
+          class="mt-4 btn btn-primary"
+        >
+          <Plus :size="16" aria-hidden="true" />
+          {{ t('ticket.list.createTicket') }}
+        </RouterLink>
+      </div>
     </div>
 
     <!-- Pagination — hidden in kanban mode -->
@@ -254,7 +264,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, watch, computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import {
     AlertCircle,
@@ -287,17 +297,27 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const { formatDateTime: formatDateTimeLocale } = useFormat();
 
-const viewMode = ref('kanban');
+const viewMode = ref(auth.isClient ? 'grid' : 'kanban');
 
-const statuses = [
-    'open',
-    'in_progress',
-    'resolved',
-    'waiting_for_evaluation',
-    'closed',
-    'cancelled_by_client',
-    'cancelled_by_office',
-].map((value) => ({ value, label: value === 'open' ? t('ticket.list.openStatus') : statusLabel(value) }));
+const statuses = computed(() => {
+    const list = [
+        'submitted',
+        'open',
+        'in_progress',
+        'resolved',
+        'waiting_for_evaluation',
+        'closed',
+        'transferred',
+    ];
+    
+    if (auth.isClient) {
+        list.push('cancelled');
+    } else {
+        list.push('cancelled_by_client', 'cancelled_by_office');
+    }
+    
+    return list.map((value) => ({ value, label: value === 'open' ? t('ticket.list.openStatus') : statusLabel(value) }));
+});
 
 const filters = reactive({
     search: '',
@@ -328,9 +348,14 @@ onMounted(async () => {
 });
 
 function params() {
+    let statusParam = filters.status || undefined;
+    if (statusParam === 'cancelled') {
+        statusParam = 'cancelled_by_client,cancelled_by_office';
+    }
+
     return {
         search: filters.search || undefined,
-        status: filters.status || undefined,
+        status: statusParam,
         service_id: filters.service_id || undefined,
         page: filters.page,
         per_page: 15,

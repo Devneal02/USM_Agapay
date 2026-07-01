@@ -441,6 +441,7 @@
       v-model:open="transferDialogOpen"
       :ticket-id="props.id"
       :current-service-id="ticket?.service?.id ?? null"
+      :current-office-id="ticket?.current_office_id ?? null"
       @transferred="onTransferred"
     />
 
@@ -778,8 +779,7 @@ async function onTransferred() {
   toast.success(
     t("ticket.detail.success.transfer", "Ticket transferred successfully"),
   );
-  tickets.removeTicket(props.id);
-  router.push("/tickets");
+  await loadTicket();
 }
 
 function openAssignModal(mode) {
