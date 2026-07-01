@@ -149,14 +149,25 @@
       </div>
 
     <TemplatePreviewModal v-if="previewOpen" :template="{ name: formData.name, description: formData.description, questions }" @close="previewOpen = false" />
+
+    <AppConfirmDialog
+      v-model:open="confirmLeaveOpen"
+      title="Unsaved Changes"
+      description="You have unsaved changes. Are you sure you want to leave?"
+      confirm-label="Leave"
+      cancel-label="Stay"
+      @confirm="onConfirmLeave"
+      @cancel="onCancelLeave"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 import { Plus, Trash2, GripVertical, Star, ChevronDown, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import SectionLabel from '@/components/SectionLabel.vue';
 import TemplatePreviewModal from './TemplatePreviewModal.vue';
 import { useI18n } from '@/composables/useI18n';
@@ -178,6 +189,56 @@ const errorMessage = ref(null);
 const loading = ref(false);
 const saving = ref(false);
 const previewOpen = ref(false);
+const saved = ref(false);
+const originalFormData = ref(null);
+const originalQuestions = ref(null);
+const confirmLeaveOpen = ref(false);
+let pendingNavigation = null;
+
+const dirty = computed(() => {
+  if (!isEdit.value) {
+    const hasContent = formData.value.name || formData.value.description || questions.value.length > 0;
+    return hasContent && !saved.value;
+  }
+  if (saved.value) return false;
+  if (!originalFormData.value) return false;
+  return (
+    formData.value.name !== originalFormData.value.name ||
+    formData.value.description !== originalFormData.value.description ||
+    formData.value.office_id !== originalFormData.value.office_id ||
+    formData.value.active !== originalFormData.value.active ||
+    JSON.stringify(questions.value.map(simplifyQuestion)) !==
+      JSON.stringify(originalQuestions.value)
+  );
+});
+
+function simplifyQuestion(q) {
+  return {
+    question_text: q.question_text,
+    question_type: q.question_type,
+    required: q.required,
+    options: q.options ? [...q.options] : null,
+  };
+}
+
+onBeforeRouteLeave((_to, _from, next) => {
+  if (dirty.value) {
+    pendingNavigation = next;
+    confirmLeaveOpen.value = true;
+    return;
+  }
+  next();
+});
+
+function onConfirmLeave() {
+  pendingNavigation?.();
+  pendingNavigation = null;
+}
+
+function onCancelLeave() {
+  pendingNavigation?.(false);
+  pendingNavigation = null;
+}
 
 const formData = ref({
   name: '',
@@ -243,6 +304,8 @@ onMounted(async () => {
         }));
         selected.value = questions.value[0].id;
       }
+      originalFormData.value = { ...formData.value };
+      originalQuestions.value = questions.value.map(simplifyQuestion);
     } catch (err) {
       errorMessage.value = 'Failed to load template data.';
     } finally {
@@ -346,6 +409,7 @@ const handleSave = async () => {
     } else {
       await store.createTemplate(payload);
     }
+    saved.value = true;
     router.push('/admin/evaluations');
   } catch (err) {
     errorMessage.value = apiErrorMessage(err, 'Failed to save template.');

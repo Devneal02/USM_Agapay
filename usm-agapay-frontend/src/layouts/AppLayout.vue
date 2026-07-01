@@ -108,8 +108,8 @@
                     custom
                     v-slot="{ isActive, navigate }"
                   >
-                    <button
-                      @click="() => { navigate(); ui.closeMobileSidebar(); }"
+                      <button
+                        @click="() => handleNav(navigate, child.to)"
                       :aria-label="child.label"
                       :aria-current="isActive ? 'page' : undefined"
                       :class="[
@@ -131,12 +131,7 @@
                 v-slot="{ isActive, navigate }"
               >
                 <button
-                  @click="
-                    () => {
-                      navigate();
-                      ui.closeMobileSidebar();
-                    }
-                  "
+                  @click="() => handleNav(navigate, item.to)"
                   :title="
                     ui.sidebarCollapsed && !ui.sidebarOpen
                       ? item.label
@@ -355,6 +350,15 @@
       >
         <slot />
       </main>
+      <AppConfirmDialog
+        v-model:open="confirmLeaveOpen"
+        title="Unsaved Changes"
+        description="You have unsaved changes. Are you sure you want to leave?"
+        confirm-label="Leave"
+        cancel-label="Stay"
+        @confirm="onConfirmLeave"
+        @cancel="onCancelLeave"
+      />
     </div>
   </div>
 </template>
@@ -400,6 +404,8 @@ import { useI18n } from "@/composables/useI18n";
 import { useRealtime } from "@/composables/useRealtime";
 import AppNotificationBell from "@/components/AppNotificationBell.vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import { useDirtyStore } from '@/stores/dirty';
 
 const ui = useUiStore();
 const authStore = useAuthStore();
@@ -411,6 +417,33 @@ const route = useRoute();
 
 const profileOpen = ref(false);
 const openMenus = ref({});
+const dirtyStore = useDirtyStore();
+const confirmLeaveOpen = ref(false);
+let pendingNavigation = null;
+
+function handleNav(navigate, to) {
+  if (dirtyStore.scheduleDirty) {
+    pendingNavigation = () => {
+      navigate();
+      ui.closeMobileSidebar();
+      // clear the global dirty flag once user confirms navigation
+      dirtyStore.setScheduleDirty(false);
+    };
+    confirmLeaveOpen.value = true;
+    return;
+  }
+  navigate();
+  ui.closeMobileSidebar();
+}
+
+function onConfirmLeave() {
+  pendingNavigation?.();
+  pendingNavigation = null;
+}
+
+function onCancelLeave() {
+  pendingNavigation = null;
+}
 
 // Directive for click outside
 const vClickOutside = {
