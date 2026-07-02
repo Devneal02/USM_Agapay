@@ -238,32 +238,22 @@
       </div>
     </div>
   </div>
-
-  <AppConfirmDialog
-    v-model:open="confirmLeaveOpen"
-    title="Unsaved Changes"
-    description="You have unsaved changes. Are you sure you want to leave?"
-    confirm-label="Leave"
-    cancel-label="Stay"
-    @confirm="onConfirmLeave"
-    @cancel="onCancelLeave"
-  />
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useRoute, onBeforeRouteLeave } from 'vue-router';
+import { useRoute } from 'vue-router';
 import {
   AlertCircle, ArrowRight, Ban, CalendarDays, Clock,
   Copy, Loader2, RefreshCcw, Save, Sunrise, Sunset,
   XCircle, Zap, ChevronDown,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
+import { useDirtyStore } from '@/stores/dirty';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
 import { apiErrorMessage } from '@/utils/format';
@@ -304,6 +294,7 @@ const props = defineProps({
 const route = useRoute();
 const auth = useAuthStore();
 const offices = useOfficesStore();
+const dirtyStore = useDirtyStore();
 const ui = useUiStore();
 
 const rows = reactive(
@@ -320,40 +311,12 @@ const saving = ref(false);
 const error = ref(null);
 const saved = ref(true);
 
-/* ── Dirty tracking ──────────────────────────────────────── */
-// mirrors the same pattern as EvaluationTemplateFormPage
-const dirty = computed(() => !saved.value);
-
-// mark dirty on any user edit; skip mutations triggered by load() itself
 watch(rows, () => {
-  if (!loading.value) saved.value = false;
-}, { deep: true });
-
-/* ── Leave guard ─────────────────────────────────────────── */
-const confirmLeaveOpen = ref(false);
-let pendingNavigation = null;
-
-onBeforeRouteLeave((_to, _from, next) => {
-  if (dirty.value) {
-    pendingNavigation = next;
-    confirmLeaveOpen.value = true;
-    return;
+  if (!loading.value) {
+    saved.value = false;
+    dirtyStore.setScheduleDirty(true);
   }
-  next();
-});
-
-function onConfirmLeave() {
-  confirmLeaveOpen.value = false;
-  setTimeout(() => {
-    pendingNavigation?.();
-    pendingNavigation = null;
-  }, 150);
-}
-
-function onCancelLeave() {
-  pendingNavigation?.(false);
-  pendingNavigation = null;
-}
+}, { deep: true, flush: 'sync' });
 
 const resolvedOfficeId = computed(() => {
   if (props.officeId) return Number(props.officeId);
@@ -491,7 +454,8 @@ async function load() {
       rows[idx].close_time = row.close_time ? row.close_time.slice(0, 5) : '';
       rows[idx].is_closed = Boolean(row.is_closed);
     });
-    saved.value = true; // fresh load — no unsaved changes
+    saved.value = true;
+    dirtyStore.setScheduleDirty(false);
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.loadFailed', 'Failed to load schedule.'));
   } finally {
@@ -517,6 +481,7 @@ async function save() {
     await api.put(`/offices/${resolvedOfficeId.value}/schedules`, payload);
     ui.toastSuccess(t('office.schedules.toast.saved'));
     saved.value = true;
+    dirtyStore.setScheduleDirty(false);
     await load();
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.saveFailed', 'Failed to save schedule.'));
