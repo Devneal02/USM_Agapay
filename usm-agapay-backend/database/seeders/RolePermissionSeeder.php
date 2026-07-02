@@ -21,10 +21,15 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'Auditor',               'slug' => 'auditor',         'description' => 'Read-only access to audit logs and report snapshots.'],
         ];
 
-        DB::table('roles')->insert(array_map(fn ($r) => array_merge($r, [
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]), $roles));
+        foreach ($roles as $role) {
+            DB::table('roles')->updateOrInsert(
+                ['slug' => $role['slug']],
+                array_merge($role, [
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])
+            );
+        }
 
         // ── Permissions ──────────────────────────────────────────────────────
         $permissions = [
@@ -56,10 +61,15 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'View Audit Logs',        'slug' => 'audit.view',             'description' => 'Read-only access to the audit log.'],
         ];
 
-        DB::table('permissions')->insert(array_map(fn ($p) => array_merge($p, [
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]), $permissions));
+        foreach ($permissions as $permission) {
+            DB::table('permissions')->updateOrInsert(
+                ['slug' => $permission['slug']],
+                array_merge($permission, [
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ])
+            );
+        }
 
         // ── Role → Permission mapping ────────────────────────────────────────
         $roleMap       = DB::table('roles')->pluck('id', 'slug');
@@ -103,19 +113,16 @@ class RolePermissionSeeder extends Seeder
             ],
         ];
 
-        $pivotRows = [];
         foreach ($rolePermissions as $roleSlug => $permSlugs) {
             $roleId = $roleMap[$roleSlug];
             foreach ($permSlugs as $permSlug) {
                 if (isset($permissionMap[$permSlug])) {
-                    $pivotRows[] = [
-                        'role_id'       => $roleId,
-                        'permission_id' => $permissionMap[$permSlug],
-                    ];
+                    DB::table('role_permission')->updateOrInsert(
+                        ['role_id' => $roleId, 'permission_id' => $permissionMap[$permSlug]],
+                        ['role_id' => $roleId, 'permission_id' => $permissionMap[$permSlug]],
+                    );
                 }
             }
         }
-
-        DB::table('role_permission')->insert($pivotRows);
     }
 }

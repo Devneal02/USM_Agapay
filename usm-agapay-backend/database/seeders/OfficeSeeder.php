@@ -63,6 +63,11 @@ class OfficeSeeder extends Seeder
             }
         }
 
-        DB::table('office_schedules')->insert($scheduleRows);
+        foreach ($scheduleRows as $row) {
+            DB::table('office_schedules')->updateOrInsert(
+                ['office_id' => $row['office_id'], 'day_of_week' => $row['day_of_week']],
+                $row,
+            );
+        }
     }
 }

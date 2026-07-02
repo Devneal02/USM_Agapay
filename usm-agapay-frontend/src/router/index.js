@@ -59,6 +59,14 @@ const StaffReportsView = () => import("@/views/reports/StaffReportsView.vue");
 const UniversityDashboardView = () =>
   import("@/views/reports/UniversityDashboardView.vue");
 
+// Performance Reports
+const StaffPerformanceView = () => import("@/views/reports/StaffPerformanceView.vue");
+const OfficeAdminPerformanceView = () => import("@/views/reports/OfficeAdminPerformanceView.vue");
+const SystemAdminPerformanceView = () => import("@/views/reports/SystemAdminPerformanceView.vue");
+const AuditLogsView = () => import("@/views/reports/AuditLogsView.vue");
+const OfficePerformanceMonitorView = () => import("@/views/reports/OfficePerformanceMonitorView.vue");
+const TestRoute = () => import("@/views/reports/TestRoute.vue");
+
 // Admin
 const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
 const AdminOffices = () => import("@/views/admin/AdminOffices.vue");
@@ -425,6 +433,68 @@ const routes = [
     },
   },
 
+  // ── Performance Reports ────────────────────────────────────
+  {
+    path: "/reports/performance/staff",
+    name: "performance-staff",
+    component: StaffPerformanceView,
+    meta: {
+      requiresAuth: true,
+      roles: ["service_staff"],
+      layout: "app",
+      titleKey: "page.staffPerformance",
+      breadcrumb: [{ label: "Reports" }, { label: "My Performance" }],
+    },
+  },
+  {
+    path: "/reports/performance/office",
+    name: "performance-office",
+    component: OfficeAdminPerformanceView,
+    meta: {
+      requiresAuth: true,
+      roles: ["office_admin", "system_admin"],
+      layout: "app",
+      titleKey: "page.officePerformance",
+      breadcrumb: [{ label: "Reports" }, { label: "Office Performance" }],
+    },
+  },
+  {
+    path: "/reports/performance/university",
+    name: "performance-university",
+    component: SystemAdminPerformanceView,
+    meta: {
+      requiresAuth: true,
+      roles: ["system_admin"],
+      layout: "app",
+      titleKey: "page.universityPerformance",
+      breadcrumb: [{ label: "Reports" }, { label: "University Performance" }],
+    },
+  },
+  {
+    path: "/reports/performance/audit",
+    name: "performance-audit",
+    component: AuditLogsView,
+    meta: {
+      requiresAuth: true,
+      roles: ["system_admin"],
+      layout: "app",
+      titleKey: "page.auditLogsReports",
+      breadcrumb: [{ label: "Reports" }, { label: "Audit Logs" }],
+    },
+  },
+  {
+    path: "/reports/performance/offices",
+    name: "performance-offices",
+    component: OfficePerformanceMonitorView,
+    meta: {
+      requiresAuth: true,
+      roles: ["office_admin", "system_admin"],
+      layout: "app",
+      titleKey: "page.officeMonitor",
+      breadcrumb: [{ label: "Reports" }, { label: "Office Monitor" }],
+    },
+  },
+
   // ── Admin routes ───────────────────────────────────────────
   {
     path: "/admin",
@@ -532,6 +602,19 @@ const routes = [
       layout: "app",
       titleKey: "page.systemHealth",
       breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Health" }],
+    },
+  },
+
+  // ── Test route ─────────────────────────────────────────────
+  {
+    path: "/reports/performance/test",
+    name: "performance-test",
+    component: TestRoute,
+    meta: {
+      requiresAuth: true,
+      roles: ["office_admin", "system_admin"],
+      layout: "app",
+      titleKey: "page.dashboard",
     },
   },
 

@@ -1,10 +1,13 @@
 <template>
   <header class="mb-5 sm:mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:flex-wrap min-w-0">
     <div class="min-w-0 sm:flex-1">
-      <h1 class="mt-1 text-2xl md:text-3xl font-semibold text-foreground leading-tight text-balance">
+      <p v-if="kicker" class="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+        {{ kicker }}
+      </p>
+      <h1 class="mt-1 text-[1.625rem] md:text-[1.875rem] font-bold text-foreground leading-tight text-balance tracking-tight">
         {{ title }}
       </h1>
-      <p v-if="subtitle" class="mt-2 text-sm text-muted-foreground max-w-2xl text-pretty">
+      <p v-if="subtitle" class="mt-1.5 text-sm text-muted-foreground max-w-2xl text-pretty leading-relaxed">
         {{ subtitle }}
       </p>
     </div>
@@ -16,6 +19,7 @@
 
 <script setup>
 defineProps({
+  kicker: { type: String, default: '' },
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
 });

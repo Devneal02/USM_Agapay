@@ -12,6 +12,7 @@ use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Office\OfficeController;
 use App\Http\Controllers\Office\OfficeScheduleController;
 use App\Http\Controllers\Office\OfficeStaffController;
+use App\Http\Controllers\Report\PerformanceReportController;
 use App\Http\Controllers\Report\ReportController;
 use App\Http\Controllers\Service\ServiceController;
 use App\Http\Controllers\SystemAdmin\UserController as AdminUserController;
@@ -129,24 +130,6 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->except(['index', 'show'])
         ->middleware('role:office_admin,system_admin');
 
-    // ── Ticket Assignments (office admin) ─────────────────────────────────
-    Route::prefix('office')->middleware('role:office_admin,system_admin')->group(function () {
-        Route::get('tickets', [AssignmentController::class, 'officeIndex']);
-        Route::post('tickets/{ticket}/assign', [AssignmentController::class, 'assign']);
-        Route::patch('tickets/{ticket}/reassign', [AssignmentController::class, 'reassign']);
-    });
-
-    Route::post('office/tickets/{ticket}/transfer', [TransferController::class, 'transfer'])
-        ->middleware(['role:office_admin', 'office.access']);
-
-    // ── Staff assigned tickets ────────────────────────────────────────────
-    Route::get('staff/tickets', [AssignmentController::class, 'staffIndex'])
-        ->middleware('role:service_staff');
-
-    // Transfer History
-    Route::get('tickets/{ticket}/transfers', [TransferController::class, 'history'])
-        ->middleware('role:client,service_staff,office_admin,system_admin');
-
     // ARTA Compliance
     Route::prefix('arta')->middleware('role:service_staff,office_admin,system_admin')->group(function () {
         Route::get('/', [ARTAController::class, 'index']);
@@ -180,6 +163,20 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('arta', [ReportController::class, 'artaCompliance']);
         Route::get('offices', [ReportController::class, 'officePerformance']);
         Route::get('evaluations', [ReportController::class, 'evaluationSummary']);
+
+        // Performance Reports
+        Route::prefix('performance')->group(function () {
+            Route::get('staff-ranking', [PerformanceReportController::class, 'staffRanking']);
+            Route::get('staff', [PerformanceReportController::class, 'staffOwn']);
+            Route::get('staff/{staffId}', [PerformanceReportController::class, 'staffDetail']);
+            Route::get('offices/ranking', [PerformanceReportController::class, 'officeRanking']);
+            Route::get('office', [PerformanceReportController::class, 'officeOwn']);
+            Route::get('office/{officeId}', [PerformanceReportController::class, 'officeDetail']);
+            Route::get('university', [PerformanceReportController::class, 'university']);
+            Route::get('audit-logs', [PerformanceReportController::class, 'auditLogs']);
+            Route::get('ticket-analytics', [PerformanceReportController::class, 'ticketAnalytics']);
+            Route::get('export/{type}', [PerformanceReportController::class, 'export']);
+        });
     });
 
     // Audit Logs (admin only)

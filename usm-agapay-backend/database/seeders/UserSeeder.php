@@ -38,7 +38,12 @@ class UserSeeder extends Seeder
             ],
         ];
 
-        DB::table('users')->insert(array_map($normalizeUser, $fixedUsers));
+        foreach (array_map($normalizeUser, $fixedUsers) as $user) {
+            DB::table('users')->updateOrInsert(
+                ['email' => $user['email']],
+                $user,
+            );
+        }
 
         // ── QA Clients ────────────────────────────────────────────────────────
         $qaUsers = [
@@ -88,7 +93,12 @@ class UserSeeder extends Seeder
             ],
         ];
 
-        DB::table('users')->insert(array_map($normalizeUser, array_merge($qaUsers, $problemUsers)));
+        foreach (array_map($normalizeUser, array_merge($qaUsers, $problemUsers)) as $user) {
+            DB::table('users')->updateOrInsert(
+                ['email' => $user['email']],
+                $user,
+            );
+        }
 
         // ── Assign roles via user_roles pivot ────────────────────────────────
         $roleMap = DB::table('roles')->pluck('id', 'slug');
@@ -105,6 +115,8 @@ class UserSeeder extends Seeder
             $pivotRows[] = ['user_id' => $id, 'role_id' => $roleMap['client']];
         }
 
-        DB::table('user_roles')->insert($pivotRows);
+        foreach ($pivotRows as $pivot) {
+            DB::table('user_roles')->updateOrInsert($pivot, $pivot);
+        }
     }
 }
