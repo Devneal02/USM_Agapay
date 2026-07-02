@@ -162,7 +162,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 import { Plus, Trash2, GripVertical, Star, ChevronDown, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
@@ -190,7 +190,7 @@ const saved = ref(false);
 const originalFormData = ref(null);
 const originalQuestions = ref(null);
 const confirmLeaveOpen = ref(false);
-let pendingNavigation = null;
+let confirmLeaveResolve = null;
 
 const dirty = computed(() => {
   if (!isEdit.value) {
@@ -218,23 +218,26 @@ function simplifyQuestion(q) {
   };
 }
 
-onBeforeRouteLeave((_to, _from, next) => {
+onBeforeRouteLeave(() => {
   if (dirty.value) {
-    pendingNavigation = next;
-    confirmLeaveOpen.value = true;
-    return;
+    return new Promise((resolve) => {
+      confirmLeaveResolve = resolve;
+      confirmLeaveOpen.value = true;
+    });
   }
-  next();
+  return true;
 });
 
-function onConfirmLeave() {
-  pendingNavigation?.();
-  pendingNavigation = null;
+async function onConfirmLeave() {
+  confirmLeaveOpen.value = false;
+  await nextTick();
+  confirmLeaveResolve?.(true);
+  confirmLeaveResolve = null;
 }
 
 function onCancelLeave() {
-  pendingNavigation?.(false);
-  pendingNavigation = null;
+  confirmLeaveResolve?.(false);
+  confirmLeaveResolve = null;
 }
 
 const formData = ref({
