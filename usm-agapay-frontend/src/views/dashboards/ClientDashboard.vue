@@ -38,8 +38,8 @@
       </template>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
-      <section class="lg:col-span-2 editorial-card overflow-hidden">
+    <div class="flex flex-col gap-4 md:gap-5">
+      <section class="editorial-card overflow-hidden">
         <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border">
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
@@ -79,16 +79,22 @@
                 {{ ticket.ticket_number || ticket.id }}
               </div>
               <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-2 mb-1">
-                  <StatusBadge :status="ticket.status" size="sm" />
+                <div class="flex items-center justify-between gap-4 mb-1.5">
+                  <div class="flex items-center gap-2">
+                    <StatusBadge :status="ticket.status" size="sm" />
+                    <span class="text-xs text-muted-foreground font-medium truncate">
+                      {{ ticket.service?.name || t('common.serviceFallback') }}
+                    </span>
+                  </div>
+                  <span class="text-[11px] text-muted-foreground whitespace-nowrap">
+                    {{ formatDateTime(ticket.created_at) }}
+                  </span>
                 </div>
-                <p class="text-[15px] text-foreground truncate leading-snug">
+                <p class="text-[15px] font-medium text-foreground truncate leading-snug">
                   {{ ticket.title }}
                 </p>
-                <p class="mt-1 text-xs text-muted-foreground">
-                  {{ ticket.service?.name || t('common.serviceFallback') }}
-                  <span class="mx-1.5 opacity-50">·</span>
-                  {{ formatDateTime(ticket.created_at) }}
+                <p v-if="ticket.description" class="mt-1 text-[13px] text-muted-foreground line-clamp-2 leading-relaxed">
+                  {{ ticket.description }}
                 </p>
               </div>
               <ArrowRight
@@ -100,66 +106,6 @@
         </TransitionGroup>
       </section>
 
-      <aside class="space-y-4">
-        <section class="editorial-card flex flex-col h-full max-h-[480px]">
-          <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border shrink-0">
-            <div class="flex items-center gap-2">
-              <div>
-                <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
-                  {{ t('dashboard.client.inbox') }}
-                </p>
-                <h2 class="mt-0.5 text-lg font-semibold text-foreground">
-                  {{ t('dashboard.client.notificationsTitle') }}
-                </h2>
-              </div>
-              <span
-                v-if="notifications.unreadCount > 0"
-                class="bg-foreground text-background text-[10px] font-mono rounded-full px-2 py-0.5 min-w-[20px] text-center tabular-nums"
-                :aria-label="t('notifications.page.unreadCount', { count: notifications.unreadCount })"
-              >
-                {{ notifications.unreadCount }}
-              </span>
-            </div>
-            <RouterLink
-              to="/notifications"
-              class="text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none"
-            >
-              {{ t('common.all') }}
-            </RouterLink>
-          </header>
-          <div class="overflow-y-auto flex-1">
-            <div v-if="notifications.loading && notifications.items.length === 0" class="p-5 space-y-3">
-              <SkeletonLoader v-for="n in 3" :key="`ns-${n}`" type="text" :lines="2" />
-            </div>
-            <div
-              v-else-if="notifications.items.length === 0"
-              class="p-8 text-center text-sm text-muted-foreground"
-            >
-              {{ t('dashboard.client.nothingNew') }}
-            </div>
-            <TransitionGroup v-else name="ticket-list" tag="ul" class="divide-y divide-border">
-              <li
-                v-for="notif in notifications.items.slice(0, 5)"
-                :key="notif.id"
-                :class="['px-5 py-3.5 flex items-start gap-3', !notif.read_at ? 'bg-foreground/[0.02]' : '']"
-              >
-                <div
-                  :class="['w-1 h-7 rounded-full shrink-0 mt-0.5', notif.read_at ? 'bg-border' : 'bg-foreground']"
-                  aria-hidden="true"
-                />
-                <div class="flex-1 min-w-0">
-                  <p class="text-sm text-foreground leading-snug">
-                    {{ notif.data?.title || notif.type }}
-                  </p>
-                  <p class="mt-0.5 text-xs font-mono-tabular text-muted-foreground">
-                    {{ formatDateTime(notif.created_at) }}
-                  </p>
-                </div>
-              </li>
-            </TransitionGroup>
-          </div>
-        </section>
-      </aside>
     </div>
   </div>
 </template>
@@ -244,7 +190,7 @@ const stats = computed(() => [
 </script>
 
 <style scoped>
- * The `prefers-reduced-motion` media query in app.css zeroes all
+/* The `prefers-reduced-motion` media query in app.css zeroes all
  * animation/transition durations, so these automatically become
  * no-ops for users who prefer reduced motion. */
 .ticket-list-enter-active,

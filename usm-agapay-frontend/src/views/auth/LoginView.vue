@@ -108,7 +108,7 @@
         </button>
 
         <!-- Editorial rule — demo access divider -->
-        <div v-if="!isProduction">
+        <div v-if="showDemoLogin">
           <p class="editorial-rule">{{ t('login.demoLogin') }}</p>
 
           <!-- Demo access — cleaner, 2x2 grid -->
@@ -160,9 +160,13 @@ const router = useRouter();
 const auth = useAuthStore();
 const { t } = useI18n();
 
-// Vite sets import.meta.env.PROD = true when building for production,
-// and false during `npm run dev`. Hide demo buttons in production builds.
-const isProduction = import.meta.env.PROD;
+// Vite sets import.meta.env.PROD = true when building for production.
+// Hide demo buttons in production builds unless explicitly enabled via env or query.
+const showDemoLogin = computed(() => {
+  return !import.meta.env.PROD || 
+         import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true' || 
+         route.query.demo === 'true';
+});
 
 const isLoading = ref(false);
 const localError = ref(null);

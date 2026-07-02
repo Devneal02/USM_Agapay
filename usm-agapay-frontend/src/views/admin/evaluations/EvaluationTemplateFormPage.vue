@@ -164,6 +164,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
+import { isEqual } from 'lodash-es';
 import { Plus, Trash2, GripVertical, Star, ChevronDown, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
@@ -199,13 +200,10 @@ const dirty = computed(() => {
   }
   if (saved.value) return false;
   if (!originalFormData.value) return false;
+  
   return (
-    formData.value.name !== originalFormData.value.name ||
-    formData.value.description !== originalFormData.value.description ||
-    formData.value.office_id !== originalFormData.value.office_id ||
-    formData.value.active !== originalFormData.value.active ||
-    JSON.stringify(questions.value.map(simplifyQuestion)) !==
-      JSON.stringify(originalQuestions.value)
+    !isEqual({ ...formData.value }, originalFormData.value) ||
+    !isEqual(questions.value.map(simplifyQuestion), originalQuestions.value)
   );
 });
 
@@ -291,6 +289,7 @@ onMounted(async () => {
       if (template.questions && template.questions.length > 0) {
         questions.value = template.questions.map(q => ({
           ...q,
+          required: !!q.required,
           id: q.id || `q${Math.random()}`
         }));
         selected.value = questions.value[0].id;
