@@ -20,18 +20,17 @@
           <SkeletonLoader type="text" :lines="1" size="lg" />
         </div>
       </template>
-      <template v-else>
-        <EditorialStatCard
+        <StatCard
           v-for="(stat, i) in stats"
           :key="stat.key"
           :label="stat.label"
           :value="stat.value"
-          :caption="stat.caption"
+          :sublabel="stat.caption"
           :icon="stat.icon"
           :accent="stat.accent"
-          :animation-delay="`${i * 80}ms`"
+          class="motion-reduce:[animation:none!important] animate-slide-up"
+          :style="{ animationDelay: `${i * 80}ms` }"
         />
-      </template>
     </section>
 
     <section
@@ -211,7 +210,7 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock, List, Trello, Ticket } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import EditorialStatCard from '@/components/EditorialStatCard.vue';
+import StatCard from '@/components/StatCard.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import PriorityBadge from '@/components/PriorityBadge.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -265,12 +264,11 @@ onMounted(() => {
   tickets.fetchQueue();
   reports.fetchReports();
 });
-
 const stats = computed(() => [
-  { key: 'open',      label: t('dashboard.staff.stats.open.label', 'Open Tickets'),           value: openTicketsCount.value,      icon: Ticket,        accent: 'var(--color-primary)', caption: t('dashboard.staff.stats.open.caption', 'Currently active') },
-  { key: 'arta',      label: t('dashboard.staff.stats.arta.label', 'ARTA Risk'),              value: artaRiskCount.value,         icon: AlertTriangle, accent: '#dc2626',              caption: t('dashboard.staff.stats.arta.caption', 'Deadline near') },
-  { key: 'resolved',  label: t('dashboard.staff.stats.resolved.label', 'Resolved'),           value: resolvedTicketsCount.value,  icon: CheckCircle2,  accent: '#059669',              caption: t('dashboard.staff.stats.resolved.caption', 'Total resolved') },
-  { key: 'cancelled', label: t('dashboard.staff.stats.cancelled.label', 'Cancelled'),         value: cancelledTicketsCount.value, icon: AlertTriangle, accent: '#64748b',              caption: t('dashboard.staff.stats.cancelled.caption', 'Total cancelled') },
+  { key: 'open',      label: t('dashboard.staff.stats.open.label', 'Open Tickets'),           value: openTicketsCount.value,      icon: Ticket,        accent: 'blue', caption: t('dashboard.staff.stats.open.caption', 'Currently active') },
+  { key: 'arta',      label: t('dashboard.staff.stats.arta.label', 'ARTA Risk'),              value: artaRiskCount.value,         icon: AlertTriangle, accent: 'red',              caption: t('dashboard.staff.stats.arta.caption', 'Deadline near') },
+  { key: 'resolved',  label: t('dashboard.staff.stats.resolved.label', 'Resolved'),           value: resolvedTicketsCount.value,  icon: CheckCircle2,  accent: 'emerald',              caption: t('dashboard.staff.stats.resolved.caption', 'Total resolved') },
+  { key: 'cancelled', label: t('dashboard.staff.stats.cancelled.label', 'Cancelled'),         value: cancelledTicketsCount.value, icon: AlertTriangle, accent: 'slate',              caption: t('dashboard.staff.stats.cancelled.caption', 'Total cancelled') },
 ]);
 </script>
 

@@ -35,7 +35,7 @@ class EvaluationTemplateService
             $this->ensureCanManageOffice($actor, (int) $template->office_id);
         }
 
-        return $template->load(['office', 'questions', 'services']);
+        return $template->load(['office', 'questions', 'services'])->loadCount('services');
     }
 
     /**
@@ -57,7 +57,7 @@ class EvaluationTemplateService
             $this->syncQuestions($template, $data['questions']);
             $this->audit($actor, 'evaluation_template.created', $template, []);
 
-            return $template->load(['office', 'questions']);
+            return $template->load(['office', 'questions'])->loadCount('services');
         });
     }
 
@@ -86,7 +86,7 @@ class EvaluationTemplateService
                 'after' => $template->refresh()->only(['name', 'description', 'active']),
             ]);
 
-            return $template->load(['office', 'questions']);
+            return $template->load(['office', 'questions'])->loadCount('services');
         });
     }
 

@@ -1,7 +1,8 @@
 <template>
   <div class="p-4 md:p-8 max-w-[1400px] mx-auto space-y-6">
     <AppPageHeader
-      :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || t('dashboard.executive.kicker') })"
+      :kicker="t('dashboard.executive.kicker', 'Executive Dashboard')"
+      :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || 'there' })"
       :subtitle="t('dashboard.executive.subtitle')"
     />
 
@@ -12,18 +13,17 @@
           <SkeletonLoader type="text" :lines="1" size="lg" />
         </div>
       </template>
-      <template v-else>
-        <EditorialStatCard
+        <StatCard
           v-for="(stat, i) in execCards"
           :key="stat.key"
           :label="stat.label"
           :value="stat.value"
-          :caption="stat.caption"
+          :sublabel="stat.caption"
           :icon="stat.icon"
           :accent="stat.accent"
-          :animation-delay="`${i * 80}ms`"
+          class="motion-reduce:[animation:none!important] animate-slide-up"
+          :style="{ animationDelay: `${i * 80}ms` }"
         />
-      </template>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
@@ -83,7 +83,7 @@ import { RouterLink } from 'vue-router';
 import { Ticket, AlertTriangle, ShieldCheck, Users, ArrowRight } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import EditorialStatCard from '@/components/EditorialStatCard.vue';
+import StatCard from '@/components/StatCard.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import { useReportsStore } from '@/stores/reports';
 import { useI18n } from '@/composables/useI18n';
@@ -102,7 +102,7 @@ const execCards = computed(() => [
     label: t('dashboard.executive.stats.total.label'),
     value: reports.tickets?.total || 0,
     icon: Ticket,
-    accent: 'var(--color-primary)',
+    accent: 'blue',
     caption: t('dashboard.executive.stats.total.caption'),
   },
   {
@@ -110,7 +110,7 @@ const execCards = computed(() => [
     label: t('dashboard.executive.stats.open.label'),
     value: reports.tickets?.open || 0,
     icon: AlertTriangle,
-    accent: '#d97706',
+    accent: 'amber',
     caption: t('dashboard.executive.stats.open.caption', { count: formatNumber(reports.offices?.length || 0) }),
   },
   {
@@ -118,7 +118,7 @@ const execCards = computed(() => [
     label: t('dashboard.executive.stats.compliance.label'),
     value: `${formatNumber(reports.arta?.compliance_rate || 100)}%`,
     icon: ShieldCheck,
-    accent: '#059669',
+    accent: 'emerald',
     caption: t('dashboard.executive.stats.compliance.caption'),
   },
   {
@@ -126,7 +126,7 @@ const execCards = computed(() => [
     label: t('dashboard.executive.stats.evaluations.label'),
     value: reports.evaluations?.total || 0,
     icon: Users,
-    accent: '#6366f1',
+    accent: 'purple',
     caption: t('dashboard.executive.stats.evaluations.caption', {
       rating: reports.evaluations?.average_rating
         ? formatNumber(reports.evaluations.average_rating)

@@ -24,30 +24,17 @@
         </div>
       </template>
       <template v-else>
-        <div
+        <StatCard
           v-for="(stat, i) in stats"
           :key="stat.key"
-          :style="{ animationDelay: `${i * 80}ms`, '--accent-color': stat.accent }"
-          class="stat-block motion-reduce:[animation:none!important] animate-slide-up"
-        >
-          <div class="flex items-start justify-between gap-2">
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
-              {{ stat.label }}
-            </p>
-            <component
-              :is="stat.icon"
-              :size="14"
-              :style="{ color: stat.accent }"
-              aria-hidden="true"
-            />
-          </div>
-          <p class="mt-3 font-mono-tabular text-4xl font-medium text-foreground leading-none">
-            {{ stat.value }}
-          </p>
-          <p class="mt-2 text-xs text-muted-foreground">
-            {{ stat.caption }}
-          </p>
-        </div>
+          :label="stat.label"
+          :value="stat.value"
+          :sublabel="stat.caption"
+          :icon="stat.icon"
+          :accent="stat.accent"
+          class="motion-reduce:[animation:none!important] animate-slide-up"
+          :style="{ animationDelay: `${i * 80}ms` }"
+        />
       </template>
     </section>
 
@@ -180,11 +167,11 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Ticket, CheckCircle2, Bell, Plus, Star, ArrowRight, ShieldAlert, Activity, Archive, XCircle, List, Trello } from 'lucide-vue-next';
+import { Ticket, CheckCircle2, Bell, Plus, Star, ArrowRight, ShieldAlert, Activity, Archive, XCircle, List, Trello, Clock, MessageSquare } from 'lucide-vue-next';
+import AppPageHeader from '@/components/AppPageHeader.vue';
+import StatCard from '@/components/StatCard.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
-import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
-import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
 import { useNotificationsStore } from '@/stores/notifications';
@@ -197,8 +184,6 @@ const tickets = useTicketsStore();
 const notifications = useNotificationsStore();
 const { t } = useI18n();
 const { formatDateTime } = useFormat();
-
-const viewMode = ref('list');
 
 const greeting = computed(() => {
   const h = new Date().getHours();
@@ -227,39 +212,38 @@ const stats = computed(() => [
     key: 'total',
     label: t('dashboard.client.stats.total.label'),
     value: totalCount.value,
-    icon: Ticket,
-    accent: 'var(--color-primary)',
     caption: t('dashboard.client.stats.total.caption'),
+    icon: Ticket,
+    accent: 'blue',
   },
   {
     key: 'cancelled',
     label: t('dashboard.client.stats.cancelled.label', 'Cancelled'),
     value: cancelledCount.value,
-    icon: XCircle,
-    accent: '#ef4444',
     caption: t('dashboard.client.stats.cancelled.caption', 'Tickets cancelled'),
+    icon: XCircle,
+    accent: 'red',
   },
   {
     key: 'resolved',
     label: t('dashboard.client.stats.resolved.label'),
     value: resolvedCount.value,
-    icon: CheckCircle2,
-    accent: '#059669',
     caption: t('dashboard.client.stats.resolved.caption'),
+    icon: CheckCircle2,
+    accent: 'emerald',
   },
   {
     key: 'closed',
     label: t('dashboard.client.stats.closed.label'),
     value: closedCount.value,
-    icon: Archive,
-    accent: '#6b7280',
     caption: t('dashboard.client.stats.closed.caption'),
+    icon: Archive,
+    accent: 'purple',
   },
 ]);
 </script>
 
 <style scoped>
-/* TransitionGroup animations for dynamic lists.
  * The `prefers-reduced-motion` media query in app.css zeroes all
  * animation/transition durations, so these automatically become
  * no-ops for users who prefer reduced motion. */

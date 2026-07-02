@@ -14,14 +14,22 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      <div class="lg:col-span-2 bg-card border border-border rounded-lg p-4">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-sm font-medium">Recent Activity</h2>
-          <RouterLink to="/office/reports" class="text-xs text-primary hover:underline">View full reports →</RouterLink>
-        </div>
+      <div class="lg:col-span-2 bg-card border border-border rounded-xl overflow-hidden">
+        <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
+              Overview
+            </p>
+            <h2 class="mt-0.5 text-lg font-semibold text-foreground">
+              Recent Activity
+            </h2>
+          </div>
+          <RouterLink to="/office/reports" class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none">
+            View full reports <ArrowRight size="12" />
+          </RouterLink>
+        </header>
         
-        <!-- Simplified staff workload table using HTML/CSS since we don't have the exact staff API readily formatted here -->
-        <div class="overflow-x-auto">
+        <div class="p-5 overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="text-xs text-muted-foreground uppercase bg-muted/30 border-b border-border">
               <tr>
@@ -51,13 +59,20 @@
         </div>
       </div>
 
-      <div class="bg-card border border-border rounded-lg flex flex-col h-full max-h-[400px]">
-        <div class="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
-          <h2 class="text-sm font-medium">Recent in Queue</h2>
-          <RouterLink to="/queue" class="text-xs text-primary hover:underline flex items-center gap-1">
+      <div class="bg-card border border-border rounded-xl flex flex-col h-full max-h-[400px]">
+        <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border shrink-0">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
+              Queue
+            </p>
+            <h2 class="mt-0.5 text-lg font-semibold text-foreground">
+              Recent in Queue
+            </h2>
+          </div>
+          <RouterLink to="/queue" class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none">
             View queue <ArrowRight size="12" />
           </RouterLink>
-        </div>
+        </header>
         <div class="overflow-y-auto flex-1">
           <ul class="divide-y divide-border">
             <li v-for="t in queueItems" :key="t.id" class="px-4 py-3 hover:bg-muted transition-colors">
@@ -82,9 +97,16 @@
     </div>
 
     <!-- Kanban Section -->
-    <div class="bg-card border border-border rounded-lg p-4 mt-5">
-      <div class="flex items-center justify-between mb-4">
-        <h2 class="text-sm font-medium">Queue Kanban</h2>
+    <div class="bg-card border border-border rounded-xl mt-5 overflow-hidden">
+      <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
+            Management
+          </p>
+          <h2 class="mt-0.5 text-lg font-semibold text-foreground">
+            Queue Kanban
+          </h2>
+        </div>
         <div class="flex items-center gap-2">
             <div class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
               <button
@@ -116,10 +138,10 @@
             </div>
         </div>
       </div>
-      <div v-if="viewMode === 'kanban'" class="w-full">
+      <div v-if="viewMode === 'kanban'" class="w-full p-5">
         <TicketKanbanBoard :tickets="tickets.queue || []" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
       </div>
-      <div v-else class="text-sm text-muted-foreground text-center py-8 border border-dashed border-border rounded-md">
+      <div v-else class="text-sm text-muted-foreground text-center py-8 mx-5 mb-5 border border-dashed border-border rounded-md">
         Select Kanban view to see the board, or use the list above.
       </div>
     </div>

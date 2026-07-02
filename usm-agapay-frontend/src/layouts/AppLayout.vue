@@ -310,8 +310,11 @@ function handleNav(navigate, to) {
 }
 
 function onConfirmLeave() {
-  pendingNavigation?.();
-  pendingNavigation = null;
+  confirmLeaveOpen.value = false;
+  setTimeout(() => {
+    pendingNavigation?.();
+    pendingNavigation = null;
+  }, 150);
 }
 
 function onCancelLeave() {

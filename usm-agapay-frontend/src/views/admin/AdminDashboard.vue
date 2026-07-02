@@ -57,12 +57,12 @@
         </div>
       </template>
       <template v-else>
-        <EditorialStatCard
+        <StatCard
           v-for="(stat, i) in stats"
           :key="stat.key"
           :label="stat.label"
           :value="stat.value"
-          :caption="stat.caption"
+          :sublabel="stat.caption"
           :icon="stat.icon"
           :accent="stat.accent"
           :animation-delay="`${i * 80}ms`"
@@ -219,7 +219,7 @@ import {
 } from 'lucide-vue-next';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import EditorialStatCard from '@/components/EditorialStatCard.vue';
+import StatCard from '@/components/StatCard.vue';
 import SectionLabel from '@/components/SectionLabel.vue';
 import CardHeading from '@/components/CardHeading.vue';
 import { useReportsStore } from '@/stores/reports';

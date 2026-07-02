@@ -50,12 +50,12 @@
     </AppPageHeader>
 
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
-      <EditorialStatCard
+      <StatCard
         v-for="(stat, i) in stats"
         :key="stat.key"
         :label="stat.label"
         :value="stat.value"
-        :caption="stat.caption"
+        :sublabel="stat.caption"
         :icon="stat.icon"
         :accent="stat.accent"
         :animation-delay="`${i * 80}ms`"
@@ -224,7 +224,7 @@ import {
 import EmptyState from '@/components/EmptyState.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import EditorialStatCard from '@/components/EditorialStatCard.vue';
+import StatCard from '@/components/StatCard.vue';
 import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
