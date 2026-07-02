@@ -310,13 +310,23 @@ const loading = ref(false);
 const saving = ref(false);
 const error = ref(null);
 const saved = ref(true);
+let snapshot = '';
+let snapshotData = null;
+
+function serializeRows() {
+  return JSON.stringify(rows.map((r) => ({
+    open_time: r.open_time,
+    close_time: r.close_time,
+    is_closed: r.is_closed,
+  })));
+}
 
 watch(rows, () => {
-  if (!loading.value) {
-    saved.value = false;
-    dirtyStore.setScheduleDirty(true);
-  }
-}, { deep: true, flush: 'sync' });
+  if (loading.value) return;
+  const dirty = snapshot !== serializeRows();
+  saved.value = !dirty;
+  dirtyStore.setScheduleDirty(dirty);
+}, { deep: true });
 
 const resolvedOfficeId = computed(() => {
   if (props.officeId) return Number(props.officeId);
@@ -394,8 +404,9 @@ function toggleDay(row) {
     row.open_time = '';
     row.close_time = '';
   } else {
-    if (!row.open_time) row.open_time = '08:00';
-    if (!row.close_time) row.close_time = '17:00';
+    const orig = snapshotData?.[row.day_of_week];
+    row.open_time = orig?.open_time || '08:00';
+    row.close_time = orig?.close_time || '17:00';
   }
 }
 
@@ -454,6 +465,8 @@ async function load() {
       rows[idx].close_time = row.close_time ? row.close_time.slice(0, 5) : '';
       rows[idx].is_closed = Boolean(row.is_closed);
     });
+    snapshot = serializeRows();
+    snapshotData = rows.map(r => ({ open_time: r.open_time, close_time: r.close_time }));
     saved.value = true;
     dirtyStore.setScheduleDirty(false);
   } catch (err) {

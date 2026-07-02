@@ -35,6 +35,11 @@ services:
     tmpfs: []
 
   # ── Backend (source bind-mount for live PHP changes) ────────────────────
+  backend-test:
+    volumes:
+      - ../usm-agapay-backend:/var/www/html
+      - backend-vendor:/var/www/html/vendor
+
   backend-api:
     volumes:
       - ../usm-agapay-backend:/var/www/html
