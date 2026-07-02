@@ -88,10 +88,9 @@
                   </label>
                 </div>
                 
-                <!-- Question Text Input -->
                 <input
                   v-model="q.question_text"
-                  placeholder="Question text"
+                  :placeholder="`New ${typeLabels[q.question_type]} Question`"
                   class="w-full bg-transparent border-0 border-b border-transparent hover:border-border focus:border-primary focus:ring-0 px-0 py-1 text-sm font-medium text-foreground mb-2 focus:outline-none"
                 />
 
@@ -326,7 +325,7 @@ const addQuestion = (type) => {
   const newQ = {
     id: `q${Date.now()}`,
     question_type: type,
-    question_text: `New ${typeLabels.value[type]} Question`,
+    question_text: '',
     required: true,
     options: ['multiple_choice', 'multi_select'].includes(type) ? ['Option 1', 'Option 2'] : null,
   };

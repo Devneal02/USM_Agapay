@@ -165,15 +165,15 @@
             <div class="flex items-center justify-between mt-3 text-xs text-muted-foreground">
               <span>{{ assignedServiceIds.length }} of {{ servicesStore.items.length }} selected</span>
               <div class="flex gap-2">
-                <button type="button" class="text-primary hover:underline" @click="selectAllServices">Select All</button>
-                <button type="button" class="hover:underline" @click="clearAllServices">Clear</button>
+                <button type="button" class="text-primary hover:underline disabled:opacity-50" :disabled="isLoadingAssignments" @click="selectAllServices">Select All</button>
+                <button type="button" class="hover:underline disabled:opacity-50" :disabled="isLoadingAssignments" @click="clearAllServices">Clear</button>
               </div>
             </div>
           </div>
 
           <!-- Panel Body -->
           <div class="flex-1 overflow-y-auto">
-            <div v-if="servicesStore.loading" class="flex items-center justify-center py-12">
+            <div v-if="isLoadingAssignments" class="flex items-center justify-center py-12">
               <RefreshCcw class="animate-spin text-muted-foreground" :size="24" />
             </div>
 
@@ -224,11 +224,11 @@
             <button
               type="button"
               class="btn btn-primary flex-1 flex items-center justify-center gap-2"
-              :disabled="isSavingAssignments"
+              :disabled="isSavingAssignments || isLoadingAssignments"
               @click="saveAssignments"
             >
-              <RefreshCcw v-if="isSavingAssignments" class="animate-spin" :size="14" />
-              {{ isSavingAssignments ? 'Saving...' : 'Save Changes' }}
+              <RefreshCcw v-if="isSavingAssignments || isLoadingAssignments" class="animate-spin" :size="14" />
+              {{ isSavingAssignments ? 'Saving...' : (isLoadingAssignments ? 'Loading...' : 'Save Changes') }}
             </button>
           </div>
         </div>
@@ -271,6 +271,7 @@ import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';
 import { useUiStore } from '@/stores/ui';
+import { apiErrorMessage } from '@/utils/format';
 
 const store = useEvaluationTemplatesStore();
 const servicesStore = useServicesStore();
@@ -281,6 +282,8 @@ const statusFilter = ref('');
 const panelOpen = ref(false);
 const selectedTemplate = ref(null);
 const assignedServiceIds = ref([]);
+const originalAssignedServiceIds = ref([]);
+const isLoadingAssignments = ref(false);
 const isSavingAssignments = ref(false);
 const serviceSearch = ref('');
 
@@ -288,6 +291,7 @@ const deleteModalOpen = ref(false);
 const templateToDelete = ref(null);
 
 let timer = null;
+let assignmentLoadToken = 0;
 
 // ── Computed ──
 
@@ -324,7 +328,7 @@ onMounted(() => {
 
 function load() {
     return store.fetchTemplates({
-        q: search.value || undefined,
+        search: search.value || undefined,
         per_page: 100,
     });
 }
@@ -350,24 +354,40 @@ async function executeDelete() {
 // ── Assign Panel ──
 
 async function openAssignPanel(template) {
+    const token = ++assignmentLoadToken;
     selectedTemplate.value = template;
+    assignedServiceIds.value = [];
+    originalAssignedServiceIds.value = [];
     serviceSearch.value = '';
+    isLoadingAssignments.value = true;
     panelOpen.value = true;
 
-    servicesStore.fetchServices({ manage: true, per_page: 100 });
+    try {
+        const [services, full] = await Promise.all([
+            fetchAllManagedServices(),
+            store.fetchTemplate(template.id),
+        ]);
 
-    if (!template.services) {
-        try {
-            const full = await store.fetchTemplate(template.id);
-            selectedTemplate.value = full;
-            const idx = store.items.findIndex(t => t.id === template.id);
-            if (idx !== -1) store.items[idx] = full;
-            assignedServiceIds.value = full.services?.map(s => s.id) || [];
-        } catch (e) {
-            console.error('Failed to load full template', e);
+        if (token !== assignmentLoadToken) return;
+
+        selectedTemplate.value = full;
+        const idx = store.items.findIndex(t => t.id === template.id);
+        if (idx !== -1) store.items[idx] = full;
+
+        const templateId = Number(template.id);
+        const currentIds = services
+            .filter(service => Number(service.evaluation_template_id) === templateId)
+            .map(service => service.id);
+
+        assignedServiceIds.value = currentIds;
+        originalAssignedServiceIds.value = [...currentIds];
+    } catch (e) {
+        console.error('Failed to load assignment data', e);
+        ui.toastError(apiErrorMessage(e, 'Failed to load service assignments.'));
+    } finally {
+        if (token === assignmentLoadToken) {
+            isLoadingAssignments.value = false;
         }
-    } else {
-        assignedServiceIds.value = template.services.map(s => s.id);
     }
 }
 
@@ -389,12 +409,12 @@ function clearAllServices() {
 }
 
 async function saveAssignments() {
-    if (!selectedTemplate.value) return;
+    if (!selectedTemplate.value || isLoadingAssignments.value) return;
 
     isSavingAssignments.value = true;
 
-    const originalIds = selectedTemplate.value.services?.map(s => s.id) || [];
-    const currentIds = assignedServiceIds.value;
+    const originalIds = originalAssignedServiceIds.value;
+    const currentIds = [...new Set(assignedServiceIds.value)];
 
     const addedIds = currentIds.filter(id => !originalIds.includes(id));
     const removedIds = originalIds.filter(id => !currentIds.includes(id));
@@ -425,11 +445,36 @@ async function saveAssignments() {
 }
 
 function closePanel() {
+    assignmentLoadToken += 1;
+    isLoadingAssignments.value = false;
     panelOpen.value = false;
     setTimeout(() => {
         selectedTemplate.value = null;
         assignedServiceIds.value = [];
+        originalAssignedServiceIds.value = [];
         serviceSearch.value = '';
     }, 300);
+}
+
+async function fetchAllManagedServices() {
+    const all = [];
+    let page = 1;
+    let lastPage = 1;
+
+    do {
+        const pageItems = await servicesStore.fetchServices({
+            manage: 1,
+            per_page: 100,
+            page,
+        });
+
+        all.push(...pageItems);
+        lastPage = servicesStore.pagination.last_page || 1;
+        page += 1;
+    } while (page <= lastPage);
+
+    servicesStore.items = all;
+
+    return all;
 }
 </script>

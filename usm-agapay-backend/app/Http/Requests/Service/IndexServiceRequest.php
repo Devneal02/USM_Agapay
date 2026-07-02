@@ -24,4 +24,18 @@ class IndexServiceRequest extends FormRequest
             'per_page' => ['nullable', 'integer', 'min:1', 'max:500'],
         ];
     }
+
+    protected function prepareForValidation(): void
+    {
+        $merge = [];
+        if ($this->has('manage') && in_array($this->input('manage'), ['true', 'false'], true)) {
+            $merge['manage'] = $this->input('manage') === 'true';
+        }
+        if ($this->has('active') && in_array($this->input('active'), ['true', 'false'], true)) {
+            $merge['active'] = $this->input('active') === 'true';
+        }
+        if (!empty($merge)) {
+            $this->merge($merge);
+        }
+    }
 }

@@ -109,6 +109,7 @@ const templateId = computed(() => route.params.id);
 const template = ref(null);
 const allServices = ref([]);
 const assignedServiceIds = ref(new Set());
+const initialAssignedServiceIds = ref(new Set());
 
 const loading = ref(false);
 const saving = ref(false);
@@ -120,18 +121,22 @@ const searchAssigned = ref('');
 onMounted(async () => {
     loading.value = true;
     try {
-        template.value = await templatesStore.fetchTemplate(templateId.value);
-        
-        // Fetch all services for the template's office
-        if (template.value.office_id) {
-            await servicesStore.fetchServices({ manage: 1, per_page: 100 }); // Max allowed is 100
-            allServices.value = servicesStore.items.filter(s => s.office_id === template.value.office_id);
-            
-            // Mark currently assigned
-            template.value.services?.forEach(s => assignedServiceIds.value.add(s.id));
-        } else {
-            errorMessage.value = "Template doesn't have an assigned office.";
-        }
+        const [loadedTemplate, services] = await Promise.all([
+            templatesStore.fetchTemplate(templateId.value),
+            fetchAllManagedServices(),
+        ]);
+
+        template.value = loadedTemplate;
+        allServices.value = template.value.office_id
+            ? services.filter(s => s.office_id === template.value.office_id)
+            : services;
+
+        const currentIds = allServices.value
+            .filter(service => Number(service.evaluation_template_id) === Number(templateId.value))
+            .map(service => service.id);
+
+        assignedServiceIds.value = new Set(currentIds);
+        initialAssignedServiceIds.value = new Set(currentIds);
     } catch (err) {
         errorMessage.value = 'Failed to load data.';
     } finally {
@@ -171,14 +176,8 @@ const handleSave = async () => {
     errorMessage.value = null;
     saving.value = true;
     try {
-        // We need to bulk update services. A good approach is to send multiple requests, 
-        // or a dedicated bulk endpoint if it exists. Let's look at what we have.
-        // We can just iterate through services and update their evaluation_template_id.
-        // For services being assigned: evaluation_template_id = templateId.value
-        // For services being unassigned (that were previously assigned): evaluation_template_id = null
+        const initiallyAssigned = initialAssignedServiceIds.value;
 
-        const initiallyAssigned = new Set(template.value.services?.map(s => s.id) || []);
-        
         const toAssign = Array.from(assignedServiceIds.value).filter(id => !initiallyAssigned.has(id));
         const toUnassign = Array.from(initiallyAssigned).filter(id => !assignedServiceIds.value.has(id));
 
@@ -201,4 +200,26 @@ const handleSave = async () => {
         saving.value = false;
     }
 };
+
+async function fetchAllManagedServices() {
+    const all = [];
+    let page = 1;
+    let lastPage = 1;
+
+    do {
+        const pageItems = await servicesStore.fetchServices({
+            manage: 1,
+            per_page: 100,
+            page,
+        });
+
+        all.push(...pageItems);
+        lastPage = servicesStore.pagination.last_page || 1;
+        page += 1;
+    } while (page <= lastPage);
+
+    servicesStore.items = all;
+
+    return all;
+}
 </script>

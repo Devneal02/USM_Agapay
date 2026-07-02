@@ -109,6 +109,7 @@
             <label class="block text-xs font-medium text-foreground mb-1.5">{{ t('evaluationBuilder.questionText') }}</label>
             <textarea
               v-model="selectedQ.label"
+              :placeholder="`New ${typeLabels[selectedQ.type]} Question`"
               rows="3"
               class="w-full border border-border rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             ></textarea>
@@ -209,7 +210,7 @@ const addQuestion = (type) => {
   const newQ = {
     id: `q${Date.now()}`,
     type,
-    label: t('evaluationBuilder.newQuestionLabel', { type: typeLabels.value[type] }),
+    label: '',
     required: false,
   };
   questions.value.push(newQ);
