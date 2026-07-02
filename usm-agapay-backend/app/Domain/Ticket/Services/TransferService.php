@@ -5,6 +5,7 @@ namespace App\Domain\Ticket\Services;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
 use App\Domain\Notification\Models\Notification;
+use App\Domain\Office\Services\OfficeScheduleService;
 use App\Domain\Service\Models\Service;
 use App\Domain\Ticket\Models\Ticket;
 use App\Domain\Ticket\Models\TicketTransfer;
@@ -20,6 +21,9 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class TransferService
 {
+    public function __construct(
+        private readonly OfficeScheduleService $officeSchedule,
+    ) {}
     public function transfer(User $transferredBy, string $ticketId, int $destinationServiceId, string $reason): Ticket
     {
         return DB::transaction(function () use ($transferredBy, $ticketId, $destinationServiceId, $reason): Ticket {
@@ -29,6 +33,8 @@ class TransferService
                 ->whereKey($ticketId)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $transferredBy);
 
             if ($ticket->status !== 'submitted') {
                 throw new ConflictHttpException('Only submitted tickets can be transferred. A ticket that is already open or in progress must be returned to submitted status first.');

@@ -1,54 +1,31 @@
 <template>
   <div class="flex h-dvh bg-background overflow-hidden font-sans">
     <!-- Mobile Sidebar Overlay -->
-    <Transition
-      enter-active-class="transition-opacity ease-linear duration-300"
-      enter-from-class="opacity-0"
-      enter-to-class="opacity-100"
-      leave-active-class="transition-opacity ease-linear duration-300"
-      leave-from-class="opacity-100"
-      leave-to-class="opacity-0"
-    >
-      <div
-        v-if="ui.sidebarOpen"
-        @click="ui.closeMobileSidebar()"
-        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 md:hidden"
-        aria-hidden="true"
-      />
+    <Transition enter-active-class="transition-opacity ease-linear duration-300" enter-from-class="opacity-0"
+      enter-to-class="opacity-100" leave-active-class="transition-opacity ease-linear duration-300"
+      leave-from-class="opacity-100" leave-to-class="opacity-0">
+      <div v-if="ui.sidebarOpen" @click="ui.closeMobileSidebar()"
+        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 md:hidden" aria-hidden="true" />
     </Transition>
 
     <!-- Sidebar -->
-    <aside
-      :class="[
-        'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:static md:flex md:pt-0 transition-all duration-300',
-        ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
-        ui.sidebarCollapsed ? 'md:w-[72px]' : 'md:w-64',
-      ]"
-    >
+    <aside :class="[
+      'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:static md:flex md:pt-0 transition-all duration-300',
+      ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
+      ui.sidebarCollapsed ? 'md:w-[72px]' : 'md:w-64',
+    ]">
       <!-- Logo area -->
-      <div
-        class="h-16 flex items-center px-4 shrink-0 border-b border-sidebar-border"
-      >
+      <div class="h-16 flex items-center px-4 shrink-0 border-b border-sidebar-border">
         <div class="flex items-center gap-2.5 overflow-hidden w-full">
           <div
-            class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden"
-          >
+            class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden">
             <img src="/logo.png" alt="USM Agapay Logo" class="w-full h-full object-contain p-0.5" />
           </div>
-          <div
-            v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
-            class="min-w-0 flex-1"
-          >
-            <div
-              class="text-sidebar-foreground font-bold tracking-tight leading-none"
-              style="font-size: 14px"
-            >
+          <div v-show="!ui.sidebarCollapsed || ui.sidebarOpen" class="min-w-0 flex-1">
+            <div class="text-sidebar-foreground font-bold tracking-tight leading-none" style="font-size: 14px">
               {{ t("brand.name") }}
             </div>
-            <div
-              class="text-sidebar-foreground/60 leading-none mt-0.5 truncate"
-              style="font-size: 10px"
-            >
+            <div class="text-sidebar-foreground/60 leading-none mt-0.5 truncate" style="font-size: 10px">
               {{ t("brand.tagline") }}
             </div>
           </div>
@@ -58,127 +35,74 @@
       <!-- Navigation -->
       <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-4">
         <div v-for="group in navGroups" :key="group.name">
-          <div
-            v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
-            class="text-sidebar-foreground/50 px-2 mb-1"
-            style="
+          <div v-show="!ui.sidebarCollapsed || ui.sidebarOpen" class="text-sidebar-foreground/50 px-2 mb-1" style="
               font-size: 10px;
               font-weight: 600;
               letter-spacing: 0.08em;
               text-transform: uppercase;
-            "
-          >
+            ">
             {{ t(groupKey(group.name)) }}
           </div>
           <div class="space-y-0.5">
             <template v-for="item in group.items" :key="item.name">
               <div v-if="item.children" class="space-y-0.5">
-                <button
-                  @click="openMenus[item.name] = !openMenus[item.name]"
-                  :title="ui.sidebarCollapsed && !ui.sidebarOpen ? item.label : undefined"
-                  :aria-label="item.label"
+                <button @click="openMenus[item.name] = !openMenus[item.name]"
+                  :title="ui.sidebarCollapsed && !ui.sidebarOpen ? item.label : undefined" :aria-label="item.label"
                   :class="[
                     'w-full flex items-center justify-between px-2 py-1.5 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
-                  ]"
-                >
+                  ]">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <component
-                      :is="item.icon"
-                      :size="16"
-                      class="shrink-0 text-sidebar-foreground/70"
-                    />
-                    <span
-                      v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
-                      class="flex-1 text-left truncate"
-                    >{{ item.label }}</span>
+                    <component :is="item.icon" :size="16" class="shrink-0 text-sidebar-foreground/70" />
+                    <span v-show="!ui.sidebarCollapsed || ui.sidebarOpen" class="flex-1 text-left truncate">{{
+                      item.label }}</span>
                   </div>
-                  <ChevronDown
-                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
-                    :size="14"
-                    :class="['shrink-0 text-sidebar-foreground/50 transition-transform duration-200', openMenus[item.name] ? 'rotate-180' : '']"
-                  />
+                  <ChevronDown v-show="!ui.sidebarCollapsed || ui.sidebarOpen" :size="14"
+                    :class="['shrink-0 text-sidebar-foreground/50 transition-transform duration-200', openMenus[item.name] ? 'rotate-180' : '']" />
                 </button>
                 <!-- Children -->
-                <div v-show="(!ui.sidebarCollapsed || ui.sidebarOpen) && openMenus[item.name]" class="pl-7 pr-2 py-1 space-y-0.5">
-                  <RouterLink
-                    v-for="child in item.children"
-                    :key="child.name"
-                    :to="child.to"
-                    custom
-                    v-slot="{ isActive, navigate }"
-                  >
-                    <button
-                      @click="() => { navigate(); ui.closeMobileSidebar(); }"
-                      :aria-label="child.label"
-                      :aria-current="isActive ? 'page' : undefined"
-                      :class="[
+                <div v-show="(!ui.sidebarCollapsed || ui.sidebarOpen) && openMenus[item.name]"
+                  class="pl-7 pr-2 py-1 space-y-0.5">
+                  <RouterLink v-for="child in item.children" :key="child.name" :to="child.to" custom
+                    v-slot="{ isActive, navigate }">
+                    <button @click="() => handleNav(navigate, child.to)" :aria-label="child.label"
+                      :aria-current="isActive ? 'page' : undefined" :class="[
                         'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         isActive
                           ? 'bg-sidebar-accent/50 text-sidebar-accent-foreground font-medium'
                           : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground',
-                      ]"
-                    >
+                      ]">
                       <span class="flex-1 text-left truncate">{{ child.label }}</span>
                     </button>
                   </RouterLink>
                 </div>
               </div>
-              <RouterLink
-                v-else
-                :to="item.to"
-                custom
-                v-slot="{ isActive, navigate }"
-              >
-                <button
-                  @click="
-                    () => {
-                      navigate();
-                      ui.closeMobileSidebar();
-                    }
-                  "
-                  :title="
-                    ui.sidebarCollapsed && !ui.sidebarOpen
-                      ? item.label
-                      : undefined
-                  "
-                  :aria-label="item.label"
-                  :aria-current="isActive ? 'page' : undefined"
-                  :class="[
+              <RouterLink v-else :to="item.to" custom v-slot="{ isActive, navigate }">
+                <button @click="() => handleNav(navigate, item.to)" :title="ui.sidebarCollapsed && !ui.sidebarOpen
+                    ? item.label
+                    : undefined
+                  " :aria-label="item.label" :aria-current="isActive ? 'page' : undefined" :class="[
                     'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     isActive
                       ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
-                  ]"
-                >
-                  <component
-                    :is="item.icon"
-                    :size="16"
-                    :class="[
-                      'shrink-0',
-                      isActive
-                        ? 'text-sidebar-accent-foreground'
-                        : 'text-sidebar-foreground/70',
-                    ]"
-                  />
-                  <span
-                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
-                    class="flex-1 text-left truncate"
-                    >{{ item.label }}</span
-                  >
+                  ]">
+                  <component :is="item.icon" :size="16" :class="[
+                    'shrink-0',
+                    isActive
+                      ? 'text-sidebar-accent-foreground'
+                      : 'text-sidebar-foreground/70',
+                  ]" />
+                  <span v-show="!ui.sidebarCollapsed || ui.sidebarOpen" class="flex-1 text-left truncate">{{ item.label
+                    }}</span>
 
-                  <span
-                    v-if="(!ui.sidebarCollapsed || ui.sidebarOpen) && item.badge"
-                    class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
-                  >
+                  <span v-if="(!ui.sidebarCollapsed || ui.sidebarOpen) && item.badge"
+                    class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
                     {{ item.badge }}
                   </span>
-                  <span
-                    v-else-if="
-                      ui.sidebarCollapsed && !ui.sidebarOpen && item.badge
-                    "
-                    class="absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full"
-                  />
+                  <span v-else-if="
+                    ui.sidebarCollapsed && !ui.sidebarOpen && item.badge
+                  " class="absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full" />
                 </button>
               </RouterLink>
             </template>
@@ -189,16 +113,11 @@
       <!-- Bottom controls -->
       <div class="border-t border-sidebar-border p-2 space-y-0.5 shrink-0">
         <div class="pt-1 border-t border-sidebar-border mt-1 hidden md:block">
-          <button
-            @click="ui.toggleSidebar()"
-            :aria-label="
-              ui.sidebarCollapsed
-                ? t('nav.header.expandSidebar')
-                : t('nav.header.collapseSidebar')
-            "
-            :aria-expanded="!ui.sidebarCollapsed"
-            class="w-full flex items-center justify-center py-1.5 rounded-md text-sidebar-foreground/40 hover:text-sidebar-foreground hover:bg-sidebar-accent/40 transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
+          <button @click="ui.toggleSidebar()" :aria-label="ui.sidebarCollapsed
+              ? t('nav.header.expandSidebar')
+              : t('nav.header.collapseSidebar')
+            " :aria-expanded="!ui.sidebarCollapsed"
+            class="w-full flex items-center justify-center py-1.5 rounded-md text-sidebar-foreground/40 hover:text-sidebar-foreground hover:bg-sidebar-accent/40 transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <ChevronRight v-if="ui.sidebarCollapsed" size="14" />
             <ChevronLeft v-else size="14" />
           </button>
@@ -210,13 +129,10 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
       <!-- Header -->
       <header
-        class="relative z-40 min-h-16 bg-background/80 backdrop-blur-md border-b border-border flex items-center px-3 sm:px-4 md:px-6 py-2 gap-2 sm:gap-4 shrink-0"
-      >
+        class="relative z-40 min-h-16 bg-background/80 backdrop-blur-md border-b border-border flex items-center px-3 sm:px-4 md:px-6 py-2 gap-2 sm:gap-4 shrink-0">
         <!-- Mobile Menu Toggle -->
-        <button
-          @click="ui.openMobileSidebar()"
-          class="md:hidden p-1.5 -ml-1.5 text-muted-foreground hover:bg-muted rounded-md transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
+        <button @click="ui.openMobileSidebar()"
+          class="md:hidden p-1.5 -ml-1.5 text-muted-foreground hover:bg-muted rounded-md transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Menu size="20" />
         </button>
 
@@ -228,16 +144,11 @@
 
 
         <!-- Role Badge -->
-        <span
-          :class="[
-            'hidden sm:inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
-            roleColor,
-          ]"
-        >
-          <Shield
-            size="10"
-            v-if="authStore.isAdmin || authStore.isOfficeAdmin"
-          />
+        <span :class="[
+          'hidden sm:inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
+          roleColor,
+        ]">
+          <Shield size="10" v-if="authStore.isAdmin || authStore.isOfficeAdmin" />
           {{ roleLabel }}
         </span>
 
@@ -245,12 +156,9 @@
         <LanguageSwitcher />
 
         <!-- Theme Toggle -->
-        <button
-          @click="ui.toggleTheme()"
+        <button @click="ui.toggleTheme()"
           class="relative size-8 flex items-center justify-center rounded-md hover:bg-muted transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          :aria-label="t('nav.header.toggleTheme')"
-          :title="t('nav.header.toggleTheme')"
-        >
+          :aria-label="t('nav.header.toggleTheme')" :title="t('nav.header.toggleTheme')">
           <Moon v-if="ui.isDark" size="16" class="text-muted-foreground" />
           <Sun v-else size="16" class="text-muted-foreground" />
         </button>
@@ -260,57 +168,33 @@
 
         <!-- User Profile Dropdown -->
         <div class="relative" v-click-outside="() => (profileOpen = false)">
-          <button
-            @click="profileOpen = !profileOpen"
+          <button @click="profileOpen = !profileOpen"
             class="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted transition-colors duration-150 active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            :aria-label="t('common.profile')"
-            :aria-expanded="profileOpen"
-          >
-            <img
-              v-if="authStore.user?.avatar_url"
-              :src="authStore.user.avatar_url"
-              :alt="authStore.user?.name"
-              class="w-7 h-7 rounded-full object-cover"
-              referrerpolicy="no-referrer"
-            />
-            <div
-              v-else
-              class="w-7 h-7 rounded-full bg-primary flex items-center justify-center"
-            >
+            :aria-label="t('common.profile')" :aria-expanded="profileOpen">
+            <img v-if="authStore.user?.avatar_url" :src="authStore.user.avatar_url" :alt="authStore.user?.name"
+              class="w-7 h-7 rounded-full object-cover" referrerpolicy="no-referrer" />
+            <div v-else class="w-7 h-7 rounded-full bg-primary flex items-center justify-center">
               <span class="text-white text-xs font-semibold">{{
                 avatarInitials
               }}</span>
             </div>
             <div class="hidden sm:block text-left">
-              <div
-                class="text-sm font-medium text-foreground leading-none max-w-[120px] truncate"
-              >
+              <div class="text-sm font-medium text-foreground leading-none max-w-[120px] truncate">
                 {{ authStore.fullName }}
               </div>
-              <div
-                class="text-xs text-muted-foreground mt-0.5 truncate max-w-[120px]"
-              >
+              <div class="text-xs text-muted-foreground mt-0.5 truncate max-w-[120px]">
                 {{ authStore.user?.email }}
               </div>
             </div>
-            <ChevronDown
-              size="12"
-              class="text-muted-foreground hidden sm:block"
-            />
+            <ChevronDown size="12" class="text-muted-foreground hidden sm:block" />
           </button>
 
-          <Transition
-            enter-active-class="transition ease-out duration-100"
-            enter-from-class="transform opacity-0 scale-95"
-            enter-to-class="transform opacity-100 scale-100"
-            leave-active-class="transition ease-in duration-75"
-            leave-from-class="transform opacity-100 scale-100"
-            leave-to-class="transform opacity-0 scale-95"
-          >
-            <div
-              v-if="profileOpen"
-              class="absolute right-0 top-10 w-56 bg-popover border border-border rounded-lg shadow-lg py-1 z-50 text-popover-foreground"
-            >
+          <Transition enter-active-class="transition ease-out duration-100"
+            enter-from-class="transform opacity-0 scale-95" enter-to-class="transform opacity-100 scale-100"
+            leave-active-class="transition ease-in duration-75" leave-from-class="transform opacity-100 scale-100"
+            leave-to-class="transform opacity-0 scale-95">
+            <div v-if="profileOpen"
+              class="absolute right-0 top-10 w-56 bg-popover border border-border rounded-lg shadow-lg py-1 z-50 text-popover-foreground">
               <div class="px-3 py-2 border-b border-border">
                 <div class="font-medium text-sm truncate">
                   {{ authStore.fullName }}
@@ -318,30 +202,22 @@
                 <div class="text-xs text-muted-foreground truncate">
                   {{ authStore.user?.email }}
                 </div>
-                <span
-                  :class="[
-                    'inline-flex sm:hidden items-center gap-1 text-xs rounded-full px-2 py-0.5 mt-1 font-medium',
-                    roleColor,
-                  ]"
-                >
-                  <Shield
-                    size="10"
-                    v-if="authStore.isAdmin || authStore.isOfficeAdmin"
-                  />
+                <span :class="[
+                  'inline-flex sm:hidden items-center gap-1 text-xs rounded-full px-2 py-0.5 mt-1 font-medium',
+                  roleColor,
+                ]">
+                  <Shield size="10" v-if="authStore.isAdmin || authStore.isOfficeAdmin" />
                   {{ roleLabel }}
                 </span>
               </div>
-              <RouterLink
-                to="/profile"
+              <RouterLink to="/profile"
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-foreground hover:bg-muted active:scale-[0.99] transform-gpu"
-                @click="profileOpen = false"
-              >
+                @click="profileOpen = false">
                 <User size="14" /> {{ t("common.profile") }}
               </RouterLink>
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-[0.99] transform-gpu"
-                @click="handleLogout"
-              >
+                @click="handleLogout">
                 <LogOut size="14" /> {{ t("common.signOut") }}
               </button>
             </div>
@@ -350,11 +226,12 @@
       </header>
 
       <!-- Page Content -->
-      <main
-        class="flex-1 overflow-y-auto bg-background px-4 py-4 sm:px-5 md:p-6"
-      >
+      <main class="flex-1 overflow-y-auto bg-background px-4 py-4 sm:px-5 md:p-6">
         <slot />
       </main>
+      <AppConfirmDialog v-model:open="confirmLeaveOpen" title="Unsaved Changes"
+        description="You have unsaved changes. Are you sure you want to leave?" confirm-label="Leave"
+        cancel-label="Stay" @confirm="onConfirmLeave" @cancel="onCancelLeave" />
     </div>
   </div>
 </template>
@@ -400,6 +277,8 @@ import { useI18n } from "@/composables/useI18n";
 import { useRealtime } from "@/composables/useRealtime";
 import AppNotificationBell from "@/components/AppNotificationBell.vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import { useDirtyStore } from '@/stores/dirty';
 
 const ui = useUiStore();
 const authStore = useAuthStore();
@@ -411,6 +290,33 @@ const route = useRoute();
 
 const profileOpen = ref(false);
 const openMenus = ref({});
+const dirtyStore = useDirtyStore();
+const confirmLeaveOpen = ref(false);
+let pendingNavigation = null;
+
+function handleNav(navigate, to) {
+  if (dirtyStore.scheduleDirty) {
+    pendingNavigation = () => {
+      navigate();
+      ui.closeMobileSidebar();
+      // clear the global dirty flag once user confirms navigation
+      dirtyStore.setScheduleDirty(false);
+    };
+    confirmLeaveOpen.value = true;
+    return;
+  }
+  navigate();
+  ui.closeMobileSidebar();
+}
+
+function onConfirmLeave() {
+  pendingNavigation?.();
+  pendingNavigation = null;
+}
+
+function onCancelLeave() {
+  pendingNavigation = null;
+}
 
 // Directive for click outside
 const vClickOutside = {
@@ -671,9 +577,9 @@ const navItems = computed(() => {
       labelKey: "nav.items.notifications",
       to: "/notifications",
       icon: Bell,
-      group: authStore.role === 'office_admin' ? 'Office Admin' : 
-             authStore.role === 'system_admin' ? 'Admin' : 
-             authStore.role === 'service_staff' ? 'Staff' : 'Main',
+      group: authStore.role === 'office_admin' ? 'Office Admin' :
+        authStore.role === 'system_admin' ? 'Admin' :
+          authStore.role === 'service_staff' ? 'Staff' : 'Main',
       roles: ["client", "service_staff", "office_admin", "system_admin"],
       badge: notifications.unreadCount || null,
     },
@@ -682,17 +588,17 @@ const navItems = computed(() => {
       labelKey: "nav.items.profile",
       to: "/profile",
       icon: User,
-      group: authStore.role === 'office_admin' ? 'Office Admin' : 
-             authStore.role === 'system_admin' ? 'Admin' : 
-             authStore.role === 'service_staff' ? 'Staff' : 'Main',
+      group: authStore.role === 'office_admin' ? 'Office Admin' :
+        authStore.role === 'system_admin' ? 'Admin' :
+          authStore.role === 'service_staff' ? 'Staff' : 'Main',
       roles: ["client", "service_staff", "office_admin", "system_admin"],
     },
   ];
 
   return all
     .filter((item) => item.roles.includes(authStore.role))
-    .map((item) => ({ 
-      ...item, 
+    .map((item) => ({
+      ...item,
       label: item.labelKey ? t(item.labelKey) : item.label,
       children: item.children ? item.children.map(c => ({
         ...c,

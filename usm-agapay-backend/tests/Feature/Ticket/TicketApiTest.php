@@ -6,8 +6,10 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Evaluation\Models\EvaluationQuestion;
 use App\Domain\Evaluation\Models\EvaluationTemplate;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +20,20 @@ use Tests\TestCase;
 class TicketApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow(Carbon::parse('Monday 2026-06-15 02:00:00'));    // PH 10:00 AM
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+
+        parent::tearDown();
+    }
 
     public function test_client_can_create_ticket_with_arta_metric_and_activity(): void
     {
@@ -527,6 +543,241 @@ class TicketApiTest extends TestCase
             ->assertStatus(401);
     }
 
+    // ── Office-hours enforcement ──────────────────────────────────────
+
+    public function test_client_cannot_create_ticket_when_office_is_closed(): void
+    {
+        $office = Office::create([
+            'name' => 'Closed Office',
+            'code' => 'CLS',
+            'description' => 'Always closed.',
+            'active' => true,
+        ]);
+
+        OfficeSchedule::create([
+            'office_id' => $office->id,
+            'day_of_week' => (int) now()->dayOfWeek,
+            'is_closed' => true,
+            'open_time' => null,
+            'close_time' => null,
+        ]);
+
+        $service = UniversityService::create([
+            'office_id' => $office->id,
+            'name' => 'Closed Office Service',
+            'description' => 'Service in a closed office.',
+            'arta_classification' => 'simple',
+            'priority_level' => 'medium',
+            'active' => true,
+        ]);
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'client']));
+
+        $this->postJson('/api/tickets', [
+            'service_id' => $service->id,
+            'title' => 'Test ticket for closed office',
+            'description' => 'This should be blocked because office is closed.',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('office');
+    }
+
+    public function test_office_admin_cannot_open_ticket_when_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service);
+
+        // Mark today as closed
+        OfficeSchedule::where('office_id', $service->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        $admin = User::factory()->create(['role' => 'office_admin']);
+        $admin->offices()->attach($service->office);
+
+        Sanctum::actingAs($admin);
+
+        $this->postJson("/api/tickets/{$ticket->id}/open", [
+            'note' => 'Attempting to open while closed.',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('office');
+    }
+
+    public function test_system_admin_can_open_ticket_even_when_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service);
+
+        // Mark today as closed
+        OfficeSchedule::where('office_id', $service->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+
+        $this->postJson("/api/tickets/{$ticket->id}/open")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'open');
+    }
+
+    public function test_office_admin_cannot_accept_ticket_when_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service, ['status' => 'open']);
+
+        OfficeSchedule::where('office_id', $service->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        $admin = User::factory()->create(['role' => 'office_admin']);
+        $admin->offices()->attach($service->office);
+
+        $ticket->assignment()->create([
+            'staff_id' => $admin->id,
+            'assigned_by' => $admin->id,
+            'assigned_at' => now(),
+        ]);
+
+        Sanctum::actingAs($admin);
+
+        $this->postJson("/api/tickets/{$ticket->id}/accept")
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('office');
+    }
+
+    public function test_office_admin_cannot_resolve_ticket_when_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service, ['status' => 'in_progress']);
+
+        OfficeSchedule::where('office_id', $service->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        $staff = User::factory()->create(['role' => 'service_staff']);
+        $staff->offices()->attach($service->office);
+
+        $ticket->assignment()->create([
+            'staff_id' => $staff->id,
+            'assigned_by' => $staff->id,
+            'assigned_at' => now(),
+        ]);
+
+        Sanctum::actingAs($staff);
+
+        $this->postJson("/api/tickets/{$ticket->id}/resolve", [
+            'resolution_note' => 'Resolving while closed should be blocked.',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('office');
+    }
+
+    public function test_office_admin_cannot_cancel_ticket_when_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service);
+
+        OfficeSchedule::where('office_id', $service->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        $admin = User::factory()->create(['role' => 'office_admin']);
+        $admin->offices()->attach($service->office);
+
+        Sanctum::actingAs($admin);
+
+        $this->postJson("/api/tickets/{$ticket->id}/cancel", [
+            'reason' => 'Cancelling while closed.',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('office');
+    }
+
+    public function test_client_can_cancel_own_ticket_even_when_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service);
+
+        OfficeSchedule::where('office_id', $service->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        Sanctum::actingAs($client);
+
+        $this->postJson("/api/tickets/{$ticket->id}/cancel", [
+            'reason' => 'Changed my mind.',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'cancelled_by_client');
+    }
+
+    public function test_office_admin_cannot_transfer_ticket_when_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $destinationService = $this->createService('Accounting', 'ACC');
+        $ticket = $this->createTicket($client, $service);
+
+        OfficeSchedule::where('office_id', $service->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        $admin = User::factory()->create(['role' => 'office_admin']);
+        $admin->offices()->attach($service->office);
+
+        Sanctum::actingAs($admin);
+
+        $this->postJson("/api/office/tickets/{$ticket->id}/transfer", [
+            'destination_service_id' => $destinationService->id,
+            'transfer_reason' => 'Transferring while closed.',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('office');
+    }
+
+    public function test_outside_business_hours_blocks_client_ticket_creation(): void
+    {
+        Carbon::setTestNow(Carbon::parse('Monday 2026-06-15 23:00:00'));    // PH 07:00 AM (before open)
+
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+
+        Sanctum::actingAs($client);
+
+        $this->postJson('/api/tickets', [
+            'service_id' => $service->id,
+            'title' => 'Early morning ticket request',
+            'description' => 'This should be blocked because office opens at 8 AM PH time.',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('office');
+    }
+
+    public function test_inside_business_hours_allows_client_ticket_creation(): void
+    {
+        Carbon::setTestNow(Carbon::parse('Monday 2026-06-15 01:30:00'));    // PH 09:30 AM
+
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+
+        Sanctum::actingAs($client);
+
+        $this->postJson('/api/tickets', [
+            'service_id' => $service->id,
+            'title' => 'Morning ticket request',
+            'description' => 'This should succeed because office is open.',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'submitted');
+    }
+
     private function createService(string $officeName = 'Registrar', string $officeCode = 'REG', array $overrides = []): UniversityService
     {
         $office = $this->createOffice($officeName, $officeCode);
@@ -551,12 +802,12 @@ class TicketApiTest extends TestCase
         ]);
         
         foreach (range(1, 5) as $dayOfWeek) {
-            \App\Domain\Office\Models\OfficeSchedule::create([
+            OfficeSchedule::create([
                 'office_id' => $office->id,
                 'day_of_week' => $dayOfWeek,
-                'is_open' => true,
-                'open_time' => '08:00:00',
-                'close_time' => '17:00:00',
+                'is_closed' => false,
+                'open_time' => '08:00',
+                'close_time' => '17:00',
             ]);
         }
         
