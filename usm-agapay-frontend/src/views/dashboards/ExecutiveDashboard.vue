@@ -26,8 +26,8 @@
         />
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
-      <section class="lg:col-span-2 editorial-card p-5 motion-reduce:[animation:none!important] animate-slide-up" style="animation-delay: 240ms">
+    <div class="grid grid-cols-1 gap-4 md:gap-5">
+      <section class="editorial-card p-5 motion-reduce:[animation:none!important] animate-slide-up" style="animation-delay: 240ms">
         <header class="mb-4">
           <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('dashboard.executive.performance.kicker') }}</p>
           <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ t('dashboard.executive.performance.title') }}</h2>
@@ -56,23 +56,7 @@
         </div>
       </section>
 
-      <section class="editorial-card p-5 motion-reduce:[animation:none!important] animate-slide-up" style="animation-delay: 300ms">
-        <header class="mb-4">
-          <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('dashboard.executive.quickLinks.kicker') }}</p>
-          <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ t('dashboard.executive.quickLinks.title') }}</h2>
-        </header>
-        <div class="space-y-2">
-          <RouterLink
-            v-for="(link, idx) in adminLinks"
-            :key="link.to"
-            :to="link.to"
-            :style="{ animationDelay: `${360 + idx * 60}ms` }"
-            class="motion-reduce:[animation:none!important] animate-slide-up group block w-full text-left px-4 py-3 bg-muted/30 hover:bg-muted/60 rounded-lg text-sm text-foreground font-medium flex justify-between items-center transition-all duration-200 ease-out hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          >
-            {{ link.label }} <ArrowRight :size="14" class="text-muted-foreground transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
-          </RouterLink>
-        </div>
-      </section>
+
     </div>
   </div>
 </template>
@@ -80,7 +64,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Ticket, AlertTriangle, ShieldCheck, Users, ArrowRight } from 'lucide-vue-next';
+import { Ticket, AlertTriangle, ShieldCheck, Users } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import StatCard from '@/components/StatCard.vue';
@@ -135,12 +119,7 @@ const execCards = computed(() => [
   },
 ]);
 
-const adminLinks = computed(() => [
-  { to: '/admin/offices',  label: t('dashboard.executive.adminLinks.offices') },
-  { to: '/admin/users',    label: t('dashboard.executive.adminLinks.users') },
-  { to: '/admin/services', label: t('dashboard.executive.adminLinks.services') },
-  { to: '/admin/arta',     label: t('dashboard.executive.adminLinks.arta') },
-]);
+
 </script>
 
 <style scoped>
