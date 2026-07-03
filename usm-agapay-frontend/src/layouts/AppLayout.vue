@@ -438,16 +438,8 @@ const navItems = computed(() => {
     },
 
     {
-      name: "staff-reports-legacy",
-      labelKey: "nav.items.reports",
-      to: "/reports/staff",
-      icon: BarChart3,
-      group: "Staff",
-      roles: ["service_staff"],
-    },
-    {
       name: "staff-performance",
-      labelKey: "nav.items.staffPerformance",
+      labelKey: "nav.items.reports",
       to: "/reports/performance/staff",
       icon: BarChart3,
       group: "Staff",
@@ -480,16 +472,8 @@ const navItems = computed(() => {
       roles: ["office_admin"],
     },
     {
-      name: "office-reports-legacy",
-      labelKey: "nav.items.officeReports",
-      to: "/office/reports",
-      icon: BarChart3,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
-    {
       name: "office-performance",
-      labelKey: "nav.items.officePerformance",
+      labelKey: "nav.items.officeReports",
       to: "/reports/performance/office",
       icon: BarChart3,
       group: "Office Admin",
@@ -517,7 +501,7 @@ const navItems = computed(() => {
     },
     {
       name: "university-performance",
-      labelKey: "nav.items.universityPerformance",
+      labelKey: "nav.items.reports",
       to: "/reports/performance/university",
       icon: BarChart3,
       group: "Admin",
@@ -530,14 +514,6 @@ const navItems = computed(() => {
       icon: Shield,
       group: "Admin",
       roles: ["system_admin"],
-    },
-    {
-      name: "performance-offices",
-      labelKey: "nav.items.officeMonitor",
-      to: "/reports/performance/offices",
-      icon: Building2,
-      group: authStore.role === 'system_admin' ? 'Admin' : 'Office Admin',
-      roles: ["office_admin", "system_admin"],
     },
     {
       name: "all-tickets",

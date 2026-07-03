@@ -46,22 +46,15 @@ const EvaluationTemplateFormPage = () => import("@/views/admin/evaluations/Evalu
 
 
 // Office
-const OfficeReports = () => import("@/views/office/OfficeReports.vue");
 const OfficeTicketQueuePage = () =>
   import("@/modules/office-admin/OfficeTicketQueuePage.vue");
 const OfficeSchedulesView = () =>
   import("@/views/office/OfficeSchedulesView.vue");
 const OfficeStaffView = () => import("@/views/office/OfficeStaffView.vue");
 
-// Reports
-const OfficeReportsView = () => import("@/views/reports/OfficeReportsView.vue");
-const StaffReportsView = () => import("@/views/reports/StaffReportsView.vue");
-const UniversityDashboardView = () =>
-  import("@/views/reports/UniversityDashboardView.vue");
 
 // Performance Reports
 const StaffPerformanceView = () => import("@/views/reports/StaffPerformanceView.vue");
-const OfficeAdminPerformanceView = () => import("@/views/reports/OfficeAdminPerformanceView.vue");
 const SystemAdminPerformanceView = () => import("@/views/reports/SystemAdminPerformanceView.vue");
 const AuditLogsView = () => import("@/views/reports/AuditLogsView.vue");
 const OfficePerformanceMonitorView = () => import("@/views/reports/OfficePerformanceMonitorView.vue");
@@ -332,18 +325,7 @@ const routes = [
       breadcrumb: [{ label: "Office" }, { label: "Queue" }],
     },
   },
-  {
-    path: "/office/reports",
-    name: "office-reports",
-    component: OfficeReports,
-    meta: {
-      requiresAuth: true,
-      roles: ["service_staff", "office_admin", "system_admin"],
-      layout: "staff",
-      titleKey: "page.officeReports",
-      breadcrumb: [{ label: "Office" }, { label: "Reports" }],
-    },
-  },
+
   {
     path: "/office/schedules",
     name: "office-schedules-current",
@@ -395,44 +377,7 @@ const routes = [
     },
   },
 
-  // ── Reports ──────────────────────────────────────────────
-  {
-    path: "/reports/office",
-    name: "reports-office",
-    component: OfficeReportsView,
-    meta: {
-      requiresAuth: true,
-      roles: ["service_staff", "office_admin", "system_admin"],
-      layout: "app",
-      titleKey: "page.officeReports",
-      breadcrumb: [{ label: "Reports" }, { label: "Office" }],
-    },
-  },
-  {
-    path: "/reports/staff/:staffId?",
-    name: "reports-staff",
-    component: StaffReportsView,
-    props: true,
-    meta: {
-      requiresAuth: true,
-      roles: ["service_staff", "office_admin", "system_admin"],
-      layout: "app",
-      titleKey: "page.staffReports",
-      breadcrumb: [{ label: "Reports" }, { label: "Staff" }],
-    },
-  },
-  {
-    path: "/reports/university",
-    name: "reports-university",
-    component: UniversityDashboardView,
-    meta: {
-      requiresAuth: true,
-      roles: ["system_admin"],
-      layout: "app",
-      titleKey: "page.universityDashboard",
-      breadcrumb: [{ label: "Reports" }, { label: "University" }],
-    },
-  },
+
 
   // ── Performance Reports ────────────────────────────────────
   {
@@ -449,8 +394,8 @@ const routes = [
   },
   {
     path: "/reports/performance/office",
-    name: "performance-office",
-    component: OfficeAdminPerformanceView,
+    name: "office-performance",
+    component: OfficePerformanceMonitorView,
     meta: {
       requiresAuth: true,
       roles: ["office_admin", "system_admin"],

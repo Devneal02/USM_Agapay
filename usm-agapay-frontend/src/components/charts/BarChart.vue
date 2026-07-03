@@ -104,9 +104,13 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  if (chartInstance) {
-    chartInstance.destroy();
-    chartInstance = null;
+  try {
+    if (chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+  } catch (e) {
+    console.warn('Failed to destroy chart:', e);
   }
 });
 </script>

@@ -35,7 +35,7 @@
     <SkeletonStatsGrid v-if="loading && !officeData.length" :count="6" />
 
     <!-- Office Summary Cards -->
-    <section v-if="officeData.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+    <section v-if="officeData.length && !auth.isOfficeAdmin" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
       <div
         v-for="office in officeData"
         :key="office.office_id"
@@ -90,13 +90,13 @@
       leave-from-class="opacity-100 translate-y-0"
       leave-to-class="opacity-0 translate-y-4"
     >
-      <section v-if="selectedOfficeDetail" class="panel mb-6">
+      <section v-if="selectedOfficeDetail || auth.isOfficeAdmin" class="panel mb-6">
         <div class="panel-header flex items-center justify-between">
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('performance.officeMonitor.detail.kicker') }}</p>
-            <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ selectedOfficeDetail.office_name || selectedOffice?.office_name }}</h2>
+            <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ selectedOfficeDetail?.office_name || selectedOffice?.office_name }}</h2>
           </div>
-          <button @click="selectedOffice = null; selectedOfficeDetail = null" class="btn btn-ghost text-sm px-2 py-1">
+          <button v-if="!auth.isOfficeAdmin" @click="selectedOffice = null; selectedOfficeDetail = null" class="btn btn-ghost text-sm px-2 py-1">
             <X :size="16" />
           </button>
         </div>
@@ -180,7 +180,7 @@
     </Transition>
 
     <!-- Office Rankings Table -->
-    <section v-if="officeData.length" class="panel">
+    <section v-if="officeData.length && !auth.isOfficeAdmin" class="panel">
       <div class="panel-header">
         <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('performance.officeMonitor.rankingTable.kicker') }}</p>
         <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ t('performance.officeMonitor.rankingTable.title') }}</h2>
@@ -210,11 +210,12 @@ import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import SkeletonChart from '@/components/charts/SkeletonChart.vue';
 import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
 
+import { useAuthStore } from '@/stores/auth';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useI18n } from '@/composables/useI18n';
 
-
 const reports = usePerformanceReportsStore();
+const auth = useAuthStore();
 const { t } = useI18n();
 
 const loading = ref(false);
@@ -240,8 +241,16 @@ async function loadData() {
   loading.value = true;
   error.value = null;
   try {
-    const result = await reports.fetchOfficeRankings(activeFilters);
-    officeData.value = result?.office_comparisons || [];
+    if (auth.isOfficeAdmin) {
+      const userOfficeId = auth.user?.office_id;
+      if (userOfficeId) {
+        selectedOffice.value = { office_name: auth.user.office?.office_name || 'My Office', office_id: userOfficeId };
+        await selectOffice({ office_id: userOfficeId });
+      }
+    } else {
+      const result = await reports.fetchOfficeRankings(activeFilters);
+      officeData.value = result?.office_comparisons || [];
+    }
   } catch (err) {
     error.value = 'Failed to load office rankings. Please try again.';
   } finally {
