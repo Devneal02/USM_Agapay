@@ -34,10 +34,10 @@
             </div>
             
             <div :class="ticket.arta_metric.breached ? 'text-red-700' : 'text-foreground'" class="font-bold tabular-nums" :style="{ fontSize: '24px', lineHeight: 1 }">
-              {{ Number(Math.max(0, ticket.arta_metric.remaining_time || 0)).toFixed(1) }}
+              {{ formatHours(artaRemaining) }}
             </div>
             <div :class="ticket.arta_metric.breached ? 'text-red-500' : 'text-muted-foreground'" class="text-xs">
-              {{ t('workspace.arta.dayRemaining', 'Days remaining') }}
+              {{ t('workspace.arta.hoursRemaining', 'Hours remaining') }}
             </div>
             
             <div class="w-full h-1.5 bg-muted rounded-full mt-2 overflow-hidden">
@@ -270,6 +270,7 @@ import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
 import api from '@/services/api';
 import { formatDate } from '@/utils/format';
+import { useARTACountdown, formatHours } from '@/composables/useARTACountdown';
 
 const props = defineProps({
   id: { type: String, required: true }
@@ -296,6 +297,11 @@ const resolutionNotes = ref('')
 const cancelReason = ref('')
 
 const ticket = computed(() => tickets.current)
+
+const { remaining: artaRemaining } = useARTACountdown(
+  () => ticket.value?.arta_metric ?? null,
+  () => ticket.value?.current_office_id ?? ticket.value?.office?.id,
+)
 
 onMounted(async () => {
   loading.value = true;
@@ -337,13 +343,10 @@ const breachPct = computed(() => {
   // Basic percentage visualizer based on metric. If breached, 100%.
   if (ticket.value.arta_metric.breached) return 100;
   
-  // If there's an arbitrary max duration, e.g. 7 days. We just return a visual representation.
-  // The actual days remaining is ticket.value.arta_metric.remaining_time.
-  // For the visual bar, we'll invert it. Assuming 14 days standard for simplicity if not provided.
-  const remaining = ticket.value.arta_metric.remaining_time || 0;
-  const maxDays = ticket.value.service?.arta_classification === 'Highly Technical' ? 20 : 7;
+  const classification = ticket.value.service?.arta_classification;
+  const maxHours = classification === 'highly_technical' ? 480 : (classification === 'complex' ? 168 : 72);
   
-  const pct = Math.max(0, Math.min(100, ((maxDays - remaining) / maxDays) * 100));
+  const pct = Math.max(0, Math.min(100, ((maxHours - artaRemaining.value) / maxHours) * 100));
   return pct;
 })
 

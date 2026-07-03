@@ -73,6 +73,10 @@
                 >
                   <Clock :size="12" class="shrink-0" />
                   <span class="tabular-nums font-medium">{{ formatDate(ticket.arta_metric.due_date) }}</span>
+                  <template v-if="ticket.arta_metric?.remaining_time != null">
+                    <span class="mx-0.5 text-muted-foreground">·</span>
+                    <span class="tabular-nums">{{ formatHours(ticket.arta_metric.remaining_time) }}</span>
+                  </template>
                 </div>
 
                 <div v-if="!ticket.service?.name && !ticket.assignment?.staff?.name && !ticket.arta_metric?.due_date" class="kanban-card-meta-item opacity-40">
@@ -104,6 +108,7 @@ import { computed } from 'vue';
 import { Layers, Clock, ArrowRight, Calendar, UserCircle2, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive } from 'lucide-vue-next';
 import { useI18n } from '@/composables/useI18n';
 import { formatDate } from '@/utils/format';
+import { formatHours } from '@/composables/useARTACountdown';
 
 const props = defineProps({
   tickets: {

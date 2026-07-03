@@ -320,7 +320,9 @@
       },
       "openStatus": "Open",
       "workingDays": "working days",
-      "daysLeft": "days left",
+      "hoursLeft": "hours left",
+      "due": "Due",
+      "remaining": "remaining",
       "noDueDate": "No due date",
       "showingOf": "Showing {count} of {total} tickets",
       "previous": "Previous",
@@ -1058,7 +1060,7 @@
   "workspace": {
     "arta": {
       "breach": "ARTA Breach",
-      "dayRemaining": "day remaining"
+      "hoursRemaining": "hours remaining"
     },
     "release": "Release",
     "clientInfo": "Client Information",
@@ -1079,8 +1081,8 @@
       "submitted": "Ticket submitted",
       "claimed": "Ticket claimed",
       "verificationStarted": "Documentation verification started",
-      "artaWarning": "ARTA Warning: 5 days remaining",
-      "artaAlert": "ARTA Alert: 1 day remaining — Urgent action required"
+      "artaWarning": "ARTA Warning: 5 working hours remaining",
+      "artaAlert": "ARTA Alert: 1 working hour remaining — Urgent action required"
     },
     "transferModal": {
       "title": "Transfer Ticket",

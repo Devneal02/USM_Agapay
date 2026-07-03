@@ -51,7 +51,7 @@ class TicketApiTest extends TestCase
             ->assertJsonPath('data.status', 'submitted')
             ->assertJsonPath('data.service.id', $service->id)
             ->assertJsonPath('data.current_office.id', $service->office_id)
-            ->assertJsonPath('data.arta_metric.remaining_time', 3);
+            ->assertJsonPath('data.arta_metric.remaining_time', 72);
 
         $ticketId = $response->json('data.id');
 
@@ -64,7 +64,7 @@ class TicketApiTest extends TestCase
 
         $this->assertDatabaseHas('arta_metrics', [
             'ticket_id' => $ticketId,
-            'remaining_time' => 3,
+            'remaining_time' => 72,
             'breached' => false,
         ]);
 
