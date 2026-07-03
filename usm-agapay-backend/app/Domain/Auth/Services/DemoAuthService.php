@@ -6,6 +6,7 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Evaluation\Models\EvaluationQuestion;
 use App\Domain\Evaluation\Models\EvaluationTemplate;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -155,6 +156,8 @@ class DemoAuthService
             ],
         );
 
+        $this->ensureOfficeSchedules($office->id);
+
         return $office;
     }
 
@@ -182,6 +185,24 @@ class DemoAuthService
             ],
         );
 
+        $this->ensureOfficeSchedules($office->id);
+
         return $office;
+    }
+
+    private function ensureOfficeSchedules(int $officeId): void
+    {
+        for ($day = 0; $day <= 6; $day++) {
+            $isSunday = ($day === 0);
+            $isSaturday = ($day === 6);
+            OfficeSchedule::query()->updateOrCreate(
+                ['office_id' => $officeId, 'day_of_week' => $day],
+                [
+                    'open_time'  => $isSunday ? null : '08:00:00',
+                    'close_time' => $isSunday ? null : ($isSaturday ? '12:00:00' : '17:00:00'),
+                    'is_closed'  => $isSunday,
+                ],
+            );
+        }
     }
 }

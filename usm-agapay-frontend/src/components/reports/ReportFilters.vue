@@ -1,0 +1,149 @@
+<template>
+  <div class="panel mb-6">
+    <div class="flex flex-wrap items-end gap-4 p-4 md:p-5">
+      <div v-if="showDateRange" class="filter-group">
+        <label class="filter-label">{{ t('performance.filters.dateFrom') }}</label>
+        <input
+          type="date"
+          :value="filters.date_from"
+          @input="updateFilter('date_from', $event.target.value)"
+          class="filter-input"
+        />
+      </div>
+      <div v-if="showDateRange" class="filter-group">
+        <label class="filter-label">{{ t('performance.filters.dateTo') }}</label>
+        <input
+          type="date"
+          :value="filters.date_to"
+          @input="updateFilter('date_to', $event.target.value)"
+          class="filter-input"
+        />
+      </div>
+      <div v-if="showStatus" class="filter-group">
+        <label class="filter-label">{{ t('performance.filters.status') }}</label>
+        <select
+          :value="filters.status"
+          @change="updateFilter('status', $event.target.value)"
+          class="filter-input"
+        >
+          <option value="">{{ t('performance.filters.all') }}</option>
+          <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
+        </select>
+      </div>
+      <div v-if="showCategory" class="filter-group">
+        <label class="filter-label">{{ t('performance.filters.category') }}</label>
+        <select
+          :value="filters.category"
+          @change="updateFilter('category', $event.target.value)"
+          class="filter-input"
+        >
+          <option value="">{{ t('performance.filters.all') }}</option>
+          <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+        </select>
+      </div>
+      <div v-if="showPriority" class="filter-group">
+        <label class="filter-label">{{ t('performance.filters.priority') }}</label>
+        <select
+          :value="filters.priority"
+          @change="updateFilter('priority', $event.target.value)"
+          class="filter-input"
+        >
+          <option value="">{{ t('performance.filters.all') }}</option>
+          <option v-for="p in priorities" :key="p.value" :value="p.value">{{ p.label }}</option>
+        </select>
+      </div>
+      <div v-if="showOffice" class="filter-group">
+        <label class="filter-label">{{ t('performance.filters.office') }}</label>
+        <select
+          :value="filters.office_id"
+          @change="updateFilter('office_id', $event.target.value)"
+          class="filter-input"
+        >
+          <option value="">{{ t('performance.filters.all') }}</option>
+          <option v-for="o in officesStore.items" :key="o.id" :value="o.id">{{ o.name }}</option>
+        </select>
+      </div>
+      <div v-if="showStaff" class="filter-group">
+        <label class="filter-label">{{ t('performance.filters.staff') }}</label>
+        <select
+          :value="filters.staff_id"
+          @change="updateFilter('staff_id', $event.target.value)"
+          class="filter-input"
+        >
+          <option value="">{{ t('performance.filters.all') }}</option>
+          <option v-for="s in staffList" :key="s.id" :value="s.id">{{ s.name }}</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          @click="applyFilters"
+          class="btn btn-primary text-sm px-4 py-2"
+        >
+          <Filter :size="14" class="mr-1" />
+          {{ t('performance.filters.apply') }}
+        </button>
+        <button
+          @click="resetFilters"
+          class="btn btn-ghost text-sm px-4 py-2"
+        >
+          <RotateCcw :size="14" class="mr-1" />
+          {{ t('performance.filters.reset') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { reactive, computed } from 'vue';
+import { Filter, RotateCcw } from 'lucide-vue-next';
+import { useI18n } from '@/composables/useI18n';
+import { useAuthStore } from '@/stores/auth';
+import { useOfficesStore } from '@/stores/offices';
+
+const props = defineProps({
+  showDateRange: { type: Boolean, default: true },
+  showStatus: { type: Boolean, default: true },
+  showCategory: { type: Boolean, default: true },
+  showPriority: { type: Boolean, default: false },
+  showOffice: { type: Boolean, default: false },
+  showStaff: { type: Boolean, default: false },
+  statuses: { type: Array, default: () => [] },
+  categories: { type: Array, default: () => [] },
+  priorities: { type: Array, default: () => [] },
+  staffList: { type: Array, default: () => [] },
+});
+
+const emit = defineEmits(['apply']);
+
+const { t } = useI18n();
+const officesStore = useOfficesStore();
+
+
+const filters = reactive({
+  date_from: '',
+  date_to: '',
+  status: '',
+  category: '',
+  priority: '',
+  office_id: '',
+  staff_id: '',
+});
+
+function updateFilter(key, value) {
+  filters[key] = value;
+}
+
+function applyFilters() {
+  const active = {};
+  Object.entries(filters).forEach(([k, v]) => {
+    if (v !== '' && v !== null) active[k] = v;
+  });
+  emit('apply', active);
+}
+
+function resetFilters() {
+  Object.keys(filters).forEach(k => { filters[k] = ''; });
+  emit('apply', {});
+}
+</script>

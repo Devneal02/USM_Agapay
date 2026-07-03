@@ -438,9 +438,9 @@ const navItems = computed(() => {
     },
 
     {
-      name: "staff-reports",
+      name: "staff-performance",
       labelKey: "nav.items.reports",
-      to: "/reports/staff",
+      to: "/reports/performance/staff",
       icon: BarChart3,
       group: "Staff",
       roles: ["service_staff"],
@@ -472,12 +472,12 @@ const navItems = computed(() => {
       roles: ["office_admin"],
     },
     {
-      name: "office-reports",
+      name: "office-performance",
       labelKey: "nav.items.officeReports",
-      to: "/office/reports",
+      to: "/reports/performance/office",
       icon: BarChart3,
       group: "Office Admin",
-      roles: ["office_admin"],
+      roles: ["office_admin", "system_admin"],
     },
     {
       name: "office-schedules",
@@ -495,7 +495,23 @@ const navItems = computed(() => {
       name: "executive-dashboard",
       labelKey: "nav.items.universityDashboard",
       to: "/dashboard",
+      icon: LayoutDashboard,
+      group: "Admin",
+      roles: ["system_admin"],
+    },
+    {
+      name: "university-performance",
+      labelKey: "nav.items.reports",
+      to: "/reports/performance/university",
       icon: BarChart3,
+      group: "Admin",
+      roles: ["system_admin"],
+    },
+    {
+      name: "audit-logs-reports",
+      labelKey: "nav.items.auditLogs",
+      to: "/reports/performance/audit",
+      icon: Shield,
       group: "Admin",
       roles: ["system_admin"],
     },
@@ -681,9 +697,9 @@ const mobileNavItems = computed(() => {
         icon: Settings,
       },
       {
-        name: "reports",
-        labelKey: "nav.mobile.reports",
-        to: "/reports/staff",
+        name: "performance",
+        labelKey: "nav.mobile.performance",
+        to: "/reports/performance/staff",
         icon: BarChart3,
       },
       {
@@ -708,10 +724,10 @@ const mobileNavItems = computed(() => {
         icon: ClipboardList,
       },
       {
-        name: "services",
-        labelKey: "nav.mobile.services",
-        to: "/admin/services",
-        icon: Settings,
+        name: "performance",
+        labelKey: "nav.mobile.performance",
+        to: "/reports/performance/office",
+        icon: BarChart3,
       },
       {
         name: "staff",
@@ -758,6 +774,12 @@ const mobileNavItems = computed(() => {
         labelKey: "nav.mobile.arta",
         to: "/admin/arta",
         icon: Settings,
+      },
+      {
+        name: "performance-offices-mobile",
+        labelKey: "nav.items.officeMonitor",
+        to: "/reports/performance/offices",
+        icon: Building2,
       },
       {
         name: "profile",

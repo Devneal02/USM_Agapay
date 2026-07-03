@@ -438,12 +438,12 @@
     .panel {
         background: var(--color-card);
         border: 1px solid var(--color-border);
-        border-radius: 0.5rem;
-        box-shadow: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 3px 0 rgb(15 23 42 / 0.04), 0 1px 2px -1px rgb(15 23 42 / 0.03);
     }
 
     .metric-card {
-        padding: 1rem;
+        padding: 1.25rem;
     }
 
     .metric-card-header {
@@ -457,15 +457,17 @@
         font-size: 0.75rem;
         font-weight: 600;
         color: var(--color-muted-foreground);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
     }
 
     .metric-card-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 2rem;
-        height: 2rem;
-        border-radius: 0.5rem;
+        width: 2.25rem;
+        height: 2.25rem;
+        border-radius: 0.625rem;
     }
 
     .metric-card-icon-emerald { @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400; }
@@ -476,10 +478,11 @@
 
     .metric-card-value {
         margin-top: 0.75rem;
-        font-size: 1.75rem;
+        font-size: 1.875rem;
         line-height: 1;
         font-weight: 700;
         color: var(--color-foreground);
+        letter-spacing: -0.02em;
     }
 
     .metric-card-meta {
@@ -493,35 +496,75 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        padding: 0.875rem 1rem;
+        padding: 1rem 1.25rem;
         border-bottom: 1px solid var(--color-border);
     }
 
     .panel-title {
-        font-size: 0.875rem;
-        font-weight: 700;
+        font-size: 0.9375rem;
+        font-weight: 600;
         color: var(--color-foreground);
         margin: 0;
     }
 
+    .panel-kicker {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--color-muted-foreground);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin: 0;
+    }
+
     .panel-body {
-        padding: 1rem;
+        padding: 1.25rem;
     }
 
     .toolbar {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 0.625rem;
-        margin-bottom: 1rem;
-        padding: 0.75rem;
+        align-items: end;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+        padding: 1rem 1.25rem;
         background: var(--color-card);
         border: 1px solid var(--color-border);
-        border-radius: 0.5rem;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 3px 0 rgb(15 23 42 / 0.04);
     }
 
     .toolbar > * {
         min-width: 0;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .filter-label {
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--color-muted-foreground);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .filter-input {
+        padding: 0.5rem 0.75rem;
+        border: 1.5px solid var(--color-border);
+        border-radius: 0.5rem;
+        font-size: 0.8125rem;
+        background: var(--color-input-background);
+        color: var(--color-foreground);
+        outline: none;
+        transition: border-color 150ms, box-shadow 150ms;
+        min-width: 140px;
+    }
+    .filter-input:focus {
+        border-color: var(--color-primary-500);
+        box-shadow: 0 0 0 3px rgb(27 94 32 / 0.1);
     }
 
     @media (max-width: 639px) {

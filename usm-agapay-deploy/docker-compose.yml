@@ -91,7 +91,7 @@ services:
       timeout: 30s
       retries: 5
       start_period: 30s
-    command: sh -lc "cd public && php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+    command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
     ports:
       - "${API_PORT:-8001}:8000"
     networks:
@@ -255,7 +255,7 @@ services:
       MSSQL_PID: Developer
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}
     ports:
-      - "127.0.0.1:${MSSQL_HOST_PORT:-1433}:1433"
+      - "${MSSQL_HOST_PORT:-1433}:1433"
     volumes:
       - sqlserver-data:/var/opt/mssql
     networks:
@@ -323,7 +323,6 @@ networks:
     driver: bridge
   data-net:
     driver: bridge
-    internal: true
 
 volumes:
   sqlserver-data:

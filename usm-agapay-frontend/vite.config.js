@@ -31,7 +31,7 @@ export default defineConfig({
     // the HMR socket to silently fail every time.
     hmr: {
       host: '127.0.0.1',
-      port: 8088,
+      clientPort: 8088,
       protocol: 'ws',
     },
     proxy: {
