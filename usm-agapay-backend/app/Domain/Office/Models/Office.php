@@ -4,6 +4,7 @@ namespace App\Domain\Office\Models;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Service\Models\Service;
+use App\Domain\Ticket\Models\Ticket;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -41,6 +42,11 @@ class Office extends Model
     public function schedules(): HasMany
     {
         return $this->hasMany(OfficeSchedule::class);
+    }
+
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class);
     }
 
     public function services(): HasMany

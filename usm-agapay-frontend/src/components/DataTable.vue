@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
     <!-- Search Bar -->
-    <div v-if="search" class="mb-3 flex items-center gap-2 bg-muted rounded-md px-3 py-1.5 max-w-sm transition-all duration-150 focus-within:ring-2 focus-within:ring-primary focus-within:bg-background">
-      <Search size="14" class="text-muted-foreground" />
+    <div v-if="search" class="mb-3 flex items-center gap-2 bg-muted/60 rounded-lg px-3 py-2 max-w-sm transition-all duration-150 focus-within:ring-2 focus-within:ring-primary/30 focus-within:bg-background border border-border">
+      <Search size="14" class="text-muted-foreground shrink-0" />
       <input
         v-model="q"
         :placeholder="searchPlaceholder"
@@ -73,16 +73,16 @@
     </div>
 
     <!-- Table -->
-    <div :class="['overflow-x-auto border border-border rounded-lg bg-card', useMobileCards ? 'hidden md:block' : '']">
+    <div :class="['overflow-x-auto border border-border rounded-xl bg-card shadow-sm', useMobileCards ? 'hidden md:block' : '']">
       <table class="w-full text-sm">
-        <thead :class="['bg-muted/40', { 'sticky top-0 z-10': stickyHeader }]">
+        <thead :class="['bg-muted/30', { 'sticky top-0 z-10': stickyHeader }]">
           <tr>
             <th
               v-for="col in columns"
               :key="col.key"
               :style="col.width ? { width: typeof col.width === 'number' ? col.width + 'px' : col.width } : undefined"
               :class="[
-                'px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide border-b border-border',
+                'px-4 py-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-border',
                 col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left',
                 col.headerClassName || ''
               ]"
@@ -113,7 +113,7 @@
                 v-for="c in columns"
                 :key="c.key"
                 :class="[
-                  'px-3 py-3',
+                  'px-4 py-3',
                   colWidthClass(c)
                 ]"
               >
@@ -129,7 +129,7 @@
 
           <!-- Empty State -->
           <tr v-else-if="paged.length === 0">
-            <td :colspan="columns.length" class="px-3 py-10 text-center text-sm text-muted-foreground">
+            <td :colspan="columns.length" class="px-4 py-10 text-center text-sm text-muted-foreground">
               {{ emptyMessage }}
             </td>
           </tr>
@@ -141,7 +141,7 @@
               :key="rowKey(row)"
               @click="onRowClick ? onRowClick(row) : undefined"
               :class="[
-                'row-hover border-b border-border last:border-b-0 hover:bg-muted transition-colors duration-150',
+                'border-b border-border last:border-b-0 hover:bg-muted/40 transition-colors duration-150',
                 onRowClick ? 'cursor-pointer' : ''
               ]"
             >
@@ -149,7 +149,7 @@
                 v-for="col in columns"
                 :key="col.key"
                 :class="[
-                  'px-3 py-2.5 text-sm text-foreground',
+                  'px-4 py-3 text-sm text-foreground',
                   col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left',
                   col.className || ''
                 ]"
@@ -165,7 +165,7 @@
     </div>
 
     <!-- Pagination -->
-    <div v-if="pageCount > 1" class="flex items-center justify-between mt-3 text-xs text-muted-foreground">
+    <div v-if="pageCount > 1" class="flex items-center justify-between mt-4 text-xs text-muted-foreground">
       <span class="tabular-nums">
         Showing {{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, sorted.length) }} of {{ sorted.length }}
       </span>
@@ -173,16 +173,28 @@
         <button
           :disabled="page === 0"
           @click="page = Math.max(0, page - 1)"
-          class="p-1 rounded hover:bg-muted transition-colors duration-150 active:scale-90 transform-gpu disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="p-1.5 rounded-lg hover:bg-muted/60 transition-colors duration-150 active:scale-90 transform-gpu disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Previous page"
         >
           <ChevronLeft size="14" />
         </button>
-        <span class="tabular-nums px-2">{{ page + 1 }} / {{ pageCount }}</span>
+        <div class="flex items-center gap-0.5 px-1">
+          <span
+            v-for="p in visiblePages"
+            :key="p"
+            @click="page = p - 1"
+            :class="[
+              'w-7 h-7 flex items-center justify-center rounded-md text-xs font-medium cursor-pointer transition-colors duration-150',
+              p === page + 1
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+            ]"
+          >{{ p }}</span>
+        </div>
         <button
           :disabled="page >= pageCount - 1"
           @click="page = Math.min(pageCount - 1, page + 1)"
-          class="p-1 rounded hover:bg-muted transition-colors duration-150 active:scale-90 transform-gpu disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="p-1.5 rounded-lg hover:bg-muted/60 transition-colors duration-150 active:scale-90 transform-gpu disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Next page"
         >
           <ChevronRight size="14" />
@@ -255,6 +267,25 @@ const pageCount = computed(() => Math.max(1, Math.ceil(sorted.value.length / pro
 
 const paged = computed(() => {
   return sorted.value.slice(page.value * props.pageSize, page.value * props.pageSize + props.pageSize);
+});
+
+const visiblePages = computed(() => {
+  const total = pageCount.value;
+  const current = page.value + 1;
+  const pages = [];
+  let start = Math.max(1, current - 2);
+  let end = Math.min(total, current + 2);
+  if (end - start < 4) {
+    if (start === 1) {
+      end = Math.min(total, start + 4);
+    } else {
+      start = Math.max(1, end - 4);
+    }
+  }
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+  return pages;
 });
 
 const toggleSort = (key) => {

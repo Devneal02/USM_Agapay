@@ -74,9 +74,14 @@ class ServiceSeeder extends Seeder
             ],
         ];
 
-        DB::table('services')->insert(array_map(fn ($s) => array_merge($s, [
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]), $services));
+        foreach ($services as $service) {
+            DB::table('services')->updateOrInsert(
+                ['office_id' => $service['office_id'], 'name' => $service['name']],
+                array_merge($service, [
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]),
+            );
+        }
     }
 }

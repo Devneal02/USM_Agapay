@@ -436,9 +436,10 @@ function onFileRemoved(id) {
 }
 
 function handlePaste(event) {
+    const target = event.target;
     if (!event?.clipboardData?.files?.length) return;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
     event.preventDefault();
-    // Simulate dropzone receiving files
     const incoming = Array.from(event.clipboardData.files);
     const stamped = incoming.map((f) => ({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
