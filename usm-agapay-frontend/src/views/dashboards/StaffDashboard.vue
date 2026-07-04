@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 md:p-8 max-w-[1400px] mx-auto space-y-6">
+  <div class="space-y-6">
     <AppPageHeader
       :kicker="t('dashboard.staff.kicker')"
       :title="

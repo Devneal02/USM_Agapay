@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 /**
@@ -116,7 +117,7 @@ class UserController extends Controller
     public function updateRole(Request $request, User $user): JsonResponse
     {
         $data = $request->validate([
-            'role' => ['required', 'string', 'exists:roles,slug'],
+            'role' => ['required', 'string', 'exists:roles,name'],
         ]);
 
         $newRoleSlug = (string) $data['role'];
@@ -127,10 +128,8 @@ class UserController extends Controller
 
         $previousRole = $user->role;
 
-        // Sync to roles table (for RBAC)
-        $roleRecord = \App\Domain\Auth\Models\Role::where('slug', $newRoleSlug)->first();
-        if ($roleRecord) {
-            $user->roles()->sync([$roleRecord->id]);
+        if (Role::where('name', $newRoleSlug)->exists()) {
+            $user->syncRoles([$newRoleSlug]);
         }
 
         if ($previousRole === $newRoleSlug) {

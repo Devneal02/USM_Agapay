@@ -10,6 +10,7 @@ use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Role;
 
 class DemoAuthService
 {
@@ -88,6 +89,10 @@ class DemoAuthService
                     $allOfficeIds = Office::query()->pluck('id')->toArray();
                     $user->offices()->sync($allOfficeIds);
                 }
+            }
+
+            if (Role::where('name', $actualRole)->exists()) {
+                $user->syncRoles([$actualRole]);
             }
 
             return $user->load('offices');

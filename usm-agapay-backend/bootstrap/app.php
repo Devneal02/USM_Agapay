@@ -56,7 +56,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'office.access' => OfficeAccessMiddleware::class,
-            'spotie' => \App\Http\Middleware\SpotiePermissionMiddleware::class,
+            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
 
             'single.active.ticket' => \App\Http\Middleware\SingleActiveTicket::class,
             'evaluation.completed' => \App\Http\Middleware\EvaluationCompleted::class,

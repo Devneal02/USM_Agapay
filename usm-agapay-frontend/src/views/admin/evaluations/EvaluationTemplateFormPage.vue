@@ -3,15 +3,7 @@
     <AppPageHeader
       :title="t('evaluationBuilder.title')"
       :subtitle="t('evaluationBuilder.subtitle')"
-    >
-      <template #actions>
-        <button type="button" @click="previewOpen = true" class="px-3 py-2 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted transition-colors">{{ t('evaluationBuilder.preview') }}</button>
-        <button type="button" @click="handleSave" :disabled="loading || saving" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
-          <Loader2 v-if="saving" :size="16" class="animate-spin" />
-          {{ saving ? 'Saving...' : (isEdit ? t('evaluationBuilder.save') : 'Create Template') }}
-        </button>
-      </template>
-    </AppPageHeader>
+    />
 
     <div class="w-full mx-auto space-y-4">
       <!-- Top Error Strip -->
@@ -144,6 +136,17 @@
           >
             <Plus :size="16" /> {{ t('evaluationBuilder.addQuestion') }}
           </button>
+
+          <!-- Form Actions -->
+          <div class="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-border">
+            <button type="button" @click="previewOpen = true" class="px-4 py-2 border border-border rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors">
+              {{ t('evaluationBuilder.preview') }}
+            </button>
+            <button type="button" @click="handleSave" :disabled="loading || saving" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
+              <Loader2 v-if="saving" :size="16" class="animate-spin" />
+              {{ saving ? 'Saving...' : (isEdit ? t('evaluationBuilder.save') : 'Create Template') }}
+            </button>
+          </div>
         </template>
       </div>
 

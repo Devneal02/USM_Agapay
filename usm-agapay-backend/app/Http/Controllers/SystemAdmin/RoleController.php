@@ -2,63 +2,86 @@
 
 namespace App\Http\Controllers\SystemAdmin;
 
-use App\Domain\Auth\Models\Permission;
-use App\Domain\Auth\Models\Role;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RoleController extends Controller
 {
-    /**
-     * List all roles and their permissions.
-     */
     public function index(): JsonResponse
     {
-        $roles = Role::with('permissions')->get();
-        return response()->json(['data' => $roles]);
+        $roles = Role::with('permissions')->orderBy('name')->get();
+
+        return response()->json(['data' => $roles->map(fn (Role $role) => $this->rolePayload($role))->values()]);
     }
 
-    /**
-     * Get a specific role.
-     */
     public function show(Role $role): JsonResponse
     {
-        return response()->json(['data' => $role->load('permissions')]);
+        return response()->json(['data' => $this->rolePayload($role->load('permissions'))]);
     }
 
-    /**
-     * Update a role and its permissions.
-     */
     public function update(Request $request, Role $role): JsonResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:1000'],
             'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string', 'exists:permissions,slug'],
+            'permissions.*' => ['string', 'exists:permissions,name'],
         ]);
 
         $role->update([
-            'name' => $data['name'],
-            'description' => $data['description'] ?? null,
+            'display_name' => $data['name'],
+            'description' => array_key_exists('description', $data) ? $data['description'] : $role->description,
         ]);
 
         if (array_key_exists('permissions', $data)) {
-            $permissionIds = Permission::whereIn('slug', $data['permissions'])->pluck('id');
-            $role->permissions()->sync($permissionIds);
+            $role->syncPermissions($data['permissions']);
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
         }
 
-        return response()->json(['data' => $role->load('permissions')]);
+        return response()->json(['data' => $this->rolePayload($role->load('permissions'))]);
+    }
+
+    public function permissions(): JsonResponse
+    {
+        $permissions = Permission::orderBy('name')->get();
+
+        return response()->json(['data' => $permissions->map(fn (Permission $permission) => $this->permissionPayload($permission))->values()]);
     }
 
     /**
-     * List all available permissions.
+     * @return array<string, mixed>
      */
-    public function permissions(): JsonResponse
+    private function rolePayload(Role $role): array
     {
-        $permissions = Permission::orderBy('slug')->get();
-        return response()->json(['data' => $permissions]);
+        return [
+            'id' => $role->id,
+            'name' => $role->display_name ?: $role->name,
+            'slug' => $role->name,
+            'description' => $role->description,
+            'permissions' => $role->permissions
+                ->map(fn (Permission $permission) => $this->permissionPayload($permission))
+                ->values(),
+            'created_at' => $role->created_at?->toISOString(),
+            'updated_at' => $role->updated_at?->toISOString(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function permissionPayload(Permission $permission): array
+    {
+        return [
+            'id' => $permission->id,
+            'name' => $permission->display_name ?: $permission->name,
+            'slug' => $permission->name,
+            'description' => $permission->description,
+            'created_at' => $permission->created_at?->toISOString(),
+            'updated_at' => $permission->updated_at?->toISOString(),
+        ];
     }
 }

@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 md:p-6 max-w-[1400px] mx-auto space-y-5">
+  <div class="space-y-5">
     <AppPageHeader
       kicker="Office Admin Dashboard"
       :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || 'there' })"
@@ -24,9 +24,6 @@
               Recent Activity
             </h2>
           </div>
-          <RouterLink to="/office/reports" class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none">
-            View full reports <ArrowRight size="12" />
-          </RouterLink>
         </header>
         
         <div class="p-5 overflow-x-auto">

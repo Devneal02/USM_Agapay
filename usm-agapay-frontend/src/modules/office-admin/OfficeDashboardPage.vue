@@ -157,9 +157,7 @@
     <section class="rounded-lg border border-border bg-card">
       <header class="flex items-center justify-between border-b border-border px-4 py-3">
         <h2 class="text-sm font-semibold text-foreground">ARTA Compliance Summary</h2>
-        <router-link to="/office/reports" class="text-xs font-medium text-primary hover:underline">
-          Full Reports →
-        </router-link>
+
       </header>
       <div class="grid grid-cols-2 divide-x divide-border sm:grid-cols-4">
         <div class="px-4 py-4 text-center">

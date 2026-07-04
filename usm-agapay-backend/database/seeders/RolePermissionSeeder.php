@@ -3,129 +3,168 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Carbon;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionSeeder extends Seeder
 {
     public function run(): void
     {
-        $now = Carbon::now();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        // ── Roles ────────────────────────────────────────────────────────────
         $roles = [
-            ['name' => 'System Administrator', 'slug' => 'system_admin',    'description' => 'Full access to all system features and settings.'],
-            ['name' => 'Service Staff',         'slug' => 'service_staff',   'description' => 'Handles and resolves tickets assigned to their office.'],
-            ['name' => 'Office Admin',        'slug' => 'office_admin',  'description' => 'Oversees office operations, staff, and service configuration.'],
-            ['name' => 'Client',                'slug' => 'client',          'description' => 'Clients, alumni, and employees who submit service requests.'],
-            ['name' => 'Auditor',               'slug' => 'auditor',         'description' => 'Read-only access to audit logs and report snapshots.'],
+            ['slug' => 'system_admin', 'name' => 'System Administrator', 'description' => 'Full access to all system features and settings.'],
+            ['slug' => 'office_admin', 'name' => 'Office Admin', 'description' => 'Oversees office operations, staff, and service configuration.'],
+            ['slug' => 'service_staff', 'name' => 'Service Staff', 'description' => 'Handles and resolves tickets assigned to their office.'],
+            ['slug' => 'client', 'name' => 'Client', 'description' => 'Clients, alumni, and employees who submit service requests.'],
         ];
 
         foreach ($roles as $role) {
-            DB::table('roles')->updateOrInsert(
-                ['slug' => $role['slug']],
-                array_merge($role, [
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ])
+            Role::query()->updateOrCreate(
+                ['name' => $role['slug'], 'guard_name' => 'web'],
+                ['display_name' => $role['name'], 'description' => $role['description']],
             );
         }
 
-        // ── Permissions ──────────────────────────────────────────────────────
         $permissions = [
-            // Ticket permissions
-            ['name' => 'View Tickets',           'slug' => 'tickets.view',           'description' => 'View all tickets in the system.'],
-            ['name' => 'Create Ticket',          'slug' => 'tickets.create',         'description' => 'Submit a new service ticket.'],
-            ['name' => 'Update Ticket',          'slug' => 'tickets.update',         'description' => 'Edit ticket details.'],
-            ['name' => 'Claim Ticket',           'slug' => 'tickets.claim',          'description' => 'Claim an unassigned ticket.'],
-            ['name' => 'Transfer Ticket',        'slug' => 'tickets.transfer',       'description' => 'Transfer a ticket to another office.'],
-            ['name' => 'Resolve Ticket',         'slug' => 'tickets.resolve',        'description' => 'Mark a ticket as resolved.'],
-            ['name' => 'Cancel Ticket',          'slug' => 'tickets.cancel',         'description' => 'Cancel a ticket.'],
-            // Office permissions
-            ['name' => 'Manage Offices',         'slug' => 'offices.manage',         'description' => 'Create, update, and deactivate offices.'],
-            ['name' => 'View Offices',           'slug' => 'offices.view',           'description' => 'View office listings.'],
-            ['name' => 'Manage Office Staff',    'slug' => 'offices.staff.manage',   'description' => 'Add/remove staff from an office.'],
-            // Service permissions
-            ['name' => 'Manage Services',        'slug' => 'services.manage',        'description' => 'Create and update services offered by offices.'],
-            ['name' => 'View Services',          'slug' => 'services.view',          'description' => 'View available services.'],
-            // User permissions
-            ['name' => 'Manage Users',           'slug' => 'users.manage',           'description' => 'Create, update, suspend, and disable user accounts.'],
-            ['name' => 'View Users',             'slug' => 'users.view',             'description' => 'View user profiles.'],
-            // Report permissions
-            ['name' => 'View Reports',           'slug' => 'reports.view',           'description' => 'View analytic reports and snapshots.'],
-            ['name' => 'Export Reports',         'slug' => 'reports.export',         'description' => 'Export report data.'],
-            // Evaluation permissions
-            ['name' => 'Manage Evaluations',     'slug' => 'evaluations.manage',     'description' => 'Create and manage evaluation templates.'],
-            ['name' => 'Submit Evaluation',      'slug' => 'evaluations.submit',     'description' => 'Submit a satisfaction evaluation for a resolved ticket.'],
-            // Audit permissions
-            ['name' => 'View Audit Logs',        'slug' => 'audit.view',             'description' => 'Read-only access to the audit log.'],
-            // System permissions
-            ['name' => 'Manage Roles',           'slug' => 'roles.manage',           'description' => 'Assign and manage user roles and permissions.'],
-            ['name' => 'Manage System Settings', 'slug' => 'system.manage',          'description' => 'Manage global system configurations and settings.'],
+            ['slug' => 'tickets.view', 'name' => 'View Tickets', 'description' => 'View ticket queues and ticket details.'],
+            ['slug' => 'tickets.create', 'name' => 'Create Ticket', 'description' => 'Submit a new service ticket.'],
+            ['slug' => 'tickets.update', 'name' => 'Update Ticket', 'description' => 'Edit ticket status and operational details.'],
+            ['slug' => 'tickets.claim', 'name' => 'Claim Ticket', 'description' => 'Claim an unassigned ticket.'],
+            ['slug' => 'tickets.assign', 'name' => 'Assign Ticket', 'description' => 'Assign tickets to service staff.'],
+            ['slug' => 'tickets.transfer', 'name' => 'Transfer Ticket', 'description' => 'Transfer a ticket to another service or office.'],
+            ['slug' => 'tickets.resolve', 'name' => 'Resolve Ticket', 'description' => 'Mark a ticket as resolved.'],
+            ['slug' => 'tickets.cancel', 'name' => 'Cancel Ticket', 'description' => 'Cancel a ticket.'],
+            ['slug' => 'tickets.comment', 'name' => 'Comment on Tickets', 'description' => 'Read and add ticket discussion comments.'],
+            ['slug' => 'tickets.attachments.manage', 'name' => 'Manage Ticket Attachments', 'description' => 'Upload and download ticket attachments.'],
+            ['slug' => 'tickets.evaluate', 'name' => 'Evaluate Ticket', 'description' => 'Access and submit ticket evaluation forms.'],
+            ['slug' => 'tickets.evaluation_template.view', 'name' => 'View Ticket Evaluation Template', 'description' => 'Load the evaluation template assigned to a resolved ticket.'],
+            ['slug' => 'offices.view', 'name' => 'View Offices', 'description' => 'View office listings and profiles.'],
+            ['slug' => 'offices.manage', 'name' => 'Manage Offices', 'description' => 'Create, update, and deactivate offices.'],
+            ['slug' => 'offices.staff.view', 'name' => 'View Office Staff', 'description' => 'View and search staff assigned to an office.'],
+            ['slug' => 'offices.staff.manage', 'name' => 'Manage Office Staff', 'description' => 'Add or remove staff from offices.'],
+            ['slug' => 'offices.schedules.view', 'name' => 'View Office Schedules', 'description' => 'View office operating schedules.'],
+            ['slug' => 'offices.schedules.manage', 'name' => 'Manage Office Schedules', 'description' => 'Configure office operating schedules.'],
+            ['slug' => 'services.view', 'name' => 'View Services', 'description' => 'View available university services.'],
+            ['slug' => 'services.manage', 'name' => 'Manage Services', 'description' => 'Create and update services offered by offices.'],
+            ['slug' => 'services.evaluation_templates.assign', 'name' => 'Assign Service Evaluation Templates', 'description' => 'Assign evaluation templates to services.'],
+            ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View user accounts and profiles.'],
+            ['slug' => 'users.manage', 'name' => 'Manage Users', 'description' => 'Create, update, suspend, and disable user accounts.'],
+            ['slug' => 'roles.manage', 'name' => 'Manage Roles', 'description' => 'Assign and manage user roles and permissions.'],
+            ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports and snapshots.'],
+            ['slug' => 'reports.performance.staff', 'name' => 'View Staff Performance', 'description' => 'View staff performance reports.'],
+            ['slug' => 'reports.performance.office', 'name' => 'View Office Performance', 'description' => 'View office performance reports.'],
+            ['slug' => 'reports.performance.university', 'name' => 'View University Performance', 'description' => 'View university-wide performance reports.'],
+            ['slug' => 'reports.audit.view', 'name' => 'View Audit Reports', 'description' => 'View audit-focused performance reports.'],
+            ['slug' => 'reports.export', 'name' => 'Export Reports', 'description' => 'Export report data.'],
+            ['slug' => 'evaluations.manage', 'name' => 'Manage Evaluations', 'description' => 'Create and manage evaluation templates.'],
+            ['slug' => 'evaluations.results.view', 'name' => 'View Evaluation Results', 'description' => 'View submitted evaluation results.'],
+            ['slug' => 'evaluations.submit', 'name' => 'Submit Evaluation', 'description' => 'Submit a satisfaction evaluation for a resolved ticket.'],
+            ['slug' => 'arta.view', 'name' => 'View ARTA Metrics', 'description' => 'View ARTA compliance metrics.'],
+            ['slug' => 'arta.manage', 'name' => 'Manage ARTA', 'description' => 'Configure and update ARTA compliance records.'],
+            ['slug' => 'audit.view', 'name' => 'View Audit Logs', 'description' => 'Read audit log entries.'],
+            ['slug' => 'notifications.view', 'name' => 'View Notifications', 'description' => 'View system notifications.'],
+            ['slug' => 'notifications.manage', 'name' => 'Manage Notifications', 'description' => 'Mark notifications as read.'],
+            ['slug' => 'dashboard.view', 'name' => 'View Dashboard', 'description' => 'Access role-specific dashboard pages.'],
+            ['slug' => 'health.view', 'name' => 'View Health', 'description' => 'View system health checks.'],
+            ['slug' => 'profile.view', 'name' => 'View Profile', 'description' => 'View own account profile.'],
+            ['slug' => 'profile.manage', 'name' => 'Manage Profile', 'description' => 'Update own profile and avatar.'],
+            ['slug' => 'settings.view', 'name' => 'View Settings', 'description' => 'Access personal settings.'],
+            ['slug' => 'help.view', 'name' => 'View Help', 'description' => 'Access help and support pages.'],
+            ['slug' => 'system.manage', 'name' => 'Manage System Settings', 'description' => 'Manage global system configuration.'],
         ];
 
         foreach ($permissions as $permission) {
-            DB::table('permissions')->updateOrInsert(
-                ['slug' => $permission['slug']],
-                array_merge($permission, [
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ])
+            Permission::query()->updateOrCreate(
+                ['name' => $permission['slug'], 'guard_name' => 'web'],
+                ['display_name' => $permission['name'], 'description' => $permission['description']],
             );
         }
 
-        // ── Role → Permission mapping ────────────────────────────────────────
-        $roleMap       = DB::table('roles')->pluck('id', 'slug');
-        $permissionMap = DB::table('permissions')->pluck('id', 'slug');
-
         $rolePermissions = [
-            // System Admin — everything
-            'system_admin' => array_keys($permissionMap->toArray()),
-
-            // Office Admin
+            'system_admin' => Permission::query()->pluck('name')->all(),
             'office_admin' => [
-                'tickets.view', 'tickets.update', 'tickets.claim', 'tickets.transfer',
-                'tickets.resolve', 'tickets.cancel',
-                'offices.view', 'offices.staff.manage',
-                'services.manage', 'services.view',
-                'users.view',
-                'reports.view', 'reports.export',
-                'evaluations.manage',
-            ],
-
-            // Service Staff
-            'service_staff' => [
-                'tickets.view', 'tickets.claim',
-                'tickets.resolve', 'tickets.cancel',
+                'profile.view',
+                'profile.manage',
+                'settings.view',
+                'help.view',
+                'dashboard.view',
+                'tickets.view',
+                'tickets.update',
+                'tickets.claim',
+                'tickets.assign',
+                'tickets.transfer',
+                'tickets.resolve',
+                'tickets.cancel',
+                'tickets.comment',
+                'tickets.attachments.manage',
                 'offices.view',
+                'offices.staff.view',
+                'offices.staff.manage',
+                'offices.schedules.view',
+                'offices.schedules.manage',
+                'services.manage',
                 'services.view',
+                'services.evaluation_templates.assign',
+                'users.view',
+                'reports.view',
+                'reports.performance.office',
+                'reports.export',
+                'evaluations.manage',
+                'evaluations.results.view',
+                'arta.view',
+                'arta.manage',
+                'notifications.view',
+                'notifications.manage',
             ],
-
-            // Client
+            'service_staff' => [
+                'profile.view',
+                'profile.manage',
+                'settings.view',
+                'help.view',
+                'dashboard.view',
+                'tickets.view',
+                'tickets.claim',
+                'tickets.update',
+                'tickets.resolve',
+                'tickets.cancel',
+                'tickets.comment',
+                'tickets.attachments.manage',
+                'offices.view',
+                'offices.schedules.view',
+                'services.view',
+                'reports.view',
+                'reports.performance.staff',
+                'notifications.view',
+                'notifications.manage',
+                'arta.view',
+            ],
             'client' => [
-                'tickets.create', 'tickets.cancel',
+                'profile.view',
+                'profile.manage',
+                'settings.view',
+                'help.view',
+                'dashboard.view',
+                'tickets.view',
+                'tickets.create',
+                'tickets.cancel',
+                'tickets.comment',
+                'tickets.attachments.manage',
+                'tickets.evaluate',
+                'tickets.evaluation_template.view',
                 'services.view',
                 'offices.view',
                 'evaluations.submit',
-            ],
-
-            // Auditor
-            'auditor' => [
-                'audit.view', 'reports.view',
-                'tickets.view', 'users.view', 'offices.view', 'services.view',
+                'notifications.view',
+                'notifications.manage',
             ],
         ];
 
         foreach ($rolePermissions as $roleSlug => $permSlugs) {
-            $roleId = $roleMap[$roleSlug];
-            foreach ($permSlugs as $permSlug) {
-                if (isset($permissionMap[$permSlug])) {
-                    DB::table('role_permission')->updateOrInsert(
-                        ['role_id' => $roleId, 'permission_id' => $permissionMap[$permSlug]],
-                        ['role_id' => $roleId, 'permission_id' => $permissionMap[$permSlug]],
-                    );
-                }
-            }
+            Role::findByName($roleSlug)->syncPermissions($permSlugs);
         }
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 }

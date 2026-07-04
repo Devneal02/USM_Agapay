@@ -104,7 +104,7 @@
           <div v-if="loadingDetail" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
             <div v-for="i in 8" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
           </div>
-          <template v-else>
+          <template v-else-if="selectedOfficeDetail">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
               <PerformanceStatCard
                 v-for="(stat, i) in officeDetailCards"
@@ -242,9 +242,10 @@ async function loadData() {
   error.value = null;
   try {
     if (auth.isOfficeAdmin) {
-      const userOfficeId = auth.user?.office_id;
+      const userOffice = auth.user?.offices?.[0];
+      const userOfficeId = userOffice?.id;
       if (userOfficeId) {
-        selectedOffice.value = { office_name: auth.user.office?.office_name || 'My Office', office_id: userOfficeId };
+        selectedOffice.value = { office_name: userOffice.name || 'My Office', office_id: userOfficeId };
         await selectOffice({ office_id: userOfficeId });
       }
     } else {

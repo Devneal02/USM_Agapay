@@ -101,12 +101,6 @@
             <dt class="text-muted-foreground">{{ t('admin.services.table.arta') }}</dt>
             <dd><StatusPill :value="service.arta_classification" type="arta" /></dd>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <dt class="text-muted-foreground">{{ t('admin.services.table.documents') }}</dt>
-            <dd class="text-right text-foreground">
-              {{ t('admin.services.documentsRequired', { count: service.required_documents?.length ?? 0 }) }}
-            </dd>
-          </div>
         </dl>
 
         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
@@ -151,14 +145,13 @@
             <th>{{ t('admin.services.table.priority') }}</th>
             <th>{{ t('admin.services.table.arta') }}</th>
             <th>{{ t('common.status') }}</th>
-            <th>{{ t('admin.services.table.documents') }}</th>
             <th class="text-right">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody>
           <template v-if="services.loading">
             <tr>
-              <td :colspan="7" class="p-0">
+              <td :colspan="6" class="p-0">
                 <SkeletonLoader type="table-row" :lines="5" />
               </td>
             </tr>
@@ -183,9 +176,6 @@
                   {{ service.active ? t('status.active') : t('status.inactive') }}
                 </span>
               </td>
-              <td class="text-xs text-muted-foreground">
-                {{ t('admin.services.documentsRequired', { count: service.required_documents?.length ?? 0 }) }}
-              </td>
               <td class="text-right">
                 <div class="flex justify-end gap-2">
                   <button type="button" class="btn btn-ghost" @click="openEdit(service)">{{ t('common.edit') }}</button>
@@ -203,7 +193,7 @@
             </tr>
 
             <tr v-if="!services.items.length">
-              <td colspan="7">
+              <td colspan="6">
                 <EmptyState
                   variant="editorial"
                   :title="t('admin.services.empty.title')"
@@ -300,40 +290,9 @@
             </FeedbackInput>
           </div>
 
-          <FeedbackInput
-            label="Evaluation Template"
-            input-id="evaluation-template"
-            hint="Optional. Assign an evaluation template to trigger after tickets for this service are resolved."
-          >
-            <template #default="{ inputId }">
-              <select :id="inputId" v-model="form.evaluation_template_id" class="select" :disabled="!form.office_id">
-                <option :value="null">No Evaluation Template</option>
-                <option v-for="template in availableTemplates" :key="template.id" :value="template.id">
-                  {{ template.name }}
-                </option>
-              </select>
-            </template>
-          </FeedbackInput>
 
-          <div v-if="form.office_id && !form.evaluation_template_id" class="p-3 bg-yellow-50 dark:bg-yellow-500/10 border border-yellow-200 dark:border-yellow-500/20 rounded-lg text-xs text-yellow-800 dark:text-yellow-200 flex gap-2">
-            <AlertCircle :size="16" class="shrink-0 mt-0.5" />
-            <p><strong>Warning:</strong> No evaluation template is assigned. Clients will not be prompted to evaluate this service upon ticket resolution.</p>
-          </div>
 
-          <FeedbackInput
-            :label="t('admin.services.form.documents')"
-            input-id="documents"
-            :hint="t('admin.services.form.documentsHint')"
-          >
-            <template #default="{ inputId }">
-              <textarea
-                :id="inputId"
-                v-model="form.required_documents_text"
-                class="textarea"
-                :placeholder="t('admin.services.form.documentsPlaceholder')"
-              />
-            </template>
-          </FeedbackInput>
+
 
           <label class="flex items-center gap-2 text-sm font-medium text-muted-foreground">
             <input v-model="form.active" type="checkbox">
@@ -379,7 +338,7 @@ import StatusPill from '@/components/StatusPill.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
-import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
+
 import { useI18n } from '@/composables/useI18n';
 import { apiErrorMessage } from '@/utils/format';
 
@@ -387,7 +346,7 @@ const { t } = useI18n();
 const auth = useAuthStore();
 const offices = useOfficesStore();
 const services = useServicesStore();
-const evaluationTemplates = useEvaluationTemplatesStore();
+
 
 const search = ref('');
 const activeFilter = ref('');
@@ -405,7 +364,7 @@ const form = reactive({
     arta_classification: 'simple',
     priority_level: 'medium',
     required_documents_text: '',
-    evaluation_template_id: null,
+
     active: true,
 });
 
@@ -416,10 +375,7 @@ const availableOffices = computed(() => {
     return auth.user?.offices?.length ? auth.user.offices : offices.items;
 });
 
-const availableTemplates = computed(() => {
-    if (!form.office_id) return [];
-    return evaluationTemplates.items.filter(t => t.office_id === form.office_id && t.active);
-});
+
 
 watch([search, activeFilter, officeFilter], () => {
     window.clearTimeout(timer);
@@ -429,7 +385,7 @@ watch([search, activeFilter, officeFilter], () => {
 onMounted(async () => {
     await Promise.allSettled([
         offices.fetchOffices(),
-        evaluationTemplates.fetchTemplates(),
+
         loadServices(),
     ]);
 });
@@ -456,8 +412,8 @@ function openCreate() {
         description: '',
         arta_classification: 'simple',
         priority_level: 'medium',
-        required_documents_text: '',
-        evaluation_template_id: null,
+
+
         active: true,
     });
     clearErrors();
@@ -472,8 +428,8 @@ function openEdit(service) {
         description: service.description ?? '',
         arta_classification: service.arta_classification,
         priority_level: service.priority_level,
-        required_documents_text: (service.required_documents ?? []).join('\n'),
-        evaluation_template_id: service.evaluation_template_id || null,
+
+
         active: service.active,
     });
     clearErrors();
@@ -496,11 +452,8 @@ function payload() {
         description: form.description || null,
         arta_classification: form.arta_classification,
         priority_level: form.priority_level,
-        required_documents: form.required_documents_text
-            .split('\n')
-            .map((document) => document.trim())
-            .filter(Boolean),
-        evaluation_template_id: form.evaluation_template_id || null,
+
+
         active: form.active,
     };
 }

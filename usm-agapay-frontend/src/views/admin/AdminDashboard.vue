@@ -82,12 +82,6 @@
             <SectionLabel>{{ t('admin.dashboard.performance.kicker') }}</SectionLabel>
             <CardHeading class="mt-0.5">{{ t('admin.dashboard.performance.title') }}</CardHeading>
           </div>
-          <RouterLink
-            to="/office/reports"
-            class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none"
-          >
-            {{ t('admin.dashboard.performance.fullReports') }} <ArrowRight :size="12" />
-          </RouterLink>
         </header>
 
         <!-- Mobile performance card list (under md) -->

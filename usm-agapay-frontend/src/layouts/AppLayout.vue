@@ -383,6 +383,46 @@ const firstOfficeId = computed(() => {
   return offices[0]?.id ?? null;
 });
 
+const navPermissions = {
+  dashboard: "dashboard.view",
+  "ticket-create": "tickets.create",
+  tickets: "tickets.view",
+  evaluations: "evaluations.submit",
+  "staff-dashboard": "dashboard.view",
+  "staff-assigned": "tickets.view",
+  "staff-performance": "reports.performance.staff",
+  "office-admin-dashboard": "dashboard.view",
+  "office-ticket-queue": "tickets.view",
+  "office-staff": "offices.staff.view",
+  "office-performance": "reports.performance.office",
+  "office-schedules": "offices.schedules.view",
+  "executive-dashboard": "dashboard.view",
+  "university-performance": "reports.performance.university",
+  "audit-logs-reports": "reports.audit.view",
+  "all-tickets": "tickets.view",
+  "office-management": "offices.manage",
+  "manage-services": "services.manage",
+  "user-management": "users.manage",
+  "admin-roles": "roles.manage",
+  "arta-compliance": "arta.manage",
+  "evaluation-templates": "evaluations.manage",
+  "evaluation-results": "evaluations.results.view",
+  "template-builder": "evaluations.manage",
+  notifications: "notifications.view",
+  profile: "profile.view",
+  queue: "tickets.view",
+  performance: "reports.view",
+  staff: "offices.staff.view",
+  offices: "offices.manage",
+  users: "users.manage",
+  arta: "arta.manage",
+  "performance-offices-mobile": "reports.performance.office",
+};
+
+function hasNavPermission(item) {
+  return authStore.hasPermission(item.permission ?? navPermissions[item.name]);
+}
+
 const navItems = computed(() => {
   const all = [
     // Client
@@ -477,7 +517,7 @@ const navItems = computed(() => {
       to: "/reports/performance/office",
       icon: BarChart3,
       group: "Office Admin",
-      roles: ["office_admin", "system_admin"],
+      roles: ["office_admin"],
     },
     {
       name: "office-schedules",
@@ -576,9 +616,9 @@ const navItems = computed(() => {
           to: "/admin/evaluations",
         },
         {
-          name: "evaluation-settings",
-          label: "Evaluation Settings",
-          to: "/admin/evaluations/settings",
+          name: "evaluation-results",
+          label: "Evaluation Results",
+          to: "/admin/evaluations/results",
         },
         {
           name: "template-builder",
@@ -615,14 +655,18 @@ const navItems = computed(() => {
   ];
 
   return all
-    .filter((item) => item.roles.includes(authStore.role))
+    .filter((item) => item.roles.includes(authStore.role) && hasNavPermission(item))
     .map((item) => ({
       ...item,
       label: item.labelKey ? t(item.labelKey) : item.label,
-      children: item.children ? item.children.map(c => ({
-        ...c,
-        label: c.labelKey ? t(c.labelKey) : c.label
-      })) : undefined
+      children: item.children
+        ? item.children
+          .filter((c) => hasNavPermission(c))
+          .map((c) => ({
+            ...c,
+            label: c.labelKey ? t(c.labelKey) : c.label
+          }))
+        : undefined
     }));
 });
 
@@ -653,7 +697,12 @@ function groupKey(name) {
 
 const mobileNavItems = computed(() => {
   const resolve = (items) =>
-    items.map((item) => ({ ...item, label: t(item.labelKey) }));
+    items
+      .filter((item) => hasNavPermission(item))
+      .map((item) => ({
+        ...item,
+        label: item.labelKey ? t(item.labelKey) : item.label,
+      }));
 
   if (authStore.isClient) {
     return resolve([

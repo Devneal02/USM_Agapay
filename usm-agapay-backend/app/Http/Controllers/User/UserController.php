@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class UserController extends Controller
@@ -82,9 +83,8 @@ class UserController extends Controller
                 ->all());
 
             if (array_key_exists('role', $data)) {
-                $roleRecord = \App\Domain\Auth\Models\Role::where('slug', $data['role'])->first();
-                if ($roleRecord) {
-                    $user->roles()->sync([$roleRecord->id]);
+                if (Role::where('name', $data['role'])->exists()) {
+                    $user->syncRoles([$data['role']]);
                 }
             }
 

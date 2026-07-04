@@ -220,6 +220,8 @@ class AuthController extends Controller
             'role' => $user->role,
             'status' => $user->status,
             'warning' => $user->isWarning(),
+            'roles' => $user->getRoleNames()->values()->all(),
+            'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
         ];
 
         // Include office info for staff users

@@ -14,7 +14,7 @@
         <!-- Fallback if roles aren't properly loaded yet.
              Skeleton placeholders match the layout footprint of the
              real dashboards to prevent CLS once content arrives. -->
-        <div v-else class="p-4 md:p-6 max-w-[1400px] mx-auto space-y-5">
+        <div v-else class="space-y-5">
           <div class="flex items-start justify-between flex-wrap gap-3">
             <div class="space-y-2">
               <SkeletonLoader type="text" :lines="1" size="lg" />

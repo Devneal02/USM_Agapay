@@ -40,6 +40,7 @@ export const useAuthStore = defineStore('auth', () => {
     const isClient = computed(() => role.value === 'client');
 
     const fullName = computed(() => user.value?.name?.trim() ?? '');
+    const permissions = computed(() => user.value?.permissions ?? []);
 
     // ── Actions ──────────────────────────────────────────────────
 
@@ -188,12 +189,19 @@ export const useAuthStore = defineStore('auth', () => {
         localStorage.removeItem('agapay_token');
     }
 
+    function hasPermission(permissionName) {
+        if (!permissionName) return true;
+        return permissions.value.includes(permissionName);
+    }
+
     return {
         // state
         user, token, loading, error, warning,
         // getters
-        isAuthenticated, role, isSystemAdmin, isOfficeAdmin, isAdmin, isStaff, isClient, fullName,
+        isAuthenticated, role, isSystemAdmin, isOfficeAdmin, isAdmin, isStaff, isClient, fullName, permissions,
         // actions
         loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
+        // helpers
+        hasPermission,
     };
 });

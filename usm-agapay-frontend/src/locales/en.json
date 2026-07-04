@@ -112,6 +112,7 @@
       "myTickets": "My Tickets",
       "evaluations": "Evaluations",
       "evaluationBuilder": "Evaluation Builder",
+      "evaluationResults": "Evaluation Results",
       "profile": "Profile",
       "staffDashboard": "Dashboard",
       "myAssignedTickets": "Tickets",
@@ -658,6 +659,7 @@
     "evaluationRequired": "Evaluation Required",
     "serviceEvaluation": "Service Evaluation",
     "evaluationBuilder": "Evaluation Builder",
+    "evaluationResults": "Evaluation Results",
     "ticketWorkspace": "Ticket Workspace",
     "ticketQueue": "Ticket Queue",
     "officeReports": "Office Reports",
@@ -1577,15 +1579,24 @@
       "subtitle": "Personal ticket handling performance, productivity metrics, and historical trends.",
       "errors": { "load": "Failed to load staff performance." },
       "cards": {
-        "assigned": "Assigned Tickets", "assignedSub": "Total tickets assigned",
-        "open": "Open Tickets", "openSub": "Awaiting action",
-        "inProgress": "In Progress", "inProgressSub": "Currently working on",
-        "resolved": "Resolved Tickets", "resolvedSub": "Successfully completed",
-        "closed": "Closed Tickets", "closedSub": "Fully closed",
-        "overdue": "Overdue Tickets", "overdueSub": "Past ARTA deadline",
-        "avgResponse": "Avg Response Time", "avgResponseSub": "Time to first action",
-        "avgResolution": "Avg Resolution Time", "avgResolutionSub": "Time to resolve",
-        "satisfaction": "Satisfaction Rating", "satisfactionSub": "Customer feedback"
+        "assigned": "Assigned Tickets",
+        "assignedSub": "Total tickets assigned",
+        "open": "Open Tickets",
+        "openSub": "Awaiting action",
+        "inProgress": "In Progress",
+        "inProgressSub": "Currently working on",
+        "resolved": "Resolved Tickets",
+        "resolvedSub": "Successfully completed",
+        "closed": "Closed Tickets",
+        "closedSub": "Fully closed",
+        "overdue": "Overdue Tickets",
+        "overdueSub": "Past ARTA deadline",
+        "avgResponse": "Avg Response Time",
+        "avgResponseSub": "Time to first action",
+        "avgResolution": "Avg Resolution Time",
+        "avgResolutionSub": "Time to resolve",
+        "satisfaction": "Satisfaction Rating",
+        "satisfactionSub": "Customer feedback"
       },
       "charts": {
         "monthly": "Monthly Tickets Handled",
@@ -1596,7 +1607,8 @@
         "weeklyTrend": "Weekly Performance Trend"
       },
       "metrics": {
-        "kicker": "Metrics", "title": "Performance Metrics",
+        "kicker": "Metrics",
+        "title": "Performance Metrics",
         "totalAssigned": "Total Assigned",
         "totalCompleted": "Total Completed",
         "completionRate": "Completion Rate",
@@ -1607,10 +1619,14 @@
         "satisfaction": "Satisfaction Rating"
       },
       "table": {
-        "kicker": "History", "title": "Recent Tickets",
-        "ticketId": "Ticket ID", "category": "Category",
-        "student": "Student", "dateAssigned": "Date Assigned",
-        "dateResolved": "Date Resolved", "processingTime": "Processing Time"
+        "kicker": "History",
+        "title": "Recent Tickets",
+        "ticketId": "Ticket ID",
+        "category": "Category",
+        "student": "Student",
+        "dateAssigned": "Date Assigned",
+        "dateResolved": "Date Resolved",
+        "processingTime": "Processing Time"
       }
     },
     "office": {
@@ -1619,15 +1635,20 @@
       "subtitle": "Office-wide performance analytics, staff productivity, and operational metrics.",
       "errors": { "load": "Failed to load office performance." },
       "cards": {
-        "total": "Total Tickets", "submitted": "Submitted Tickets",
+        "total": "Total Tickets",
+        "submitted": "Submitted Tickets",
         "inProgress": "In Progress",
-        "resolved": "Resolved", "closed": "Closed",
+        "resolved": "Resolved",
+        "closed": "Closed",
         "avgResolution": "Avg Resolution Time",
-        "avgResponse": "Avg Response Time", "satisfaction": "Satisfaction",
-        "totalStaff": "Total Staff", "activeStaff": "Active Staff"
+        "avgResponse": "Avg Response Time",
+        "satisfaction": "Satisfaction",
+        "totalStaff": "Total Staff",
+        "activeStaff": "Active Staff"
       },
       "staffAnalytics": {
-        "kicker": "Staff Analytics", "title": "Staff Performance Analytics"
+        "kicker": "Staff Analytics",
+        "title": "Staff Performance Analytics"
       },
       "charts": {
         "ticketsPerMonth": "Tickets per Month",
@@ -1638,7 +1659,8 @@
         "statusDistribution": "Ticket Status Distribution"
       },
       "rankings": {
-        "kicker": "Rankings", "title": "Performance Ranking",
+        "kicker": "Rankings",
+        "title": "Performance Ranking",
         "byProductivity": "By Productivity Score",
         "byResolutionSpeed": "By Resolution Speed",
         "byCompleted": "By Tickets Completed",
@@ -1652,10 +1674,13 @@
         "lowestSubmitted": "Lowest Submitted"
       },
       "table": {
-        "kicker": "Details", "title": "Staff Performance Table"
+        "kicker": "Details",
+        "title": "Staff Performance Table"
       },
       "workload": {
-        "active": "Active", "resolved": "Resolved", "submitted": "Submitted"
+        "active": "Active",
+        "resolved": "Resolved",
+        "submitted": "Submitted"
       }
     },
     "university": {
@@ -1664,23 +1689,33 @@
       "subtitle": "University-wide analytics, office comparisons, rankings, and system monitoring.",
       "errors": { "load": "Failed to load university performance." },
       "cards": {
-        "total": "Total Tickets", "active": "Active Tickets",
-        "resolved": "Resolved", "closed": "Closed",
-        "offices": "Total Offices", "staff": "Total Staff",
-        "admins": "Office Admins", "avgResolution": "Avg Resolution Time",
-        "avgResponse": "Avg Response Time", "satisfaction": "Satisfaction"
+        "total": "Total Tickets",
+        "active": "Active Tickets",
+        "resolved": "Resolved",
+        "closed": "Closed",
+        "offices": "Total Offices",
+        "staff": "Total Staff",
+        "admins": "Office Admins",
+        "avgResolution": "Avg Resolution Time",
+        "avgResponse": "Avg Response Time",
+        "satisfaction": "Satisfaction"
       },
       "officeComparison": {
-        "kicker": "Comparison", "title": "Office Performance Comparison",
-        "totalTickets": "Total Tickets", "completionRate": "Completion Rate",
-        "avgResolution": "Avg Resolution", "avgResponse": "Avg Response",
+        "kicker": "Comparison",
+        "title": "Office Performance Comparison",
+        "totalTickets": "Total Tickets",
+        "completionRate": "Completion Rate",
+        "avgResolution": "Avg Resolution",
+        "avgResponse": "Avg Response",
         "pending": "Pending"
       },
       "rankings": {
-        "kicker": "Office Rankings", "title": "Office Performance Rankings"
+        "kicker": "Office Rankings",
+        "title": "Office Performance Rankings"
       },
       "staffRankings": {
-        "kicker": "Staff Rankings", "title": "University-wide Staff Rankings"
+        "kicker": "Staff Rankings",
+        "title": "University-wide Staff Rankings"
       },
       "analytics": {
         "monthlyTrends": "Monthly Ticket Trends",
@@ -1697,7 +1732,8 @@
         "resolved": "Resolved"
       },
       "adminReports": {
-        "kicker": "Generate Reports", "title": "Administrative Reports",
+        "kicker": "Generate Reports",
+        "title": "Administrative Reports",
         "officePerformance": "Office Performance",
         "staffPerformance": "Staff Performance",
         "ticketAnalytics": "Ticket Analytics",
@@ -1720,17 +1756,23 @@
         "ticketActions": "Ticket Actions"
       },
       "actions": {
-        "created": "Created", "updated": "Updated",
-        "deleted": "Deleted", "login": "Login", "logout": "Logout"
+        "created": "Created",
+        "updated": "Updated",
+        "deleted": "Deleted",
+        "login": "Login",
+        "logout": "Logout"
       },
       "entities": {
-        "ticket": "Ticket", "user": "User",
-        "office": "Office", "service": "Service", "evaluation": "Evaluation"
+        "ticket": "Ticket",
+        "user": "User",
+        "office": "Office",
+        "service": "Service",
+        "evaluation": "Evaluation"
       }
     },
     "officeMonitor": {
       "kicker": "Office Monitoring",
-      "title": "Office Performance Monitor",
+      "title": "Office Reports",
       "subtitle": "Overview of all registered offices with key performance indicators and drill-down details.",
       "errors": { "load": "Failed to load office performance data." },
       "metrics": {
@@ -1749,9 +1791,13 @@
         "productivity": "Productivity Score",
         "statusDist": "Status Distribution",
         "cards": {
-          "total": "Total Tickets", "open": "Open", "resolved": "Resolved",
-          "closed": "Closed", "overdue": "Overdue",
-          "avgResolution": "Avg Resolution Time", "avgResponse": "Avg Response Time",
+          "total": "Total Tickets",
+          "open": "Open",
+          "resolved": "Resolved",
+          "closed": "Closed",
+          "overdue": "Overdue",
+          "avgResolution": "Avg Resolution Time",
+          "avgResponse": "Avg Response Time",
           "satisfaction": "Satisfaction Rating"
         }
       },

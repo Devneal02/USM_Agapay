@@ -1,0 +1,181 @@
+<template>
+  <div class="app-page">
+    <AppPageHeader
+      kicker="Admin"
+      title="Evaluation Results"
+      subtitle="View feedback and ratings submitted by clients"
+    />
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="relative min-w-[220px] flex-1">
+        <Search
+          :size="16"
+          class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          v-model.trim="search"
+          type="search"
+          class="input pl-9"
+          placeholder="Search by ticket or client..."
+          aria-label="Search results"
+        >
+      </div>
+
+      <button type="button" class="btn btn-ghost" :disabled="store.loading" @click="load">
+        <RefreshCcw :size="15" aria-hidden="true" :class="store.loading ? 'animate-spin' : ''" />
+        Refresh
+      </button>
+    </div>
+
+    <!-- Error -->
+    <div v-if="store.error" class="error-strip mb-4" role="alert">
+      <AlertCircle :size="18" aria-hidden="true" />
+      <span>{{ store.error }}</span>
+    </div>
+
+    <!-- Table -->
+    <div class="panel overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm whitespace-nowrap">
+          <thead class="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wider">
+            <tr>
+              <th scope="col" class="px-6 py-3 font-medium">Ticket ID</th>
+              <th scope="col" class="px-6 py-3 font-medium">Client</th>
+              <th scope="col" class="px-6 py-3 font-medium">Template</th>
+              <th scope="col" class="px-6 py-3 font-medium">Service</th>
+              <th scope="col" class="px-6 py-3 font-medium">Date Submitted</th>
+              <th scope="col" class="px-6 py-3 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <tr v-if="store.loading && !evaluations.length">
+              <td colspan="6" class="px-6 py-8 text-center text-muted-foreground">
+                <Loader2 :size="24" class="animate-spin mx-auto text-primary/50" />
+              </td>
+            </tr>
+            <tr v-else-if="!filteredEvaluations.length">
+              <td colspan="6" class="px-6 py-8 text-center text-muted-foreground">
+                No evaluation results found.
+              </td>
+            </tr>
+            <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id" class="hover:bg-muted/30 transition-colors">
+              <td class="px-6 py-4 font-medium text-foreground">
+                <router-link :to="`/tickets/${evaluation.ticket_id}`" class="hover:text-primary hover:underline">
+                  #{{ evaluation.ticket_id.split('-')[0] }}
+                </router-link>
+              </td>
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-medium shrink-0">
+                    {{ evaluation.client?.name?.charAt(0) || 'U' }}
+                  </div>
+                  <span class="text-foreground truncate max-w-[150px]">{{ evaluation.client?.name || 'Unknown' }}</span>
+                </div>
+              </td>
+              <td class="px-6 py-4 text-muted-foreground">
+                {{ evaluation.template?.name || 'N/A' }}
+              </td>
+              <td class="px-6 py-4 text-muted-foreground truncate max-w-[150px]">
+                {{ evaluation.ticket?.service?.name || 'N/A' }}
+              </td>
+              <td class="px-6 py-4 text-muted-foreground">
+                {{ formatDate(evaluation.submitted_at) }}
+              </td>
+              <td class="px-6 py-4 text-right">
+                <router-link
+                  :to="`/admin/evaluations/results/${evaluation.id}`"
+                  class="btn btn-ghost py-1.5 px-3 text-xs"
+                >
+                  <Eye :size="14" class="mr-1.5" />
+                  View
+                </router-link>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pagination -->
+      <div v-if="meta.last_page > 1" class="panel-footer border-t border-border px-6 py-3 flex items-center justify-between">
+        <div class="text-xs text-muted-foreground">
+          Showing <span class="font-medium text-foreground">{{ (meta.current_page - 1) * meta.per_page + 1 }}</span> to <span class="font-medium text-foreground">{{ Math.min(meta.current_page * meta.per_page, meta.total) }}</span> of <span class="font-medium text-foreground">{{ meta.total }}</span> results
+        </div>
+        <div class="flex items-center gap-1">
+          <button
+            class="btn btn-ghost p-1.5 h-8 w-8"
+            :disabled="meta.current_page === 1"
+            @click="page = meta.current_page - 1"
+            aria-label="Previous page"
+          >
+            <ChevronLeft :size="14" />
+          </button>
+          <span class="text-xs font-medium px-2">{{ meta.current_page }} / {{ meta.last_page }}</span>
+          <button
+            class="btn btn-ghost p-1.5 h-8 w-8"
+            :disabled="meta.current_page === meta.last_page"
+            @click="page = meta.current_page + 1"
+            aria-label="Next page"
+          >
+            <ChevronRight :size="14" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, watch } from 'vue';
+import { 
+  Search, RefreshCcw, AlertCircle, Loader2, Eye,
+  ChevronLeft, ChevronRight
+} from 'lucide-vue-next';
+import AppPageHeader from '@/components/AppPageHeader.vue';
+import { useEvaluationsStore } from '@/stores/evaluations';
+
+const store = useEvaluationsStore();
+const search = ref('');
+const evaluations = ref([]);
+const meta = ref({ current_page: 1, last_page: 1, per_page: 15, total: 0 });
+const page = ref(1);
+
+const filteredEvaluations = computed(() => {
+  if (!search.value) return evaluations.value;
+  const q = search.value.toLowerCase();
+  return evaluations.value.filter(e => 
+    e.ticket_id?.toLowerCase().includes(q) ||
+    e.client?.name?.toLowerCase().includes(q)
+  );
+});
+
+async function load() {
+  const result = await store.fetchEvaluations({ page: page.value });
+  if (result) {
+    evaluations.value = result.data || [];
+    if (result.meta) {
+      meta.value = result.meta;
+    }
+  }
+}
+
+watch(page, () => {
+  load();
+});
+
+onMounted(() => {
+  load();
+});
+
+function formatDate(dateString) {
+  if (!dateString) return 'N/A';
+  return new Date(dateString).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+</script>

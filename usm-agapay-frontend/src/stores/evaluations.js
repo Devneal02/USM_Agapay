@@ -58,6 +58,21 @@ export const useEvaluationsStore = defineStore('evaluations', () => {
         }
     }
 
+    async function fetchEvaluations(params = {}) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data } = await api.get('/evaluations', { params });
+            return data;
+        } catch (err) {
+            error.value = apiErrorMessage(err, 'Failed to load evaluations.');
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
         template,
         loading,
@@ -66,5 +81,6 @@ export const useEvaluationsStore = defineStore('evaluations', () => {
         fetchTicketTemplate,
         fetchEvaluation,
         submitEvaluation,
+        fetchEvaluations,
     };
 });

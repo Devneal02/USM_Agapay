@@ -239,19 +239,7 @@
                 <p class="text-xs text-muted-foreground">{{ selectedService.office?.name }}</p>
               </div>
 
-              <div v-if="selectedService.required_documents?.length">
-                <p class="text-xs font-semibold text-muted-foreground">{{ t('ticket.create.review.requiredDocuments') }}</p>
-                <ul class="mt-2 space-y-2">
-                  <li
-                     v-for="document in selectedService.required_documents"
-                     :key="document"
-                     class="flex gap-2 text-sm text-muted-foreground"
-                   >
-                     <CheckCircle2 :size="15" class="mt-0.5 text-emerald-600" aria-hidden="true" />
-                     <span>{{ document }}</span>
-                   </li>
-                 </ul>
-               </div>
+
              </div>
 
                <div v-else class="info-strip">

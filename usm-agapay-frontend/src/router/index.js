@@ -43,7 +43,8 @@ const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
 const QueueView = () => import("@/views/staff/QueueView.vue");
 const EvaluationTemplateListPage = () => import("@/views/admin/evaluations/EvaluationTemplateListPage.vue");
 const EvaluationTemplateFormPage = () => import("@/views/admin/evaluations/EvaluationTemplateFormPage.vue");
-
+const EvaluationResultsPage = () => import("@/views/admin/evaluations/EvaluationResultsPage.vue");
+const EvaluationResultDetailPage = () => import("@/views/admin/evaluations/EvaluationResultDetailPage.vue");
 
 // Office
 const OfficeTicketQueuePage = () =>
@@ -55,6 +56,7 @@ const OfficeStaffView = () => import("@/views/office/OfficeStaffView.vue");
 
 // Performance Reports
 const StaffPerformanceView = () => import("@/views/reports/StaffPerformanceView.vue");
+const OfficeAdminPerformanceView = () => import("@/views/reports/OfficeAdminPerformanceView.vue");
 const SystemAdminPerformanceView = () => import("@/views/reports/SystemAdminPerformanceView.vue");
 const AuditLogsView = () => import("@/views/reports/AuditLogsView.vue");
 const OfficePerformanceMonitorView = () => import("@/views/reports/OfficePerformanceMonitorView.vue");
@@ -300,6 +302,30 @@ const routes = [
     },
   },
   {
+    path: "/admin/evaluations/results",
+    name: "admin-evaluations-results",
+    component: EvaluationResultsPage,
+    meta: {
+      requiresAuth: true,
+      roles: ["system_admin", "office_admin"],
+      layout: "app",
+      titleKey: "page.evaluationResults",
+      breadcrumb: [{ label: "Evaluation Results" }],
+    },
+  },
+  {
+    path: "/admin/evaluations/results/:id",
+    name: "admin-evaluations-results-detail",
+    component: EvaluationResultDetailPage,
+    meta: {
+      requiresAuth: true,
+      roles: ["system_admin", "office_admin"],
+      layout: "app",
+      titleKey: "page.evaluationResults",
+      breadcrumb: [{ label: "Evaluation Results", to: "/admin/evaluations/results" }, { label: "Detail" }],
+    },
+  },
+  {
     path: "/queue",
     name: "queue",
     component: QueueView,
@@ -394,13 +420,13 @@ const routes = [
   },
   {
     path: "/reports/performance/office",
-    name: "office-performance",
-    component: OfficePerformanceMonitorView,
+    name: "performance-office",
+    component: OfficeAdminPerformanceView,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
+      roles: ["office_admin"],
       layout: "app",
-      titleKey: "page.officePerformance",
+      titleKey: "page.officeReports",
       breadcrumb: [{ label: "Reports" }, { label: "Office Performance" }],
     },
   },
@@ -428,18 +454,7 @@ const routes = [
       breadcrumb: [{ label: "Reports" }, { label: "Audit Logs" }],
     },
   },
-  {
-    path: "/reports/performance/offices",
-    name: "performance-offices",
-    component: OfficePerformanceMonitorView,
-    meta: {
-      requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
-      layout: "app",
-      titleKey: "page.officeMonitor",
-      breadcrumb: [{ label: "Reports" }, { label: "Office Monitor" }],
-    },
-  },
+
 
   // ── Admin routes ───────────────────────────────────────────
   {
@@ -601,6 +616,48 @@ const router = createRouter({
 });
 
 // ── Global navigation guards ──────────────────────────────────
+const routePermissions = {
+  dashboard: "dashboard.view",
+  "ticket-create": "tickets.create",
+  tickets: "tickets.view",
+  "ticket-detail": "tickets.view",
+  notifications: "notifications.view",
+  settings: "settings.view",
+  help: "help.view",
+  profile: "profile.view",
+  "evaluations-client": "evaluations.submit",
+  "evaluation-form": "evaluations.submit",
+  "ticket-evaluate": "tickets.evaluate",
+  "staff-assigned": "tickets.view",
+  "admin-evaluations": "evaluations.manage",
+  "admin-evaluations-create": "evaluations.manage",
+  "admin-evaluations-edit": "evaluations.manage",
+  "admin-evaluations-assign-services": "services.evaluation_templates.assign",
+  "admin-evaluations-results": "evaluations.results.view",
+  "admin-evaluations-results-detail": "evaluations.results.view",
+  queue: "tickets.view",
+  "office-ticket-queue": "tickets.view",
+  "office-schedules-current": "offices.schedules.view",
+  "office-schedules": "offices.schedules.view",
+  "office-staff-current": "offices.staff.view",
+  "office-staff": "offices.staff.view",
+  "performance-staff": "reports.performance.staff",
+  "performance-office": "reports.performance.office",
+  "performance-university": "reports.performance.university",
+  "performance-audit": "reports.audit.view",
+  "admin-dashboard": "dashboard.view",
+  "admin-tickets": "tickets.view",
+  "admin-offices": "offices.manage",
+  "admin-users": "users.manage",
+  "admin-roles": "roles.manage",
+  "admin-services": "services.manage",
+  "admin-staff": "offices.staff.view",
+  "admin-audit": "audit.view",
+  "admin-arta": "arta.manage",
+  "admin-health": "health.view",
+  "performance-test": "reports.view",
+};
+
 router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore();
 
@@ -626,6 +683,11 @@ router.beforeEach(async (to, from, next) => {
   // Role guard
   const allowedRoles = to.meta?.roles ?? [];
   if (allowedRoles.length && !allowedRoles.includes(auth.role)) {
+    return next("/dashboard");
+  }
+
+  const requiredPermission = to.meta?.permission ?? routePermissions[to.name];
+  if (requiredPermission && !auth.hasPermission(requiredPermission)) {
     return next("/dashboard");
   }
 
