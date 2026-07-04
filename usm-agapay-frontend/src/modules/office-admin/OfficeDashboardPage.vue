@@ -2,8 +2,9 @@
   <div class="space-y-6">
     <!-- Page Header -->
     <AppPageHeader
-      title="Office Dashboard"
-      subtitle="Monitor your office performance, staff workload, and ticket activity."
+      :kicker="t('dashboard.office.kicker', 'Office Dashboard')"
+      :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || 'there' })"
+      :subtitle="t('dashboard.office.subtitle', 'Monitor your office performance, staff workload, and ticket activity.')"
     >
       <template #actions>
         <span v-if="officeName" class="hidden items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1.5 text-sm font-medium text-foreground sm:inline-flex">
@@ -196,11 +197,13 @@ import {
 } from 'lucide-vue-next';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
+import { useI18n } from '@/composables/useI18n';
 import MetricCard from '@/components/MetricCard.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 
 const auth = useAuthStore();
+const { t } = useI18n();
 
 const isLoading = ref(false);
 const errorMessage = ref('');
