@@ -55,7 +55,7 @@ class ARTAController extends Controller
             'ticket_id' => $ticket->id,
             'start_date' => $startDate,
             'due_date' => $dates->due_date,
-            'remaining_time' => $artaCalculator->getRemainingWorkingDays($ticket->office_id, $startDate, $dates->due_date),
+            'remaining_time' => $artaCalculator->getRemainingWorkingHours($ticket->office_id, $startDate, $dates->due_date),
             'breached' => false,
         ]);
 

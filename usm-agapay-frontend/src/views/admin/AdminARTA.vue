@@ -56,7 +56,7 @@ const STATUS_CONFIG = {
   breach:    { label: 'Breach',    bar: 'bg-red-500',     barVar: '#dc2626', text: 'text-red-700',     bg: 'bg-red-50 dark:bg-red-500/10',     border: 'border-red-200 dark:border-red-500/20' },
 }
 
-const TABLE_COLUMNS = ['Ticket ID', 'Service', 'Office', 'Client', 'ARTA Class', 'Days Used / Allowed', 'Status', 'Action']
+const TABLE_COLUMNS = ['Ticket ID', 'Service', 'Office', 'Client', 'ARTA Class', 'Hours Used / Target', 'Status', 'Action']
 const statusKeys = ['compliant', 'warning', 'breach']
 
 const counts = computed(() => ({
@@ -73,28 +73,26 @@ function statusPct(status) {
 function ticketStatus(metric) {
   if (metric.breached) return 'breach'
   if (metric.warned_at) return 'warning'
-  if (metric.remaining_time != null && metric.remaining_time <= 1) return 'warning'
+  if (metric.remaining_time != null && metric.remaining_time <= 24) return 'warning'
   return 'compliant'
 }
 
-function daysUsed(metric) {
-  if (!metric.start_date) return 0
-  const start = new Date(metric.start_date)
-  const now = new Date()
-  return Math.max(0, Math.round((now - start) / (1000 * 60 * 60 * 24)))
+const TARGET_MAP = { simple: 72, complex: 168, highly_technical: 480 }
+
+function targetHours(metric) {
+  return TARGET_MAP[metric.ticket?.service?.arta_classification?.toLowerCase()] || 72
 }
 
-function daysAllowed(metric) {
-  if (!metric.start_date || !metric.due_date) return 0
-  const start = new Date(metric.start_date)
-  const due = new Date(metric.due_date)
-  return Math.max(1, Math.round((due - start) / (1000 * 60 * 60 * 24)))
+function hoursUsed(metric) {
+  const target = targetHours(metric)
+  if (metric.remaining_time == null) return 0
+  return Math.max(0, Math.min(target, Math.round((target - metric.remaining_time) * 10) / 10))
 }
 
 function ticketPct(metric) {
-  const allowed = daysAllowed(metric)
-  if (allowed <= 0) return 0
-  return Math.min(100, Math.round((daysUsed(metric) / allowed) * 100))
+  const target = targetHours(metric)
+  if (target <= 0) return 0
+  return Math.min(100, Math.round((hoursUsed(metric) / target) * 100))
 }
 
 function artaClasses(classification) {
@@ -405,7 +403,7 @@ onBeforeUnmount(() => {
                     :style="{ width: ticketPct(metric) + '%' }"
                   />
                 </div>
-                <span class="text-xs text-muted-foreground whitespace-nowrap">{{ daysUsed(metric) }} / {{ daysAllowed(metric) }}d</span>
+                <span class="text-xs text-muted-foreground whitespace-nowrap">{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span>
               </div>
             </div>
             <button
@@ -478,7 +476,7 @@ onBeforeUnmount(() => {
                       :style="{ width: ticketPct(metric) + '%' }"
                     />
                   </div>
-                  <span class="text-xs text-muted-foreground whitespace-nowrap">{{ daysUsed(metric) }} / {{ daysAllowed(metric) }}d</span>
+                  <span class="text-xs text-muted-foreground whitespace-nowrap">{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span>
                 </div>
               </td>
               <td class="px-4 py-3">

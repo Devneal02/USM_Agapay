@@ -320,7 +320,9 @@
       },
       "openStatus": "Abli",
       "workingDays": "working days",
-      "daysLeft": "na adlaw ang natitira",
+      "hoursLeft": "ka oras ang natitira",
+      "due": "Due",
+      "remaining": "natitira",
       "noDueDate": "Walay due date",
       "showingOf": "Gipakita ang {count} sa {total} ka ticket",
       "previous": "Kaniadto",
@@ -1058,7 +1060,7 @@
   "workspace": {
     "arta": {
       "breach": "Paglapas sa ARTA",
-      "dayRemaining": "ka adlaw ang natitira"
+      "hoursRemaining": "ka oras ang natitira"
     },
     "release": "I-release",
     "clientInfo": "Impormasyon sa Kliyente",

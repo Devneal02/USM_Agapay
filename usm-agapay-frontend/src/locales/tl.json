@@ -320,7 +320,9 @@
       },
       "openStatus": "Bukas",
       "workingDays": "working days",
-      "daysLeft": "na araw ang natitira",
+      "hoursLeft": "oras ang natitira",
+      "due": "Due",
+      "remaining": "natitira",
       "noDueDate": "Walang due date",
       "showingOf": "Ipinapakita ang {count} sa {total} ticket",
       "previous": "Nakaraan",
@@ -1058,7 +1060,7 @@
   "workspace": {
     "arta": {
       "breach": "Paglabag sa ARTA",
-      "dayRemaining": "araw ang natitira"
+      "hoursRemaining": "oras ang natitira"
     },
     "release": "I-release",
     "clientInfo": "Impormasyon ng Kliyente",

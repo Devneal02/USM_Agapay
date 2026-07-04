@@ -127,8 +127,12 @@
              <div class="flex items-center justify-between">
                <span class="font-mono-tabular text-xs truncate bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
                <span :class="artaClass(ticket)" class="font-mono-tabular text-xs font-medium">
-                 {{ ticket.arta_metric?.due_date ? formatDate(ticket.arta_metric.due_date) : '—' }}
-               </span>
+                  {{ ticket.arta_metric?.due_date ? formatDate(ticket.arta_metric.due_date) : '—' }}
+                  <template v-if="ticket.arta_metric?.remaining_time != null">
+                    <span class="mx-0.5 text-muted-foreground">·</span>
+                    {{ formatHours(ticket.arta_metric.remaining_time) }}
+                  </template>
+                </span>
              </div>
           </div>
         </div>
@@ -207,7 +211,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import {
     AlertCircle,
     LayoutGrid,
@@ -230,6 +234,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
 import { formatDate } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
+import { formatHours } from '@/composables/useARTACountdown';
 
 const { t } = useI18n();
 const auth = useAuthStore();
@@ -252,7 +257,30 @@ const stats = computed(() => [
   { key: 'risk',     label: t('queue.stats.risk.label', 'At Risk'),     value: riskCount.value,     icon: ShieldAlert,  accent: '#dc2626', caption: t('queue.stats.risk.caption', 'ARTA deadline near') },
 ]);
 
-onMounted(loadQueue);
+onMounted(() => {
+    loadQueue()
+    artaTick = setInterval(() => {
+        const now = new Date()
+        const ph = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
+        const day = ph.getDay()
+        const minutes = ph.getHours() * 60 + ph.getMinutes()
+        const isPHWorkHour = day >= 1 && day <= 5
+            ? minutes >= 480 && minutes < 1020
+            : day === 6
+                ? minutes >= 480 && minutes < 720
+                : false
+        if (!isPHWorkHour) return
+        for (const t of tickets.queue) {
+            if (t.arta_metric?.remaining_time != null && t.arta_metric.remaining_time > 0) {
+                t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600)
+            }
+        }
+    }, 1000)
+})
+
+let artaTick = null
+
+onUnmounted(() => clearInterval(artaTick))
 
 function loadQueue() {
     return tickets.fetchQueue();
@@ -263,6 +291,7 @@ function artaClass(ticket) {
     if (ticket.arta_metric?.warned_at) return 'text-amber-600';
     return 'text-emerald-600';
 }
+
 </script>
 
 <style scoped>

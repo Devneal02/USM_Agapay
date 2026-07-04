@@ -10,12 +10,20 @@ use InvalidArgumentException;
 
 class ARTADateCalculator
 {
+    private const string TIMEZONE = 'Asia/Manila';
+
+    /**
+     * Calculate ARTA due/warning/breach dates based on working hours.
+     *
+     * The timer only ticks during the office's scheduled hours (PH time).
+     * Target is in working hours (e.g., 72h for "simple").
+     */
     public function calculate(int $officeId, $startDate, string $classification): ARTADates
     {
-        $totalNeeded = $this->targetWorkingDays($classification);
+        $totalNeeded = $this->targetWorkingHours($classification);
         $schedules = $this->getOfficeSchedules($officeId);
 
-        $current = CarbonImmutable::instance($startDate);
+        $current = CarbonImmutable::instance($startDate)->setTimezone(self::TIMEZONE);
         $accumulated = 0.0;
         $warningThreshold = $totalNeeded * 0.8;
         $warningDate = null;
@@ -34,34 +42,25 @@ class ARTADateCalculator
                     $effectiveStart = $current->max($openTime);
 
                     if ($effectiveStart < $closeTime) {
-                        $isFirstDay = $accumulated === 0.0;
+                        $availableToday = $effectiveStart->diffInMinutes($closeTime) / 60.0;
+                        $hoursToTake = min($availableToday, $totalNeeded - $accumulated);
 
-                        if ($isFirstDay) {
-                            $availableToday = $effectiveStart->diffInHours($closeTime);
-                            $contribution = min(1.0, $availableToday / $dailyHours);
-                        } else {
-                            $contribution = 1.0;
-                        }
-
-                        $accumulated += $contribution;
+                        $accumulated += $hoursToTake;
 
                         if ($warningDate === null && $accumulated >= $warningThreshold) {
                             $warningDate = $closeTime;
                         }
 
                         if ($accumulated >= $totalNeeded) {
-                            $excess = $accumulated - $totalNeeded;
-                            $fractionNeededOfDay = $contribution - $excess;
-
-                            $periodStart = $isFirstDay ? $effectiveStart : $openTime;
-                            $periodDurationHours = $periodStart->diffInHours($closeTime);
-                            $hoursIntoPeriod = ($fractionNeededOfDay / $contribution) * $periodDurationHours;
-                            $dueDateTime = $periodStart->addMinutes((int) round($hoursIntoPeriod * 60));
+                            $fractionIntoSlot = $hoursToTake / $availableToday;
+                            $slotDurationMinutes = $effectiveStart->diffInMinutes($closeTime);
+                            $minutesIntoSlot = (int) round($fractionIntoSlot * $slotDurationMinutes);
+                            $dueDateTime = $effectiveStart->addMinutes($minutesIntoSlot);
 
                             return new ARTADates(
-                                due_date: $dueDateTime,
-                                warning_date: $warningDate ?? $dueDateTime,
-                                breach_date: $dueDateTime,
+                                due_date: $dueDateTime->setTimezone('UTC'),
+                                warning_date: $warningDate ? $warningDate->setTimezone('UTC') : $dueDateTime->setTimezone('UTC'),
+                                breach_date: $dueDateTime->setTimezone('UTC'),
                             );
                         }
                     }
@@ -73,19 +72,20 @@ class ARTADateCalculator
 
         $dueDateTime = $current;
         return new ARTADates(
-            due_date: $dueDateTime,
-            warning_date: $warningDate ?? $dueDateTime,
-            breach_date: $dueDateTime,
+            due_date: $dueDateTime->setTimezone('UTC'),
+            warning_date: $warningDate ? $warningDate->setTimezone('UTC') : $dueDateTime->setTimezone('UTC'),
+            breach_date: $dueDateTime->setTimezone('UTC'),
         );
     }
 
     /**
-     * Get remaining working days (as a float) between two datetimes.
+     * Get remaining working hours between two datetimes.
+     * Only counts hours that fall within the office's scheduled hours (PH time).
      */
-    public function getRemainingWorkingDays(int $officeId, $fromDate, $toDate): float
+    public function getRemainingWorkingHours(int $officeId, $fromDate, $toDate): float
     {
-        $from = CarbonImmutable::instance($fromDate);
-        $to = CarbonImmutable::instance($toDate);
+        $from = CarbonImmutable::instance($fromDate)->setTimezone(self::TIMEZONE);
+        $to = CarbonImmutable::instance($toDate)->setTimezone(self::TIMEZONE);
 
         if ($from >= $to) {
             return 0.0;
@@ -103,15 +103,14 @@ class ARTADateCalculator
                 $dayStart = $current->startOfDay();
                 $openTime = $dayStart->setTimeFromTimeString($schedule->open_time);
                 $closeTime = $dayStart->setTimeFromTimeString($schedule->close_time);
-                $dailyHours = $openTime->diffInHours($closeTime);
 
-                if ($dailyHours > 0) {
+                if ($openTime < $closeTime) {
                     $periodStart = $current->max($openTime)->min($to);
                     $periodEnd = $closeTime->min($to);
 
                     if ($periodStart < $periodEnd) {
-                        $hoursToday = $periodStart->diffInMinutes($periodEnd) / 60.0;
-                        $remaining += $hoursToday / $dailyHours;
+                        $minutesToday = $periodStart->diffInMinutes($periodEnd);
+                        $remaining += $minutesToday / 60.0;
                     }
                 }
             }
@@ -122,12 +121,18 @@ class ARTADateCalculator
         return round($remaining, 1);
     }
 
-    public function targetWorkingDays(string $classification): int
+    /**
+     * Get the target processing time in working hours for a classification.
+     *
+     * "3 working days" = 72 working hours — the clock only ticks during office
+     * hours (08:00–17:00 PH), so the actual calendar duration is longer.
+     */
+    public function targetWorkingHours(string $classification): int
     {
         return match ($classification) {
-            'simple' => 3,
-            'complex' => 7,
-            'highly_technical' => 20,
+            'simple' => 72,
+            'complex' => 168,
+            'highly_technical' => 480,
             default => throw new InvalidArgumentException("Unsupported ARTA classification: {$classification}"),
         };
     }

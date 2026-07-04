@@ -102,7 +102,7 @@ class TicketService
                 'service_id' => $service->id,
                 'office_id' => $service->office_id,
                 'status' => 'submitted',
-                'arta_target_days' => $this->artaCalculator->targetWorkingDays($service->arta_classification),
+                'arta_target_hours' => $this->artaCalculator->targetWorkingHours($service->arta_classification),
             ]);
 
             return $this->loadTicket($ticket);
@@ -163,7 +163,7 @@ class TicketService
                 $ticket->artaMetric()->create([
                     'start_date' => $startDate,
                     'due_date' => $dates->due_date,
-                    'remaining_time' => $this->artaCalculator->getRemainingWorkingDays($service->office_id, $startDate, $dates->due_date),
+                    'remaining_time' => $this->artaCalculator->getRemainingWorkingHours($service->office_id, $startDate, $dates->due_date),
                     'breached' => false,
                 ]);
             }

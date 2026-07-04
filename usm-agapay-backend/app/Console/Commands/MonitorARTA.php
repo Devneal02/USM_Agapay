@@ -48,24 +48,19 @@ class MonitorARTA extends Command
                         continue;
                     }
 
-                    $targetDays = match ($ticket->service->arta_classification) {
-                        'simple' => 3,
-                        'complex' => 7,
-                        'highly_technical' => 20,
-                        default => 3,
-                    };
+                    $targetHours = $this->artaCalculator->targetWorkingHours($ticket->service->arta_classification);
 
-                    $remainingDays = $this->artaCalculator->getRemainingWorkingDays(
+                    $remainingHours = $this->artaCalculator->getRemainingWorkingHours(
                         $ticket->office_id,
                         $now,
                         CarbonImmutable::instance($metric->due_date),
                     );
-                    $elapsedDays = max($targetDays - $remainingDays, 0);
-                    $elapsedRatio = $targetDays === 0 ? 1 : $elapsedDays / $targetDays;
+                    $elapsedHours = max($targetHours - $remainingHours, 0);
+                    $elapsedRatio = $targetHours === 0 ? 1 : $elapsedHours / $targetHours;
                     $isBreached = $now->greaterThanOrEqualTo(CarbonImmutable::instance($metric->due_date));
 
                     $updates = [
-                        'remaining_time' => $remainingDays,
+                        'remaining_time' => $remainingHours,
                     ];
 
                     if ($elapsedRatio >= 0.8 && ! $metric->warned_at && ! $metric->breached) {
@@ -73,7 +68,7 @@ class MonitorARTA extends Command
                         $warned++;
                         $this->recordEvent($ticket, 'arta.warning', [
                             'due_date' => $metric->due_date?->toDateString(),
-                            'remaining_time' => $remainingDays,
+                            'remaining_hours' => $remainingHours,
                         ]);
                     }
 
@@ -82,7 +77,7 @@ class MonitorARTA extends Command
                         $breached++;
                         $this->recordEvent($ticket, 'arta.breached', [
                             'due_date' => $metric->due_date?->toDateString(),
-                            'remaining_time' => $remainingDays,
+                            'remaining_hours' => $remainingHours,
                         ]);
                     }
 

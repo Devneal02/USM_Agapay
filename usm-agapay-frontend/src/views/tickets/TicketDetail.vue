@@ -148,7 +148,7 @@
               }}</span>
               <span class="mx-1.5 text-muted-foreground">·</span>
               <span class="font-mono-tabular text-foreground">{{
-                Number(ticket.arta_metric.remaining_time).toFixed(1)
+                formatHours(artaRemaining)
               }}</span>
               {{ t("ticket.detail.arta.remaining") }}
             </p>
@@ -480,6 +480,7 @@ import { useEvaluationsStore } from "@/stores/evaluations";
 import { useOfficesStore } from "@/stores/offices";
 import { useTicketsStore } from "@/stores/tickets";
 import { useRealtime } from "@/composables/useRealtime";
+import { useARTACountdown, formatHours } from "@/composables/useARTACountdown";
 import { useAttachmentDownload } from "@/composables/useAttachmentDownload";
 import { useI18n } from "@/composables/useI18n";
 import {
@@ -554,6 +555,11 @@ const tabs = computed(() => [
 const ticket = computed(() => tickets.current);
 const isClosed = computed(() =>
   ticket.value ? isClosedTicket(ticket.value.status) : false,
+);
+
+const { remaining: artaRemaining } = useARTACountdown(
+  computed(() => ticket.value?.arta_metric ?? null),
+  computed(() => ticket.value?.current_office?.id ?? ticket.value?.office?.id),
 );
 
 const discussionClosedMessage = computed(() => {

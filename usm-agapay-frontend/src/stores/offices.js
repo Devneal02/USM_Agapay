@@ -56,6 +56,9 @@ export const useOfficesStore = defineStore('offices', () => {
             const { data } = await api.get(`/offices/${id}`);
             const office = data.data ?? data;
             current.value = office;
+            const idx = items.value.findIndex((o) => o.id === id);
+            if (idx === -1) items.value.push(office);
+            else items.value[idx] = office;
             return office;
         } catch (err) {
             error.value = err.response?.data?.message ?? 'Failed to load office.';

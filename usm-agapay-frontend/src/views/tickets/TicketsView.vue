@@ -162,12 +162,16 @@
                <span class="font-mono text-xs truncate bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
            </div>
            <div v-if="!auth.isClient" class="flex items-center justify-end w-1/2 text-right">
-              <p v-if="ticket.arta_metric?.remaining_time !== undefined" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1">
+              <p v-if="ticket.arta_metric?.due_date" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1">
                 <Clock :size="12" />
-                {{ Number(ticket.arta_metric.remaining_time).toFixed(1) }} {{ t('ticket.list.daysLeft') }}
+                {{ t('ticket.list.due') }}
+                {{ formatDate(ticket.arta_metric.due_date) }}
+                <span class="mx-0.5 text-muted-foreground">·</span>
+                {{ formatHours(ticket.arta_metric.remaining_time) }}
+                {{ t('ticket.list.remaining') }}
               </p>
               <p v-else class="text-xs text-muted-foreground font-medium">
-                {{ ticket.arta_metric?.due_date ? formatDate(ticket.arta_metric.due_date) : t('ticket.list.noDueDate') }}
+                {{ t('ticket.list.noDueDate') }}
               </p>
            </div>
         </div>
@@ -274,7 +278,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch, computed } from 'vue';
+import { onMounted, onUnmounted, reactive, ref, watch, computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import {
     AlertCircle,
@@ -299,6 +303,7 @@ import { useTicketsStore } from '@/stores/tickets';
 import { useI18n } from '@/composables/useI18n';
 import { useFormat } from '@/composables/useFormat';
 import { formatDate, formatDateTime, statusLabel } from '@/utils/format';
+import { formatHours } from '@/composables/useARTACountdown';
 
 const auth = useAuthStore();
 const tickets = useTicketsStore();
@@ -356,6 +361,29 @@ onMounted(async () => {
         loadTickets(),
     ]);
 });
+
+let artaTick = null
+onMounted(() => {
+    artaTick = setInterval(() => {
+        const now = new Date()
+        const ph = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
+        const day = ph.getDay()
+        const minutes = ph.getHours() * 60 + ph.getMinutes()
+        const isPHWorkHour = day >= 1 && day <= 5
+            ? minutes >= 480 && minutes < 1020
+            : day === 6
+                ? minutes >= 480 && minutes < 720
+                : false
+        if (!isPHWorkHour) return
+        for (const t of tickets.items) {
+            if (t.arta_metric?.remaining_time != null && t.arta_metric.remaining_time > 0) {
+                t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600)
+            }
+        }
+    }, 1000)
+})
+
+onUnmounted(() => clearInterval(artaTick))
 
 function params() {
     let statusParam = filters.status || undefined;

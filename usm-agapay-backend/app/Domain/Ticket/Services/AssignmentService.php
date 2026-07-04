@@ -287,8 +287,8 @@ class AssignmentService
         $query->whereHas('artaMetric', function (Builder $q) use ($artaStatus): void {
             match ($artaStatus) {
                 'breach' => $q->where('breached', true),
-                'warning' => $q->where('breached', false)->where('remaining_time', '<=', 1),
-                'on_track' => $q->where('breached', false)->where('remaining_time', '>', 1),
+                'warning' => $q->where('breached', false)->where('remaining_time', '<=', 24),
+                'on_track' => $q->where('breached', false)->where('remaining_time', '>', 24),
                 default => null,
             };
         });
@@ -385,7 +385,7 @@ class AssignmentService
         $ticket->artaMetric()->create([
             'start_date' => $startDate,
             'due_date' => $dates->due_date,
-            'remaining_time' => $calculator->getRemainingWorkingDays($service->office_id, $startDate, $dates->due_date),
+            'remaining_time' => $calculator->getRemainingWorkingHours($service->office_id, $startDate, $dates->due_date),
             'breached' => false,
         ]);
     }
