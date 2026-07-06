@@ -200,7 +200,7 @@ class DemoAuthService
         for ($day = 0; $day <= 6; $day++) {
             $isSunday = ($day === 0);
             $isSaturday = ($day === 6);
-            OfficeSchedule::query()->updateOrCreate(
+            OfficeSchedule::query()->firstOrCreate(
                 ['office_id' => $officeId, 'day_of_week' => $day],
                 [
                     'open_time'  => $isSunday ? null : '08:00:00',
