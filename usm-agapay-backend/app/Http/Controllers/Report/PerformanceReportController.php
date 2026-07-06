@@ -33,7 +33,7 @@ class PerformanceReportController extends Controller
         $this->authorizeStaff($user);
 
         $metrics = $this->staffService->metricsForStaff($user->id, $request->only([
-            'date_from', 'date_to', 'status', 'category',
+            'date_from', 'date_to', 'status', 'category', 'priority',
         ]));
 
         return response()->json(['data' => $metrics]);
@@ -49,7 +49,7 @@ class PerformanceReportController extends Controller
         $this->authorizeViewStaff($user, $staffId);
 
         $metrics = $this->staffService->metricsForStaff($staffId, $request->only([
-            'date_from', 'date_to', 'status', 'category',
+            'date_from', 'date_to', 'status', 'category', 'priority',
         ]));
 
         return response()->json(['data' => $metrics]);
@@ -74,7 +74,9 @@ class PerformanceReportController extends Controller
             ->get();
 
         $rankings = $staff->map(function ($s) use ($request) {
-            return $this->staffService->metricsForStaff($s->id, $request->only(['date_from', 'date_to']));
+            return $this->staffService->metricsForStaff($s->id, $request->only([
+                'date_from', 'date_to', 'status', 'category', 'priority',
+            ]));
         })->toArray();
 
         $sortedByProductivity = collect($rankings)->sortByDesc('completion_rate')->values()->toArray();
@@ -115,7 +117,7 @@ class PerformanceReportController extends Controller
         }
 
         $metrics = $this->officeService->metricsForOffice((int) $officeId, $request->only([
-            'date_from', 'date_to', 'status', 'category',
+            'date_from', 'date_to', 'status', 'category', 'priority',
         ]));
 
         return response()->json(['data' => $metrics]);
@@ -136,7 +138,7 @@ class PerformanceReportController extends Controller
         }
 
         $metrics = $this->officeService->metricsForOffice($officeId, $request->only([
-            'date_from', 'date_to', 'status', 'category',
+            'date_from', 'date_to', 'status', 'category', 'priority',
         ]));
 
         return response()->json(['data' => $metrics]);
@@ -154,7 +156,7 @@ class PerformanceReportController extends Controller
                 return response()->json(['message' => 'No office found.'], 404);
             }
             $metrics = $this->officeService->metricsForOffice((int) $officeId, $request->only([
-                'date_from', 'date_to', 'status', 'category',
+                'date_from', 'date_to', 'status', 'category', 'priority',
             ]));
             $comparison = [
                 'office_id' => $officeId,
@@ -174,7 +176,7 @@ class PerformanceReportController extends Controller
         }
 
         $universityMetrics = $this->universityService->universityMetrics($request->only([
-            'date_from', 'date_to',
+            'date_from', 'date_to', 'office_id', 'status', 'category', 'priority',
         ]));
 
         return response()->json(['data' => [
@@ -194,7 +196,7 @@ class PerformanceReportController extends Controller
         }
 
         $metrics = $this->universityService->universityMetrics($request->only([
-            'date_from', 'date_to', 'office_id', 'status',
+            'date_from', 'date_to', 'office_id', 'status', 'category', 'priority',
         ]));
 
         return response()->json(['data' => $metrics]);
@@ -232,7 +234,7 @@ class PerformanceReportController extends Controller
         }
 
         $metrics = $this->universityService->universityMetrics($request->only([
-            'date_from', 'date_to', 'office_id',
+            'date_from', 'date_to', 'office_id', 'status', 'category', 'priority',
         ]));
 
         return response()->json(['data' => [
@@ -260,14 +262,14 @@ class PerformanceReportController extends Controller
         $data = match ($request->input('scope', 'own')) {
             'staff' => $this->staffService->metricsForStaff(
                 $request->input('staff_id', $user->id),
-                $request->only(['date_from', 'date_to'])
+                $request->only(['date_from', 'date_to', 'status', 'category', 'priority'])
             ),
             'office' => $this->officeService->metricsForOffice(
                 $request->input('office_id', $user->offices()->first()?->id),
-                $request->only(['date_from', 'date_to'])
+                $request->only(['date_from', 'date_to', 'status', 'category', 'priority'])
             ),
             'university' => $user->isSystemAdmin()
-                ? $this->universityService->universityMetrics($request->only(['date_from', 'date_to']))
+                ? $this->universityService->universityMetrics($request->only(['date_from', 'date_to', 'office_id', 'status', 'category', 'priority']))
                 : [],
             default => [],
         };

@@ -296,12 +296,11 @@ const dirtyStore = useDirtyStore();
 const confirmLeaveOpen = ref(false);
 let pendingNavigation = null;
 
-function handleNav(navigate, to) {
+function handleNav(navigate) {
   if (dirtyStore.scheduleDirty) {
     pendingNavigation = () => {
       navigate();
       ui.closeMobileSidebar();
-      // clear the global dirty flag once user confirms navigation
       dirtyStore.setScheduleDirty(false);
     };
     confirmLeaveOpen.value = true;

@@ -21,6 +21,7 @@ class StaffPerformanceService
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
             ->get();
 
         $totalAssigned = $tickets->count();
@@ -44,9 +45,9 @@ class StaffPerformanceService
             ->sortDesc();
         $mostCommonCategory = $categoryCounts->keys()->first() ?? 'N/A';
 
-        $satisfaction = $this->calculateSatisfaction($ticketIds->toArray());
+        $satisfaction = $this->calculateSatisfaction($tickets->pluck('id')->toArray());
 
-        $monthlyTickets = $this->monthlyTicketCounts($ticketIds, $filters);
+        $monthlyTickets = $this->monthlyTicketCounts($tickets);
         $statusDistribution = $this->statusDistribution($tickets);
         $resolutionTrend = $this->resolutionTrend($tickets);
         $categoryDistribution = $this->categoryDistribution($tickets);
@@ -132,15 +133,13 @@ class StaffPerformanceService
         return $count > 0 ? round($totalScore / $count, 2) : 0;
     }
 
-    private function monthlyTicketCounts($ticketIds, array $filters): array
+    private function monthlyTicketCounts($tickets): array
     {
-        $monthExpr = "CONVERT(VARCHAR(7), created_at, 120)";
-        $rows = Ticket::whereIn('id', $ticketIds)
-            ->select(DB::raw("$monthExpr as month"), DB::raw('count(*) as total'))
-            ->groupBy(DB::raw($monthExpr))
-            ->orderBy(DB::raw($monthExpr))
-            ->get();
-        return $rows->map(fn($r) => ['month' => $r->month, 'total' => (int) $r->total])->toArray();
+        return $tickets->groupBy(fn($t) => $t->created_at->format('Y-m'))
+            ->map(fn($g, $k) => ['month' => $k, 'total' => $g->count()])
+            ->sortBy('month')
+            ->values()
+            ->toArray();
     }
 
     private function statusDistribution($tickets): array

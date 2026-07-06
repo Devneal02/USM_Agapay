@@ -1,64 +1,33 @@
 <template>
-  <RouterView v-slot="{ Component, route }">
-    <component
-      :is="layoutFor(route)"
-      v-if="layoutFor(route)"
-    >
-      <Transition
-        :enter-active-class="transitionClasses.enterActive"
-        :leave-active-class="transitionClasses.leaveActive"
-        :enter-from-class="transitionClasses.enterFrom"
-        :leave-to-class="transitionClasses.leaveTo"
-        :duration="300"
-        mode="out-in"
-      >
-        <component :is="Component" :key="route.fullPath" />
-      </Transition>
-    </component>
-
-    <Transition
-      :enter-active-class="transitionClasses.enterActive"
-      :leave-active-class="transitionClasses.leaveActive"
-      :enter-from-class="transitionClasses.enterFrom"
-      :leave-to-class="transitionClasses.leaveTo"
-      :duration="300"
-      mode="out-in"
-      v-else
-    >
-      <component
-        :is="Component"
-        :key="route.fullPath"
-      />
-    </Transition>
-  </RouterView>
+  <AppLayout v-if="currentLayout === 'app'">
+    <RouterView />
+  </AppLayout>
+  <ClientLayout v-else-if="currentLayout === 'client'">
+    <RouterView />
+  </ClientLayout>
+  <StaffLayout v-else-if="currentLayout === 'staff'">
+    <RouterView />
+  </StaffLayout>
+  <RouterView v-else />
   <ToastContainer />
   <LoadingOverlay />
   <CommandPalette />
 </template>
 
 <script setup>
-import { RouterView } from 'vue-router';
+import { ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import AppLayout from '@/layouts/AppLayout.vue';
 import ClientLayout from '@/layouts/ClientLayout.vue';
 import StaffLayout from '@/layouts/StaffLayout.vue';
 import ToastContainer from '@/components/ToastContainer.vue';
 import LoadingOverlay from '@/components/LoadingOverlay.vue';
 import CommandPalette from '@/components/CommandPalette.vue';
-import { usePageTransition } from '@/composables/usePageTransition';
 
-const layouts = {
-    app: AppLayout,
-    client: ClientLayout,
-    staff: StaffLayout,
-};
+const route = useRoute();
+const currentLayout = ref(null);
 
-function layoutFor(route) {
-    return layouts[route.meta?.layout] ?? null;
-}
-
-// Direction-aware transition class names. The composable returns
-// 'slide-up' for the initial page load, 'slide-left' on forward
-// navigation, 'slide-right' on back navigation, and 'none' for
-// /login + other public routes.
-const { transitionClasses } = usePageTransition();
+watch(() => route.meta?.layout, (layout) => {
+  currentLayout.value = layout ?? null;
+}, { immediate: true });
 </script>

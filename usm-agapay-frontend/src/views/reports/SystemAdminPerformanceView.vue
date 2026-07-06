@@ -36,21 +36,7 @@
       <span>{{ error }}</span>
     </div>
 
-    <SkeletonStatsGrid v-if="loading && !univData" :count="12" />
-
-    <!-- Dashboard KPI Cards -->
-    <section v-if="univData" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 md:gap-4 mb-6 motion-reduce:[animation:none!important] animate-slide-up">
-      <PerformanceStatCard
-        v-for="(stat, i) in statCards"
-        :key="stat.key"
-        :label="stat.label"
-        :value="stat.value"
-        :sublabel="stat.sublabel"
-        :icon="stat.icon"
-        :accent="stat.accent"
-        :format="stat.format"
-      />
-    </section>
+    <SkeletonStatsGrid v-if="loading && !univData" :count="4" />
 
     <!-- Office Comparison Dashboard -->
     <section v-if="univData" class="panel mb-6">
@@ -235,12 +221,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import {
-  AlertCircle, RefreshCcw, Ticket, Clock, CheckCircle2,
-  XCircle, Timer, Star, Building2, Users, UserCog,
-  FileText, BarChart3, Activity, Shield,
+  AlertCircle, RefreshCcw, Building2, Users,
+  FileText, BarChart3, Activity, Shield, Star,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import PerformanceStatCard from '@/components/reports/PerformanceStatCard.vue';
 import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
 import ReportFilters from '@/components/reports/ReportFilters.vue';
 import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue';
@@ -251,12 +235,14 @@ import LineChart from '@/components/charts/LineChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useOfficesStore } from '@/stores/offices';
+import { useServicesStore } from '@/stores/services';
 import { useExport } from '@/composables/useExport';
 import { useI18n } from '@/composables/useI18n';
 
 
 const reports = usePerformanceReportsStore();
 const officesStore = useOfficesStore();
+const servicesStore = useServicesStore();
 const { exportReport } = useExport();
 const { t } = useI18n();
 
@@ -275,7 +261,9 @@ const allStatusOptions = [
   { value: 'cancelled_by_client', label: t('status.cancelled_by_client') },
   { value: 'cancelled_by_office', label: t('status.cancelled_by_office') },
 ];
-const categoryOptions = [];
+const categoryOptions = computed(() =>
+  servicesStore.items.map((s) => ({ value: s.name, label: s.name }))
+);
 const statusOptions = allStatusOptions;
 const priorityOptions = [
   { value: 'low', label: t('priority.low') },
@@ -297,6 +285,7 @@ const adminReports = computed(() => [
 
 onMounted(async () => {
   if (!officesStore.items.length) await officesStore.fetchOffices();
+  if (!servicesStore.items.length) await servicesStore.fetchServices();
   await loadData();
 });
 
@@ -326,19 +315,6 @@ async function generateReport(key) {
 }
 
 const d = computed(() => univData.value || {});
-
-const statCards = computed(() => [
-  { key: 'total', label: t('performance.university.cards.total'), value: d.value.total_tickets ?? 0, icon: Ticket, accent: 'var(--color-primary)' },
-  { key: 'active', label: t('performance.university.cards.active'), value: d.value.active_tickets ?? 0, icon: Clock, accent: '#d97706' },
-  { key: 'resolved', label: t('performance.university.cards.resolved'), value: d.value.resolved_tickets ?? 0, icon: CheckCircle2, accent: '#059669' },
-  { key: 'closed', label: t('performance.university.cards.closed'), value: d.value.closed_tickets ?? 0, icon: XCircle, accent: '#6b7280' },
-  { key: 'offices', label: t('performance.university.cards.offices'), value: d.value.total_offices ?? 0, icon: Building2, accent: '#2563eb' },
-  { key: 'staff', label: t('performance.university.cards.staff'), value: d.value.total_staff ?? 0, icon: Users, accent: '#8b5cf6' },
-  { key: 'admins', label: t('performance.university.cards.admins'), value: d.value.total_office_admins ?? 0, icon: UserCog, accent: '#14b8a6' },
-  { key: 'avgRes', label: t('performance.university.cards.avgResolution'), value: d.value.average_resolution_time_hours ?? 0, icon: Timer, accent: '#059669', format: 'hours' },
-  { key: 'avgResp', label: t('performance.university.cards.avgResponse'), value: d.value.average_response_time_hours ?? 0, icon: Clock, accent: '#8b5cf6', format: 'hours' },
-  { key: 'satisfaction', label: t('performance.university.cards.satisfaction'), value: d.value.overall_satisfaction_rating ?? 0, icon: Star, accent: '#FFC72C', format: 'rating' },
-]);
 
 const officeComparisons = computed(() => d.value.office_comparisons || []);
 

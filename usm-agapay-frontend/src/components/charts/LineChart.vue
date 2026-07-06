@@ -95,8 +95,9 @@ function updateChart() {
 }
 
 watch(() => [props.labels, props.datasets], () => {
+  if (!chartInstance) return;
   nextTick(updateChart);
-}, { deep: true });
+});
 
 onMounted(() => {
   nextTick(createChart);
