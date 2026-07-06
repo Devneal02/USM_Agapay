@@ -685,11 +685,13 @@ router.beforeEach(async (to, from, next) => {
   // Role guard
   const allowedRoles = to.meta?.roles ?? [];
   if (allowedRoles.length && !allowedRoles.includes(auth.role)) {
+    if (to.name === "dashboard" || to.path === "/dashboard") return next(false);
     return next("/dashboard");
   }
 
   const requiredPermission = to.meta?.permission ?? routePermissions[to.name];
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
+    if (to.name === "dashboard" || to.path === "/dashboard") return next(false);
     return next("/dashboard");
   }
 

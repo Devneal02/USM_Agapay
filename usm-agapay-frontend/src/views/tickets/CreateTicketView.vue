@@ -460,7 +460,7 @@ async function submit() {
     }
 
     if (form.description.trim().length < 10) {
-        errors.description = t('ticket.create.fields.descriptionRequired');
+        ui.toastError(t('ticket.create.fields.descriptionRequired'));
         hasErrors = true;
     }
 
