@@ -12,7 +12,7 @@ class OfficeScheduleService
 {
     public function isOfficeOpen(int $officeId, ?Carbon $now = null): bool
     {
-        $now = ($now ?? now())->timezone('Asia/Manila');
+        $now = ($now ?? \Carbon\Carbon::now())->timezone('Asia/Manila');
 
         $dayOfWeek = (int) $now->dayOfWeek;
 
@@ -31,8 +31,10 @@ class OfficeScheduleService
         }
 
         $currentTime = $now->format('H:i');
+        $openTime = Carbon::parse($schedule->open_time)->format('H:i');
+        $closeTime = Carbon::parse($schedule->close_time)->format('H:i');
 
-        return $currentTime >= $schedule->open_time && $currentTime < $schedule->close_time;
+        return $currentTime >= $openTime && $currentTime < $closeTime;
     }
 
     public function ensureOfficeIsOpen(int $officeId, ?User $actor = null, ?Carbon $now = null): void

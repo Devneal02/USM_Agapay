@@ -57,9 +57,8 @@ class OfficeCatalogService
         return DB::transaction(function () use ($office, $data): Office {
             $office->update($this->officePayload($data));
 
-            if (array_key_exists('schedules', $data)) {
-                $this->syncSchedules($office, $data['schedules']);
-            }
+            // Always synchronize schedules. If schedules are not provided, null will clear schedules.
+            $this->syncSchedules($office, $data['schedules'] ?? null);
 
             return $this->find($office->refresh());
         });
@@ -143,10 +142,10 @@ class OfficeCatalogService
         $office->schedules()->delete();
 
         foreach ($schedules as $schedule) {
-            $isClosed = (bool) ($schedule['is_closed'] ?? false);
+            $isClosed = filter_var($schedule['is_closed'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
             $office->schedules()->create([
-                'day_of_week' => $schedule['day_of_week'],
+                'day_of_week' => (int) $schedule['day_of_week'],
                 'open_time' => $isClosed ? null : ($schedule['open_time'] ?? null),
                 'close_time' => $isClosed ? null : ($schedule['close_time'] ?? null),
                 'is_closed' => $isClosed,

@@ -9,6 +9,7 @@
         :leave-active-class="transitionClasses.leaveActive"
         :enter-from-class="transitionClasses.enterFrom"
         :leave-to-class="transitionClasses.leaveTo"
+        :duration="300"
         mode="out-in"
       >
         <component :is="Component" :key="route.fullPath" />
@@ -20,6 +21,7 @@
       :leave-active-class="transitionClasses.leaveActive"
       :enter-from-class="transitionClasses.enterFrom"
       :leave-to-class="transitionClasses.leaveTo"
+      :duration="300"
       mode="out-in"
       v-else
     >

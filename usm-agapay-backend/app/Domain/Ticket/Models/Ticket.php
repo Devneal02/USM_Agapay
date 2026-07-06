@@ -12,7 +12,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property string $id
+ * @property int $client_id
+ * @property int $office_id
+ * @property int $service_id
+ * @property int $origin_office_id
+ * @property int $current_office_id
+ * @property string $title
+ * @property string $description
+ * @property string $status
+ * @property int $transfer_count
+ * @property \Illuminate\Support\Carbon|null $resolved_at
+ * @property \Illuminate\Support\Carbon|null $closed_at
+ * @property string|null $cancellation_reason
+ * @property string|null $resolution_note
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ *
+ * @property-read \App\Domain\Auth\Models\User $client
+ * @property-read \App\Domain\Service\Models\Service $service
+ * @property-read \App\Domain\Office\Models\Office $office
+ * @property-read \App\Domain\Office\Models\Office $originOffice
+ * @property-read \App\Domain\Office\Models\Office $currentOffice
+ */
 class Ticket extends Model
+
 {
     public $incrementing = false;
 

@@ -662,7 +662,9 @@ router.beforeEach(async (to, from, next) => {
   const auth = useAuthStore();
 
   // Hydrate user on first navigation if token exists but user not loaded
-  if (auth.token && !auth.user) {
+  // Skip for auth callback routes — the OAuth flow manages its own auth
+  // and a stale token should not interfere with the token-exchange request.
+  if (auth.token && !auth.user && !['auth-callback', 'auth-error', 'login'].includes(to.name)) {
     await auth.fetchMe();
   }
 

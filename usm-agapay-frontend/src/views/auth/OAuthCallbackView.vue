@@ -55,7 +55,6 @@ onMounted(async () => {
   try {
     const data = await store.loginWithGoogle(code);
 
-    // Determine destination based on role
     const roleMap = {
       system_admin:  '/admin',
       office_admin:  '/admin',
@@ -80,8 +79,15 @@ onMounted(async () => {
       }
     }
 
-    errorMessage.value = err.response?.data?.message
-      ?? 'Sign-in could not be completed. Please try again.';
+    // Try multiple error-message keys the backend might use
+    const msg =
+      err.response?.data?.message ??
+      err.response?.data?.error   ??
+      err.response?.data?.msg     ??
+      err.message                 ??
+      null;
+
+    errorMessage.value = msg ?? 'Sign-in could not be completed. Please try again.';
   }
 });
 

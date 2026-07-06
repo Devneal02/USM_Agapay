@@ -427,31 +427,127 @@ function hasNavPermission(item) {
 
 const navItems = computed(() => {
   const all = [
-    // --- OVERVIEW ---
+    // --- CLIENT ---
     {
       name: "dashboard",
       labelKey: "nav.items.dashboard",
       to: "/dashboard",
       icon: LayoutDashboard,
-      group: "Overview",
+      group: "Main",
       roles: ["client"],
     },
+    {
+      name: "ticket-create",
+      labelKey: "nav.items.createTicket",
+      to: "/tickets/new",
+      icon: Plus,
+      group: "Main",
+      roles: ["client"],
+    },
+    {
+      name: "tickets",
+      labelKey: "nav.items.myTickets",
+      to: "/tickets",
+      icon: FileText,
+      group: "Main",
+      roles: ["client"],
+    },
+    {
+      name: "evaluations",
+      labelKey: "nav.items.evaluations",
+      to: "/evaluations",
+      icon: Star,
+      group: "Main",
+      roles: ["client"],
+    },
+
+    // --- STAFF ---
     {
       name: "staff-dashboard",
       labelKey: "nav.items.staffDashboard",
       to: "/dashboard",
       icon: LayoutDashboard,
-      group: "Overview",
+      group: "Staff",
       roles: ["service_staff"],
     },
+    {
+      name: "staff-assigned",
+      labelKey: "nav.items.myAssignedTickets",
+      to: "/staff/assigned",
+      icon: Inbox,
+      group: "Staff",
+      roles: ["service_staff"],
+    },
+    {
+      name: "staff-performance",
+      labelKey: "nav.items.reports",
+      to: "/reports/performance/staff",
+      icon: BarChart3,
+      group: "Staff",
+      roles: ["service_staff"],
+    },
+
+    // --- OFFICE ADMIN ---
     {
       name: "office-admin-dashboard",
       labelKey: "nav.items.officeOverview",
       to: "/dashboard",
       icon: LayoutDashboard,
-      group: "Overview",
+      group: "Office Admin",
       roles: ["office_admin"],
     },
+    {
+      name: "office-ticket-queue",
+      labelKey: "nav.items.queue",
+      to: "/office/queue",
+      icon: ClipboardList,
+      group: "Office Admin",
+      roles: ["office_admin"],
+    },
+    {
+      name: "office-staff",
+      labelKey: "nav.items.officeStaff",
+      to: "/admin/staff",
+      icon: Users,
+      group: "Office Admin",
+      roles: ["office_admin"],
+    },
+    {
+      name: "office-performance",
+      labelKey: "nav.items.officeReports",
+      to: "/reports/performance/office",
+      icon: BarChart3,
+      group: "Office Admin",
+      roles: ["office_admin"],
+    },
+    {
+      name: "office-schedules",
+      labelKey: "nav.items.schedules",
+      to: firstOfficeId.value
+        ? `/office/${firstOfficeId.value}/schedules`
+        : "/office/schedules",
+      icon: Calendar,
+      group: "Office Admin",
+      roles: ["office_admin"],
+    },
+    {
+      name: "manage-services-office",
+      labelKey: "nav.items.manageServices",
+      to: "/admin/services",
+      icon: Settings,
+      group: "Office Admin",
+      roles: ["office_admin"],
+    },
+    {
+      name: "arta-compliance-office",
+      labelKey: "nav.items.artaSettings",
+      to: "/admin/arta",
+      icon: AlertTriangle,
+      group: "Office Admin",
+      roles: ["office_admin"],
+    },
+
+    // --- SYSTEM ADMIN ---
     {
       name: "executive-dashboard",
       labelKey: "nav.items.universityDashboard",
@@ -460,40 +556,6 @@ const navItems = computed(() => {
       group: "Overview",
       roles: ["system_admin"],
     },
-
-    // --- OPERATIONS (Tickets, Evaluations) ---
-    {
-      name: "ticket-create",
-      labelKey: "nav.items.createTicket",
-      to: "/tickets/new",
-      icon: Plus,
-      group: "Operations",
-      roles: ["client"],
-    },
-    {
-      name: "tickets",
-      labelKey: "nav.items.myTickets",
-      to: "/tickets",
-      icon: FileText,
-      group: "Operations",
-      roles: ["client"],
-    },
-    {
-      name: "staff-assigned",
-      labelKey: "nav.items.myAssignedTickets",
-      to: "/staff/assigned",
-      icon: Inbox,
-      group: "Operations",
-      roles: ["service_staff"],
-    },
-    {
-      name: "office-ticket-queue",
-      labelKey: "nav.items.queue",
-      to: "/office/queue",
-      icon: ClipboardList,
-      group: "Operations",
-      roles: ["office_admin"],
-    },
     {
       name: "all-tickets",
       labelKey: "nav.items.allTickets",
@@ -501,32 +563,6 @@ const navItems = computed(() => {
       icon: Inbox,
       group: "Operations",
       roles: ["system_admin"],
-    },
-    {
-      name: "evaluations",
-      labelKey: "nav.items.evaluations",
-      to: "/evaluations",
-      icon: Star,
-      group: "Operations",
-      roles: ["client"],
-    },
-
-    // --- REPORTS & ANALYTICS ---
-    {
-      name: "staff-performance",
-      labelKey: "nav.items.reports",
-      to: "/reports/performance/staff",
-      icon: BarChart3,
-      group: "Reports",
-      roles: ["service_staff"],
-    },
-    {
-      name: "office-performance",
-      labelKey: "nav.items.officeReports",
-      to: "/reports/performance/office",
-      icon: BarChart3,
-      group: "Reports",
-      roles: ["office_admin"],
     },
     {
       name: "university-performance",
@@ -543,39 +579,6 @@ const navItems = computed(() => {
       icon: Shield,
       group: "Reports",
       roles: ["system_admin"],
-    },
-
-    // --- MANAGEMENT ---
-    {
-      name: "office-admin-management",
-      label: "Office Management",
-      icon: Building2,
-      group: "Management",
-      roles: ["office_admin"],
-      children: [
-        {
-          name: "office-staff",
-          labelKey: "nav.items.officeStaff",
-          to: "/admin/staff",
-        },
-        {
-          name: "office-schedules",
-          labelKey: "nav.items.schedules",
-          to: firstOfficeId.value
-            ? `/office/${firstOfficeId.value}/schedules`
-            : "/office/schedules",
-        },
-        {
-          name: "manage-services-office",
-          labelKey: "nav.items.manageServices",
-          to: "/admin/services",
-        },
-        {
-          name: "arta-compliance-office",
-          labelKey: "nav.items.artaSettings",
-          to: "/admin/arta",
-        }
-      ]
     },
     {
       name: "manage-services",
@@ -642,13 +645,15 @@ const navItems = computed(() => {
       ]
     },
 
-    // --- ACCOUNT ---
+    // --- SHARED (Notifications & Profile) ---
     {
       name: "notifications",
       labelKey: "nav.items.notifications",
       to: "/notifications",
       icon: Bell,
-      group: "Account",
+      group: authStore.role === 'system_admin' ? 'Account' : 
+             authStore.role === 'office_admin' ? 'Office Admin' :
+             authStore.role === 'service_staff' ? 'Staff' : 'Main',
       roles: ["client", "service_staff", "office_admin", "system_admin"],
       badge: notifications.unreadCount || null,
     },
@@ -657,7 +662,9 @@ const navItems = computed(() => {
       labelKey: "nav.items.profile",
       to: "/profile",
       icon: User,
-      group: "Account",
+      group: authStore.role === 'system_admin' ? 'Account' : 
+             authStore.role === 'office_admin' ? 'Office Admin' :
+             authStore.role === 'service_staff' ? 'Staff' : 'Main',
       roles: ["client", "service_staff", "office_admin", "system_admin"],
     },
   ];
@@ -694,8 +701,13 @@ const navGroups = computed(() => {
 // Map English group labels emitted by navItems to i18n keys.
 // Defaults to the raw label if no mapping is found.
 function groupKey(name) {
-  // If no translation exists, t(name) will just return the name itself.
-  return name;
+  const map = {
+    Main: "nav.groups.main",
+    Staff: "nav.groups.staff",
+    "Office Admin": "nav.groups.officeAdmin",
+    Admin: "nav.groups.admin",
+  };
+  return map[name] ?? name;
 }
 
 const mobileNavItems = computed(() => {

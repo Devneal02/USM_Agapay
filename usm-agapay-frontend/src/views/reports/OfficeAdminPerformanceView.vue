@@ -197,7 +197,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import {
   AlertCircle, RefreshCcw, Ticket, Clock, CheckCircle2,
   XCircle, Timer, Star, TrendingUp, Users, UserCheck,
@@ -244,20 +244,26 @@ const sortOptions = computed(() => [
   { key: 'submitted', label: t('performance.office.sorting.lowestSubmitted') },
 ]);
 
+let _unmounted = false;
 onMounted(loadData);
+onUnmounted(() => { _unmounted = true; });
 
 async function loadData() {
+  if (_unmounted) return;
   loading.value = true;
   error.value = null;
   try {
     const data = await reports.fetchOfficeMetrics(activeFilters.value);
+    if (_unmounted) return;
     officeData.value = data;
     const rankings = await reports.fetchStaffRankings(activeFilters.value);
+    if (_unmounted) return;
     staffRankings.value = rankings;
   } catch (err) {
+    if (_unmounted) return;
     error.value = 'Failed to load office performance data. Please try again.';
   } finally {
-    loading.value = false;
+    if (!_unmounted) loading.value = false;
   }
 }
 

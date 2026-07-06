@@ -65,6 +65,13 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      // Don't intercept the OAuth token-exchange endpoint —
+      // OAuthCallbackView handles those errors itself.
+      const url = error.config?.url ?? '';
+      if (url.endsWith('/auth/token')) {
+        return Promise.reject(error);
+      }
+
       localStorage.removeItem("agapay_token");
       // Avoid circular import — navigate via window.location
       if (window.location.pathname !== "/login") {
