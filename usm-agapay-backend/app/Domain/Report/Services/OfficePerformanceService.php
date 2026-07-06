@@ -21,6 +21,8 @@ class OfficePerformanceService
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
             ->get();
 
         $staff = $office->staff()->where('users.role', 'service_staff')->get();
@@ -125,6 +127,9 @@ class OfficePerformanceService
                 ->where('current_office_id', $officeId)
                 ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
                 ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+                ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
                 ->get();
 
             $assigned = $tickets->count();
@@ -198,6 +203,11 @@ class OfficePerformanceService
     {
         $monthExpr = "CONVERT(VARCHAR(7), created_at, 120)";
         $rows = Ticket::where('current_office_id', $officeId)
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
             ->select(DB::raw("$monthExpr as month"), DB::raw('count(*) as total'))
             ->groupBy(DB::raw($monthExpr))->orderBy(DB::raw($monthExpr))->get();
         return $rows->map(fn($r) => ['month' => $r->month, 'total' => (int) $r->total])->toArray();
@@ -206,6 +216,9 @@ class OfficePerformanceService
     private function categoryBreakdown(int $officeId, array $filters): array
     {
         $rows = Ticket::where('current_office_id', $officeId)
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->join('services', 'tickets.service_id', '=', 'services.id')
             ->select('services.name', DB::raw('count(*) as total'))
             ->groupBy('services.name')->orderByDesc('total')->get();
@@ -216,6 +229,11 @@ class OfficePerformanceService
     {
         $dateExpr = "CONVERT(VARCHAR(10), created_at, 120)";
         $rows = Ticket::where('current_office_id', $officeId)
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
             ->select(DB::raw("$dateExpr as date"), DB::raw('count(*) as total'))
             ->groupBy(DB::raw($dateExpr))->orderBy(DB::raw($dateExpr))->get();
         return $rows->map(fn($r) => ['date' => $r->date, 'count' => (int) $r->total])->toArray();
@@ -225,6 +243,11 @@ class OfficePerformanceService
     {
         $hourExpr = "DATEPART(HOUR, created_at)";
         $rows = Ticket::where('current_office_id', $officeId)
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
             ->select(DB::raw("$hourExpr as hour"), DB::raw('count(*) as total'))
             ->groupBy(DB::raw($hourExpr))->orderBy(DB::raw($hourExpr))->get();
         return $rows->map(fn($r) => ['hour' => $r->hour . ':00', 'count' => (int) $r->total])->toArray();
@@ -235,6 +258,11 @@ class OfficePerformanceService
         $monthExpr = "CONVERT(VARCHAR(7), resolved_at, 120)";
         $rows = Ticket::where('current_office_id', $officeId)
             ->whereNotNull('resolved_at')
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
             ->select(DB::raw("$monthExpr as month"), DB::raw('count(*) as total'))
             ->groupBy(DB::raw($monthExpr))->orderBy(DB::raw($monthExpr))->get();
         return $rows->map(fn($r) => ['month' => $r->month, 'count' => (int) $r->total])->toArray();
@@ -287,19 +315,28 @@ class OfficePerformanceService
 
     private function escalations(int $officeId, array $filters): array
     {
+        $query = Ticket::where('current_office_id', $officeId)
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)));
         return [
-            'total_escalations' => Ticket::where('current_office_id', $officeId)
-                ->where('transfer_count', '>', 0)->count(),
-            'current_escalated' => Ticket::where('current_office_id', $officeId)
-                ->where('status', 'transferred')->count(),
+            'total_escalations' => (clone $query)->where('transfer_count', '>', 0)->count(),
+            'current_escalated' => (clone $query)->where('status', 'transferred')->count(),
         ];
     }
 
     private function reassignments(int $officeId, array $filters): array
     {
-        $count = TicketTransfer::where('origin_office_id', $officeId)
-            ->orWhere('destination_office_id', $officeId)
-            ->count();
-        return ['total_reassignments' => $count];
+        $base = TicketTransfer::where('origin_office_id', $officeId)
+            ->orWhere('destination_office_id', $officeId);
+        if (isset($filters['date_from'])) {
+            $base->where('created_at', '>=', $filters['date_from']);
+        }
+        if (isset($filters['date_to'])) {
+            $base->where('created_at', '<=', $filters['date_to']);
+        }
+        return ['total_reassignments' => $base->count()];
     }
 }

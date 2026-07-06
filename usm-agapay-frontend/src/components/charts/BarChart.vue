@@ -96,21 +96,23 @@ function updateChart() {
 }
 
 watch(() => [props.labels, props.datasets], () => {
+  if (!chartInstance) return;
   nextTick(updateChart);
-}, { deep: true });
+});
 
 onMounted(() => {
   nextTick(createChart);
 });
 
 onUnmounted(() => {
-  try {
-    if (chartInstance) {
-      chartInstance.destroy();
-      chartInstance = null;
+  const instance = chartInstance;
+  chartInstance = null;
+  setTimeout(() => {
+    try {
+      if (instance) instance.destroy();
+    } catch (e) {
+      console.warn('Failed to destroy chart:', e);
     }
-  } catch (e) {
-    console.warn('Failed to destroy chart:', e);
-  }
+  }, 0);
 });
 </script>

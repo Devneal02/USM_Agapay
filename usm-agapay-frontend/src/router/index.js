@@ -658,40 +658,45 @@ const routePermissions = {
   "performance-test": "reports.view",
 };
 
-router.beforeEach(async (to, from, next) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore();
 
   // Hydrate user on first navigation if token exists but user not loaded
   if (auth.token && !auth.user) {
-    await auth.fetchMe();
+    try {
+      await auth.fetchMe();
+    } catch {
+      // fetchMe failed (e.g. network error) — let the guard continue
+      // so navigation is never permanently blocked by a failed request.
+    }
   }
 
   // Public routes
   if (!to.meta?.requiresAuth) {
     // Redirect authenticated users away from /login
     if (to.name === "login" && auth.isAuthenticated) {
-      return next("/dashboard");
+      return "/dashboard";
     }
-    return next();
+    return true;
   }
 
   // Not authenticated → /login
   if (!auth.isAuthenticated) {
-    return next({ name: "login", query: { redirect: to.fullPath } });
+    return { name: "login", query: { redirect: to.fullPath } };
   }
 
   // Role guard
   const allowedRoles = to.meta?.roles ?? [];
   if (allowedRoles.length && !allowedRoles.includes(auth.role)) {
-    return next("/dashboard");
+    return "/dashboard";
   }
 
   const requiredPermission = to.meta?.permission ?? routePermissions[to.name];
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
-    return next("/dashboard");
+    return "/dashboard";
   }
 
-  next();
+  return true;
 });
 
 // Update document.title and <html lang> after every navigation.

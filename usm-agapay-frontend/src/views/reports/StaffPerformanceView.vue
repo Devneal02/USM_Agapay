@@ -35,21 +35,7 @@
       <span>{{ error }}</span>
     </div>
 
-    <SkeletonStatsGrid v-if="loading && !staffData" :count="9" />
-
-    <!-- Dashboard KPI Cards -->
-    <section v-if="staffData" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-6 motion-reduce:[animation:none!important] animate-slide-up">
-      <PerformanceStatCard
-        v-for="(stat, i) in statCards"
-        :key="stat.key"
-        :label="stat.label"
-        :value="stat.value"
-        :sublabel="stat.sublabel"
-        :icon="stat.icon"
-        :accent="stat.accent"
-        :format="stat.format"
-      />
-    </section>
+    <SkeletonStatsGrid v-if="loading && !staffData" :count="4" />
 
     <!-- Analytics Charts -->
     <div v-if="staffData" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-6">
@@ -194,11 +180,9 @@
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
-  AlertCircle, RefreshCcw, Ticket, Clock, CheckCircle2,
-  XCircle, Timer, Star, TrendingUp,
+  AlertCircle, RefreshCcw,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import PerformanceStatCard from '@/components/reports/PerformanceStatCard.vue';
 import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
 import ReportFilters from '@/components/reports/ReportFilters.vue';
 import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue';
@@ -209,11 +193,13 @@ import DataTable from '@/components/DataTable.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useAuthStore } from '@/stores/auth';
+import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
 
 
 const reports = usePerformanceReportsStore();
 const auth = useAuthStore();
+const servicesStore = useServicesStore();
 const { t } = useI18n();
 
 const loading = ref(false);
@@ -227,9 +213,14 @@ const statusOptions = [
   { value: 'resolved', label: t('status.resolved') },
   { value: 'closed', label: t('status.closed') },
 ];
-const categoryOptions = [];
+const categoryOptions = computed(() =>
+  servicesStore.items.map((s) => ({ value: s.name, label: s.name }))
+);
 
-onMounted(loadData);
+onMounted(async () => {
+  if (!servicesStore.items.length) await servicesStore.fetchServices();
+  await loadData();
+});
 
 async function loadData() {
   loading.value = true;
@@ -250,18 +241,6 @@ function handleFilter(filters) {
 }
 
 const d = computed(() => staffData.value || {});
-
-const statCards = computed(() => [
-  { key: 'assigned', label: t('performance.staff.cards.assigned'), value: d.value.total_assigned ?? 0, icon: Ticket, accent: 'var(--color-primary)', sublabel: t('performance.staff.cards.assignedSub') },
-  { key: 'open', label: t('performance.staff.cards.open'), value: d.value.total_open ?? 0, icon: Clock, accent: '#d97706', sublabel: t('performance.staff.cards.openSub') },
-  { key: 'inProgress', label: t('performance.staff.cards.inProgress'), value: d.value.total_in_progress ?? 0, icon: TrendingUp, accent: '#2563eb', sublabel: t('performance.staff.cards.inProgressSub') },
-  { key: 'resolved', label: t('performance.staff.cards.resolved'), value: d.value.total_resolved ?? 0, icon: CheckCircle2, accent: '#059669', sublabel: t('performance.staff.cards.resolvedSub') },
-  { key: 'closed', label: t('performance.staff.cards.closed'), value: d.value.total_closed ?? 0, icon: XCircle, accent: '#6b7280', sublabel: t('performance.staff.cards.closedSub') },
-  { key: 'overdue', label: t('performance.staff.cards.overdue'), value: d.value.total_overdue ?? 0, icon: Timer, accent: '#dc2626', sublabel: t('performance.staff.cards.overdueSub') },
-  { key: 'avgResponse', label: t('performance.staff.cards.avgResponse'), value: d.value.average_response_time_hours ?? 0, icon: Clock, accent: '#8b5cf6', format: 'hours', sublabel: t('performance.staff.cards.avgResponseSub') },
-  { key: 'avgResolution', label: t('performance.staff.cards.avgResolution'), value: d.value.average_resolution_time_hours ?? 0, icon: Timer, accent: '#14b8a6', format: 'hours', sublabel: t('performance.staff.cards.avgResolutionSub') },
-  { key: 'satisfaction', label: t('performance.staff.cards.satisfaction'), value: d.value.satisfaction_rating ?? 0, icon: Star, accent: '#FFC72C', format: 'rating', sublabel: t('performance.staff.cards.satisfactionSub') },
-]);
 
 const metrics = computed(() => [
   { label: t('performance.staff.metrics.totalAssigned'), value: d.value.total_assigned ?? 0 },

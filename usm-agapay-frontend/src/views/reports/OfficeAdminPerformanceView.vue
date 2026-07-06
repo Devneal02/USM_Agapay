@@ -35,21 +35,7 @@
       <span>{{ error }}</span>
     </div>
 
-    <SkeletonStatsGrid v-if="loading && !officeData" :count="12" />
-
-    <!-- Dashboard KPI Cards -->
-    <section v-if="officeData" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 md:gap-4 mb-6 motion-reduce:[animation:none!important] animate-slide-up">
-      <PerformanceStatCard
-        v-for="(stat, i) in statCards"
-        :key="stat.key"
-        :label="stat.label"
-        :value="stat.value"
-        :sublabel="stat.sublabel"
-        :icon="stat.icon"
-        :accent="stat.accent"
-        :format="stat.format"
-      />
-    </section>
+    <SkeletonStatsGrid v-if="loading && !officeData" :count="4" />
 
     <!-- Staff Performance Analytics -->
     <section v-if="officeData" class="panel mb-6">
@@ -199,11 +185,9 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import {
-  AlertCircle, RefreshCcw, Ticket, Clock, CheckCircle2,
-  XCircle, Timer, Star, TrendingUp, Users, UserCheck,
+  AlertCircle, RefreshCcw,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
-import PerformanceStatCard from '@/components/reports/PerformanceStatCard.vue';
 import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
 import ReportFilters from '@/components/reports/ReportFilters.vue';
 import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue';
@@ -214,11 +198,13 @@ import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import DataTable from '@/components/DataTable.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useAuthStore } from '@/stores/auth';
+import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
 
 
 const reports = usePerformanceReportsStore();
 const auth = useAuthStore();
+const servicesStore = useServicesStore();
 const { t } = useI18n();
 
 const loading = ref(false);
@@ -234,7 +220,9 @@ const statusOptions = [
   { value: 'resolved', label: t('status.resolved') },
   { value: 'closed', label: t('status.closed') },
 ];
-const categoryOptions = [];
+const categoryOptions = computed(() =>
+  servicesStore.items.map((s) => ({ value: s.name, label: s.name }))
+);
 
 const sortOptions = computed(() => [
   { key: 'productivity', label: t('performance.office.sorting.highestProductivity') },
@@ -244,7 +232,10 @@ const sortOptions = computed(() => [
   { key: 'submitted', label: t('performance.office.sorting.lowestSubmitted') },
 ]);
 
-onMounted(loadData);
+onMounted(async () => {
+  if (!servicesStore.items.length) await servicesStore.fetchServices();
+  await loadData();
+});
 
 async function loadData() {
   loading.value = true;
@@ -267,19 +258,6 @@ function handleFilter(filters) {
 }
 
 const d = computed(() => officeData.value || {});
-
-const statCards = computed(() => [
-  { key: 'total', label: t('performance.office.cards.total'), value: d.value.total_tickets ?? 0, icon: Ticket, accent: 'var(--color-primary)' },
-  { key: 'submitted', label: t('performance.office.cards.submitted'), value: d.value.submitted_tickets ?? 0, icon: Clock, accent: '#d97706' },
-  { key: 'inProgress', label: t('performance.office.cards.inProgress'), value: d.value.in_progress_tickets ?? 0, icon: TrendingUp, accent: '#8b5cf6' },
-  { key: 'resolved', label: t('performance.office.cards.resolved'), value: d.value.resolved_tickets ?? 0, icon: CheckCircle2, accent: '#059669' },
-  { key: 'closed', label: t('performance.office.cards.closed'), value: d.value.closed_tickets ?? 0, icon: XCircle, accent: '#6b7280' },
-  { key: 'avgRes', label: t('performance.office.cards.avgResolution'), value: d.value.average_resolution_time_hours ?? 0, icon: Timer, accent: '#14b8a6', format: 'hours' },
-  { key: 'avgResp', label: t('performance.office.cards.avgResponse'), value: d.value.average_response_time_hours ?? 0, icon: Clock, accent: '#8b5cf6', format: 'hours' },
-  { key: 'satisfaction', label: t('performance.office.cards.satisfaction'), value: d.value.satisfaction_rating ?? 0, icon: Star, accent: '#FFC72C', format: 'rating' },
-  { key: 'totalStaff', label: t('performance.office.cards.totalStaff'), value: d.value.total_staff ?? 0, icon: Users, accent: '#2563eb' },
-  { key: 'activeStaff', label: t('performance.office.cards.activeStaff'), value: d.value.active_staff ?? 0, icon: UserCheck, accent: '#059669' },
-]);
 
 const staffAnalytics = computed(() => d.value.staff_analytics || []);
 

@@ -18,7 +18,9 @@ class UniversityPerformanceService
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
             ->when($filters['office_id'] ?? null, fn($q, $v) => $q->where('current_office_id', $v))
-            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v));
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)));
 
         $allTickets = (clone $baseQuery)->get();
         $totalTickets = $allTickets->count();
@@ -40,7 +42,7 @@ class UniversityPerformanceService
 
         $monthlyTrends = $this->monthlyTrends($baseQuery);
         $categories = $this->categoryBreakdown($baseQuery);
-        $volumeByOffice = $this->volumeByOffice();
+        $volumeByOffice = $this->volumeByOffice($filters);
         $statusDist = $this->statusDistribution($allTickets);
         $priorityDist = $this->priorityDistribution($baseQuery);
         $userActivity = $this->userActivity();
@@ -111,10 +113,16 @@ class UniversityPerformanceService
 
     private function officeComparisons(array $filters): array
     {
-        return Office::all()->map(function ($office) use ($filters) {
+        $offices = isset($filters['office_id'])
+            ? Office::where('id', $filters['office_id'])->get()
+            : Office::all();
+        return $offices->map(function ($office) use ($filters) {
             $tickets = Ticket::where('current_office_id', $office->id)
                 ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
                 ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+                ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+                ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
                 ->get();
 
             $total = $tickets->count();
@@ -173,6 +181,9 @@ class UniversityPerformanceService
             $tickets = Ticket::whereIn('id', $ticketIds)
                 ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
                 ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['office_id'] ?? null, fn($q, $v) => $q->where('current_office_id', $v))
+                ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+                ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
                 ->get();
 
             $completed = $tickets->whereIn('status', ['resolved', 'closed'])->count();
@@ -231,10 +242,18 @@ class UniversityPerformanceService
         return $rows->map(fn($r) => ['category' => $r->name, 'count' => (int) $r->total])->toArray();
     }
 
-    private function volumeByOffice(): array
+    private function volumeByOffice(array $filters): array
     {
-        return Office::withCount(['tickets as ticket_count' => fn($q) => $q->whereIn('status', ['open', 'in_progress', 'resolved', 'closed'])])
-            ->get()->map(fn($o) => ['office_name' => $o->name, 'count' => $o->ticket_count ?? 0])->toArray();
+        return Office::all()->map(function ($office) use ($filters) {
+            $count = Ticket::where('current_office_id', $office->id)
+                ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+                ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+                ->whereIn('status', ['open', 'in_progress', 'resolved', 'closed'])
+                ->count();
+            return ['office_name' => $office->name, 'count' => $count];
+        })->toArray();
     }
 
     private function statusDistribution($tickets): array

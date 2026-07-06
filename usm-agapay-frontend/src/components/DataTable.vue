@@ -117,11 +117,11 @@
                   colWidthClass(c)
                 ]"
               >
-                <div
-                  :class="[
-                    'h-3 rounded bg-muted animate-pulse motion-reduce:animate-none',
-                    col.skeletonClass || ''
-                  ]"
+                  <div
+                    :class="[
+                      'h-3 rounded bg-muted animate-pulse motion-reduce:animate-none',
+                      c.skeletonClass || ''
+                    ]"
                 />
               </td>
             </tr>
