@@ -58,6 +58,12 @@ class GoogleAuthService
                 'role'               => 'client',   // default; admin upgrades manually
                 'status'             => 'active',
             ]);
+            $user->assignRole('client');
+        } else {
+            // Ensure existing users have their Spatie role assigned properly
+            if (! $user->hasRole($user->role)) {
+                $user->syncRoles([$user->role]);
+            }
         }
 
         return $user;
