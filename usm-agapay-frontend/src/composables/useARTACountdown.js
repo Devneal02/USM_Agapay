@@ -54,7 +54,7 @@ export function formatHours(hours) {
   return `${h}h ${m}m`
 }
 
-function parseTime(str) {
+export function parseTime(str) {
   if (!str) return 0
   const parts = str.split(':')
   return Number(parts[0]) * 60 + Number(parts[1] || 0)

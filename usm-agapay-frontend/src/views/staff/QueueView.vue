@@ -232,13 +232,15 @@ import StatCard from '@/components/StatCard.vue';
 import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
+import { useOfficesStore } from '@/stores/offices';
 import { formatDate } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
-import { formatHours } from '@/composables/useARTACountdown';
+import { formatHours, parseTime } from '@/composables/useARTACountdown';
 
 const { t } = useI18n();
 const auth = useAuthStore();
 const tickets = useTicketsStore();
+const offices = useOfficesStore();
 const viewMode = ref('kanban');
 
 const waitingCount = computed(() => tickets.queue.filter((ticket) => ticket.status === 'submitted').length);
@@ -257,21 +259,31 @@ const stats = computed(() => [
   { key: 'risk',     label: t('queue.stats.risk.label', 'At Risk'),     value: riskCount.value,     icon: ShieldAlert,  accent: '#dc2626', caption: t('queue.stats.risk.caption', 'ARTA deadline near') },
 ]);
 
-onMounted(() => {
+onMounted(async () => {
     loadQueue()
+    const officeIds = [...new Set(auth.user?.offices?.map(o => o.id).filter(Boolean) ?? [])]
+    for (const id of officeIds) {
+        if (!offices.items.find(o => o.id === id)) {
+            try { await offices.fetchOffice(id) } catch {}
+        }
+    }
     artaTick = setInterval(() => {
         const now = new Date()
         const ph = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
         const day = ph.getDay()
         const minutes = ph.getHours() * 60 + ph.getMinutes()
-        const isPHWorkHour = day >= 1 && day <= 5
-            ? minutes >= 480 && minutes < 1020
-            : day === 6
-                ? minutes >= 480 && minutes < 720
-                : false
-        if (!isPHWorkHour) return
         for (const t of tickets.queue) {
-            if (t.arta_metric?.remaining_time != null && t.arta_metric.remaining_time > 0) {
+            if (t.arta_metric?.remaining_time == null || t.arta_metric.remaining_time <= 0) continue
+            const offId = t.current_office_id ?? t.office_id
+            if (!offId) { t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600); continue }
+            const office = offices.items.find(o => o.id === offId)
+            const schedule = (office?.schedules && Array.isArray(office.schedules) && office.schedules.length > 0) ? office.schedules : null
+            if (!schedule) { t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600); continue }
+            const daySch = schedule.find(s => s.day_of_week === day)
+            if (!daySch || daySch.is_closed) continue
+            const open = parseTime(daySch.open_time)
+            const close = parseTime(daySch.close_time)
+            if (minutes >= open && minutes < close) {
                 t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600)
             }
         }

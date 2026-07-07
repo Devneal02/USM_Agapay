@@ -298,16 +298,17 @@ import StatusPill from '@/components/StatusPill.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useAuthStore } from '@/stores/auth';
-import { useServicesStore } from '@/stores/services';
 import { useTicketsStore } from '@/stores/tickets';
+import { useServicesStore } from '@/stores/services';
+import { useOfficesStore } from '@/stores/offices';
+import { formatDate } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
-import { useFormat } from '@/composables/useFormat';
-import { formatDate, formatDateTime, statusLabel } from '@/utils/format';
-import { formatHours } from '@/composables/useARTACountdown';
+import { formatHours, parseTime } from '@/composables/useARTACountdown';
 
 const auth = useAuthStore();
 const tickets = useTicketsStore();
 const services = useServicesStore();
+const offices = useOfficesStore();
 const route = useRoute();
 const { t, locale } = useI18n();
 const { formatDateTime: formatDateTimeLocale } = useFormat();
@@ -363,20 +364,32 @@ onMounted(async () => {
 });
 
 let artaTick = null
-onMounted(() => {
+onMounted(async () => {
+    if (!auth.isClient) {
+        const officeIds = [...new Set(auth.user?.offices?.map(o => o.id).filter(Boolean) ?? [])]
+        for (const id of officeIds) {
+            if (!offices.items.find(o => o.id === id)) {
+                try { await offices.fetchOffice(id) } catch {}
+            }
+        }
+    }
     artaTick = setInterval(() => {
         const now = new Date()
         const ph = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
         const day = ph.getDay()
         const minutes = ph.getHours() * 60 + ph.getMinutes()
-        const isPHWorkHour = day >= 1 && day <= 5
-            ? minutes >= 480 && minutes < 1020
-            : day === 6
-                ? minutes >= 480 && minutes < 720
-                : false
-        if (!isPHWorkHour) return
         for (const t of tickets.items) {
-            if (t.arta_metric?.remaining_time != null && t.arta_metric.remaining_time > 0) {
+            if (t.arta_metric?.remaining_time == null || t.arta_metric.remaining_time <= 0) continue
+            const offId = t.current_office_id ?? t.office_id
+            if (!offId) { t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600); continue }
+            const office = offices.items.find(o => o.id === offId)
+            const schedule = (office?.schedules && Array.isArray(office.schedules) && office.schedules.length > 0) ? office.schedules : null
+            if (!schedule) { t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600); continue }
+            const daySch = schedule.find(s => s.day_of_week === day)
+            if (!daySch || daySch.is_closed) continue
+            const open = parseTime(daySch.open_time)
+            const close = parseTime(daySch.close_time)
+            if (minutes >= open && minutes < close) {
                 t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600)
             }
         }
