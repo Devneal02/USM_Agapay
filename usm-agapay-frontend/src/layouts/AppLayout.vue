@@ -235,6 +235,19 @@
         description="You have unsaved changes. Are you sure you want to leave?" confirm-label="Leave"
         cancel-label="Stay" @confirm="onConfirmLeave" @cancel="onCancelLeave" />
     </div>
+
+    <!-- Logging out overlay -->
+    <Transition name="fade">
+      <div v-if="isLoggingOut" class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/45 backdrop-blur-sm">
+        <div class="flex flex-col items-center gap-4 py-7 px-8 bg-card border border-border rounded-2xl shadow-xl min-w-[12rem]">
+          <Loader2 class="w-8 h-8 text-primary animate-spin" />
+          <div class="text-center">
+            <p class="text-sm font-semibold text-foreground">Logging out</p>
+            <p class="text-xs text-muted-foreground mt-1">Please wait...</p>
+          </div>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
 
@@ -270,6 +283,7 @@ import {
   Star,
   Sun,
   Moon,
+  Loader2,
 } from "lucide-vue-next";
 import { useUiStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
@@ -294,6 +308,7 @@ const profileOpen = ref(false);
 const openMenus = ref({});
 const dirtyStore = useDirtyStore();
 const confirmLeaveOpen = ref(false);
+const isLoggingOut = ref(false);
 let pendingNavigation = null;
 
 function handleNav(navigate) {
@@ -855,8 +870,10 @@ const mobileNavItems = computed(() => {
 });
 
 async function handleLogout() {
+  isLoggingOut.value = true;
   realtime.teardown();
   await logout();
+  isLoggingOut.value = false;
 }
 
 onMounted(() => {

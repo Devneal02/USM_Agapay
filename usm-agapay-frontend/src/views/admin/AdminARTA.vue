@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="p-4 md:p-8 max-w-[1400px] mx-auto space-y-6">
+  <div class="app-page space-y-6">
     <AppPageHeader
       kicker="Compliance"
       title="ARTA Compliance Dashboard"

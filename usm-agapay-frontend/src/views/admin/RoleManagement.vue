@@ -172,9 +172,11 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { X } from "lucide-vue-next";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import { useSpotieRolesStore } from "@/stores/spotieRoles";
+import { useAuthStore } from "@/stores/auth";
 import { useUiStore } from "@/stores/ui";
 
 const rolesStore = useSpotieRolesStore();
+const authStore = useAuthStore();
 const ui = useUiStore();
 
 const modalOpen = ref(false);
@@ -270,6 +272,7 @@ async function save() {
     ui.toastSuccess("Role permissions updated successfully");
     modalOpen.value = false;
     await rolesStore.fetchRoles();
+    await authStore.fetchMe();
   } catch (err) {
     saveError.value = rolesStore.error || "Failed to save role";
   }
