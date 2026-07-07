@@ -57,6 +57,18 @@
     <!-- ── Right form panel ───────────────────────────────────────── -->
     <main class="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 relative"
           style="background: var(--color-card);">
+          
+      <!-- Top controls (Theme & Language) -->
+      <div class="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2 z-10 motion-safe:animate-rise" style="animation-delay: 100ms;">
+        <LanguageSwitcher />
+        <button @click="ui.toggleTheme()"
+                class="p-2 rounded-md hover:bg-muted text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                :aria-label="t('nav.header.toggleTheme')" :title="t('nav.header.toggleTheme')">
+          <Moon v-if="ui.isDark" size="16" />
+          <Sun v-else size="16" />
+        </button>
+      </div>
+
       <div class="w-full max-w-[360px] motion-safe:animate-rise" style="animation-delay: 240ms;">
         <!-- Mobile brand mark -->
         <div class="flex items-center gap-3 mb-10 lg:hidden">
@@ -91,6 +103,38 @@
           <span>{{ errorMessage }}</span>
         </div>
 
+        <!-- Email/Password Login Form -->
+        <form @submit.prevent="handleEmailSignIn" class="w-full mb-6">
+          <div class="space-y-4">
+            <div>
+              <label for="email" class="block text-sm font-medium text-foreground mb-1.5">{{ t('login.email') }}</label>
+              <input id="email" v-model="email" type="email" required
+                     class="w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200 shadow-sm"
+                     :placeholder="t('login.emailPlaceholder')" />
+            </div>
+            <div>
+              <label for="password" class="block text-sm font-medium text-foreground mb-1.5">{{ t('login.password') }}</label>
+              <input id="password" v-model="password" type="password" required
+                     class="w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200 shadow-sm"
+                     :placeholder="t('login.passwordPlaceholder')" />
+            </div>
+            <button type="submit" :disabled="isLoading"
+                    class="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-lg px-4 py-3 hover:bg-primary/90 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card shadow-sm disabled:opacity-50 disabled:cursor-not-allowed font-semibold motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.99] motion-reduce:transform-none">
+              <span v-if="isLoading" class="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
+              <span>{{ isLoading ? t('login.submitting') : t('login.submit') }}</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Divider -->
+        <div class="relative flex items-center mb-6">
+          <div class="flex-grow border-t border-border"></div>
+          <span class="shrink-0 px-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
+            {{ t('login.orContinueWith') }}
+          </span>
+          <div class="flex-grow border-t border-border"></div>
+        </div>
+
         <!-- Google SSO -->
         <button
           @click="handleGoogleSignIn"
@@ -109,10 +153,12 @@
 
         <!-- Editorial rule — demo access divider -->
         <div v-if="showDemoLogin">
-          <p class="editorial-rule">{{ t('login.demoLogin') }}</p>
+          <button @click="isDemoVisible = !isDemoVisible" type="button" class="editorial-rule w-full text-center hover:text-foreground transition-colors cursor-pointer">
+            {{ t('login.demoLogin') }}
+          </button>
 
           <!-- Demo access — cleaner, 2x2 grid -->
-          <div class="grid grid-cols-2 gap-2">
+          <div v-if="isDemoVisible" class="grid grid-cols-2 gap-2 mt-4 motion-safe:animate-slide-down">
             <button
               v-for="role in ROLES"
               :key="role.key"
@@ -132,12 +178,6 @@
             </button>
           </div>
         </div>
-
-        <p class="text-muted-foreground text-center mt-7 text-[11px] leading-relaxed">
-          {{ t('login.terms') }}
-          <a href="#" class="text-primary hover:underline underline-offset-2">{{ t('login.termsOfService') }}</a> {{ t('login.termsAnd') }}
-          <a href="#" class="text-primary hover:underline underline-offset-2">{{ t('login.privacyPolicy') }}</a>.
-        </p>
       </div>
 
       <p class="text-muted-foreground absolute bottom-6 tabular-nums text-[11px]">
@@ -150,14 +190,17 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { GraduationCap, Shield, Clock, Ticket, Building2, AlertCircle } from 'lucide-vue-next';
+import { GraduationCap, Shield, Clock, Ticket, Building2, AlertCircle, Sun, Moon } from 'lucide-vue-next';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
+const ui = useUiStore();
 const { t } = useI18n();
 
 // Vite sets import.meta.env.PROD = true when building for production.
@@ -171,6 +214,9 @@ const showDemoLogin = computed(() => {
 const isLoading = ref(false);
 const localError = ref(null);
 
+const email = ref('');
+const password = ref('');
+const isDemoVisible = ref(false);
 
 const ROLES = [
   { key: 'client_1',        icon: Ticket,    label: 'QA Client 1',       tag: 'Client' },
@@ -207,6 +253,31 @@ async function handleGoogleSignIn() {
     window.location.href = data.redirect_url;
   } catch {
     localError.value = t('login.errors.googleStartFailed');
+    isLoading.value = false;
+  }
+}
+
+async function handleEmailSignIn() {
+  if (isLoading.value) return;
+  if (!email.value || !password.value) {
+    localError.value = t('login.errors.missingCredentials') || 'Please enter both email and password.';
+    return;
+  }
+  
+  isLoading.value = true;
+  localError.value = null;
+  try {
+    const data = await auth.loginWithEmail(email.value, password.value);
+    
+    const getDest = (roleKey) => {
+      if (roleKey === 'service_staff' || roleKey?.startsWith('service_staff')) return '/queue';
+      return '/dashboard';
+    };
+    const dest = getDest(data.user.role);
+    await router.push(route.query.redirect?.toString() || dest);
+  } catch {
+    localError.value = auth.error ?? t('login.errors.signInFailed');
+  } finally {
     isLoading.value = false;
   }
 }

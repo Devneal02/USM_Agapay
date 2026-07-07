@@ -41,6 +41,8 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
     Route::get('google/callback', [GoogleController::class, 'callback']);
     // Google OAuth — Step 3: SPA exchanges one-time code for Sanctum token
     Route::post('token', [AuthController::class, 'issueToken']);
+    // Local Auth — standard email/password login
+    Route::post('login', [AuthController::class, 'login']);
     // Local QA only — creates demo users and issues a Sanctum token.
     Route::post('demo', [AuthController::class, 'demo']);
 });

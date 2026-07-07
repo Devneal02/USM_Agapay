@@ -28,53 +28,7 @@
       <span>{{ t('office.staff.missingOfficeWarning') }}</span>
     </div>
 
-    <section class="panel mb-4">
-      <div class="panel-header">
-        <h2 class="panel-title">{{ t('office.staff.addSection.title') }}</h2>
-        <span class="text-xs text-muted-foreground">{{ t('office.staff.addSection.subtitle') }}</span>
-      </div>
-      <div class="panel-body space-y-4">
-        <div class="flex flex-wrap items-end gap-3">
-          <div class="flex-1 min-w-[220px]">
-            <label for="staff-search" class="form-label">{{ t('office.staff.addSection.searchLabel') }}</label>
-            <div class="relative">
-              <Search :size="14" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <input
-                id="staff-search"
-                v-model="search"
-                type="text"
-                class="input pl-8"
-                :placeholder="t('office.staff.addSection.searchPlaceholder')"
-                @input="onSearchInput"
-              >
-            </div>
-          </div>
-        </div>
 
-        <div v-if="searchResults.length || searching" class="border border-border rounded-md divide-y divide-border">
-          <div v-if="searching" class="px-3 py-2 text-sm text-muted-foreground">{{ t('office.staff.addSection.searching') }}</div>
-          <div v-else-if="!searchResults.length" class="px-3 py-2 text-sm text-muted-foreground">{{ t('office.staff.addSection.noResults') }}</div>
-          <button
-            v-for="candidate in searchResults"
-            :key="candidate.id"
-            type="button"
-            class="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-muted/50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            :disabled="addingId === candidate.id"
-            @click="addStaff(candidate)"
-          >
-            <UserPlus :size="14" class="text-muted-foreground shrink-0" />
-            <div class="flex-1 min-w-0">
-              <p class="font-medium text-foreground truncate">{{ candidate.name }}</p>
-              <p class="text-xs text-muted-foreground truncate">{{ candidate.email }}<span v-if="candidate.employee_id"> · {{ candidate.employee_id }}</span></p>
-            </div>
-            <span v-if="addingId === candidate.id" class="text-xs text-muted-foreground inline-flex items-center gap-1">
-              <Loader2 :size="12" class="animate-spin motion-reduce:animate-none" /> {{ t('office.staff.addSection.adding') }}
-            </span>
-            <span v-else class="text-xs font-medium text-primary">{{ t('office.staff.addSection.add') }}</span>
-          </button>
-        </div>
-      </div>
-    </section>
 
     <section class="panel">
       <div class="panel-header">
@@ -114,12 +68,10 @@
               <td class="text-right">
                 <button
                   type="button"
-                  class="btn btn-danger"
-                  :disabled="removingId === staff.id"
-                  @click="removeStaff(staff.id)"
+                  class="btn btn-outline"
                 >
-                  <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
-                  {{ t('office.staff.remove') }}
+                  <Pencil :size="14" class="mr-1" />
+                  {{ t('common.edit') }}
                 </button>
               </td>
             </tr>
@@ -144,7 +96,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import { AlertCircle, Loader2, RefreshCcw, Search, UserPlus, Users } from 'lucide-vue-next';
+import { AlertCircle, Loader2, RefreshCcw, Users, Pencil } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -165,16 +117,9 @@ const offices = useOfficesStore();
 const ui = useUiStore();
 const { t } = useI18n();
 
-const search = ref('');
-const searchResults = ref([]);
-const searching = ref(false);
-const addingId = ref(null);
-const removingId = ref(null);
 const staffItems = ref([]);
 const loading = ref(false);
 const error = ref(null);
-
-let searchDebounce = null;
 
 const resolvedOfficeId = computed(() => {
   if (props.officeId) return Number(props.officeId);
@@ -198,7 +143,7 @@ const pageSubtitle = computed(
 
 onMounted(async () => {
   if (! offices.items.length) await offices.fetchOffices();
-  await Promise.all([loadStaff(), runSearch('')] );
+  await loadStaff();
 });
 
 async function loadStaff() {
@@ -215,54 +160,7 @@ async function loadStaff() {
   }
 }
 
-function onSearchInput() {
-  if (searchDebounce) clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => runSearch(search.value), 250);
-}
 
-async function runSearch(q) {
-  if (! resolvedOfficeId.value) return;
-  searching.value = true;
-  try {
-    const { data } = await api.get(`/offices/${resolvedOfficeId.value}/staff/search`, {
-      params: { q },
-    });
-    searchResults.value = data.data ?? [];
-  } catch (err) {
-    searchResults.value = [];
-  } finally {
-    searching.value = false;
-  }
-}
-
-async function addStaff(candidate) {
-  if (! resolvedOfficeId.value) return;
-  addingId.value = candidate.id;
-  try {
-    await api.post(`/offices/${resolvedOfficeId.value}/staff`, { user_id: candidate.id });
-    ui.toastSuccess(t('office.staff.toast.added', { name: candidate.name }));
-    searchResults.value = searchResults.value.filter((c) => c.id !== candidate.id);
-    await loadStaff();
-  } catch (err) {
-    error.value = apiErrorMessage(err, t('office.staff.errors.addFailed', 'Failed to add staff.'));
-  } finally {
-    addingId.value = null;
-  }
-}
-
-async function removeStaff(userId) {
-  if (! resolvedOfficeId.value) return;
-  removingId.value = userId;
-  try {
-    await api.delete(`/offices/${resolvedOfficeId.value}/staff/${userId}`);
-    ui.toastSuccess(t('office.staff.toast.removed'));
-    await loadStaff();
-  } catch (err) {
-    error.value = apiErrorMessage(err, t('office.staff.errors.removeFailed', 'Failed to remove staff.'));
-  } finally {
-    removingId.value = null;
-  }
-}
 
 function otherOfficesLabel(staff) {
   if (! staff.offices?.length) return '—';

@@ -1,17 +1,18 @@
 {
   "login": {
     "title": "Maayong pagbalik",
-    "subtitle": "Gamita ang imong USM institutional account aron magpadayon.",
+    "subtitle": "Gamita ang imong email account aron magpadayon.",
     "signInLabel": "Sign in",
     "email": "Email",
-    "emailPlaceholder": "ikaw@usm.edu.ph",
+    "emailPlaceholder": "ikaw@email.com",
     "password": "Password",
     "passwordPlaceholder": "Ibutang ang imong password",
     "submit": "Sign in",
     "submitting": "Nag-sign in…",
     "forgotPassword": "Nakalimot sa password?",
     "demoLogin": "Padayon gamit ang demo account",
-    "continueWithGoogle": "Padayon gamit ang USM Google",
+    "continueWithGoogle": "Padayon gamit ang Google",
+    "orContinueWith": "O padayon gamit ang",
     "redirecting": "Gi-redirect…",
     "demoRoles": {
       "client": {

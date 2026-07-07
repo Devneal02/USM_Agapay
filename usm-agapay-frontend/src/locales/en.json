@@ -4,7 +4,7 @@
     "subtitle": "Use your email account to continue.",
     "signInLabel": "Sign in",
     "email": "Email",
-    "emailPlaceholder": "you@usm.edu.ph",
+    "emailPlaceholder": "you@email.com",
     "password": "Password",
     "passwordPlaceholder": "Enter your password",
     "submit": "Sign in",
@@ -12,6 +12,7 @@
     "forgotPassword": "Forgot password?",
     "demoLogin": "Continue with a demo account",
     "continueWithGoogle": "Continue with Google",
+    "orContinueWith": "Or continue with",
     "redirecting": "Redirecting…",
     "demoRoles": {
       "client": {

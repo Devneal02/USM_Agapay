@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
@@ -94,6 +95,54 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'warning' => $payload['warning'] ?? false,
+            'user' => $this->formatUser($user),
+        ]);
+    }
+
+    /**
+     * POST /api/auth/login
+     *
+     * Authenticates a user using email and password.
+     */
+    public function login(Request $request): JsonResponse
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
+
+        /** @var User|null $user */
+        $user = User::where('email', $request->email)->first();
+
+        if (! $user || ! $user->password || ! Hash::check($request->password, $user->password)) {
+            return response()->json(['message' => __('Invalid credentials.')], 401);
+        }
+
+        if ($user->isSuspended()) {
+            Log::warning('Auth: suspended account login attempt', ['user_id' => $user->id, 'email' => $user->email, 'ip' => $request->ip()]);
+
+            return response()->json(
+                ['message' => __('Account suspended.')],
+                403,
+            );
+        }
+
+        if ($user->isDisabled()) {
+            Log::warning('Auth: disabled account login attempt', ['user_id' => $user->id, 'email' => $user->email, 'ip' => $request->ip()]);
+
+            return response()->json(
+                ['message' => __('Account disabled. Contact administrator.')],
+                403,
+            );
+        }
+
+        // We can reuse the GoogleAuthService's token issuer or just generate one natively.
+        // GoogleAuthService::issueToken calls $user->createToken('auth-token') basically.
+        $token = $this->authService->issueToken($user);
+
+        return response()->json([
+            'token' => $token,
+            'warning' => $user->isWarning(),
             'user' => $this->formatUser($user),
         ]);
     }

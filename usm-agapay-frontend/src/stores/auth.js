@@ -45,6 +45,35 @@ export const useAuthStore = defineStore('auth', () => {
     // ── Actions ──────────────────────────────────────────────────
 
     /**
+     * POST /api/auth/login
+     *
+     * Authenticates via standard email and password.
+     */
+    async function loginWithEmail(email, password) {
+        loading.value = true;
+        error.value   = null;
+        try {
+            const { data } = await api.post('/auth/login', { email, password });
+            _setToken(data.token);
+            user.value    = data.user;
+            warning.value = !!data.warning;
+            return data;
+        } catch (err) {
+            const status = err.response?.status;
+            if (status === 401) {
+                error.value = 'Invalid email or password.';
+            } else if (status === 403) {
+                error.value = err.response?.data?.message ?? 'Account access denied.';
+            } else {
+                error.value = err.response?.data?.message ?? 'Sign-in failed. Please try again.';
+            }
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    /**
      * POST /api/auth/token
      *
      * Called by OAuthCallbackView after Google redirects back with ?code=.
@@ -200,7 +229,7 @@ export const useAuthStore = defineStore('auth', () => {
         // getters
         isAuthenticated, role, isSystemAdmin, isOfficeAdmin, isAdmin, isStaff, isClient, fullName, permissions,
         // actions
-        loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
+        loginWithEmail, loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
         // helpers
         hasPermission,
     };
