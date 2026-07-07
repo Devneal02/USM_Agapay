@@ -301,7 +301,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
 import { useServicesStore } from '@/stores/services';
 import { useOfficesStore } from '@/stores/offices';
-import { formatDate } from '@/utils/format';
+import { useFormat } from '@/composables/useFormat';
+import { formatDate, formatDateTime, statusLabel } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
 import { formatHours, parseTime } from '@/composables/useARTACountdown';
 
