@@ -103,37 +103,6 @@
           <span>{{ errorMessage }}</span>
         </div>
 
-        <!-- Email/Password Login Form -->
-        <form @submit.prevent="handleEmailSignIn" class="w-full mb-6">
-          <div class="space-y-4">
-            <div>
-              <label for="email" class="block text-sm font-medium text-foreground mb-1.5">{{ t('login.email') }}</label>
-              <input id="email" v-model="email" type="email" required
-                     class="w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200 shadow-sm"
-                     :placeholder="t('login.emailPlaceholder')" />
-            </div>
-            <div>
-              <label for="password" class="block text-sm font-medium text-foreground mb-1.5">{{ t('login.password') }}</label>
-              <input id="password" v-model="password" type="password" required
-                     class="w-full px-3 py-2.5 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200 shadow-sm"
-                     :placeholder="t('login.passwordPlaceholder')" />
-            </div>
-            <button type="submit" :disabled="isLoading"
-                    class="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground rounded-lg px-4 py-3 hover:bg-primary/90 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card shadow-sm disabled:opacity-50 disabled:cursor-not-allowed font-semibold motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.99] motion-reduce:transform-none">
-              <span v-if="isLoading" class="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full motion-safe:animate-spin" aria-hidden="true" />
-              <span>{{ isLoading ? t('login.submitting') : t('login.submit') }}</span>
-            </button>
-          </div>
-        </form>
-
-        <!-- Divider -->
-        <div class="relative flex items-center mb-6">
-          <div class="flex-grow border-t border-border"></div>
-          <span class="shrink-0 px-3 text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
-            {{ t('login.orContinueWith') }}
-          </span>
-          <div class="flex-grow border-t border-border"></div>
-        </div>
 
         <!-- Google SSO -->
         <button
@@ -214,8 +183,6 @@ const showDemoLogin = computed(() => {
 const isLoading = ref(false);
 const localError = ref(null);
 
-const email = ref('');
-const password = ref('');
 const isDemoVisible = ref(false);
 
 const ROLES = [
@@ -257,30 +224,6 @@ async function handleGoogleSignIn() {
   }
 }
 
-async function handleEmailSignIn() {
-  if (isLoading.value) return;
-  if (!email.value || !password.value) {
-    localError.value = t('login.errors.missingCredentials') || 'Please enter both email and password.';
-    return;
-  }
-  
-  isLoading.value = true;
-  localError.value = null;
-  try {
-    const data = await auth.loginWithEmail(email.value, password.value);
-    
-    const getDest = (roleKey) => {
-      if (roleKey === 'service_staff' || roleKey?.startsWith('service_staff')) return '/queue';
-      return '/dashboard';
-    };
-    const dest = getDest(data.user.role);
-    await router.push(route.query.redirect?.toString() || dest);
-  } catch {
-    localError.value = auth.error ?? t('login.errors.signInFailed');
-  } finally {
-    isLoading.value = false;
-  }
-}
 
 async function handleDemoSignIn(roleKey) {
   if (isLoading.value) return;
