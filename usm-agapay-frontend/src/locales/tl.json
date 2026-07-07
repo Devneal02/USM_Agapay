@@ -380,6 +380,7 @@
         "submit": "Isumite ang Ticket",
         "submitFailed": "Hindi maisumite ang ticket."
       },
+      "officeClosed": "Sarado ang {office} sa kasalukuyan. Oras ng opisina: {open} – {close}. Mangyaring subukan muli sa oras ng opisina.",
       "warning": {
         "onlyOneActive": "Isang aktibong ticket lang ang pinapayagan sa bawat kliyente. Ang isang naresolbang ticket ay dapat i-evaluate bago makagawa ng bagong ticket."
       }

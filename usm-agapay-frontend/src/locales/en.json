@@ -387,6 +387,7 @@
         "submit": "Submit Ticket",
         "submitFailed": "Ticket could not be submitted."
       },
+      "officeClosed": "{office} is currently closed. Office hours: {open} – {close}. Please try again during office hours.",
       "warning": {
         "onlyOneActive": "Only one active ticket is allowed per client. A resolved ticket must be evaluated before a new ticket can be created."
       }

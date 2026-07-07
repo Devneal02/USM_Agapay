@@ -3,6 +3,7 @@
 namespace App\Domain\Office\Services;
 
 use App\Domain\Auth\Models\User;
+use App\Domain\Office\Models\Office;
 use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Ticket\Models\Ticket;
 use Carbon\Carbon;
@@ -44,10 +45,26 @@ class OfficeScheduleService
         }
 
         if (! $this->isOfficeOpen($officeId, $now)) {
+            $office = Office::with('schedules')->find($officeId);
+            $name = $office?->name ?? 'Office';
+            $time = ($now ?? now())->setTimezone('Asia/Manila');
+            $day = $time->dayOfWeek;
+            $schedule = $office?->schedules?->firstWhere('day_of_week', $day);
+            $hours = $schedule && $schedule->open_time && $schedule->close_time
+                ? $this->formatTime12($schedule->open_time) . ' – ' . $this->formatTime12($schedule->close_time)
+                : null;
+            $message = $hours
+                ? __(':office is currently closed. Office hours: :hours. Please try again during office hours.', ['office' => $name, 'hours' => $hours])
+                : __(':office is currently closed. Please try again during office hours.', ['office' => $name]);
             throw ValidationException::withMessages([
-                'office' => 'The office is currently closed. Please try again during office hours.',
+                'office' => $message,
             ]);
         }
+    }
+
+    private function formatTime12(string $time): string
+    {
+        return Carbon::parse($time)->format('g:i A');
     }
 
     public function ensureTicketOfficeIsOpen(Ticket $ticket, ?User $actor = null, ?Carbon $now = null): void

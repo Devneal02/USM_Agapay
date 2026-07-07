@@ -29,7 +29,7 @@
       </EmptyState>
     </div>
 
-    <form v-else class="split-grid" @submit.prevent="submit" @paste="handlePaste">
+    <form class="split-grid" @submit.prevent="submit" @paste="handlePaste">
       <div
         v-if="spamWarning"
         class="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
@@ -155,6 +155,15 @@
           </div>
         </section>
 
+        <div
+          v-if="selectedOfficeClosed"
+          class="warning-strip"
+          role="alert"
+        >
+          <Clock :size="18" aria-hidden="true" />
+          <span>{{ t('ticket.create.officeClosed', { office: officeClosedName, open: officeOpenTime, close: officeCloseTime }) }}</span>
+        </div>
+
         <section class="panel">
           <div class="panel-header">
             <h2 class="panel-title">{{ t('ticket.create.sections.details') }}</h2>
@@ -256,7 +265,7 @@
                 type="submit"
                 class="btn btn-primary w-full"
                 :class="{ 'animate-pulse motion-reduce:animate-none': submitSuccess }"
-                :disabled="tickets.loading"
+                :disabled="tickets.loading || selectedOfficeClosed"
               >
                  <Loader2 v-if="tickets.loading" :size="16" class="animate-spin" aria-hidden="true" />
                  <Send v-else :size="16" aria-hidden="true" />
@@ -282,6 +291,7 @@ import {
     AlertTriangle,
     ArrowLeft,
     CheckCircle2,
+    Clock,
     Info,
     Loader2,
     Search,
@@ -291,15 +301,18 @@ import EmptyState from '@/components/EmptyState.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import DragDropZone from '@/components/animations/DragDropZone.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
 import { useTicketsStore } from '@/stores/tickets';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
+import { parseTime } from '@/composables/useARTACountdown';
 import { apiErrorMessage } from '@/utils/format';
 
 const router = useRouter();
 const services = useServicesStore();
 const tickets = useTicketsStore();
+const offices = useOfficesStore();
 const ui = useUiStore();
 const { t } = useI18n();
 
@@ -363,6 +376,57 @@ let searchTimer = null;
 
 const isChecking = ref(true);
 const canCreateCheck = ref({ allowed: true, reason: null });
+const selectedOfficeClosed = ref(false);
+const officeClosedName = ref('');
+const officeOpenTime = ref('');
+const officeCloseTime = ref('');
+
+function formatTime12(str) {
+    if (!str) return ''
+    const parts = str.split(':')
+    if (parts.length < 2) return str
+    let h = parseInt(parts[0], 10)
+    const m = parts[1]
+    const ampm = h >= 12 ? 'PM' : 'AM'
+    if (h > 12) h -= 12
+    else if (h === 0) h = 12
+    return `${h}:${m} ${ampm}`
+}
+
+watch(selectedService, async (svc) => {
+    selectedOfficeClosed.value = false;
+    officeClosedName.value = '';
+    officeOpenTime.value = '';
+    officeCloseTime.value = '';
+    if (!svc?.office_id) return
+    const offId = svc.office_id
+    if (!offices.items.find(o => o.id === offId)) {
+        try { await offices.fetchOffice(offId) } catch { return }
+    }
+    const office = offices.items.find(o => o.id === offId)
+    const schedule = office?.schedules
+    if (!schedule || !Array.isArray(schedule) || schedule.length === 0) return
+    const now = new Date()
+    const ph = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
+    const day = ph.getDay()
+    const minutes = ph.getHours() * 60 + ph.getMinutes()
+    const daySch = schedule.find(s => s.day_of_week === day)
+    if (!daySch || daySch.is_closed) {
+        selectedOfficeClosed.value = true
+        officeClosedName.value = office?.name ?? ''
+        officeOpenTime.value = formatTime12(daySch?.open_time ?? '')
+        officeCloseTime.value = formatTime12(daySch?.close_time ?? '')
+        return
+    }
+    const open = parseTime(daySch.open_time)
+    const close = parseTime(daySch.close_time)
+    if (minutes < open || minutes >= close) {
+        selectedOfficeClosed.value = true
+        officeClosedName.value = office?.name ?? ''
+        officeOpenTime.value = formatTime12(daySch.open_time ?? '')
+        officeCloseTime.value = formatTime12(daySch.close_time ?? '')
+    }
+})
 
 watch(serviceSearch, () => {
     window.clearTimeout(searchTimer);

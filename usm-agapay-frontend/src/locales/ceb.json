@@ -380,6 +380,7 @@
         "submit": "Isumite ang Ticket",
         "submitFailed": "Dili ma-isumite ang ticket."
       },
+      "officeClosed": "Sira ang {office} karon. Oras sa opisina: {open} – {close}. Palihog sulayi pag-usab sa oras sa opisina.",
       "warning": {
         "onlyOneActive": "Usa lang ka aktibong ticket ang gitugotan kada kliyente. Ang naresolba nga ticket kinahanglang i-evaluate sa dili pa ang bag-ong ticket."
       }
