@@ -139,5 +139,7 @@
         "schedules.0.is_closed": "kung sirado",
         "schedules.0.open_time": "oras sa pag-abli",
         "schedules.0.close_time": "oras sa pag-sira"
-    }
+    },
+    ":office is currently closed. Office hours: :hours. Please try again during office hours.": "Sira kasamtangan ang :office. Oras sa opisina: :hours. Palihug sulayi pag-usab sa oras sa opisina.",
+    ":office is currently closed. Please try again during office hours.": "Sira kasamtangan ang :office. Palihug sulayi pag-usab sa oras sa opisina."
 }
