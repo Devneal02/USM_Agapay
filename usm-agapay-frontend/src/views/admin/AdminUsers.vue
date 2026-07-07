@@ -222,6 +222,7 @@
           </div>
 
           <FeedbackInput
+            v-show="['service_staff', 'office_admin'].includes(form.role)"
             :label="t('admin.users.editModal.officeAssignments')"
             input-id="user-offices"
             :hint="t('admin.users.editModal.officeAssignmentsHint')"
@@ -340,6 +341,7 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useUsersStore } from '@/stores/users';
+import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
 import { apiErrorMessage, roleLabel, titleCase } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
@@ -347,6 +349,7 @@ import { useI18n } from '@/composables/useI18n';
 const { t } = useI18n();
 const users = useUsersStore();
 const offices = useOfficesStore();
+const auth = useAuthStore();
 const ui = useUiStore();
 const filters = reactive({ search: '', role: '', status: '' });
 const modalOpen = ref(false);
@@ -437,6 +440,7 @@ async function save() {
         });
         modalOpen.value = false;
         await loadUsers();
+        await auth.fetchMe();
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.users.errors.save'));
     }

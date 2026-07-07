@@ -31,7 +31,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-4 md:p-8 max-w-2xl mx-auto space-y-6">
+  <div class="app-page space-y-6">
     <AppPageHeader
       :kicker="t('evaluationPrompt.kicker')"
       :title="t('evaluationPrompt.title')"

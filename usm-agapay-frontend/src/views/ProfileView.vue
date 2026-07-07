@@ -81,7 +81,7 @@ const saveButtonLabel = computed(() => {
 </script>
 
 <template>
-  <div class="p-4 md:p-8 max-w-3xl mx-auto space-y-6 motion-reduce:animate-none animate-slide-up">
+  <div class="app-page space-y-6 motion-reduce:animate-none animate-slide-up">
     <AppPageHeader
       :kicker="t('profile.page.kicker')"
       :title="t('profile.page.title')"
