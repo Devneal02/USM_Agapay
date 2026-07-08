@@ -140,14 +140,14 @@ class ReportController extends Controller
         $query = Ticket::query();
         $user = $request->user();
 
-        if ($user->isServiceStaff() && !$user->isOfficeAdmin() && !$user->isSystemAdmin()) {
+        if ($user->hasPermissionTo('tickets.view') && !$user->hasPermissionTo('offices.view')) {
             $query->where(function ($q) use ($user) {
                 $q->where('client_id', $user->id)
                   ->orWhereHas('assignment', function ($q2) use ($user) {
                       $q2->where('staff_id', $user->id);
                   });
             });
-        } elseif (!$user->isSystemAdmin()) {
+        } elseif (!$user->hasPermissionTo('offices.manage')) {
             $officeIds = $this->visibleOfficeIds($request);
             if ($officeIds !== null) {
                 $query->where(function ($q) use ($user, $officeIds) {
@@ -181,7 +181,7 @@ class ReportController extends Controller
     {
         $user = $request->user();
 
-        if ($user->isSystemAdmin()) {
+        if ($user->hasPermissionTo('offices.manage')) {
             return null;
         }
 

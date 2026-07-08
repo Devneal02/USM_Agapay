@@ -144,13 +144,13 @@
               <td class="tabular-nums">{{ office.staff_count ?? '—' }}</td>
               <td class="tabular-nums">{{ office.performance_score ?? '—' }}</td>
               <td class="text-right">
-                <div class="flex justify-end gap-2">
-                  <button type="button" class="btn btn-ghost" @click="openEdit(office)">{{ t('common.edit') }}</button>
-                  <button type="button" class="btn btn-ghost" :disabled="savingId === office.id" @click="toggleActive(office)">
+                <TableActionMenu v-slot="{ close }">
+                  <button type="button" @click="openEdit(office); close()">{{ t('common.edit') }}</button>
+                  <button type="button" :disabled="savingId === office.id" @click="toggleActive(office); close()">
                     <Loader2 v-if="savingId === office.id" :size="14" class="animate-spin motion-reduce:animate-none" />
                     {{ office.active ? t('common.disable') : t('common.enable') }}
                   </button>
-                </div>
+                </TableActionMenu>
               </td>
             </tr>
             <tr v-if="!filteredOffices.length">
@@ -253,6 +253,7 @@ import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useI18n } from '@/composables/useI18n';
 import { apiErrorMessage } from '@/utils/format';

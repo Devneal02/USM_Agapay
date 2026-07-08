@@ -66,13 +66,12 @@
               </td>
               <td class="text-xs text-muted-foreground">{{ otherOfficesLabel(staff) }}</td>
               <td class="text-right">
-                <button
-                  type="button"
-                  class="btn btn-outline"
-                >
-                  <Pencil :size="14" class="mr-1" />
-                  {{ t('common.edit') }}
-                </button>
+                <TableActionMenu v-slot="{ close }">
+                  <button type="button" @click="close">
+                    <Pencil :size="14" class="mr-1" />
+                    {{ t('common.edit') }}
+                  </button>
+                </TableActionMenu>
               </td>
             </tr>
             <tr v-if="!loading && !staffItems.length">
@@ -100,6 +99,7 @@ import { AlertCircle, Loader2, RefreshCcw, Users, Pencil } from 'lucide-vue-next
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';

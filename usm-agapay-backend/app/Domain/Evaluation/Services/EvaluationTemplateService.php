@@ -102,7 +102,7 @@ class EvaluationTemplateService
 
     private function scopeVisibleTemplates(Builder $query, User $actor): void
     {
-        if ($actor->isSystemAdmin()) {
+        if ($actor->hasPermissionTo('evaluations.manage') && $actor->hasPermissionTo('offices.manage')) {
             return;
         }
 

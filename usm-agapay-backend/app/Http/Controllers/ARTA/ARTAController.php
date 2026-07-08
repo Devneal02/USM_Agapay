@@ -24,7 +24,7 @@ class ARTAController extends Controller
 
         $metrics = ARTAMetric::query()
             ->with('ticket.service', 'ticket.office', 'ticket.client')
-            ->when($user->isServiceStaff() || $user->isOfficeAdmin(), function ($query) use ($user) {
+            ->when(! $user->hasPermissionTo('offices.manage'), function ($query) use ($user) {
                 $officeIds = $user->offices()->pluck('offices.id');
                 $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
             })
@@ -101,7 +101,7 @@ class ARTAController extends Controller
                 DB::raw('sum(case when warned_at is not null and breached = 0 then 1 else 0 end) as warning')
             )
             ->where('start_date', '>=', now()->subMonths($months)->startOfMonth())
-            ->when($user->isServiceStaff() || $user->isOfficeAdmin(), function ($query) use ($user) {
+            ->when(! $user->hasPermissionTo('offices.manage'), function ($query) use ($user) {
                 $officeIds = $user->offices()->pluck('offices.id');
                 $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
             })

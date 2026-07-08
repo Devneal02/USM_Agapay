@@ -47,7 +47,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // ── Policy registrations ──────────────────────────────────────────
+        // Implicitly grant "System Admin" role all permissions
+        // This ensures they are never locked out of any functionality,
+        // even if the permissions are strictly checked elsewhere.
+        Gate::before(function ($user, $ability) {
+            return $user->hasRole('system_admin') ? true : null;
+        });
+
+        // ✨ Policy registrations ✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨
         Gate::policy(Ticket::class, TicketPolicy::class);
         Gate::policy(Office::class, OfficePolicy::class);
         Gate::policy(Service::class, ServicePolicy::class);

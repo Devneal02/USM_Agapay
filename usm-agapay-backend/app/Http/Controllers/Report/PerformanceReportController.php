@@ -64,11 +64,11 @@ class PerformanceReportController extends Controller
         $user = $request->user();
 
         $officeId = $request->input('office_id');
-        if (!$officeId && !$user->isSystemAdmin()) {
+        if (!$officeId && !$user->hasPermissionTo('offices.manage')) {
             $officeId = $user->offices()->first()?->id;
         }
 
-        $staff = User::where('role', 'service_staff')
+        $staff = User::permission('tickets.view')
             ->when($officeId, fn($q, $id) => $q->whereHas('offices', fn($oq) => $oq->where('offices.id', $id)))
             ->with('offices')
             ->get();
@@ -105,7 +105,7 @@ class PerformanceReportController extends Controller
 
         $officeId = $request->input('office_id');
         if (!$officeId) {
-            if ($user->isSystemAdmin()) {
+            if ($user->hasPermissionTo('offices.manage')) {
                 $officeId = Office::first()?->id;
             } else {
                 $officeId = $user->offices()->first()?->id;
@@ -130,7 +130,7 @@ class PerformanceReportController extends Controller
     public function officeDetail(Request $request, int $officeId): JsonResponse
     {
         $user = $request->user();
-        if (!$user->isSystemAdmin()) {
+        if (!$user->hasPermissionTo('offices.manage')) {
             $userOfficeIds = $user->offices()->pluck('id')->toArray();
             if (!in_array($officeId, $userOfficeIds)) {
                 return response()->json(['message' => 'Forbidden.'], 403);
@@ -150,7 +150,7 @@ class PerformanceReportController extends Controller
      */
     public function officeRanking(Request $request): JsonResponse
     {
-        if (!$request->user()->isSystemAdmin()) {
+        if (!$request->user()->hasPermissionTo('offices.manage')) {
             $officeId = $request->user()->offices()->first()?->id;
             if (!$officeId) {
                 return response()->json(['message' => 'No office found.'], 404);
@@ -191,7 +191,7 @@ class PerformanceReportController extends Controller
      */
     public function university(Request $request): JsonResponse
     {
-        if (!$request->user()->isSystemAdmin()) {
+        if (!$request->user()->hasPermissionTo('offices.manage')) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }
 
@@ -208,7 +208,7 @@ class PerformanceReportController extends Controller
      */
     public function auditLogs(Request $request): JsonResponse
     {
-        if (!$request->user()->isSystemAdmin()) {
+        if (!$request->user()->hasPermissionTo('offices.manage') || !$request->user()->hasPermissionTo('reports.view')) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }
 
@@ -229,7 +229,7 @@ class PerformanceReportController extends Controller
      */
     public function ticketAnalytics(Request $request): JsonResponse
     {
-        if (!$request->user()->isSystemAdmin()) {
+        if (!$request->user()->hasPermissionTo('offices.manage')) {
             return response()->json(['message' => 'Forbidden.'], 403);
         }
 
@@ -268,7 +268,7 @@ class PerformanceReportController extends Controller
                 $request->input('office_id', $user->offices()->first()?->id),
                 $request->only(['date_from', 'date_to', 'status', 'category', 'priority'])
             ),
-            'university' => $user->isSystemAdmin()
+            'university' => $user->hasPermissionTo('offices.manage')
                 ? $this->universityService->universityMetrics($request->only(['date_from', 'date_to', 'office_id', 'status', 'category', 'priority']))
                 : [],
             default => [],
@@ -304,27 +304,33 @@ class PerformanceReportController extends Controller
 
     private function authorizeStaff($user): void
     {
-        if (!$user->isServiceStaff() && !$user->isOfficeAdmin() && !$user->isSystemAdmin()) {
+        if (!$user->hasPermissionTo('tickets.view')) {
             abort(403, 'Forbidden.');
         }
     }
 
     private function authorizeViewStaff($user, int $staffId): void
     {
-        if ($user->isServiceStaff() && $user->id !== $staffId) {
-            abort(403, 'Forbidden.');
+        if ($user->hasPermissionTo('offices.manage')) {
+            return;
         }
-        if ($user->isOfficeAdmin()) {
+        
+        if ($user->hasPermissionTo('offices.view')) {
             $staffBelongsToOffice = $user->offices()->whereHas('staff', fn($q) => $q->where('user_id', $staffId))->exists();
             if (!$staffBelongsToOffice) {
                 abort(403, 'Forbidden.');
             }
+            return;
+        }
+
+        if ($user->id !== $staffId) {
+            abort(403, 'Forbidden.');
         }
     }
 
     private function authorizeOfficeAccess($user): void
     {
-        if (!$user->isOfficeAdmin() && !$user->isSystemAdmin()) {
+        if (!$user->hasPermissionTo('offices.view') && !$user->hasPermissionTo('offices.manage')) {
             abort(403, 'Forbidden.');
         }
     }

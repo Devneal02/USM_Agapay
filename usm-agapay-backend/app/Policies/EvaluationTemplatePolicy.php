@@ -12,7 +12,7 @@ class EvaluationTemplatePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->isOfficeAdmin() || $user->isSystemAdmin();
+        return $user->hasPermissionTo('evaluations.manage') && ! $user->isClient();
     }
 
     /**
@@ -20,7 +20,11 @@ class EvaluationTemplatePolicy
      */
     public function view(User $user, EvaluationTemplate $evaluationTemplate): bool
     {
-        return $user->isOfficeAdmin() || $user->isSystemAdmin();
+        if ($user->hasPermissionTo('evaluations.manage')) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -28,7 +32,7 @@ class EvaluationTemplatePolicy
      */
     public function create(User $user): bool
     {
-        return $user->isOfficeAdmin() || $user->isSystemAdmin();
+        return $user->hasPermissionTo('evaluations.manage') && ! $user->isClient();
     }
 
     /**
@@ -36,12 +40,11 @@ class EvaluationTemplatePolicy
      */
     public function update(User $user, EvaluationTemplate $evaluationTemplate): bool
     {
-        if ($user->isSystemAdmin()) {
-            return true;
+        if ($user->hasPermissionTo('evaluations.manage') && ! $user->isClient()) {
+            return $user->canManageOffice($evaluationTemplate->office_id);
         }
 
-        return $user->isOfficeAdmin()
-            && $user->canManageOffice($evaluationTemplate->office_id);
+        return false;
     }
 
     /**
@@ -49,11 +52,10 @@ class EvaluationTemplatePolicy
      */
     public function delete(User $user, EvaluationTemplate $evaluationTemplate): bool
     {
-        if ($user->isSystemAdmin()) {
-            return true;
+        if ($user->hasPermissionTo('evaluations.manage') && ! $user->isClient()) {
+            return $user->canManageOffice($evaluationTemplate->office_id);
         }
 
-        return $user->isOfficeAdmin()
-            && $user->canManageOffice($evaluationTemplate->office_id);
+        return false;
     }
 }

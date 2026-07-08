@@ -215,6 +215,13 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         });
     });
 
+    // FAQ Management (admin)
+    Route::apiResource('faqs', \App\Http\Controllers\Faq\FaqController::class)->only(['index', 'show'])
+        ->middleware('permission:faq.view');
+    Route::apiResource('faqs', \App\Http\Controllers\Faq\FaqController::class)
+        ->except(['index', 'show'])
+        ->middleware(['role:office_admin,system_admin', 'permission:faq.manage']);
+
     // Audit Logs (admin only)
     Route::prefix('audit')->middleware(['role:system_admin', 'permission:audit.view'])->group(function () {
         Route::get('/', [AuditController::class, 'index']);

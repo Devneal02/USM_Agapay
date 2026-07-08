@@ -18,6 +18,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
+    protected $guard_name = 'web';
+
     public const ROLE_CLIENT = 'client';
 
     public const ROLE_SERVICE_STAFF = 'service_staff';
@@ -144,7 +146,7 @@ class User extends Authenticatable
 
     public function canManageOffice(Office|int|string $office): bool
     {
-        if ($this->isSystemAdmin()) {
+        if ($this->hasPermissionTo('offices.manage')) {
             return true;
         }
 

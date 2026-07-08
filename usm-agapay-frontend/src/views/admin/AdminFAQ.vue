@@ -1,0 +1,426 @@
+<template>
+  <div class="app-page">
+    <AppPageHeader
+      :kicker="t('admin.faq.kicker')"
+      :title="t('admin.faq.title')"
+      :subtitle="t('admin.faq.subtitle')"
+    >
+      <template #actions>
+        <button
+          type="button"
+          class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          @click="openCreate"
+        >
+          <Plus :size="16" aria-hidden="true" />
+          {{ t('admin.faq.newFaq') }}
+        </button>
+      </template>
+    </AppPageHeader>
+
+    <div class="toolbar">
+      <div class="relative min-w-[220px] flex-1">
+        <Search
+          :size="16"
+          class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <input
+          v-model.trim="search"
+          type="search"
+          class="input pl-9"
+          :placeholder="t('admin.faq.searchPlaceholder')"
+          :aria-label="t('admin.faq.searchAria')"
+        >
+      </div>
+
+      <select v-model="categoryFilter" class="select max-w-[180px]" :aria-label="t('admin.faq.filterCategoryAria')">
+        <option value="">{{ t('admin.faq.allCategories') }}</option>
+        <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+      </select>
+
+      <button type="button" class="btn btn-ghost" :disabled="faq.loading" @click="loadFaqs">
+        <RefreshCcw :size="15" aria-hidden="true" :class="faq.loading ? 'animate-spin' : ''" />
+        {{ t('common.refresh') }}
+      </button>
+    </div>
+
+    <div v-if="faq.error" class="error-strip mb-4" role="alert">
+      <AlertCircle :size="18" aria-hidden="true" />
+      <span>{{ faq.error }}</span>
+    </div>
+
+    <!-- Mobile card list -->
+    <div class="md:hidden space-y-3">
+      <div v-if="faq.loading" class="space-y-3" aria-busy="true" aria-live="polite">
+        <SkeletonLoader v-for="n in 4" :key="`faq-skel-${n}`" type="card" />
+      </div>
+
+      <article
+        v-for="item in faq.items"
+        v-else
+        :key="`faq-${item.id}`"
+        class="rounded-lg border border-border bg-card p-4 space-y-3"
+      >
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-foreground">{{ item.question }}</p>
+            <p v-if="item.category" class="text-xs text-muted-foreground mt-0.5">{{ item.category }}</p>
+          </div>
+          <span :class="['status-pill shrink-0', item.active ? 'status-pill-emerald' : 'status-pill-gray']">
+            {{ item.active ? t('status.active') : t('status.inactive') }}
+          </span>
+        </div>
+
+        <p class="text-sm text-muted-foreground line-clamp-3">{{ item.answer }}</p>
+
+        <div class="flex items-center gap-2 pt-1 border-t border-border/60">
+          <button type="button" class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none" @click="openEdit(item)">
+            {{ t('common.edit') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
+            :disabled="faq.saving"
+            @click="confirmDelete(item)"
+          >
+            {{ t('common.delete') }}
+          </button>
+        </div>
+      </article>
+
+      <EmptyState
+        v-if="!faq.loading && !faq.items.length"
+        variant="editorial"
+        :title="t('admin.faq.empty.title')"
+        :description="t('admin.faq.empty.description')"
+        :action-label="t('admin.faq.newFaq')"
+        @action="openCreate"
+      >
+        <template #icon><HelpCircle :size="22" /></template>
+      </EmptyState>
+    </div>
+
+    <!-- Desktop table -->
+    <div class="table-wrap hidden md:block">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="w-8">{{ t('admin.faq.table.order') }}</th>
+            <th>{{ t('admin.faq.table.question') }}</th>
+            <th class="w-36">{{ t('admin.faq.table.category') }}</th>
+            <th class="w-24">{{ t('common.status') }}</th>
+            <th class="w-32 text-right">{{ t('common.actions') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-if="faq.loading">
+            <tr>
+              <td :colspan="5" class="p-0">
+                <SkeletonLoader type="table-row" :lines="5" />
+              </td>
+            </tr>
+          </template>
+
+          <template v-else>
+            <tr v-for="item in faq.items" :key="item.id" class="row-hover">
+              <td class="font-mono-tabular text-muted-foreground text-xs">{{ item.sort_order }}</td>
+              <td>
+                <p class="font-medium text-foreground truncate max-w-md">{{ item.question }}</p>
+              </td>
+              <td><span class="text-sm text-muted-foreground">{{ item.category || '—' }}</span></td>
+              <td>
+                <span :class="['status-pill', item.active ? 'status-pill-emerald' : 'status-pill-gray']">
+                  {{ item.active ? t('status.active') : t('status.inactive') }}
+                </span>
+              </td>
+              <td class="text-right">
+                <TableActionMenu v-slot="{ close }">
+                  <button type="button" @click="openEdit(item); close()">{{ t('common.edit') }}</button>
+                  <button
+                    type="button"
+                    class="text-red-600"
+                    :disabled="faq.saving"
+                    @click="confirmDelete(item); close()"
+                  >
+                    {{ t('common.delete') }}
+                  </button>
+                </TableActionMenu>
+              </td>
+            </tr>
+
+            <tr v-if="!faq.items.length">
+              <td colspan="5">
+                <EmptyState
+                  variant="editorial"
+                  :title="t('admin.faq.empty.title')"
+                  :description="t('admin.faq.empty.description')"
+                  :action-label="t('admin.faq.newFaq')"
+                  @action="openCreate"
+                >
+                  <template #icon><HelpCircle :size="22" /></template>
+                </EmptyState>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Create / Edit Modal -->
+    <AnimatedTransition variant="scale">
+      <div v-if="modalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+        <form class="modal-panel modal-panel--lg" @submit.prevent="save">
+          <div class="modal-header">
+            <h2 class="modal-title">{{ form.id ? t('admin.faq.editTitle') : t('admin.faq.newTitle') }}</h2>
+            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="closeModal">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div class="modal-body space-y-4">
+            <FeedbackInput
+              :label="t('admin.faq.form.question')"
+              input-id="faq-question"
+              required
+              :state="fieldErrors.question ? 'error' : 'idle'"
+              :error="fieldErrors.question"
+            >
+              <template #default="{ inputId }">
+                <input :id="inputId" v-model.trim="form.question" type="text" class="input" required maxlength="500">
+              </template>
+            </FeedbackInput>
+
+            <FeedbackInput
+              :label="t('admin.faq.form.answer')"
+              input-id="faq-answer"
+              required
+              :state="fieldErrors.answer ? 'error' : 'idle'"
+              :error="fieldErrors.answer"
+            >
+              <template #default="{ inputId }">
+                <textarea :id="inputId" v-model.trim="form.answer" class="textarea min-h-[120px]" required />
+              </template>
+            </FeedbackInput>
+
+            <div class="two-col-grid">
+              <FeedbackInput
+                :label="t('admin.faq.form.category')"
+                input-id="faq-category"
+              >
+                <template #default="{ inputId }">
+                  <input :id="inputId" v-model.trim="form.category" type="text" class="input" maxlength="100" :placeholder="t('admin.faq.form.categoryPlaceholder')">
+                </template>
+              </FeedbackInput>
+
+              <FeedbackInput
+                :label="t('admin.faq.form.sortOrder')"
+                input-id="faq-sort"
+              >
+                <template #default="{ inputId }">
+                  <input :id="inputId" v-model.number="form.sort_order" type="number" class="input" min="0" max="32767">
+                </template>
+              </FeedbackInput>
+            </div>
+
+            <label class="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+              <input v-model="form.active" type="checkbox">
+              {{ t('admin.faq.form.activeLabel') }}
+            </label>
+
+            <div v-if="saveError" class="error-strip" role="alert">
+              <AlertCircle :size="18" aria-hidden="true" />
+              <span>{{ saveError }}</span>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" @click="closeModal">{{ t('common.cancel') }}</button>
+            <button type="submit" class="btn btn-primary" :disabled="faq.saving">
+              <Loader2 v-if="faq.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
+              {{ form.id ? t('common.save') : t('admin.faq.form.submit') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </AnimatedTransition>
+
+    <!-- Delete confirmation modal -->
+    <AnimatedTransition variant="scale">
+      <div v-if="deleteModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-panel modal-panel--sm">
+          <div class="modal-header">
+            <h2 class="modal-title">{{ t('admin.faq.deleteTitle') }}</h2>
+            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="deleteModalOpen = false">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="modal-body">
+            <p class="text-sm text-muted-foreground">{{ t('admin.faq.deleteConfirm') }}</p>
+            <p class="mt-2 font-medium text-foreground">{{ deletingItem?.question }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" @click="deleteModalOpen = false">{{ t('common.cancel') }}</button>
+            <button type="button" class="btn btn-danger" :disabled="faq.saving" @click="doDelete">
+              <Loader2 v-if="faq.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
+              {{ t('common.delete') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </AnimatedTransition>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import {
+    AlertCircle,
+    HelpCircle,
+    Loader2,
+    Plus,
+    RefreshCcw,
+    Search,
+    X,
+} from 'lucide-vue-next';
+import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
+import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import EmptyState from '@/components/EmptyState.vue';
+import AppPageHeader from '@/components/AppPageHeader.vue';
+import FeedbackInput from '@/components/animations/FeedbackInput.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
+import { useFaqStore } from '@/stores/faq';
+import { useI18n } from '@/composables/useI18n';
+import { apiErrorMessage } from '@/utils/format';
+
+const { t } = useI18n();
+const faq = useFaqStore();
+
+const search = ref('');
+const categoryFilter = ref('');
+const modalOpen = ref(false);
+const deleteModalOpen = ref(false);
+const deletingItem = ref(null);
+const saveError = ref(null);
+const fieldErrors = reactive({});
+
+const form = reactive({
+    id: null,
+    question: '',
+    answer: '',
+    category: '',
+    sort_order: 0,
+    active: true,
+});
+
+const categories = computed(() => {
+    const seen = new Set();
+    const cats = [];
+    for (const item of faq.items) {
+        if (item.category && !seen.has(item.category)) {
+            seen.add(item.category);
+            cats.push(item.category);
+        }
+    }
+    return cats.sort();
+});
+
+let timer = null;
+
+watch([search, categoryFilter], () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(loadFaqs, 250);
+});
+
+onMounted(loadFaqs);
+
+function loadFaqs() {
+    return faq.fetchFaqs({
+        q: search.value || undefined,
+        category: categoryFilter.value || undefined,
+        per_page: 50,
+    });
+}
+
+function openCreate() {
+    Object.assign(form, {
+        id: null,
+        question: '',
+        answer: '',
+        category: '',
+        sort_order: 0,
+        active: true,
+    });
+    clearErrors();
+    modalOpen.value = true;
+}
+
+function openEdit(item) {
+    Object.assign(form, {
+        id: item.id,
+        question: item.question,
+        answer: item.answer,
+        category: item.category ?? '',
+        sort_order: item.sort_order,
+        active: item.active,
+    });
+    clearErrors();
+    modalOpen.value = true;
+}
+
+function closeModal() {
+    modalOpen.value = false;
+}
+
+function clearErrors() {
+    saveError.value = null;
+    Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key]);
+}
+
+function payload() {
+    return {
+        question: form.question,
+        answer: form.answer,
+        category: form.category || null,
+        sort_order: Number(form.sort_order),
+        active: form.active,
+    };
+}
+
+async function save() {
+    clearErrors();
+
+    try {
+        if (form.id) {
+            await faq.updateFaq(form.id, payload());
+        } else {
+            await faq.createFaq(payload());
+        }
+
+        closeModal();
+        await loadFaqs();
+    } catch (err) {
+        saveError.value = apiErrorMessage(err, t('admin.faq.errors.save'));
+        Object.entries(err.response?.data?.errors ?? {}).forEach(([field, messages]) => {
+            fieldErrors[field] = Array.isArray(messages) ? messages[0] : String(messages);
+        });
+    }
+}
+
+function confirmDelete(item) {
+    deletingItem.value = item;
+    deleteModalOpen.value = true;
+}
+
+async function doDelete() {
+    if (!deletingItem.value) return;
+
+    try {
+        await faq.deleteFaq(deletingItem.value.id);
+        deleteModalOpen.value = false;
+        deletingItem.value = null;
+        await loadFaqs();
+    } catch {
+        // Store error shown above
+    }
+}
+</script>

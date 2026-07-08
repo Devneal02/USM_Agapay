@@ -14,7 +14,8 @@ export const useSpotieRolesStore = defineStore('spotieRoles', {
       this.error = null;
       try {
         const response = await api.get('/admin/roles');
-        this.roles = response.data.data;
+        const validSlugs = ['system_admin', 'office_admin', 'service_staff', 'client'];
+        this.roles = response.data.data.filter(r => validSlugs.includes(r.slug));
       } catch (err) {
         this.error = err.response?.data?.message || 'Failed to fetch roles';
         console.error('Error fetching roles:', err);
@@ -26,7 +27,7 @@ export const useSpotieRolesStore = defineStore('spotieRoles', {
     async fetchPermissions() {
       try {
         const response = await api.get('/admin/roles/permissions');
-        this.permissions = response.data.data;
+        this.permissions = response.data.data.filter(p => p.slug.includes('.') || p.slug.startsWith('access_'));
       } catch (err) {
         console.error('Error fetching permissions:', err);
       }

@@ -86,16 +86,14 @@ class OfficeCatalogService
      */
     private function ensureCanUpdate(User $actor, Office $office, array $data): void
     {
-        if ($actor->isSystemAdmin()) {
-            return;
-        }
-
         if (! $actor->canManageOffice($office)) {
             throw new AuthorizationException('You are not allowed to manage this office.');
         }
 
-        if (array_key_exists('code', $data) || array_key_exists('active', $data)) {
-            throw new AuthorizationException('Office admins cannot change office code or active status.');
+        if (! $actor->hasPermissionTo('offices.manage')) {
+            if (array_key_exists('code', $data) || array_key_exists('active', $data)) {
+                throw new AuthorizationException('You lack permission to change office code or active status.');
+            }
         }
     }
 

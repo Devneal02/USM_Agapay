@@ -40,7 +40,7 @@ class OfficeScheduleService
 
     public function ensureOfficeIsOpen(int $officeId, ?User $actor = null, ?Carbon $now = null): void
     {
-        if ($actor && $actor->isSystemAdmin()) {
+        if ($actor && $actor->hasPermissionTo('offices.manage')) {
             return;
         }
 

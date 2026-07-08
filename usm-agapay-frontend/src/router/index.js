@@ -72,6 +72,7 @@ const AdminStaff = () => import("@/views/admin/AdminStaff.vue");
 const AdminAudit = () => import("@/views/admin/AdminAudit.vue");
 const AdminARTA = () => import("@/views/admin/AdminARTA.vue");
 const AdminHealth = () => import("@/views/admin/AdminHealthView.vue");
+const AdminFAQ = () => import("@/views/admin/AdminFAQ.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -566,6 +567,18 @@ const routes = [
     },
   },
   {
+    path: "/admin/faq",
+    name: "admin-faq",
+    component: AdminFAQ,
+    meta: {
+      requiresAuth: true,
+      roles: ["office_admin", "system_admin"],
+      layout: "app",
+      titleKey: "page.faqManagement",
+      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "FAQ" }],
+    },
+  },
+  {
     path: "/admin/health",
     name: "admin-health",
     component: AdminHealth,
@@ -632,29 +645,30 @@ const routePermissions = {
   "admin-evaluations": "evaluations.manage",
   "admin-evaluations-create": "evaluations.manage",
   "admin-evaluations-edit": "evaluations.manage",
-  "admin-evaluations-assign-services": "services.evaluation_templates.assign",
+  "admin-evaluations-assign-services": "evaluations.manage",
   "admin-evaluations-results": "evaluations.results.view",
   "admin-evaluations-results-detail": "evaluations.results.view",
   queue: "tickets.view",
   "office-ticket-queue": "tickets.view",
-  "office-schedules-current": "offices.schedules.view",
-  "office-schedules": "offices.schedules.view",
-  "office-staff-current": "offices.staff.view",
-  "office-staff": "offices.staff.view",
+  "office-schedules-current": "offices.view",
+  "office-schedules": "offices.view",
+  "office-staff-current": "offices.view",
+  "office-staff": "offices.view",
   "performance-staff": "reports.performance.staff",
-  "performance-office": "reports.performance.office",
-  "performance-university": "reports.performance.university",
-  "performance-audit": "reports.audit.view",
+  "performance-office": "reports.view",
+  "performance-university": "reports.view",
+  "performance-audit": "audit.view",
   "admin-dashboard": "dashboard.view",
   "admin-tickets": "tickets.view",
-  "admin-offices": "offices.manage",
-  "admin-users": "users.manage",
+  "admin-offices": "offices.view",
+  "admin-users": "users.view",
   "admin-roles": "roles.manage",
-  "admin-services": "services.manage",
-  "admin-staff": "offices.staff.view",
+  "admin-services": "services.view",
+  "admin-staff": "offices.view",
   "admin-audit": "audit.view",
-  "admin-arta": "arta.manage",
+  "admin-arta": "arta.view",
   "admin-health": "health.view",
+  "admin-faq": "faq.manage",
   "performance-test": "reports.view",
 };
 

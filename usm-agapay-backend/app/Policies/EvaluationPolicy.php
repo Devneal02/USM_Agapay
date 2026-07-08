@@ -12,8 +12,7 @@ class EvaluationPolicy
      */
     public function viewAny(User $user): bool
     {
-        // All authenticated users can list evaluations.
-        return true;
+        return $user->hasPermissionTo('evaluations.results.view');
     }
 
     /**
@@ -21,12 +20,15 @@ class EvaluationPolicy
      */
     public function view(User $user, TicketEvaluation $evaluation): bool
     {
-        // Clients can view their own evaluations; staff/admins can view all.
+        if ($user->hasPermissionTo('evaluations.results.view')) {
+            return true;
+        }
+
         if ($user->isClient()) {
             return $evaluation->client_id === $user->id;
         }
 
-        return true;
+        return false;
     }
 
     /**
@@ -34,8 +36,7 @@ class EvaluationPolicy
      */
     public function create(User $user): bool
     {
-        // Any authenticated user can submit an evaluation (primarily clients).
-        return true;
+        return $user->hasPermissionTo('evaluations.results.view');
     }
 
     /**
@@ -43,7 +44,7 @@ class EvaluationPolicy
      */
     public function update(User $user, TicketEvaluation $evaluation): bool
     {
-        return $user->isSystemAdmin();
+        return $user->hasPermissionTo('evaluations.results.view') && ! $user->isClient();
     }
 
     /**
@@ -51,6 +52,6 @@ class EvaluationPolicy
      */
     public function delete(User $user, TicketEvaluation $evaluation): bool
     {
-        return $user->isSystemAdmin();
+        return false; // Only system admin should delete via Gate::before
     }
 }

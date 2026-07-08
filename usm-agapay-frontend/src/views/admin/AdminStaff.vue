@@ -122,10 +122,12 @@
               </td>
               <td class="text-xs text-muted-foreground">{{ (staff.offices ?? []).map((office) => office.code).join(', ') || '—' }}</td>
               <td class="text-right">
-                <button type="button" class="btn btn-danger" :disabled="loading" @click="removeStaff(staff)">
-                  <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
-                  {{ t('admin.staff.remove') }}
-                </button>
+                <TableActionMenu v-slot="{ close }">
+                  <button type="button" class="text-danger" :disabled="loading" @click="removeStaff(staff); close()">
+                    <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
+                    {{ t('admin.staff.remove') }}
+                  </button>
+                </TableActionMenu>
               </td>
             </tr>
             <tr v-if="!filteredStaff.length">
@@ -235,6 +237,7 @@ import {
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';

@@ -10,7 +10,7 @@
     "submit": "Sign in",
     "submitting": "Signing in…",
     "forgotPassword": "Forgot password?",
-    "demoLogin": "Demo account",
+    "demoLogin": "Demo accounts",
     "continueWithGoogle": "Continue with Google",
     "orContinueWith": "Or continue with",
     "redirecting": "Redirecting…",
@@ -103,6 +103,11 @@
   "nav": {
     "groups": {
       "main": "Main",
+      "operations": "Operations",
+      "office": "Office",
+      "reports": "Reports",
+      "management": "Management",
+      "account": "Account",
       "staff": "Staff",
       "officeAdmin": "Office Admin",
       "admin": "Admin"
@@ -117,7 +122,7 @@
       "profile": "Profile",
       "staffDashboard": "Dashboard",
       "myAssignedTickets": "Tickets",
-      "queue": "Tickets",
+      "queue": "Office Queue",
       "ticketWorkspace": "Ticket Workspace",
       "reports": "Reports",
       "officeOverview": "Dashboard",
@@ -130,7 +135,7 @@
       "users": "Users",
       "artaSettings": "ARTA Settings",
       "notifications": "Notifications",
-      "allTickets": "Tickets",
+      "allTickets": "All Tickets",
       "staffPerformance": "My Performance",
       "officePerformance": "Office Performance",
       "universityPerformance": "University Performance",
@@ -686,6 +691,7 @@
     "universityPerformance": "University Performance",
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
+    "faqManagement": "FAQ Management",
     "notFound": "404 Not Found"
   },
   "status": {
@@ -975,6 +981,41 @@
         "complianceCaption": "ARTA non-breach rate",
         "evaluationsLabel": "Evaluations",
         "evaluationsCaption": "Resolved-ticket feedback"
+      }
+    },
+    "faq": {
+      "kicker": "Knowledge base",
+      "title": "FAQ Management",
+      "subtitle": "Manage frequently asked questions displayed on the Help & Support page.",
+      "newFaq": "New FAQ",
+      "searchPlaceholder": "Search questions",
+      "searchAria": "Search FAQ questions",
+      "filterCategoryAria": "Filter by category",
+      "allCategories": "All categories",
+      "editTitle": "Edit FAQ",
+      "newTitle": "New FAQ",
+      "deleteTitle": "Delete FAQ",
+      "deleteConfirm": "Are you sure you want to delete this FAQ entry? This action cannot be undone.",
+      "table": {
+        "order": "#",
+        "question": "Question",
+        "category": "Category"
+      },
+      "empty": {
+        "title": "No FAQs found",
+        "description": "Create FAQs to help users find answers to common questions."
+      },
+      "form": {
+        "question": "Question",
+        "answer": "Answer",
+        "category": "Category",
+        "categoryPlaceholder": "e.g. Account, Tickets, ARTA",
+        "sortOrder": "Sort Order",
+        "activeLabel": "Visible on the Help & Support page",
+        "submit": "Create FAQ"
+      },
+      "errors": {
+        "save": "FAQ could not be saved."
       }
     }
   },

@@ -12,7 +12,7 @@ class OfficePolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasPermissionTo('offices.view');
     }
 
     /**
@@ -20,7 +20,7 @@ class OfficePolicy
      */
     public function view(User $user, Office $office): bool
     {
-        return true;
+        return $user->hasPermissionTo('offices.view');
     }
 
     /**
@@ -28,7 +28,7 @@ class OfficePolicy
      */
     public function create(User $user): bool
     {
-        return $user->isSystemAdmin();
+        return $user->hasPermissionTo('offices.view');
     }
 
     /**
@@ -36,11 +36,11 @@ class OfficePolicy
      */
     public function update(User $user, Office $office): bool
     {
-        if ($user->isSystemAdmin()) {
+        if ($user->hasPermissionTo('offices.view')) {
             return true;
         }
 
-        return $user->isOfficeAdmin() && $user->canManageOffice($office);
+        return $user->canManageOffice($office);
     }
 
     /**
@@ -48,7 +48,7 @@ class OfficePolicy
      */
     public function delete(User $user, Office $office): bool
     {
-        return $user->isSystemAdmin();
+        return $user->hasPermissionTo('offices.view');
     }
 
     /**
@@ -57,10 +57,10 @@ class OfficePolicy
      */
     public function manageStaff(User $user, Office $office): bool
     {
-        if ($user->isSystemAdmin()) {
+        if ($user->hasPermissionTo('offices.view')) {
             return true;
         }
 
-        return $user->isOfficeAdmin() && $user->canManageOffice($office);
+        return $user->canManageOffice($office);
     }
 }

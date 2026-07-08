@@ -10,7 +10,7 @@
 
     <!-- Sidebar -->
     <aside :class="[
-      'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:static md:flex md:pt-0 transition-all duration-300',
+      'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:relative md:flex md:pt-0 transition-all duration-300',
       ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
       ui.sidebarCollapsed ? 'md:w-[72px]' : 'md:w-64',
     ]">
@@ -31,6 +31,13 @@
           </div>
         </div>
       </div>
+      
+      <!-- Collapse Toggle Button (Desktop) -->
+      <button @click="ui.toggleSidebar()" :aria-label="ui.sidebarCollapsed ? t('nav.header.expandSidebar') : t('nav.header.collapseSidebar')"
+        class="hidden md:flex absolute -right-3 top-20 w-6 h-6 items-center justify-center bg-background border border-border rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shadow-sm z-50 transition-transform duration-200"
+        :class="ui.sidebarCollapsed ? 'rotate-180' : ''">
+        <ChevronLeft size="14" />
+      </button>
 
       <!-- Navigation -->
       <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-4">
@@ -112,19 +119,7 @@
         </div>
       </nav>
 
-      <!-- Bottom controls -->
-      <div class="border-t border-sidebar-border p-2 space-y-0.5 shrink-0">
-        <div class="pt-1 border-t border-sidebar-border mt-1 hidden md:block">
-          <button @click="ui.toggleSidebar()" :aria-label="ui.sidebarCollapsed
-              ? t('nav.header.expandSidebar')
-              : t('nav.header.collapseSidebar')
-            " :aria-expanded="!ui.sidebarCollapsed"
-            class="w-full flex items-center justify-center py-1.5 rounded-md text-sidebar-foreground/40 hover:text-sidebar-foreground hover:bg-sidebar-accent/40 transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            <ChevronRight v-if="ui.sidebarCollapsed" size="14" />
-            <ChevronLeft v-else size="14" />
-          </button>
-        </div>
-      </div>
+
     </aside>
 
     <!-- Main Content Area -->
@@ -225,6 +220,7 @@
             </div>
           </Transition>
         </div>
+
       </header>
 
       <!-- Page Content -->
@@ -259,6 +255,7 @@ import {
   Bell,
   Calendar,
   ChevronDown,
+  ChevronUp,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -294,6 +291,7 @@ import { useRealtime } from "@/composables/useRealtime";
 import AppNotificationBell from "@/components/AppNotificationBell.vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import { getCoreNavigation, getVisibleModules, UNIVERSAL_ITEMS } from '@/config/navigation';
 import { useDirtyStore } from '@/stores/dirty';
 
 const ui = useUiStore();
@@ -399,304 +397,37 @@ const firstOfficeId = computed(() => {
   return offices[0]?.id ?? null;
 });
 
-const navPermissions = {
-  dashboard: "dashboard.view",
-  "ticket-create": "tickets.create",
-  tickets: "tickets.view",
-  evaluations: "evaluations.submit",
-  "staff-dashboard": "dashboard.view",
-  "staff-assigned": "tickets.view",
-  "staff-performance": "reports.performance.staff",
-  "office-admin-dashboard": "dashboard.view",
-  "office-ticket-queue": "tickets.view",
-  "office-staff": "offices.staff.view",
-  "office-performance": "reports.performance.office",
-  "office-schedules": "offices.schedules.view",
-  "executive-dashboard": "dashboard.view",
-  "university-performance": "reports.performance.university",
-  "audit-logs-reports": "reports.audit.view",
-  "all-tickets": "tickets.view",
-  "office-management": "offices.manage",
-  "manage-services": "services.manage",
-  "user-management": "users.manage",
-  "admin-roles": "roles.manage",
-  "arta-compliance": "arta.manage",
-  "evaluation-templates": "evaluations.manage",
-  "evaluation-results": "evaluations.results.view",
-  "template-builder": "evaluations.manage",
-  notifications: "notifications.view",
-  profile: "profile.view",
-  queue: "tickets.view",
-  performance: "reports.view",
-  staff: "offices.staff.view",
-  offices: "offices.manage",
-  users: "users.manage",
-  arta: "arta.manage",
-  "performance-offices-mobile": "reports.performance.office",
-};
-
-function hasNavPermission(item) {
-  return authStore.hasPermission(item.permission ?? navPermissions[item.name]);
-}
-
 const navItems = computed(() => {
-  const all = [
-    // --- CLIENT ---
-    {
-      name: "dashboard",
-      labelKey: "nav.items.dashboard",
-      to: "/dashboard",
-      icon: LayoutDashboard,
-      group: "Main",
-      roles: ["client"],
-    },
-    {
-      name: "ticket-create",
-      labelKey: "nav.items.createTicket",
-      to: "/tickets/new",
-      icon: Plus,
-      group: "Main",
-      roles: ["client"],
-    },
-    {
-      name: "tickets",
-      labelKey: "nav.items.myTickets",
-      to: "/tickets",
-      icon: FileText,
-      group: "Main",
-      roles: ["client"],
-    },
-    {
-      name: "evaluations",
-      labelKey: "nav.items.evaluations",
-      to: "/evaluations",
-      icon: Star,
-      group: "Main",
-      roles: ["client"],
-    },
+  const core = getCoreNavigation(authStore.role);
+  const modules = getVisibleModules((perm) => authStore.hasPermission(perm));
+  const all = [...core, ...modules, ...UNIVERSAL_ITEMS];
 
-    // --- STAFF ---
-    {
-      name: "staff-dashboard",
-      labelKey: "nav.items.staffDashboard",
-      to: "/dashboard",
-      icon: LayoutDashboard,
-      group: "Staff",
-      roles: ["service_staff"],
-    },
-    {
-      name: "staff-assigned",
-      labelKey: "nav.items.myAssignedTickets",
-      to: "/staff/assigned",
-      icon: Inbox,
-      group: "Staff",
-      roles: ["service_staff"],
-    },
-    {
-      name: "staff-performance",
-      labelKey: "nav.items.reports",
-      to: "/reports/performance/staff",
-      icon: BarChart3,
-      group: "Staff",
-      roles: ["service_staff"],
-    },
-
-    // --- OFFICE ADMIN ---
-    {
-      name: "office-admin-dashboard",
-      labelKey: "nav.items.officeOverview",
-      to: "/dashboard",
-      icon: LayoutDashboard,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
-    {
-      name: "office-ticket-queue",
-      labelKey: "nav.items.queue",
-      to: "/office/queue",
-      icon: ClipboardList,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
-    {
-      name: "office-staff",
-      labelKey: "nav.items.officeStaff",
-      to: "/admin/staff",
-      icon: Users,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
-    {
-      name: "office-performance",
-      labelKey: "nav.items.officeReports",
-      to: "/reports/performance/office",
-      icon: BarChart3,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
-    {
-      name: "office-schedules",
-      labelKey: "nav.items.schedules",
-      to: firstOfficeId.value
+  return all.map((item) => {
+    let to = item.to;
+    if (to === 'DYNAMIC_OFFICE_SCHEDULES') {
+      to = firstOfficeId.value
         ? `/office/${firstOfficeId.value}/schedules`
-        : "/office/schedules",
-      icon: Calendar,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
-    {
-      name: "manage-services-office",
-      labelKey: "nav.items.manageServices",
-      to: "/admin/services",
-      icon: Settings,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
-    {
-      name: "arta-compliance-office",
-      labelKey: "nav.items.artaSettings",
-      to: "/admin/arta",
-      icon: AlertTriangle,
-      group: "Office Admin",
-      roles: ["office_admin"],
-    },
+        : '/office/schedules';
+    }
 
-    // --- SYSTEM ADMIN ---
-    {
-      name: "executive-dashboard",
-      labelKey: "nav.items.universityDashboard",
-      to: "/dashboard",
-      icon: LayoutDashboard,
-      group: "Overview",
-      roles: ["system_admin"],
-    },
-    {
-      name: "all-tickets",
-      labelKey: "nav.items.allTickets",
-      to: "/admin/tickets",
-      icon: Inbox,
-      group: "Operations",
-      roles: ["system_admin"],
-    },
-    {
-      name: "university-performance",
-      labelKey: "nav.items.reports",
-      to: "/reports/performance/university",
-      icon: BarChart3,
-      group: "Reports",
-      roles: ["system_admin"],
-    },
-    {
-      name: "audit-logs-reports",
-      labelKey: "nav.items.auditLogs",
-      to: "/reports/performance/audit",
-      icon: Shield,
-      group: "Reports",
-      roles: ["system_admin"],
-    },
-    {
-      name: "manage-services",
-      labelKey: "nav.items.manageServices",
-      to: "/admin/services",
-      icon: Settings,
-      group: "Management",
-      roles: ["system_admin"],
-    },
-    {
-      name: "arta-compliance",
-      labelKey: "nav.items.artaSettings",
-      to: "/admin/arta",
-      icon: AlertTriangle,
-      group: "Management",
-      roles: ["system_admin"],
-    },
-    {
-      name: "office-management",
-      labelKey: "nav.items.offices",
-      to: "/admin/offices",
-      icon: Building2,
-      group: "Management",
-      roles: ["system_admin"],
-    },
-    {
-      name: "user-management",
-      labelKey: "nav.items.users",
-      to: "/admin/users",
-      icon: Users,
-      group: "Management",
-      roles: ["system_admin"],
-    },
-    {
-      name: "admin-roles",
-      label: "Roles & Permissions",
-      to: "/admin/roles",
-      icon: Shield,
-      group: "Management",
-      roles: ["system_admin"],
-    },
-    {
-      name: "evaluations-management",
-      label: "Evaluations",
-      icon: Star,
-      group: "Management",
-      roles: ["system_admin"],
-      children: [
-        {
-          name: "evaluation-templates",
-          label: "Evaluation Templates",
-          to: "/admin/evaluations",
-        },
-        {
-          name: "evaluation-results",
-          label: "Evaluation Results",
-          to: "/admin/evaluations/results",
-        },
-        {
-          name: "template-builder",
-          label: "Template Builder",
-          to: "/admin/evaluations/create",
-        }
-      ]
-    },
+    let badge = item.badge;
+    if (item.name === 'notifications') {
+      badge = notifications.unreadCount || null;
+    }
 
-    // --- SHARED (Notifications & Profile) ---
-    {
-      name: "notifications",
-      labelKey: "nav.items.notifications",
-      to: "/notifications",
-      icon: Bell,
-      group: authStore.role === 'system_admin' ? 'Account' : 
-             authStore.role === 'office_admin' ? 'Office Admin' :
-             authStore.role === 'service_staff' ? 'Staff' : 'Main',
-      roles: ["client", "service_staff", "office_admin", "system_admin"],
-      badge: notifications.unreadCount || null,
-    },
-    {
-      name: "profile",
-      labelKey: "nav.items.profile",
-      to: "/profile",
-      icon: User,
-      group: authStore.role === 'system_admin' ? 'Account' : 
-             authStore.role === 'office_admin' ? 'Office Admin' :
-             authStore.role === 'service_staff' ? 'Staff' : 'Main',
-      roles: ["client", "service_staff", "office_admin", "system_admin"],
-    },
-  ];
-
-  return all
-    .filter((item) => item.roles.includes(authStore.role) && hasNavPermission(item))
-    .map((item) => ({
+    return {
       ...item,
+      to,
+      badge,
       label: item.labelKey ? t(item.labelKey) : item.label,
       children: item.children
-        ? item.children
-          .filter((c) => hasNavPermission(c))
-          .map((c) => ({
+        ? item.children.map((c) => ({
             ...c,
-            label: c.labelKey ? t(c.labelKey) : c.label
+            label: c.labelKey ? t(c.labelKey) : c.label,
           }))
-        : undefined
-    }));
+        : undefined,
+    };
+  });
 });
 
 const navGroups = computed(() => {
@@ -717,157 +448,16 @@ const navGroups = computed(() => {
 function groupKey(name) {
   const map = {
     Main: "nav.groups.main",
-    Staff: "nav.groups.staff",
-    "Office Admin": "nav.groups.officeAdmin",
-    Admin: "nav.groups.admin",
+    Operations: "nav.groups.operations",
+    Office: "nav.groups.office",
+    Reports: "nav.groups.reports",
+    Management: "nav.groups.management",
+    Account: "nav.groups.account",
   };
   return map[name] ?? name;
 }
 
-const mobileNavItems = computed(() => {
-  const resolve = (items) =>
-    items
-      .filter((item) => hasNavPermission(item))
-      .map((item) => ({
-        ...item,
-        label: item.labelKey ? t(item.labelKey) : item.label,
-      }));
-
-  if (authStore.isClient) {
-    return resolve([
-      {
-        name: "dashboard",
-        labelKey: "nav.mobile.home",
-        to: "/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        name: "tickets",
-        labelKey: "nav.mobile.tickets",
-        to: "/tickets",
-        icon: FileText,
-      },
-      {
-        name: "notifications",
-        labelKey: "nav.mobile.alerts",
-        to: "/notifications",
-        icon: Bell,
-      },
-      {
-        name: "profile",
-        labelKey: "nav.mobile.profile",
-        to: "/profile",
-        icon: UserCircle,
-      },
-    ]);
-  } else if (authStore.role === "service_staff") {
-    return resolve([
-      {
-        name: "dashboard",
-        labelKey: "nav.mobile.mine",
-        to: "/dashboard",
-        icon: FileText,
-      },
-      {
-        name: "tickets",
-        labelKey: "nav.mobile.work",
-        to: "/tickets",
-        icon: Settings,
-      },
-      {
-        name: "performance",
-        labelKey: "nav.mobile.performance",
-        to: "/reports/performance/staff",
-        icon: BarChart3,
-      },
-      {
-        name: "profile",
-        labelKey: "nav.mobile.profile",
-        to: "/profile",
-        icon: UserCircle,
-      },
-    ]);
-  } else if (authStore.isOfficeAdmin) {
-    return resolve([
-      {
-        name: "dashboard",
-        labelKey: "nav.mobile.office",
-        to: "/dashboard",
-        icon: LayoutDashboard,
-      },
-      {
-        name: "queue",
-        labelKey: "nav.mobile.queue",
-        to: "/office/queue",
-        icon: ClipboardList,
-      },
-      {
-        name: "performance",
-        labelKey: "nav.mobile.performance",
-        to: "/reports/performance/office",
-        icon: BarChart3,
-      },
-      {
-        name: "staff",
-        labelKey: "nav.mobile.staff",
-        to: "/office/staff",
-        icon: Users,
-      },
-      {
-        name: "profile",
-        labelKey: "nav.mobile.profile",
-        to: "/profile",
-        icon: UserCircle,
-      },
-    ]);
-  } else {
-    // Admin
-    return resolve([
-      {
-        name: "dashboard",
-        labelKey: "nav.mobile.overview",
-        to: "/dashboard",
-        icon: BarChart3,
-      },
-      {
-        name: "offices",
-        labelKey: "nav.mobile.offices",
-        to: "/admin/offices",
-        icon: Building2,
-      },
-      {
-        name: "users",
-        labelKey: "nav.mobile.users",
-        to: "/admin/users",
-        icon: Users,
-      },
-      {
-        name: "admin-roles",
-        label: "Roles",
-        to: "/admin/roles",
-        icon: Shield,
-      },
-      {
-        name: "arta",
-        labelKey: "nav.mobile.arta",
-        to: "/admin/arta",
-        icon: Settings,
-      },
-      {
-        name: "performance-offices-mobile",
-        labelKey: "nav.items.officeMonitor",
-        to: "/reports/performance/offices",
-        icon: Building2,
-      },
-      {
-        name: "profile",
-        labelKey: "nav.mobile.profile",
-        to: "/profile",
-        icon: UserCircle,
-      },
-    ]);
-  }
-});
+const mobileNavItems = computed(() => navItems.value);
 
 async function handleLogout() {
   isLoggingOut.value = true;

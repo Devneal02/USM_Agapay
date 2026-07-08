@@ -12,7 +12,7 @@ class ServicePolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasPermissionTo('services.view');
     }
 
     /**
@@ -20,7 +20,7 @@ class ServicePolicy
      */
     public function view(User $user, Service $service): bool
     {
-        return true;
+        return $user->hasPermissionTo('services.view');
     }
 
     /**
@@ -28,7 +28,7 @@ class ServicePolicy
      */
     public function create(User $user): bool
     {
-        return $user->isOfficeAdmin() || $user->isSystemAdmin();
+        return $user->hasPermissionTo('services.view');
     }
 
     /**
@@ -36,12 +36,11 @@ class ServicePolicy
      */
     public function update(User $user, Service $service): bool
     {
-        if ($user->isSystemAdmin()) {
+        if ($user->hasPermissionTo('services.view')) {
             return true;
         }
 
-        return $user->isOfficeAdmin()
-            && $user->canManageOffice($service->office_id);
+        return $user->canManageOffice($service->office_id);
     }
 
     /**
@@ -49,11 +48,10 @@ class ServicePolicy
      */
     public function delete(User $user, Service $service): bool
     {
-        if ($user->isSystemAdmin()) {
+        if ($user->hasPermissionTo('services.view')) {
             return true;
         }
 
-        return $user->isOfficeAdmin()
-            && $user->canManageOffice($service->office_id);
+        return $user->canManageOffice($service->office_id);
     }
 }

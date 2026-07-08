@@ -146,10 +146,10 @@
                 {{ (user.offices ?? []).map((office) => office.code).join(', ') || '—' }}
               </td>
               <td class="text-right">
-                <div class="inline-flex items-center gap-2">
-                  <button type="button" class="btn btn-ghost" @click="openStatusChange(user)">{{ t('admin.users.changeStatus') }}</button>
-                  <button type="button" class="btn btn-ghost" @click="openEdit(user)">{{ t('common.edit') }}</button>
-                </div>
+                <TableActionMenu v-slot="{ close }">
+                  <button type="button" @click="openStatusChange(user); close()">{{ t('admin.users.changeStatus') }}</button>
+                  <button type="button" @click="openEdit(user); close()">{{ t('common.edit') }}</button>
+                </TableActionMenu>
               </td>
             </tr>
             <tr v-if="!users.items.length">
@@ -339,6 +339,7 @@ import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';

@@ -177,18 +177,17 @@
                 </span>
               </td>
               <td class="text-right">
-                <div class="flex justify-end gap-2">
-                  <button type="button" class="btn btn-ghost" @click="openEdit(service)">{{ t('common.edit') }}</button>
+                <TableActionMenu v-slot="{ close }">
+                  <button type="button" @click="openEdit(service); close()">{{ t('common.edit') }}</button>
                   <button
                     type="button"
-                    class="btn btn-ghost"
                     :disabled="services.saving"
-                    @click="toggleActive(service)"
+                    @click="toggleActive(service); close()"
                   >
                     <Loader2 v-if="togglingId === service.id" :size="14" class="animate-spin motion-reduce:animate-none" />
                     {{ service.active ? t('common.disable') : t('common.enable') }}
                   </button>
-                </div>
+                </TableActionMenu>
               </td>
             </tr>
 
@@ -335,6 +334,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import StatusPill from '@/components/StatusPill.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';

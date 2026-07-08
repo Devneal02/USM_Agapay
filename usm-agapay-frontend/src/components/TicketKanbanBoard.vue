@@ -50,18 +50,23 @@
               </div>
 
               <!-- Title -->
-              <h4 class="kanban-card-title group-hover:text-primary transition-colors">
+              <h4 class="kanban-card-title line-clamp-2 group-hover:text-primary transition-colors">
                 {{ ticket.title }}
               </h4>
 
               <!-- Metadata footer -->
               <div class="kanban-card-footer">
-                <div v-if="ticket.service?.name" class="kanban-card-meta-item">
+                <div v-if="ticket.client?.name" class="kanban-card-meta-item" title="Client">
+                  <User :size="12" class="shrink-0 text-muted-foreground/70" />
+                  <span class="truncate">{{ ticket.client.name }}</span>
+                </div>
+
+                <div v-if="ticket.service?.name" class="kanban-card-meta-item" title="Service">
                   <Layers :size="12" class="shrink-0 text-muted-foreground/70" />
                   <span class="truncate">{{ ticket.service.name }}</span>
                 </div>
 
-                <div v-if="ticket.assignment?.staff?.name" class="kanban-card-meta-item">
+                <div v-if="ticket.assignment?.staff?.name" class="kanban-card-meta-item" title="Assigned Staff">
                   <UserCircle2 :size="12" class="shrink-0 text-muted-foreground/70" />
                   <span class="truncate">{{ ticket.assignment.staff.name }}</span>
                 </div>
@@ -70,6 +75,7 @@
                   v-if="ticket.arta_metric?.due_date"
                   class="kanban-card-meta-item"
                   :class="artaTextClass(ticket)"
+                  title="ARTA Due Date"
                 >
                   <Clock :size="12" class="shrink-0" />
                   <span class="tabular-nums font-medium">{{ formatDate(ticket.arta_metric.due_date) }}</span>
@@ -79,7 +85,7 @@
                   </template>
                 </div>
 
-                <div v-if="!ticket.service?.name && !ticket.assignment?.staff?.name && !ticket.arta_metric?.due_date" class="kanban-card-meta-item opacity-40">
+                <div v-if="ticket.created_at" class="kanban-card-meta-item opacity-60" title="Created At">
                   <Calendar :size="12" class="shrink-0" />
                   <span>{{ formatDate(ticket.created_at) }}</span>
                 </div>
@@ -105,7 +111,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Layers, Clock, ArrowRight, Calendar, UserCircle2, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive } from 'lucide-vue-next';
+import { Layers, Clock, ArrowRight, Calendar, UserCircle2, User, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive } from 'lucide-vue-next';
 import { useI18n } from '@/composables/useI18n';
 import { formatDate } from '@/utils/format';
 import { formatHours } from '@/composables/useARTACountdown';
@@ -375,10 +381,6 @@ function priorityClass(priority) {
   font-weight: 600;
   line-height: 1.4;
   color: var(--color-foreground);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
 
 .kanban-card-footer {

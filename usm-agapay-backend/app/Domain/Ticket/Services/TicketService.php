@@ -63,7 +63,7 @@ class TicketService
      */
     public function createForClient(User $client, array $data): Ticket
     {
-        if ($client->role !== 'client') {
+        if (! $client->hasPermissionTo('tickets.create') || $client->hasPermissionTo('tickets.update')) {
             throw ValidationException::withMessages([
                 'role' => 'Only client accounts can create tickets.',
             ]);
@@ -246,9 +246,9 @@ class TicketService
             }
 
             $previousStatus = $ticket->status;
-            $newStatus = $actor->isClient() ? 'cancelled_by_client' : 'cancelled_by_office';
+            $newStatus = $actor->hasPermissionTo('tickets.update') ? 'cancelled_by_office' : 'cancelled_by_client';
 
-            if (! $actor->isClient()) {
+            if ($actor->hasPermissionTo('tickets.update')) {
                 $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
                 $this->ensureCanProcessTicket($actor, $ticket);
             }
@@ -261,7 +261,7 @@ class TicketService
                 'closed_at' => now(),
             ]);
 
-            if (! $actor->isClient()) {
+            if ($actor->hasPermissionTo('tickets.update')) {
                 OfficeFlag::create([
                     'office_id' => $ticket->current_office_id,
                     'ticket_id' => $ticket->id,
@@ -351,11 +351,7 @@ class TicketService
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
             $isClient = (int) $ticket->client_id === (int) $actor->id;
 
-            if ($actor->role === 'client' && in_array($ticket->status, ['submitted'], true)) {
-                throw new ConflictHttpException('You cannot add a comment until the office has opened the ticket.');
-            }
-
-            if ($actor->role === 'service_staff') {
+            if ($actor->hasPermissionTo('tickets.update') && !$actor->hasPermissionTo('tickets.transfer')) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot comment on this ticket until you have accepted it.');
@@ -366,6 +362,10 @@ class TicketService
                     }
                 } else {
                     throw new ConflictHttpException('You cannot comment on this ticket until it is opened and assigned to you.');
+                }
+            } elseif (!$actor->hasPermissionTo('tickets.update')) {
+                if (in_array($ticket->status, ['submitted'], true)) {
+                    throw new ConflictHttpException('You cannot add a comment until the office has opened the ticket.');
                 }
             }
 
@@ -397,7 +397,7 @@ class TicketService
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
             $isClient = (int) $ticket->client_id === (int) $actor->id;
 
-            if ($actor->role === 'service_staff') {
+            if ($actor->hasPermissionTo('tickets.update') && !$actor->hasPermissionTo('tickets.transfer')) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot add attachments to this ticket until you have accepted it.');
@@ -408,6 +408,10 @@ class TicketService
                     }
                 } else {
                     throw new ConflictHttpException('You cannot add attachments to this ticket until it is opened and assigned to you.');
+                }
+            } elseif (!$actor->hasPermissionTo('tickets.update')) {
+                if (in_array($ticket->status, ['submitted'], true)) {
+                    throw new ConflictHttpException('You cannot add attachments until the office has opened the ticket.');
                 }
             }
 
@@ -479,24 +483,31 @@ class TicketService
     {
         $query = Ticket::query();
 
-        return match ($user->role) {
-            'system_admin' => $query,
-            'service_staff' => $query->where(function (Builder $q) use ($user) {
-                $q->where('client_id', $user->id)
-                  ->orWhere(function (Builder $q2) use ($user) {
-                      $q2->whereIn('current_office_id', $user->offices()->pluck('offices.id'))
-                         ->whereHas('assignment', fn (Builder $q3) => $q3->where('staff_id', $user->id));
-                  });
-            }),
-            'office_admin' => $query->where(function (Builder $q) use ($user) {
+        if ($user->hasRole('system_admin')) {
+            return $query;
+        }
+
+        if ($user->hasPermissionTo('tickets.transfer')) {
+            return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
                   ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'))
                   ->orWhereHas('transfers', function (Builder $q2) use ($user) {
                       $q2->whereIn('origin_office_id', $user->offices()->pluck('offices.id'));
                   });
-            }),
-            default => $query->where('client_id', $user->id),
-        };
+            });
+        }
+
+        if ($user->hasPermissionTo('tickets.update')) {
+            return $query->where(function (Builder $q) use ($user) {
+                $q->where('client_id', $user->id)
+                  ->orWhere(function (Builder $q2) use ($user) {
+                      $q2->whereIn('current_office_id', $user->offices()->pluck('offices.id'))
+                         ->whereHas('assignment', fn (Builder $q3) => $q3->where('staff_id', $user->id));
+                  });
+            });
+        }
+
+        return $query->where('client_id', $user->id);
     }
 
     private function lockProcessableTicket(User $actor, string $ticketId): Ticket
@@ -513,11 +524,11 @@ class TicketService
 
     private function ensureCanProcessTicket(User $actor, Ticket $ticket): void
     {
-        if ($actor->isSystemAdmin()) {
+        if ($actor->hasPermissionTo('offices.manage')) {
             return;
         }
 
-        if (($actor->isServiceStaff() || $actor->isOfficeAdmin()) && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
+        if ($actor->hasPermissionTo('tickets.update') && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
             return;
         }
 
@@ -526,12 +537,15 @@ class TicketService
 
     private function ensureStaffCanProcess(User $actor, Ticket $ticket): void
     {
-        if (! $actor->isServiceStaff()) {
+        if ($actor->hasPermissionTo('tickets.transfer')) {
+            return;
+        }
+
+        if (! $actor->hasPermissionTo('tickets.update')) {
             return;
         }
 
         $assignment = $ticket->assignment()->first();
-
 
         if ($assignment && (int) $assignment->staff_id !== (int) $actor->id) {
             throw new ConflictHttpException('Only the assigned staff can process this ticket.');
@@ -635,23 +649,19 @@ class TicketService
     {
         $recipientIds = collect();
 
-        if ($actor->isClient()) {
-            $roles = $action === 'ticket.created' 
-                ? ['office_admin'] 
-                : ['service_staff', 'office_admin'];
+        if (! $actor->hasPermissionTo('tickets.update')) {
+            $permission = $action === 'ticket.created' ? 'tickets.transfer' : 'tickets.update';
 
-            $recipientIds = User::query()
+            $recipientIds = clone User::permission($permission)
                 ->where('status', 'active')
-                ->whereIn('role', $roles)
                 ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
                 ->pluck('id');
         } else {
             $recipientIds->push($ticket->client_id);
 
             if ($action === 'ticket.transferred') {
-                $recipientIds = $recipientIds->merge(User::query()
+                $recipientIds = $recipientIds->merge(User::permission('tickets.update')
                     ->where('status', 'active')
-                    ->whereIn('role', ['service_staff', 'office_admin'])
                     ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
                     ->pluck('id'));
             }

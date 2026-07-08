@@ -12,7 +12,7 @@ class TicketPolicy
      */
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->hasPermissionTo('tickets.view');
     }
 
     /**
@@ -20,12 +20,14 @@ class TicketPolicy
      */
     public function view(User $user, Ticket $ticket): bool
     {
-        // Clients can view their own tickets; staff/admins can view all.
-        if ($user->isClient()) {
-            return $ticket->client_id === $user->id;
+        if ($user->hasPermissionTo('tickets.view')) {
+            if ($user->isClient()) {
+                return $ticket->client_id === $user->id;
+            }
+            return true;
         }
 
-        return true;
+        return false;
     }
 
     /**
@@ -33,8 +35,7 @@ class TicketPolicy
      */
     public function create(User $user): bool
     {
-        // Any authenticated user can create a ticket (clients primarily).
-        return true;
+        return $user->hasPermissionTo('tickets.view');
     }
 
     /**
@@ -42,9 +43,10 @@ class TicketPolicy
      */
     public function update(User $user, Ticket $ticket): bool
     {
-        return $user->isServiceStaff()
-            || $user->isOfficeAdmin()
-            || $user->isSystemAdmin();
+        // Service staff, office admins, and system admins can update tickets
+        // The middleware ensures they only hit their office's tickets.
+        // Clients should not be able to update tickets directly (they can only comment/cancel).
+        return $user->hasPermissionTo('tickets.view') && ! $user->isClient();
     }
 
     /**
@@ -52,6 +54,8 @@ class TicketPolicy
      */
     public function delete(User $user, Ticket $ticket): bool
     {
-        return $user->isSystemAdmin();
+        // Only system admins should delete, which is granted via Gate::before.
+        // Returning false here means only users with Gate::before bypass can delete.
+        return false; 
     }
 }

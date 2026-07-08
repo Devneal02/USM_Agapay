@@ -91,12 +91,14 @@ class UserController extends Controller
             if (array_key_exists('office_ids', $data)) {
                 $role = $data['role'] ?? $user->role;
 
-                if (! in_array($role, ['service_staff', 'office_admin'], true) && $data['office_ids'] !== []) {
-                    throw new AuthorizationException('Only service staff and office admins can be assigned to offices.');
+                $roleModel = Role::findByName($role);
+
+                if (! $roleModel->hasPermissionTo('tickets.update') && $data['office_ids'] !== []) {
+                    throw new AuthorizationException('Only roles that handle tickets can be assigned to offices.');
                 }
 
                 $user->offices()->sync($data['office_ids']);
-            } elseif ($request->has('role') && $user->isClient()) {
+            } elseif ($request->has('role') && ! Role::findByName($request->input('role'))->hasPermissionTo('tickets.update')) {
                 $user->offices()->sync([]);
             }
 
