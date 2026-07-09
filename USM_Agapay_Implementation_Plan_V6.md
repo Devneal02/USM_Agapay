@@ -1,712 +1,2640 @@
-# USM Agapay — Implementation Plan V6.0
+# Part 1 — Project Overview
 
-**University Service Management Agapay System**
+# 1. Introduction
 
-| Field            | Detail                                              |
-| ---------------- | --------------------------------------------------- |
-| Client           | University of Southern Mindanao                     |
-| Platform Type    | University-wide Service Request & Ticket Management |
-| Document Version | V6.0                                                |
-| Classification   | Internal Use                                        |
+## 1.1 Project Title
+
+**USM Agapay**
+University Service Management System
 
 ---
 
-## Table of Contents
+## 1.2 Project Description
 
-**Part 1 — Project Foundation & Architecture**
+USM Agapay is a centralized university service management platform designed to digitize and streamline the delivery of administrative services across the University of Southern Mindanao. The system provides a unified platform where students, faculty, staff, and university administrators can request, process, monitor, and evaluate university services.
 
-1. [Project Information](#1-project-information)
-2. [Project Objectives](#2-project-objectives)
-3. [System Architecture](#3-system-architecture)
-4. [User Types & Roles](#4-user-types-and-roles)
-5. [Authentication & Account Management](#5-authentication-and-account-management)
-6. [Office & Service Management](#6-office-and-service-management)
-7. [Ticket Creation Rules](#7-ticket-creation-rules)
-8. [Ticket Lifecycle](#8-ticket-lifecycle)
+The platform replaces fragmented manual workflows with an integrated ticket-based service management system capable of handling multiple university offices through a standardized workflow. Every service request is tracked from creation to completion, ensuring transparency, accountability, and improved service delivery.
 
-**Part 2 — Ticket Operations & Compliance**
-
-9. [Ticket Assignment System](#9-ticket-assignment-system)
-10. [Ticket Transfer System](#10-ticket-transfer-system)
-11. [Ticket Tracking & Discussion](#11-ticket-tracking-and-discussion-system)
-12. [Cancellation Policy](#12-cancellation-policy)
-13. [Evaluation System](#13-evaluation-system)
-14. [ARTA Compliance System](#14-arta-compliance-system)
-15. [Real-Time Notifications](#15-real-time-notification-system)
-16. [Reporting & Analytics](#16-reporting-and-analytics)
-
-**Part 3 — Security, Database & Deployment**
-
-17. [Security Architecture & RBAC](#17-security-architecture-and-authorization-model)
-18. [Middleware & Rate Limiting](#18-application-middleware-and-rate-limiting)
-19. [Audit Logging](#19-audit-logging)
-20. [Database Architecture](#20-database-architecture)
-21. [API Modules](#21-api-modules)
-22. [Frontend Modules](#22-frontend-modules)
-23. [Deployment & Operations](#23-deployment-architecture-and-operations)
-24. [Non-Functional Requirements](#24-non-functional-requirements)
-25. [Success Criteria](#25-success-criteria)
-26. [Recent Changes — Sprint Delta](#26-recent-changes--sprint-delta)
+USM Agapay also supports institutional compliance initiatives such as the Anti-Red Tape Authority (ARTA) by enforcing standardized workflows, maintaining complete audit trails, collecting client satisfaction evaluations, and generating operational and performance reports.
 
 ---
 
-## PART 1 — Project Foundation, Architecture, Roles, Offices, Services, and Ticket Lifecycle
+# 2. Project Objectives
+
+The primary objectives of USM Agapay are to:
+
+- Digitize university service requests.
+- Centralize service management across all participating offices.
+- Improve transparency throughout the service request lifecycle.
+- Reduce processing time through standardized workflows.
+- Enable efficient ticket assignment and monitoring.
+- Provide role-based and permission-based access control.
+- Support performance evaluation through client feedback.
+- Generate analytical reports for operational decision-making.
+- Maintain complete audit logs for accountability.
+- Support ARTA compliance requirements.
+- Provide secure, scalable, and maintainable system architecture.
 
 ---
 
-## 1. Project Information
+# 3. Project Scope
 
-| Field        | Detail                                                         |
-| ------------ | -------------------------------------------------------------- |
-| Project Name | USM Agapay                                                     |
-| Full Name    | University Service Management Agapay System                    |
-| Project Type | University-wide Service Request and Ticket Management Platform |
-| Client       | University of Southern Mindanao                                |
+The system covers the complete lifecycle of university service requests, beginning from ticket creation by clients until evaluation after service completion.
 
-**System Purpose**
+The project includes the following major functional modules:
 
-USM Agapay serves as the official centralized service request platform for all university stakeholders. The system enables clients to submit service requests, track progress, communicate with university offices, evaluate services, and receive real-time updates. The platform replaces fragmented request processes and improves accountability, transparency, ARTA compliance, and operational efficiency.
+- Authentication and User Management
+- Roles and Permission Management
+- Office Management
+- Service Management
+- Office Staff Management
+- Ticket Management
+- Ticket Assignment and Transfer
+- Client Evaluations
+- Notifications
+- Reports and Analytics
+- Dashboard
+- FAQ Management
+- ARTA Configuration
+- Audit Logs
+- System Settings
 
----
-
-## 2. Project Objectives
-
-| Objective              | Description                                                       |
-| ---------------------- | ----------------------------------------------------------------- |
-| Service Centralization | Provide a single portal for all university service requests.      |
-| Transparency           | Allow clients to track requests from submission until completion. |
-| Accountability         | Record every action performed by university personnel.            |
-| ARTA Compliance        | Monitor deadlines and service performance.                        |
-| Performance Monitoring | Measure office and staff productivity.                            |
-| Service Improvement    | Collect feedback through mandatory evaluations.                   |
-| Security               | Prevent abuse, duplicate accounts, and unauthorized access.       |
+The project also includes deployment infrastructure using Docker containers hosted on an Ubuntu Server and securely administered through Tailscale.
 
 ---
 
-## 3. System Architecture
+# 4. System Overview
 
-| Layer                | Technology                                                        |
-| -------------------- | ----------------------------------------------------------------- |
-| Backend              | Laravel 13 API, PHP 8.3+                                          |
-| Frontend             | Vue 3, Composition API, Pinia, Vue Router, Axios, TailwindCSS     |
-| Database             | Microsoft SQL Server                                              |
-| Authentication       | Google OAuth, Laravel Sanctum                                     |
-| Real-Time            | Laravel Reverb, Laravel Echo, WebSockets                          |
-| File Storage         | MinIO (S3-Compatible Storage)                                     |
-| Queue                | Database Queue Driver                                             |
-| Architecture Pattern | REST API, Single Page Application, Modular / Domain-Driven Design |
+USM Agapay follows a centralized service management architecture where every participating university office manages its own services while sharing a unified ticketing platform.
 
----
+Instead of operating independent systems per office, all offices utilize the same application while permissions determine which modules, pages, actions, and data are accessible to each user.
 
-## 4. User Types and Roles
+The system consists of four primary operational domains:
 
-### 4.1 User Types
+- Client Portal
+- Service Processing
+- Administrative Management
+- System Administration
 
-| User Type | Requirements   |
-| --------- | -------------- |
-| Client    | Google Account |
-
-### 4.2 User Roles
-
-**Client**
-
-- Create, view, track, and cancel own tickets
-- Upload attachments and add comments
-- Submit evaluations
-
-**Service Staff**
-
-- View and accept assigned office tickets
-- Process and resolve tickets
-- Communicate with clients via threads
-- View personal performance reports
-
-**Office Admin**
-
-- Manage office profile, schedules, services, and staff
-- Assign, reassign, transfer, and escalate tickets
-- View office, staff, evaluation, ARTA, and flag reports
-- Cannot create or modify evaluation templates
-
-**System Administrator**
-
-- Full user, office, and evaluation template management
-- System configuration (ARTA, security settings)
-- Access to audit logs, security events, and system reports
+All activities performed within the application are logged for auditing purposes and protected through a permission-driven authorization model.
 
 ---
 
-## 5. Authentication and Account Management
+# 5. User Roles
 
-All users authenticate exclusively via Google OAuth. Account registration is tied to the user's Google account.
+USM Agapay defines four primary user roles.
 
-| Item                  | Detail                                     |
-| --------------------- | ------------------------------------------ |
-| Authentication Method | Google OAuth + Laravel Sanctum             |
-| Client Registration   | Google Account                             |
-| Account Statuses      | Active \| Warning \| Suspended \| Disabled |
+Roles exist primarily as permission templates that provide default access during user creation. After assignment, permissions may be customized independently without changing the user's role.
 
----
+## 5.1 Client
 
-## 6. Office and Service Management
+Clients are end-users who request university services.
 
-### 6.1 Office Management
+Primary responsibilities include:
 
-Offices represent the operational units of the university that provide services. Examples include: Registrar, Accounting, Cashier, ICT, Library, Human Resource, Guidance, and Student Affairs.
-
-| Field      | Detail                                                        |
-| ---------- | ------------------------------------------------------------- |
-| Fields     | Office Name, Office Code, Description, Active Status          |
-| Managed By | Office Admin (own office), System Administrator (all offices) |
-
-### 6.2 Service Management
-
-Every service belongs to exactly one office. Users select services when submitting requests; the system automatically determines the responsible office.
-
-| Field               | Description                                         |
-| ------------------- | --------------------------------------------------- |
-| Service Name        | Display name of the service                         |
-| Description         | Detailed description of the service                 |
-| Office              | Parent office (auto-resolved; not selected by user) |
-| Priority Level      | Determines processing urgency                       |
-| ARTA Classification | Simple / Complex / Highly Technical                 |
-| Evaluation Template | Assigned feedback template                          |
-| Required Documents  | List of documents clients must submit               |
-| Active Status       | Enabled / Disabled                                  |
-
-> **Service Examples:** Transcript Request (Registrar), Password Reset (ICT), Library Clearance (Library).
-
-### 6.3 Office Schedule Management
-
-Managed by the Office Admin. Schedules are used for ARTA calculations, due date calculations, and reporting.
-
-| Fields                                    |
-| ----------------------------------------- |
-| Day, Open Time, Close Time, Closed Status |
+- Creating service requests
+- Monitoring ticket progress
+- Receiving notifications
+- Viewing ticket history
+- Submitting service evaluations
 
 ---
 
-## 7. Ticket Creation Rules
+## 5.2 Service Staff
 
-### 7.1 Single Active Ticket Rule
+Service Staff members process tickets assigned to them within their respective offices.
 
-A user may only have one ticket in the system at a time. The user cannot create a new ticket while an existing ticket is in any of the following statuses:
+Primary responsibilities include:
 
-- Submitted
-- Open
-- In Progress
-- Resolved
-- Waiting for Evaluation
-
-> **Ticket Creation Restriction Notice**
->
-> _You currently have an active ticket in the system. Please wait for the ticket to be completed and submit the required evaluation before creating a new ticket. The submit button will be disabled until your current ticket is fully closed._
-
-### 7.2 Ticket Creation Flow
-
-1. **Step 1** — Select Service
-2. **Step 2** — Enter Details
-3. **Step 3** — Attach Files
-4. **Step 4** — Submit Ticket
-
-→ System automatically routes to responsible office
+- Viewing assigned tickets
+- Processing requests
+- Updating ticket progress
+- Managing attachments
+- Communicating through ticket comments
+- Completing assigned services
 
 ---
 
-## 8. Ticket Lifecycle
+## 5.3 Office Administrator
 
-### 8.1 Standard Workflow
+Office Administrators oversee the operational management of a specific university office.
 
-1. Submitted
-2. Open
-3. In Progress
-4. Resolved
-5. Waiting for Evaluation
-6. Closed
+Primary responsibilities include:
 
-### 8.2 Alternative Paths
-
-- Cancelled by Client
-- Cancelled by Office
-- Transferred to Another Service
+- Managing office queues
+- Assigning tickets to staff
+- Monitoring workloads
+- Managing office services
+- Viewing office performance
+- Managing office schedules
 
 ---
 
-## PART 2 — Ticket Operations, Evaluation System, ARTA Compliance, Notifications, and Reporting
+## 5.4 System Administrator
+
+System Administrators manage the entire application.
+
+Primary responsibilities include:
+
+- Managing users
+- Managing roles
+- Managing permissions
+- Creating offices
+- Configuring services
+- Monitoring system activity
+- Managing reports
+- Configuring system settings
+- Maintaining overall system security
 
 ---
 
-## 9. Ticket Assignment System
+# 6. Permission-First Authorization Architecture
 
-The assignment system distributes tickets to Service Staff within the responsible office. Only Office Admins can assign or reassign tickets.
+## 6.1 Overview
 
-| Field                    | Detail                                                                                    |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| Assignment Data Captured | Assigned Staff, Assigned By, Assigned At, Last Reassigned At                              |
-| Reassignment Triggers    | Staff unavailability, excessive workload, specialized knowledge required, staff departure |
-| Audit Requirement        | All assignment and reassignment actions must be permanently recorded in the audit trail   |
+USM Agapay adopts a Permission-First Authorization Model.
 
----
+Instead of roles directly controlling application behavior, permissions become the single source of truth for user authorization.
 
-## 10. Ticket Transfer System
+Roles only provide default permission templates during user onboarding.
 
-Transfers route tickets that were submitted under the wrong service. Only Office Admins may initiate transfers.
+Once a user account has been created, every accessible feature within the application is determined exclusively by the permissions assigned to that user.
 
-**Transfer Flow:**
-
-1. Wrong Service Selected by Client
-2. Office Admin Initiates Transfer
-3. Select Destination Service
-4. Destination Office Resolved Automatically
-5. Transfer Completed — Client Notified
-
-| Field                  | Detail                                                                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Transfer Rules         | Destination must be an active service. Destination office is auto-derived. Transfer history is preserved permanently. Clients are notified immediately. |
-| Transfer Data Captured | Origin Service, Origin Office, Destination Service, Destination Office, Transferred By, Transferred At                                                  |
+This architecture provides significantly greater flexibility by allowing individual permissions to be customized without creating additional roles.
 
 ---
 
-## 11. Ticket Tracking and Discussion System
+## 6.2 Authorization Flow
 
-### 11.1 Tracking System
+```
+Role
 
-Provides complete visibility into ticket movement for all stakeholders.
+↓
 
-| Field                    | Detail                                                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| Tracking Information     | Current Status, Current Office, Current Service, Assigned Staff, Submission Date, Last Updated, Resolution Time |
-| Activity Events Recorded | Created, Assigned, Commented, Transferred, Status Changed, Resolved, Cancelled, Evaluation Submitted            |
+Assign Default Permission Template
 
-### 11.2 Discussion System
+↓
 
-Allows structured communication between clients and staff within the context of a ticket.
+User Account
 
-| Field              | Detail                                                         |
-| ------------------ | -------------------------------------------------------------- |
-| Features           | Comments, Attachments, Chronological Timeline, Read Indicators |
-| Participants       | Client, Assigned Service Staff, Office Admin                   |
-| Allowed File Types | PDF, DOCX, XLSX, PNG, JPG, JPEG                                |
-| Maximum File Size  | 10 MB per attachment                                           |
+↓
 
----
+Assigned Permissions
 
-## 12. Cancellation Policy
+↓
 
-| Type                | Who                         | Notes                                                                                                                                                  |
-| ------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Client Cancellation | Client                      | Client may cancel their own ticket at any time. Status: Cancelled by Client.                                                                           |
-| Office Cancellation | Office Staff / Office Admin | Requires a cancellation reason (e.g., Duplicate Request, Insufficient Information, Outside Office Scope, Request Withdrawn). Generates Office Flag +1. |
+Application Interface
 
-> Office cancellation flags affect the Office Performance Score and Office Rankings, and are included in Cancellation Analytics.
+↓
+
+Backend Authorization
+```
 
 ---
 
-## 13. Evaluation System
+## 6.3 Authorization Principles
 
-### 13.1 Evaluation Template Management
+The authorization model follows the following principles:
 
-Evaluation templates are managed exclusively by the System Administrator. The System Admin Portal features a dynamic **Template Form Builder** that allows administrators to dynamically construct custom evaluation templates by adding, configuring, and ordering various question types.
-
-Once created, System Administrators assign these templates to specific **Offices** or **Services**. When office staff resolve a ticket belonging to that office/service, the system automatically prompts the client to fill out the exact evaluation template assigned to it.
-
-| Question Type    | Description                                                     |
-| ---------------- | --------------------------------------------------------------- |
-| Five-Star Rating | Scale of 1 to 5 stars                                           |
-| Likert Scale     | Strongly Agree / Agree / Neutral / Disagree / Strongly Disagree |
-| Numeric Scale    | Scale of 1 to 10                                                |
-| Yes / No         | Binary response                                                 |
-| Multiple Choice  | Single selection from defined options                           |
-| Multi-Select     | Multiple selections from defined options                        |
-| Open Text        | Free-form feedback                                              |
-
-### 13.2 Evaluation Workflow
-
-Evaluation is mandatory before a client may create a subsequent ticket.
-
-1. Ticket Resolved
-2. Evaluation Required _(Ticket status: Evaluation Pending)_
-3. Client Submits Evaluation
-4. Ticket Closed
-5. Client May Now Create a New Ticket
-
-| Analytics Tracked                                                                          |
-| ------------------------------------------------------------------------------------------ |
-| Average Rating, Response Count, Completion Rate, Service Satisfaction, Office Satisfaction |
+- Roles provide default permission templates.
+- Permissions determine system behavior.
+- Every visible interface component is permission-aware.
+- Backend authorization always validates permissions.
+- Frontend authorization never relies solely on role checks.
+- Permissions may be granted or revoked without changing the assigned role.
 
 ---
 
-## 14. ARTA Compliance System
+# 7. Navigation Architecture
 
-Monitors compliance with the Anti-Red Tape Act (ARTA) by tracking service deadlines and generating automated alerts. ARTA metrics and alerts are visible only to Service Staff, Office Admins, and System Administrators, and are hidden from Clients.
+USM Agapay utilizes a dynamic navigation system generated entirely from user permissions.
 
-| Category                     | Working Days    |
-| ---------------------------- | --------------- |
-| Simple Transaction           | 3 Working Days  |
-| Complex Transaction          | 7 Working Days  |
-| Highly Technical Transaction | 20 Working Days |
+Instead of hardcoding menus based on roles, every navigation item specifies the permission required for visibility.
 
-| Metric / Threshold      | Description                                           | Action                        |
-| ----------------------- | ----------------------------------------------------- | ----------------------------- |
-| Start Date              | Date ticket enters processing                         | Baseline for ARTA countdown   |
-| Due Date                | Calculated based on ARTA category and office schedule | Auto-calculated on assignment |
-| Warning Threshold (80%) | 80% of allowed time consumed                          | Generate ARTA Warning         |
-| Breach Threshold (100%) | 100% of allowed time consumed                         | Generate ARTA Breach          |
+If the required permission is removed, the corresponding navigation item automatically disappears from the user interface.
 
-> The ARTA Dashboard displays: Compliance Rate, Warnings, Breaches, and Average Resolution Time.
+The sidebar, mobile navigation, dashboard widgets, management modules, reports, and administrative pages all follow this permission-driven rendering model.
+
+Navigation is therefore dynamically assembled at runtime based on the authenticated user's permission set.
 
 ---
 
-## 15. Real-Time Notification System (Staff/Admin Only)
+## 7.1 Sidebar Generation
 
-| Field              | Detail                                                                                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Technology         | Laravel Reverb, Laravel Echo, WebSockets                                                                                                                  |
-| Notification Types | Ticket Created, Ticket Assigned, Ticket Commented, Ticket Transferred, Ticket Resolved, Ticket Cancelled, Evaluation Available, ARTA Warning, ARTA Breach |
-| UI Components      | Notification Bell (header), Notification Center (unread/read history), Toast Notifications (instant display)                                              |
-| Behavior           | All updates delivered in real-time without requiring page refresh                                                                                         |
+Sidebar generation follows the following workflow:
 
----
+```
+User Login
 
-## 16. Reporting and Analytics
+↓
 
-| Report Type          | Metrics                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Office Reports       | Total Tickets, Open Tickets, Resolved Tickets, Cancelled Tickets, Flag Count, Flag Rate, ARTA Compliance, Performance Score |
-| Staff Reports        | Assigned Tickets, Resolved Tickets, Average Resolution Time, Evaluation Ratings, Cancellation Count                         |
-| Service Reports      | Ticket Volume, Resolution Time, Transfer Frequency, Evaluation Ratings                                                      |
-| Evaluation Reports   | Completion Rate, Average Satisfaction, Highest/Lowest Rated Service, Most Common Feedback                                   |
-| University Dashboard | Total Tickets, Office Rankings, Service Rankings, ARTA Rankings, System Activity                                            |
+Retrieve User Permissions
 
----
+↓
 
-## PART 3 — Security, Database Architecture, API Modules, Deployment, Operations, and Production Readiness
+Filter Navigation Configuration
+
+↓
+
+Render Accessible Navigation Items
+```
+
+No navigation item may be rendered without its required permission.
 
 ---
 
-## 17. Security Architecture and Authorization Model
+## 7.2 User Interface Authorization
 
-### 17.1 Security Objectives
+Beyond navigation, permissions also determine the visibility of:
 
-- Protect user accounts and personal data
-- Prevent unauthorized access to resources
-- Prevent abusive behavior
-- Protect uploaded files from malicious content
-- Restrict ticket information to authorized parties
-- Maintain complete auditability of all actions
-- Ensure data integrity throughout the system
+- Dashboard widgets
+- Buttons
+- Forms
+- CRUD operations
+- Reports
+- Tables
+- Tabs
+- Administrative modules
+- System actions
 
-### 17.2 Role-Based Access Control (RBAC)
-
-| Role                 | Access Scope                                                                 |
-| -------------------- | ---------------------------------------------------------------------------- |
-| Client               | Own profile, own tickets, own evaluations                                    |
-| Service Staff        | Assigned tickets, office tickets, office notifications, personal reports     |
-| Office Admin         | Own office data, staff, services, and reports                                |
-| System Administrator | Entire system — all users, offices, evaluations, configurations, and reports |
+Every user interface component is permission-aware and dynamically rendered according to the authenticated user's assigned permissions.
 
 ---
 
-## 18. Application Middleware and Rate Limiting
+## 7.3 Backend Enforcement
 
-### 18.1 Middleware Stack
+Although the frontend hides inaccessible features, backend authorization remains the authoritative security layer.
 
-| Middleware       | Description                                                  |
-| ---------------- | ------------------------------------------------------------ |
-| `auth:sanctum`   | Protects all authenticated routes                            |
-| `account.status` | Validates account is Active, Warning, Suspended, or Disabled |
-| `role`           | Verifies role-based permissions for each request             |
-| `office.access`  | Ensures office users access only their own office resources  |
-| `ticket.owner`   | Ensures clients can only access their own tickets            |
-| `evaluation.completed` | Blocks ticket creation if a previous evaluation is pending |
-| `secure.upload` | Validates file uploads (type, size, content) |
-| `arta.monitor` | Monitors ARTA deadlines and triggers alerts |
-| `audit.log` | Automatically records critical actions |
-| `secure.headers` | Applies CSP, X-Frame-Options, Referrer Policy, X-Content-Type-Options |
-| `activity.monitor` | Detects failed logins and abnormal activity |
+Every route, API endpoint, controller action, and business operation validates permissions before execution.
 
-### 18.2 Rate Limiting
+This ensures that manually accessing URLs or invoking protected endpoints without sufficient permissions always results in authorization failure.
 
-| Endpoint        | Limit                   |
-| --------------- | ----------------------- |
-| Login           | 10 Requests / Minute    |
-| Ticket Creation | 5 Requests / 10 Minutes |
-| Comments        | 20 Requests / Minute    |
-| API (per user)  | 100 Requests / Minute   |
-
-### 18.3 Notifications
-
-| Feature      | Details                                                                                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| API Endpoint | `GET /api/notifications` – returns list of notifications for the authenticated user.                                                                                                 |
-| Store        | Pinia store `useNotificationsStore` manages `items`, `unreadCount`, `loading`, `error` and provides actions `fetchNotifications`, `markAsRead`, `markAllAsRead`, `pushNotification`. |
-| UI Component | `NotificationsView.vue` displays notifications, shows unread count, loading state, error handling, and allows marking individual or all notifications as read.                       |
-| Real‑time    | WebSocket pushes new notifications via `pushNotification` action.                                                                                                                    |
-| Security     | Requests include CSRF token (Sanctum) and Bearer token; 401 responses trigger logout.                                                                                                |
-
-### 18.4 File Security
-
-| Field               | Detail                                                           |
-| ------------------- | ---------------------------------------------------------------- |
-| Allowed File Types  | PDF, DOCX, XLSX, PNG, JPG, JPEG                                  |
-| Blocked File Types  | EXE, BAT, CMD, PHP, JS, SH, APK and other executable formats     |
-| Maximum Upload Size | 10 MB per file                                                   |
-| Virus Scanning      | Recommended for production (ClamAV or equivalent cloud scanning) |
+The frontend improves user experience, while backend authorization guarantees system security.
 
 ---
 
-## 19. Audit Logging
+# Part 2 — Identity and Access Management
 
-A permanent, tamper-proof record of all significant system activities is maintained for security and accountability.
+# 8. Authentication
 
-**Events Logged:**
+## 8.1 Overview
 
-- Login and Logout
-- User Creation and Role Assignment
-- Ticket Creation, Assignment, Transfer, Resolution, and Cancellation
+Authentication is the process of verifying the identity of users before granting access to the USM Agapay system.
+
+The system uses Laravel's authentication mechanisms with Laravel Sanctum for authenticated API requests. Only authenticated users are permitted to access protected modules, while authorization is enforced through the permission-based access control system.
+
+Authentication is responsible only for identifying users. It does not determine what users can access. Access control is handled separately through permissions.
+
+---
+
+## 8.2 Authentication Features
+
+The authentication module provides the following capabilities:
+
+- User login
+- User logout
+- Session management
+- Password hashing
+- Password reset
+- Remember Me functionality (optional)
+- Authentication middleware
+- Token-based authentication for APIs
+- Unauthorized access protection
+
+---
+
+## 8.3 Login Workflow
+
+```
+User enters credentials
+        │
+        ▼
+Validate email and password
+        │
+        ▼
+Authenticate user
+        │
+        ▼
+Retrieve assigned permissions
+        │
+        ▼
+Generate authenticated session/token
+        │
+        ▼
+Redirect to Dashboard
+```
+
+---
+
+## 8.4 Session Management
+
+Authenticated sessions remain active until:
+
+- The user logs out.
+- The session expires.
+- The account is disabled.
+- The authentication token is revoked.
+
+All protected routes require an authenticated session.
+
+---
+
+# 9. User Management
+
+## 9.1 Overview
+
+The User Management module allows System Administrators to manage all user accounts within the system.
+
+Each user belongs to one or more university offices and is assigned a role that provides an initial permission template.
+
+Permissions may later be customized independently without changing the assigned role.
+
+---
+
+## 9.2 User Information
+
+Each user contains the following information:
+
+- Employee ID / Student ID
+- Full Name
+- Email Address
+- Contact Number
+- Office Assignment
+- Role
+- Status
+- Profile Picture (optional)
+
+---
+
+## 9.3 User Status
+
+User accounts may have one of the following statuses:
+
+- Active
+- Inactive
+- Suspended
+
+Inactive or suspended users cannot authenticate.
+
+---
+
+## 9.4 User Operations
+
+System Administrators can:
+
+- Create users
+- View users
+- Update user information
+- Reset passwords
+- Activate users
+- Deactivate users
+- Assign offices
+- Assign roles
+- Assign permissions
+- Remove permissions
+- Delete users (optional or soft delete)
+
+---
+
+## 9.5 Office Assignment
+
+Users may belong to one office or multiple offices depending on institutional policy.
+
+Office assignments determine operational responsibility but do not grant permissions automatically.
+
+---
+
+# 10. Role Management
+
+## 10.1 Overview
+
+Roles serve as predefined permission templates.
+
+Roles simplify onboarding by automatically assigning a default set of permissions during user creation.
+
+Roles do not directly determine application behavior after login.
+
+---
+
+## 10.2 Default Roles
+
+The system provides four default roles:
+
+- Client
+- Service Staff
+- Office Administrator
+- System Administrator
+
+Additional roles may be created if future organizational requirements demand them.
+
+---
+
+## 10.3 Role Responsibilities
+
+Each role defines:
+
+- Default permissions
+- Default page access
+- Default operational capabilities
+
+These defaults may be customized per user.
+
+---
+
+## 10.4 Role Operations
+
+Authorized administrators may:
+
+- Create roles
+- Edit roles
+- Delete roles
+- Duplicate roles
+- Assign permissions to roles
+- Remove permissions from roles
+- View users assigned to a role
+
+---
+
+## 10.5 Role Assignment Workflow
+
+```
+Create User
+      │
+      ▼
+Select Role
+      │
+      ▼
+Assign Default Permission Set
+      │
+      ▼
+Customize Permissions (Optional)
+      │
+      ▼
+Save User
+```
+
+---
+
+# 11. Permission Management
+
+## 11.1 Overview
+
+Permissions are the fundamental authorization mechanism of the system.
+
+Every page, feature, operation, widget, report, and system action is protected by one or more permissions.
+
+Permissions determine what users can see and what actions they are allowed to perform.
+
+---
+
+## 11.2 Permission Categories
+
+Permissions are grouped into logical categories.
+
+Examples include:
+
+- Page Access
+- User Management
+- Role Management
+- Office Management
+- Service Management
+- Ticket Management
+- Reports
+- Dashboard
+- Evaluations
+- Notifications
+- FAQ
+- ARTA
+- Audit Logs
+- System Settings
+
+---
+
+## 11.3 Permission Naming Convention
+
+Permissions follow a consistent naming convention.
+
+Examples:
+
+```
+access_users_page
+
+users.view
+users.create
+users.update
+users.delete
+
+tickets.assign
+
+reports.export
+
+dashboard.performance.view
+```
+
+This naming convention improves readability and maintainability.
+
+---
+
+## 11.4 Permission Assignment
+
+Permissions may be assigned:
+
+- Through a role template
+- Directly to a user
+
+Direct user permissions override role defaults where applicable.
+
+---
+
+## 11.5 Permission Synchronization
+
+Whenever permissions are modified:
+
+- User authorization is refreshed.
+- Navigation updates automatically.
+- Dashboard widgets update automatically.
+- Hidden actions disappear.
+- Newly granted capabilities become immediately available.
+
+No application restart is required.
+
+---
+
+## 11.6 Permission Scope
+
+Permissions control access to:
+
+### Pages
+
+Example:
+
+- Users
+- Offices
+- Services
+- Reports
+
+---
+
+### CRUD Operations
+
+Example:
+
+```
+users.create
+
+users.update
+
+tickets.assign
+
+services.delete
+```
+
+---
+
+### Dashboard Widgets
+
+Example:
+
+```
+dashboard.pending.view
+
+dashboard.performance.view
+```
+
+---
+
+### Reports
+
+Example:
+
+```
+reports.export
+
+reports.performance.office
+```
+
+---
+
+### Administrative Functions
+
+Example:
+
+- System Settings
+- Audit Logs
+- ARTA Configuration
+
+---
+
+# 12. Authorization Workflow
+
+## 12.1 Authorization Process
+
+Every protected request follows the same authorization workflow.
+
+```
+Authenticated User
+        │
+        ▼
+Retrieve Permissions
+        │
+        ▼
+Request Resource
+        │
+        ▼
+Permission Validation
+        │
+        ▼
+Authorized?
+        │
+ ┌──────┴──────┐
+ │             │
+Yes            No
+ │             │
+ ▼             ▼
+Allow       Return 403
+```
+
+---
+
+## 12.2 Frontend Authorization
+
+The frontend dynamically renders components according to user permissions.
+
+Examples include:
+
+- Sidebar menus
+- Dashboard widgets
+- Action buttons
+- CRUD operations
+- Reports
+- Administrative modules
+
+The frontend improves user experience by hiding inaccessible features.
+
+---
+
+## 12.3 Backend Authorization
+
+Backend authorization remains the authoritative security layer.
+
+Every API endpoint validates permissions regardless of frontend visibility.
+
+Attempts to bypass the user interface by manually accessing protected routes result in an HTTP 403 Forbidden response.
+
+---
+
+## 12.4 Permission-Driven User Experience
+
+After authentication:
+
+- Navigation is generated from permissions.
+- Dashboard widgets are assembled dynamically.
+- Buttons appear only when permitted.
+- Forms enable only authorized operations.
+- Reports become available according to assigned permissions.
+
+This ensures that the user interface always reflects the authenticated user's current permission set.
+
+---
+
+# Part 3 — Organizational Management
+
+# 13. Office Management
+
+## 13.1 Overview
+
+The Office Management module allows System Administrators to create, configure, and maintain all university offices that participate in the USM Agapay platform.
+
+An office represents an organizational unit responsible for providing one or more university services.
+
+Examples include:
+
+- Registrar's Office
+- Accounting Office
+- Cashier's Office
+- Admissions Office
+- College of Computing
+- Human Resource Management Office
+
+Each office serves as the primary organizational container for services, staff members, ticket queues, schedules, and operational reports.
+
+---
+
+## 13.2 Office Information
+
+Each office contains the following information:
+
+- Office Name
+- Office Code
+- Description
+- Physical Location
+- Contact Information
+- Office Status
+- Office Logo (Optional)
+- Office Head (Optional)
+
+---
+
+## 13.3 Office Status
+
+An office may have one of the following statuses:
+
+- Active
+- Inactive
+- Archived
+
+Inactive offices cannot accept new service requests.
+
+Archived offices remain available for historical reporting but are hidden from normal operations.
+
+---
+
+## 13.4 Office Operations
+
+Authorized users may:
+
+- Create Office
+- View Office
+- Update Office Information
+- Archive Office
+- Restore Office
+- Activate Office
+- Deactivate Office
+- View Office Dashboard
+
+All operations require the corresponding permissions.
+
+---
+
+# 14. Service Management
+
+## 14.1 Overview
+
+Services define the individual transactions offered by an office.
+
+Every service belongs to exactly one office.
+
+Examples include:
+
+Registrar
+
+- Transcript Request
+- Certificate of Enrollment
+- Good Moral Certificate
+
+Accounting
+
+- Statement of Account
+- Payment Verification
+
+Admissions
+
+- Admission Application
+- Document Verification
+
+Services are the entry point for ticket creation.
+
+---
+
+## 14.2 Service Information
+
+Each service contains:
+
+- Service Name
+- Description
+- Office Assignment
+- Estimated Processing Time
+- Service Status
+- Evaluation Template
+- Requirements
+- Service Instructions
+
+---
+
+## 14.3 Service Status
+
+Services may be:
+
+- Active
+- Inactive
+- Archived
+
+Only active services may be selected during ticket creation.
+
+---
+
+## 14.4 Service Operations
+
+Authorized users may:
+
+- Create Service
+- View Service
+- Update Service
+- Archive Service
+- Restore Service
+- Assign Evaluation Template
+- Configure Processing Time
+
+---
+
+## 14.5 Service Workflow
+
+```
+Office
+
+↓
+
+Service
+
+↓
+
+Client creates Ticket
+
+↓
+
+Ticket enters Office Queue
+```
+
+Each service inherits its office assignment.
+
+---
+
+# 15. Office Staff Management
+
+## 15.1 Overview
+
+Office Staff Management assigns users to offices responsible for processing service requests.
+
+Office membership determines where users perform operational work.
+
+Permissions determine what those users can actually do.
+
+---
+
+## 15.2 Staff Assignment
+
+System Administrators may assign users to one or more offices.
+
+Each assignment includes:
+
+- User
+- Office
+- Position (Optional)
+- Assignment Date
+- Status
+
+---
+
+## 15.3 Staff Operations
+
+Authorized users may:
+
+- Assign Staff
+- Remove Staff
+- Transfer Staff
+- View Office Staff
+- Activate Assignment
+- Deactivate Assignment
+
+---
+
+## 15.4 Multiple Office Assignment
+
+If university policy permits, a user may belong to multiple offices.
+
+Example:
+
+John Doe
+
+- Registrar
+- Admissions
+
+The system filters tickets based on the office currently being accessed.
+
+---
+
+# 16. Office-Service Relationship
+
+The relationship between offices and services is one-to-many.
+
+```
+Office
+
+│
+
+├── Service A
+
+├── Service B
+
+├── Service C
+```
+
+A service cannot exist without an office.
+
+Deleting an office does not delete its services.
+
+Instead, the office must first be archived or reassigned.
+
+---
+
+# 17. Office-Staff Relationship
+
+An office may contain multiple staff members.
+
+```
+Office
+
+│
+
+├── Office Administrator
+
+├── Service Staff
+
+├── Service Staff
+
+├── Service Staff
+```
+
+Users may hold different permission sets even if assigned to the same office.
+
+Permissions determine available functionality.
+
+---
+
+# 18. Office-Service-Staff Workflow
+
+The organizational workflow follows this sequence:
+
+```
+Create Office
+
+↓
+
+Create Services
+
+↓
+
+Assign Staff
+
+↓
+
+Assign Role
+
+↓
+
+Apply Default Permissions
+
+↓
+
+Customize Permissions
+
+↓
+
+Office Ready for Operation
+```
+
+---
+
+## 18.1 Office Creation
+
+A System Administrator creates an office by providing its organizational information.
+
+The office initially contains no services or staff.
+
+---
+
+## 18.2 Service Registration
+
+Services are registered under the office.
+
+Each service defines the type of requests accepted by that office.
+
+---
+
+## 18.3 Staff Assignment
+
+Users are assigned to the office.
+
+At this stage, they become operational members of the office but cannot perform actions until permissions are assigned.
+
+---
+
+## 18.4 Role Assignment
+
+A default role is assigned.
+
+The role automatically grants a predefined permission template.
+
+---
+
+## 18.5 Permission Customization
+
+After the default permissions are applied, System Administrators may:
+
+- Grant additional permissions
+- Remove permissions
+- Override default capabilities
+
+without changing the user's role.
+
+---
+
+## 18.6 Operational Readiness
+
+An office becomes fully operational once:
+
+- The office is active.
+- At least one service exists.
+- Staff members are assigned.
+- Permissions have been configured.
+
+Only then can the office receive and process tickets.
+
+---
+
+# 19. Permission Integration
+
+Every organizational module is protected through permissions.
+
+Examples include:
+
+Office Management
+
+```
+access_offices_page
+
+offices.view
+
+offices.create
+
+offices.update
+
+offices.delete
+```
+
+Service Management
+
+```
+access_services_page
+
+services.view
+
+services.create
+
+services.update
+
+services.delete
+```
+
+Office Staff
+
+```
+offices.staff.view
+
+offices.staff.assign
+
+offices.staff.update
+
+offices.staff.remove
+```
+
+Only authorized users may perform these operations.
+
+---
+
+# 20. Organizational Data Flow
+
+The organizational hierarchy is represented as follows:
+
+```
+University
+
+│
+
+├── Office
+
+│      │
+
+│      ├── Services
+
+│      │
+
+│      ├── Staff
+
+│      │
+
+│      └── Tickets
+
+│
+
+└── Reports
+```
+
+This hierarchy forms the foundation of the ticket routing and processing workflow implemented in the succeeding sections.
+
+---
+
+# Part 4 — Ticket Management
+
+# 21. Ticket Management
+
+## 21.1 Overview
+
+The Ticket Management module serves as the core operational component of USM Agapay. Every service request submitted by a client is represented as a ticket that progresses through a standardized workflow until completion.
+
+Each ticket records the complete history of actions, assignments, transfers, comments, attachments, notifications, and evaluations, ensuring transparency, accountability, and traceability throughout its lifecycle.
+
+---
+
+## 21.2 Ticket Information
+
+Each ticket contains the following information:
+
+- Ticket Number
+- Ticket Title
+- Description
+- Client
+- Office
+- Service
+- Assigned Staff
+- Priority
+- Current Status
+- Date Created
+- Last Updated
+- Completion Date
+- Evaluation Status
+
+Additional metadata includes:
+
+- Attachments
+- Comments
+- Activity History
+- Transfer History
+- Assignment History
+- Audit Logs
+
+---
+
+## 21.3 Ticket Statuses
+
+A ticket progresses through predefined statuses.
+
+| Status                 | Description                                        |
+| ---------------------- | -------------------------------------------------- |
+| Draft                  | Ticket is being prepared (optional)                |
+| Submitted              | Ticket has been submitted by the client            |
+| Waiting for Assignment | Awaiting assignment by the Office Administrator    |
+| Assigned               | Assigned to a Service Staff member                 |
+| In Progress            | Currently being processed                          |
+| Waiting for Client     | Additional information is required from the client |
+| Transferred            | Ticket has been transferred to another office      |
+| Resolved               | Service has been completed                         |
+| Closed                 | Client evaluation completed                        |
+| Cancelled              | Ticket cancelled by the client or administrator    |
+
+The system validates all status transitions to ensure workflow integrity.
+
+---
+
+# 22. Ticket Lifecycle
+
+The complete ticket workflow is illustrated below.
+
+```
+
+Client
+
+↓
+
+Create Ticket
+
+↓
+
+Submitted
+
+↓
+
+Waiting for Assignment
+
+↓
+
+Assigned
+
+↓
+
+In Progress
+
+↓
+
+┌───────────────┐
+│               │
+│ Needs Transfer│
+│               │
+└──────┬────────┘
+       │
+       ▼
+Transferred
+       │
+       ▼
+Waiting for Assignment
+       │
+       ▼
+Assigned
+       │
+       ▼
+In Progress
+
+↓
+
+Resolved
+
+↓
+
+Evaluation
+
+↓
+
+Closed
+
+```
+
+---
+
+## 22.1 Ticket Creation
+
+Clients initiate a service request by selecting:
+
+- Office
+- Service
+- Ticket Title
+- Description
+- Attachments (Optional)
+
+The system automatically assigns:
+
+- Ticket Number
+- Submission Timestamp
+- Initial Status
+- Office Queue
+
+---
+
+## 22.2 Office Queue
+
+After submission, the ticket enters the selected office's queue.
+
+Office Administrators may:
+
+- View incoming tickets
+- Prioritize requests
+- Assign staff
+- Monitor queue workload
+
+Tickets remain in the queue until assigned.
+
+---
+
+## 22.3 Ticket Assignment
+
+Office Administrators assign tickets to qualified Service Staff.
+
+Assignment records include:
+
+- Assigned Staff
+- Assigned By
+- Assignment Date
+- Assignment History
+
+Once assigned, the ticket status changes to **Assigned**.
+
+---
+
+## 22.4 Ticket Processing
+
+Assigned Service Staff process the ticket.
+
+Available actions include:
+
+- View Ticket
+- Update Ticket
+- Add Comments
+- Upload Attachments
+- Request Additional Information
+- Mark as In Progress
+- Resolve Ticket
+
+Every action is recorded in the audit log.
+
+---
+
+## 22.5 Ticket Transfer
+
+If another office is responsible for the request, the ticket may be transferred.
+
+Transfers include:
+
+- Destination Office
+- Reason
+- Transfer Date
+- Transfer Initiator
+
+Transferred tickets re-enter the assignment workflow within the receiving office.
+
+---
+
+## 22.6 Ticket Resolution
+
+Once processing is complete, Service Staff mark the ticket as **Resolved**.
+
+Resolution records include:
+
+- Resolution Summary
+- Completion Date
+- Staff Member
+- Supporting Attachments (Optional)
+
+Clients are notified immediately.
+
+---
+
+## 22.7 Client Evaluation
+
+After resolution, clients may submit an evaluation.
+
+Evaluation forms are determined by the selected service's assigned evaluation template.
+
+Clients may provide:
+
+- Ratings
+- Feedback
+- Comments
+
+Completed evaluations permanently close the ticket.
+
+---
+
+# 23. Ticket Comments
+
+The system supports threaded ticket discussions.
+
+Authorized users may:
+
+- Add Comments
+- View Comments
+- Edit Comments (if permitted)
+- Delete Comments (if permitted)
+
+Comments are timestamped and linked to the author.
+
+---
+
+# 24. Ticket Attachments
+
+Authorized users may upload supporting files.
+
+Supported attachment types include:
+
+- PDF
+- Images
+- Microsoft Office Documents
+- Other approved file formats
+
+Attachments are linked directly to the ticket and become part of its permanent history.
+
+---
+
+# 25. Ticket Assignment History
+
+Every assignment is preserved.
+
+Each record stores:
+
+- Previous Staff
+- New Staff
+- Assigned By
+- Assignment Date
+- Reassignment Date
+- Reason (Optional)
+
+Assignment history cannot be modified after creation.
+
+---
+
+# 26. Ticket Transfer History
+
+Transfer records include:
+
+- Source Office
+- Destination Office
+- Transferred By
+- Transfer Date
+- Reason
+
+Transfer history provides complete traceability across organizational units.
+
+---
+
+# 27. Ticket Activity History
+
+Every significant action generates an activity record.
+
+Examples include:
+
+- Ticket Created
+- Ticket Assigned
+- Ticket Updated
+- Comment Added
+- Attachment Uploaded
+- Status Changed
+- Ticket Transferred
+- Ticket Resolved
+- Evaluation Submitted
+
+Activity history is displayed chronologically.
+
+---
+
+# 28. Client Portal
+
+Clients have access to the following features:
+
+- Dashboard
+- Create Ticket
+- My Tickets
+- Ticket Details
+- Notifications
+- Evaluations
+- Profile
+
+Clients may only access their own tickets.
+
+---
+
+# 29. Service Staff Portal
+
+Service Staff members have access to:
+
+- Dashboard
+- Assigned Tickets
+- Ticket Details
+- Comments
+- Attachments
+- Notifications
+- Performance Dashboard
+
+Service Staff may only process tickets assigned to them unless granted additional permissions.
+
+---
+
+# 30. Office Administrator Portal
+
+Office Administrators manage operational workflows.
+
+Available modules include:
+
+- Dashboard
+- Office Queue
+- Ticket Assignment
+- Ticket Transfer
+- Office Performance
+- Staff Workload
+- Office Schedule
+- Notifications
+
+Office Administrators oversee all tickets belonging to their assigned office.
+
+---
+
+# 31. Ticket Permissions
+
+The Ticket Management module is fully permission-driven.
+
+Examples include:
+
+### Page Access
+
+```
+access_tickets_page
+```
+
+### CRUD
+
+```
+tickets.view
+
+tickets.create
+
+tickets.update
+
+tickets.delete
+```
+
+### Workflow Actions
+
+```
+tickets.assign
+
+tickets.transfer
+
+tickets.claim
+
+tickets.resolve
+
+tickets.cancel
+
+tickets.comment
+
+tickets.attachments.manage
+```
+
+### Evaluation
+
+```
+tickets.evaluate
+
+tickets.evaluation_template.view
+```
+
+Permissions determine both interface visibility and backend authorization.
+
+---
+
+# 32. Notifications
+
+Ticket events automatically generate notifications.
+
+Examples include:
+
+- Ticket Submitted
+- Ticket Assigned
+- Ticket Reassigned
+- Ticket Updated
+- Ticket Transferred
+- Waiting for Client
+- Ticket Resolved
+- Evaluation Available
+
+Notifications are delivered in real time using Laravel Reverb.
+
+---
+
+# 33. Audit Logging
+
+Every ticket operation is recorded.
+
+Examples include:
+
+- Creation
+- Assignment
+- Updates
+- Transfers
+- Comments
+- Attachments
+- Resolution
+- Evaluation
+
+Audit logs provide complete accountability and support compliance requirements.
+
+---
+
+# Part 5 — Operational Management
+
+# 34. Dashboard
+
+## 34.1 Overview
+
+The Dashboard serves as the primary landing page after user authentication. It provides users with real-time information, operational summaries, notifications, and quick access to frequently used modules.
+
+Unlike traditional role-based dashboards, the USM Agapay dashboard follows the Permission-First Authorization Architecture. Dashboard components are dynamically rendered according to the authenticated user's assigned permissions.
+
+A user's role does not determine which dashboard widgets are displayed. Instead, every widget specifies its required permission, allowing the interface to adapt automatically as permissions are granted or revoked.
+
+---
+
+## 34.2 Dashboard Components
+
+The dashboard may include, but is not limited to:
+
+- Ticket Status Summary
+- Pending Tickets
+- Assigned Tickets
+- Office Queue Overview
+- Performance Metrics
+- Evaluation Statistics
+- Recent Activities
+- Notifications
+- Reports Overview
+- System Health
+- Quick Actions
+
+Widgets are displayed only when the user possesses the corresponding permission.
+
+---
+
+## 34.3 Dashboard Behavior
+
+Upon login, the system performs the following steps:
+
+1. Authenticate the user.
+2. Retrieve assigned permissions.
+3. Determine accessible dashboard widgets.
+4. Load widget data.
+5. Render the personalized dashboard.
+
+Dashboard content updates dynamically whenever user permissions change.
+
+---
+
+## 34.4 Dashboard Permissions
+
+Examples include:
+
+```
+dashboard.view
+
+dashboard.pending.view
+
+dashboard.assigned.view
+
+dashboard.performance.office.view
+
+dashboard.performance.staff.view
+
+dashboard.notifications.view
+
+dashboard.activities.view
+```
+
+Each widget validates permissions independently.
+
+---
+
+# 35. Reports and Analytics
+
+## 35.1 Overview
+
+The Reports module provides operational insights into service delivery, ticket processing, staff performance, office efficiency, and university-wide analytics.
+
+Reports assist administrators in monitoring service quality, identifying operational bottlenecks, and supporting institutional decision-making.
+
+---
+
+## 35.2 Report Categories
+
+Available reports include:
+
+- University Performance
+- Office Performance
+- Staff Performance
+- Ticket Statistics
+- Evaluation Results
+- Service Utilization
+- Audit Reports
+- ARTA Compliance Reports
+
+---
+
+## 35.3 Report Features
+
+Reports support:
+
+- Date filtering
+- Office filtering
+- Service filtering
+- Staff filtering
+- Search
+- Sorting
+- Export
+
+Supported export formats may include:
+
+- PDF
+- Excel
+- CSV
+
+---
+
+## 35.4 Report Permissions
+
+Examples include:
+
+```
+access_reports_page
+
+reports.view
+
+reports.export
+
+reports.performance.university
+
+reports.performance.office
+
+reports.performance.staff
+
+reports.audit.view
+```
+
+---
+
+# 36. Notification Management
+
+## 36.1 Overview
+
+The Notification module provides real-time communication between clients, service staff, office administrators, and system administrators.
+
+Notifications inform users of important system events without requiring manual page refreshes.
+
+Real-time delivery is powered by Laravel Reverb.
+
+---
+
+## 36.2 Notification Types
+
+Examples include:
+
+Ticket Events
+
+- Ticket Created
+- Ticket Assigned
+- Ticket Updated
+- Ticket Transferred
+- Ticket Resolved
+- Ticket Cancelled
+
+Evaluation Events
+
+- Evaluation Available
+- Evaluation Submitted
+
+Administrative Events
+
+- Permission Updated
+- Role Updated
+- User Activated
+- User Deactivated
+
+System Events
+
+- Maintenance Notices
+- Announcements
+- Health Alerts
+
+---
+
+## 36.3 Notification Delivery
+
+Notifications are delivered through:
+
+- In-Application Notifications
+- Real-Time Broadcasts (Laravel Reverb)
+
+Future versions may support:
+
+- Email Notifications
+- SMS Notifications
+- Push Notifications
+
+---
+
+## 36.4 Notification Permissions
+
+Examples:
+
+```
+notifications.view
+
+notifications.manage
+```
+
+---
+
+# 37. Evaluation Management
+
+## 37.1 Overview
+
+The Evaluation module collects client feedback after ticket resolution to measure service quality and customer satisfaction.
+
+Evaluation templates are assigned to individual services, allowing different services to collect different feedback metrics.
+
+---
+
+## 37.2 Evaluation Workflow
+
+```
+Ticket Resolved
+
+↓
+
+Client Notification
+
+↓
+
+Evaluation Available
+
+↓
+
+Client Submission
+
+↓
+
+Results Recorded
+
+↓
+
+Ticket Closed
+```
+
+---
+
+## 37.3 Evaluation Features
+
+The module supports:
+
+- Dynamic Evaluation Templates
+- Rating Scales
+- Text Feedback
+- Anonymous Responses (optional)
+- Result Aggregation
+- Historical Analysis
+
+---
+
+## 37.4 Evaluation Permissions
+
+Examples include:
+
+```
+access_evaluations_page
+
+evaluations.view
+
+evaluations.manage
+
+evaluations.submit
+
+evaluations.results.view
+```
+
+---
+
+# 38. FAQ Management
+
+## 38.1 Overview
+
+The Frequently Asked Questions (FAQ) module provides users with quick access to commonly requested information regarding university services and system usage.
+
+The objective is to reduce repetitive inquiries and improve user self-service.
+
+---
+
+## 38.2 FAQ Features
+
+Authorized users may:
+
+- Create FAQ Entries
+- Edit FAQ Entries
+- Archive FAQ Entries
+- Categorize FAQs
+- Search FAQs
+
+Clients may:
+
+- Browse FAQs
+- Search FAQs
+- View FAQ Details
+
+---
+
+## 38.3 FAQ Permissions
+
+Examples include:
+
+```
+faq.view
+
+faq.manage
+```
+
+---
+
+# 39. ARTA Management
+
+## 39.1 Overview
+
+The ARTA Management module supports compliance with the Anti-Red Tape Authority by maintaining service standards, evaluation metrics, and operational transparency.
+
+This module centralizes information required for institutional compliance.
+
+---
+
+## 39.2 ARTA Features
+
+Authorized users may:
+
+- Configure Citizen's Charter
+- Maintain Service Standards
+- Configure Processing Time
+- View Compliance Reports
+- Generate ARTA Statistics
+
+---
+
+## 39.3 ARTA Permissions
+
+Examples include:
+
+```
+arta.view
+
+arta.manage
+```
+
+---
+
+# 40. Audit Logs
+
+## 40.1 Overview
+
+The Audit Log module records significant system events to ensure accountability, traceability, and compliance.
+
+Audit records cannot be modified by end users.
+
+---
+
+## 40.2 Logged Activities
+
+Examples include:
+
+- User Login
+- User Logout
+- User Creation
+- Role Assignment
+- Permission Assignment
+- Office Creation
+- Service Creation
+- Ticket Creation
+- Ticket Assignment
+- Ticket Transfer
+- Ticket Resolution
 - Evaluation Submission
-- Account Suspension and Disablement
-- Service and Office Updates
-
-| Field           | Detail                                                                       |
-| --------------- | ---------------------------------------------------------------------------- |
-| Fields Captured | User, Role, Action, Affected Resource, Timestamp, IP Address, User Agent     |
-| Immutability    | Audit logs cannot be edited or deleted except by direct database maintenance |
+- System Configuration Changes
 
 ---
 
-## 20. Database Architecture
+## 40.3 Audit Features
 
-### 20.1 Domain Tables
+The module supports:
 
-| Domain             | Tables                                                                                                            |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Identity & Access  | `users`, `roles`, `permissions`, `user_roles`                                                                     |
-| Office Management  | `offices`, `office_schedules`, `office_staff`                                                                     |
-| Service Management | `services`                                                                                                        |
-| Ticketing          | `tickets`, `ticket_assignments`, `ticket_comments`, `ticket_attachments`, `ticket_transfers`, `ticket_activities` |
-| Evaluations        | `evaluation_templates`, `evaluation_questions`, `evaluation_responses`, `ticket_evaluations`                      |
-| Notifications      | `notifications`                                                                                                   |
-| Reporting          | `report_snapshots`                                                                                                |
-| ARTA               | `arta_metrics`                                                                                                    |
-| Audit Logging      | `audit_logs`                                                                                                      |
-| FAQ                | `faqs`                                                                                                            |
-
-### 20.2 Key Relationships
-
-| Relationship                  | Description                                                               |
-| ----------------------------- | ------------------------------------------------------------------------- |
-| Office → Services             | One-to-Many. Each office owns multiple services.                          |
-| Office → Staff                | One-to-Many. Each office has multiple staff members.                      |
-| Service → Evaluation Template | Many-to-One. Multiple services may share a single template.               |
-| User → Tickets                | One-to-Many historically, but only one active ticket permitted at a time. |
+- Search
+- Filtering
+- Date Range Filtering
+- User Filtering
+- Action Filtering
+- Export
 
 ---
 
-## 21. API Modules
+## 40.4 Audit Permissions
 
-| Module                     | Responsibilities                                  |
-| -------------------------- | ------------------------------------------------- |
-| Authentication Module      | Google OAuth, Login, Logout, Token Management     |
-| User Module                | Profile, Account Status, Role Information         |
-| Office Module              | Office Management, Schedules, Staff               |
-| Service Module             | Services, Requirements, Service Configuration     |
-| Ticket Module              | Create, View, Update, Cancel, Resolve Tickets     |
-| Assignment Module          | Assign, Reassign, View Assignment History         |
-| Transfer Module            | Transfer Ticket, Transfer Tracking                |
-| Discussion Module          | Comments, Attachments, Timeline                   |
-| Evaluation Module          | Evaluation Submission, Evaluation Reports         |
-| Evaluation Template Module | Template Creation, Template Assignment            |
-| Notification Module        | Real-Time Notifications, Notification History     |
-| Reporting Module           | Office Reports, Staff Reports, University Reports |
-| ARTA Module                | Compliance Monitoring, Warnings, Breaches         |
-| Audit Module               | Audit Logs, Activity Review                       |
-| FAQ Module                 | FAQ management and user support                   |
+Examples include:
+
+```
+audit.view
+
+reports.audit.view
+```
 
 ---
 
-## 22. Frontend Modules
+# 41. System Settings
 
-| Portal               | Pages / Features                                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------------------------- |
-| Client Portal        | Dashboard, Create Ticket, My Tickets, Evaluations, Profile                                               |
-| Service Staff Portal | Assigned Tickets, Queue, Ticket Processing, Reports, Notifications                                       |
-| Office Admin Portal  | Office Dashboard, Staff Management, Service Management, Schedules, Reports, Ticket Assignment, Transfers |
-| System Admin Portal  | Users, Offices, Templates, System Reports, Security, Audit Logs, Settings, FAQ                           |
+## 41.1 Overview
 
----
+The System Settings module centralizes configurable application options affecting the entire system.
 
-## 23. Deployment Architecture and Operations
-
-### 23.1 Infrastructure Components
-
-| Component          | Technology                                         |
-| ------------------ | -------------------------------------------------- |
-| Application Server | Laravel API                                        |
-| Frontend Server    | Vue.js Single Page Application                     |
-| Database Server    | Microsoft SQL Server                               |
-| File Storage       | MinIO (S3-Compatible) or AWS S3 Compatible Storage |
-| WebSocket Server   | Laravel Reverb                                     |
-
-### 23.2 Backup and Recovery
-
-| Field                     | Detail            |
-| ------------------------- | ----------------- |
-| Database Backup Frequency | Daily             |
-| Database Backup Retention | 30 Days           |
-| File Backup Frequency     | Daily             |
-| File Backup Retention     | 30 Days           |
-| Recovery Time Objective   | Less than 4 hours |
+Only authorized users may modify system settings.
 
 ---
 
-## 24. Non-Functional Requirements
+## 41.2 Configuration Categories
 
-### 24.1 Performance Targets
+Settings may include:
 
-| Requirement              | Target                                                             |
-| ------------------------ | ------------------------------------------------------------------ |
-| Dashboard Load Time      | < 3 seconds                                                        |
-| Ticket Creation Response | < 2 seconds                                                        |
-| Notification Delivery    | < 5 seconds                                                        |
-| System Availability      | 99%+ uptime                                                        |
-| Scalability              | Supports 10,000+ users; future growth without architecture changes |
-
-### 24.2 Production Readiness Checklist
-
-- [ ] RBAC fully implemented
-- [ ] All middleware implemented and tested
-- [ ] Rate limiting enabled on all endpoints
-- [ ] File validation and upload security enabled
-- [ ] Audit logging enabled and verified
-- [ ] Backup and monitoring configured
-- [ ] Real-time notifications tested end-to-end
-- [ ] ARTA rules configured and validated
-- [ ] Office, Staff, and Client user acceptance testing completed
-- [ ] Production deployment and user training completed
-- [ ] Official system launch
+- General System Information
+- University Information
+- Maintenance Mode
+- Notification Settings
+- File Upload Limits
+- Session Configuration
+- Dashboard Defaults
+- Ticket Number Format
+- Application Branding
 
 ---
 
-## 25. Success Criteria
+## 41.3 System Health
 
-- Digitize all university service requests through a single platform
-- Centralize service delivery across all university offices
-- Enforce mandatory ticket evaluations before subsequent ticket creation
-- Restrict all users to one active ticket at a time
-- Improve and monitor ARTA compliance across all services
-- Deliver real-time notifications to all stakeholders
-- Generate comprehensive office and staff analytics
-- Maintain complete, immutable audit trails for all system activities
-- Improve institutional accountability and operational transparency
-- Deliver an enterprise-grade user experience for all user roles
-- Serve as the official University of Southern Mindanao service request platform
+The module provides operational information including:
+
+- Application Status
+- Database Connectivity
+- Queue Status
+- Broadcast Status
+- Storage Usage
+- Server Information
 
 ---
 
-## 26. Recent Changes — Sprint Delta
+## 41.4 System Permissions
 
-> This section tracks changes made since V6.0 of the plan was written. It covers the most recent ~15 commits (Jul 3–8, 2026) and uncommitted work-in-progress.
+Examples include:
 
-### 26.1 Committed Changes
+```
+settings.view
 
-| Date       | Author     | Commit | Description |
-|------------|------------|--------|-------------|
-| Jul 8      | zmcybanez  | `c24e813` | **Profile fix** — FAQ model/service/controller added; ProfileView overhauled; AdminAudit expanded; CancellationAnalytics + OfficeCreationFlow views added; `username` + `last_login` columns added to users table |
-| Jul 7      | Devneal02  | `38346d7` | **Updated login page** — Simplified `LoginView.vue` (removed 57 lines) |
-| Jul 7      | Devneal02  | `9d8556e` | **Full auth system** — New Pinia auth store, LoginView, backend AuthController |
-| Jul 7      | Marky      | `0190591` | **Office schedule + localization** — Cebuano/Filipino locale files added; closed-office message handling |
-| Jul 7      | Marky      | `c3eb42e` | **Agent permissions + ticket imports** |
-| Jul 7      | Marky      | `9fd48fe` | **ARTA timer ticket** — ARTA countdown composable added |
-| Jul 6      | Devneal02  | `b5879a8` | **fix_oauth** — OAuth error handling improvements |
-| Jul 6      | Devneal02  | `dd09388` | **Merge origin/zam → main** — Router guard modernized (async/return pattern); `fetchMe()` skip for auth routes; `<Transition>` replaced with layout switching in `AppLayout.vue` |
-| Jul 6      | Devneal02  | `473304b` | **desc_toast** — Toast/notification descriptions |
-| Jul 6      | zmcybanez  | `997ef3f` | **Report Page Fixed** — App.vue refactored to layout-switching pattern (no more `<Transition>`); Office/Staff performance views fixed |
-| Jul 6      | Devneal02  | `68197e5` | **Base Ticket model + auth scaffold** — Full auth system: Google OAuth callback, 401 interceptor bypass for `/auth/token`, multi-key error message extraction in `OAuthCallbackView.vue` |
-| Jul 6      | Marky      | `8e1f49d` | **fix_schedule** |
-| Jul 4      | Devneal02  | `1e9a54b` | **ui-fixes** |
-| Jul 3      | Marky      | `b358541` | **arta** — ARTA compliance implementation |
-| Jul 3      | Devneal02  | `662b005` | **fix_frontend** |
-| Jul 3      | Devneal02  | `94d4f9e` | **Consolidate Office Performance reports + fix chart unmount bug** — Added `onUnmounted` + `_unmounted` guard to `OfficeAdminPerformanceView.vue` |
+system.manage
 
-### 26.2 System Fixes (Committed in This Sprint)
-
-#### OAuth Google Login Error Handling
-- `OAuthCallbackView.vue` now tries multiple backend error keys (`message`, `error`, `msg`, `err.message`) before falling back to generic message
-- 403 errors with "suspended"/"disabled" redirect to dedicated error pages
-- `api.js` 401 interceptor skips token-clearing redirect for `/auth/token` so the callback view handles token-exchange failures
-- Router guard skips `fetchMe()` for `auth-callback`, `auth-error`, `login` routes to prevent stale-token interference
-
-#### Reports Page Navigation Fix
-- App.vue uses layout-switching pattern (`<AppLayout>`, `<ClientLayout>`, `<StaffLayout>`) instead of `<Transition>` — eliminates stuck-transition bug
-- `OfficeAdminPerformanceView.vue` has `onUnmounted` + `_unmounted` flag to prevent state updates after component teardown
-- `loadData()` guarded at every step against post-unmount execution
-
-#### Favicon
-- `public/favicon.ico` (40,352 bytes) — now a valid copy of the agapay shield logo
-
-### 26.3 Architecture Changes This Sprint
-
-| Area | Before | After |
-|------|--------|-------|
-| **Navigation** | Role-filtered nav groups (`roles[]` array per item) | Permission-based filtering (`permission` string per item); `hasNavPermission()` checks against user's `permissions[]` |
-| **Nav groups** | Role-specific groups (Client, Staff, Office Admin, Admin) | Function-based groups (Main, Operations, Office, Reports, Management, Account) |
-| **Mobile nav** | Separate hardcoded nav per role | Unified permission-filtered mobile nav |
-| **App layout** | `<Transition mode="out-in">` wrapping `<RouterView>` | Layout component switching via `route.meta.layout` |
-| **Router guard** | `next()` callback pattern | Async/return pattern (`return true`/`return false`/`return { name }`) |
-| **Auth** | Basic login | Full Pinia auth store + Google OAuth + demo login |
-| **Backend policies** | Role-based (`$user->isSystemAdmin()`) | Permission-based (`$user->hasPermissionTo('access_offices_page')`) |
-| **Localization** | English only | English + Filipino + Cebuano |
-| **FAQs** | Not present | Full FAQ module (model, service, controller, Vue views, store) |
-| **Audit** | Basic | Expanded with CancellationAnalytics view |
-| **Office creation** | N/A | `OfficeCreationFlow.vue` multi-step flow |
-
-### 26.4 Uncommitted Changes (Working Tree)
-
-#### Frontend (9 files, +389/-438 lines)
-
-| File | Change Direction | Description |
-|------|:----:|-------------|
-| `AppLayout.vue` | **Major refactor** | Nav items consolidated from role-based groups to permission-based; `navPermissions` map removed; mobile nav unified for all roles; group labels renamed (Main, Operations, Office, Reports, Management, Account) |
-| `TicketKanbanBoard.vue` | Minor | Client name display added; `title` attributes on metadata; line-clamp uses Tailwind utility; created-at always visible |
-| `RoleManagement.vue` | Major (+437/-? lines) | Significant changes to role management UI |
-| `AdminOffices.vue` | Minor | Small tweaks |
-| `AdminServices.vue` | Minor | Small tweaks |
-| `AdminStaff.vue` | Minor | Small tweaks |
-| `AdminUsers.vue` | Minor | Small tweaks |
-| `OfficeStaffView.vue` | Minor | Small tweaks |
-| `en.json` | Minor (+11 lines) | New/updated locale keys |
-| `TableActionMenu.vue` | **New file (untracked)** | New component |
-
-#### Backend (23 files, +476/-389 lines)
-
-| Area | Change Direction |
-|------|------------------|
-| **Policies (7 files)** | Migrated from role-based checks (`isSystemAdmin()`, `isOfficeAdmin()`, `isStaff()`) to permission-based checks (`hasPermissionTo()`) across all resource policies (Office, Service, Ticket, User, Evaluation, EvaluationTemplate) |
-| **Controllers (5 files)** | Updated for new permission model (OfficeController, ServiceController, UserController, PerformanceReportController, ReportController) |
-| **Services (5 files)** | Updated service layer logic (OfficeCatalog, OfficeSchedule, ServiceCatalog, Assignment, Ticket) |
-| **Middlewares** | OfficeAccessMiddleware updated |
-| **Providers** | AppServiceProvider updated |
-| **Seeders** | RolePermissionSeeder updated with new permissions |
-| **composer.json/lock** | Dependency removal (1 package removed) |
-
-### 26.5 Known Open Items
-
-1. **Navigation conflict** — The committed `AppLayout.vue` (permission-based) and the uncommitted working tree version (further refactored) are in different states. Needs resolution before committing.
-2. **Reports page verification** — The reports nav fix (layout switching instead of `<Transition>`) needs to be tested end-to-end with the production build.
-3. **OAuth error display** — Should be tested against the backend to confirm backend error messages are now surfaced correctly.
-4. **RoleManagement.vue** — Large uncommitted changes (437 lines added) need review and testing.
-5. **Backend policy migration** — All 7 policy files have uncommitted permission-based changes; the full impact on existing routes needs testing.
-
-### 26.6 Active Contributors
-
-| Contributor | GitHub | Focus Area |
-|-------------|--------|------------|
-| Devneal02   | `Devneal02` | Backend, auth, infrastructure, merges |
-| Marky       | (same repo) | Tickets, ARTA, evaluations, schedules |
-| zmcybanez   | - | Reports, profiles, audit, FAQ, UI features |
+health.view
+```
 
 ---
 
-_USM Agapay Implementation Plan V6.0 — University of Southern Mindanao — End of Document_
-_Classification: Internal Use_
+# Part 6 — Technical Architecture and Deployment
+
+# 42. System Architecture
+
+## 42.1 Overview
+
+USM Agapay follows a containerized, client-server architecture that separates the frontend, backend, database, and supporting services into independent Docker containers. This architecture improves scalability, maintainability, and deployment consistency across development and production environments.
+
+The system is deployed on an Ubuntu Server using Docker Compose and is securely administered through a private Tailscale network.
+
+---
+
+## 42.2 High-Level Architecture
+
+```
+                        Users
+                          │
+                          ▼
+                  Web Browser (HTTPS)
+                          │
+                          ▼
+                    Nginx Reverse Proxy
+                          │
+          ┌───────────────┼────────────────┐
+          │               │                │
+          ▼               ▼                ▼
+     Vue Frontend    Laravel API      Laravel Reverb
+                          │
+                          ▼
+                      Redis Cache
+                          │
+                          ▼
+                    SQL Server Database
+```
+
+---
+
+## 42.3 Architecture Principles
+
+The system is designed according to the following principles:
+
+- Separation of concerns
+- Containerized deployment
+- API-first architecture
+- Permission-first authorization
+- Stateless application containers
+- Centralized data storage
+- Secure remote administration
+- Horizontal scalability
+
+---
+
+# 43. Technology Stack
+
+## Backend
+
+- Laravel 13
+- PHP 8.3
+- Laravel Sanctum
+- Laravel Reverb
+- Laravel Queues
+
+---
+
+## Frontend
+
+- Vue 3
+- Vue Router
+- Pinia
+- Tailwind CSS
+- Axios
+
+---
+
+## Database
+
+- Microsoft SQL Server
+
+---
+
+## Infrastructure
+
+- Ubuntu Server LTS
+- Docker Engine
+- Docker Compose
+- Nginx
+- Redis
+- Git
+- Tailscale
+
+---
+
+# 44. Docker Architecture
+
+## 44.1 Overview
+
+Each major system component runs inside its own Docker container.
+
+This approach isolates services, simplifies upgrades, and improves maintainability.
+
+---
+
+## 44.2 Container Layout
+
+```
+Docker Host
+
+│
+
+├── nginx
+├── frontend
+├── backend
+├── sqlserver
+├── redis
+├── laravel-reverb
+└── queue-worker
+```
+
+---
+
+## 44.3 Container Responsibilities
+
+### Nginx
+
+Responsible for:
+
+- Reverse proxy
+- HTTPS termination
+- Static asset delivery
+- Request routing
+- Security headers
+- Compression
+
+---
+
+### Frontend
+
+Responsible for:
+
+- Vue application
+- User interface
+- Navigation
+- Permission rendering
+
+---
+
+### Backend
+
+Responsible for:
+
+- REST API
+- Authentication
+- Authorization
+- Business logic
+- Database access
+
+---
+
+### SQL Server
+
+Responsible for:
+
+- Persistent storage
+- Transactions
+- Relationships
+- Reporting data
+
+---
+
+### Redis
+
+Responsible for:
+
+- Cache
+- Queue
+- Broadcast support
+- Session storage (optional)
+
+---
+
+### Laravel Reverb
+
+Responsible for:
+
+- WebSockets
+- Real-time notifications
+- Broadcasting
+
+---
+
+### Queue Worker
+
+Responsible for:
+
+- Background jobs
+- Notifications
+- Email delivery
+- Scheduled processing
+
+---
+
+# 45. Database Architecture
+
+## 45.1 Overview
+
+USM Agapay uses Microsoft SQL Server as its primary relational database.
+
+The database stores:
+
+- Users
+- Roles
+- Permissions
+- Offices
+- Services
+- Staff Assignments
+- Tickets
+- Ticket History
+- Evaluations
+- Reports
+- Audit Logs
+
+---
+
+## 45.2 Design Principles
+
+The database follows:
+
+- Third Normal Form (3NF)
+- Foreign key constraints
+- Soft deletion where applicable
+- Auditability
+- Referential integrity
+
+---
+
+## 45.3 Major Entities
+
+Examples include:
+
+- users
+- roles
+- permissions
+- offices
+- services
+- office_staff
+- tickets
+- ticket_assignments
+- ticket_transfers
+- ticket_comments
+- ticket_attachments
+- evaluations
+- notifications
+- audit_logs
+
+---
+
+# 46. API Architecture
+
+## 46.1 Overview
+
+The backend exposes a RESTful API consumed by the Vue frontend.
+
+Authentication is handled using Laravel Sanctum.
+
+Authorization is enforced using Laravel Policies, Gates, and middleware.
+
+---
+
+## 46.2 API Principles
+
+- RESTful design
+- JSON responses
+- Stateless requests
+- Standard HTTP status codes
+- Consistent validation responses
+- Permission validation on every protected endpoint
+
+---
+
+## 46.3 Response Format
+
+Successful responses follow a consistent JSON structure.
+
+Example:
+
+```json
+{
+  "success": true,
+  "message": "Operation completed successfully.",
+  "data": {}
+}
+```
+
+Error responses include:
+
+- HTTP Status Code
+- Error Message
+- Validation Errors (if applicable)
+
+---
+
+# 47. Permission Enforcement
+
+## 47.1 Frontend
+
+The frontend dynamically renders:
+
+- Pages
+- Navigation
+- Dashboard widgets
+- Buttons
+- Forms
+- CRUD actions
+- Reports
+
+based on the authenticated user's assigned permissions.
+
+---
+
+## 47.2 Backend
+
+Every protected route validates permissions before executing business logic.
+
+Unauthorized access always returns:
+
+```
+HTTP 403 Forbidden
+```
+
+Backend authorization remains the authoritative security layer.
+
+---
+
+# 48. Deployment Architecture
+
+## 48.1 Production Environment
+
+The production environment consists of:
+
+- Ubuntu Server LTS
+- Docker Engine
+- Docker Compose
+- Nginx
+- SQL Server
+- Redis
+- Laravel Backend
+- Vue Frontend
+- Laravel Reverb
+- Queue Worker
+- Tailscale
+
+---
+
+## 48.2 Deployment Workflow
+
+```
+Developer
+
+↓
+
+Git Repository
+
+↓
+
+SSH via Tailscale
+
+↓
+
+Ubuntu Server
+
+↓
+
+git pull
+
+↓
+
+docker compose build
+
+↓
+
+docker compose up -d
+
+↓
+
+php artisan migrate
+
+↓
+
+php artisan optimize
+
+↓
+
+Application Online
+```
+
+---
+
+## 48.3 Environment Variables
+
+Application configuration is managed through the `.env` file.
+
+Examples include:
+
+- Database credentials
+- Redis configuration
+- Broadcast configuration
+- Queue configuration
+- Mail configuration
+- Application URL
+- Reverb configuration
+
+---
+
+# 49. Remote Administration
+
+## 49.1 Tailscale
+
+The production server is administered exclusively through a private Tailscale network.
+
+Benefits include:
+
+- No public SSH exposure
+- Encrypted communication
+- Device authentication
+- Secure remote administration
+- Simplified network configuration
+
+---
+
+## 49.2 SSH Access
+
+Administrators connect using:
+
+```
+Developer PC
+
+↓
+
+Tailscale VPN
+
+↓
+
+Ubuntu Server
+
+↓
+
+SSH
+
+↓
+
+Docker Management
+```
+
+SSH access should be restricted to authorized administrators.
+
+---
+
+# 50. Security Architecture
+
+## 50.1 Authentication
+
+- Laravel Sanctum
+- Password hashing
+- Session validation
+
+---
+
+## 50.2 Authorization
+
+- Policies
+- Gates
+- Middleware
+- Permission-first access control
+
+---
+
+## 50.3 Infrastructure Security
+
+Security measures include:
+
+- Docker container isolation
+- Private Tailscale network
+- Reverse proxy
+- HTTPS
+- Environment variable protection
+- Database authentication
+
+---
+
+## 50.4 Auditability
+
+Critical system actions are logged for accountability.
+
+Examples include:
+
+- Login
+- Logout
+- Permission changes
+- Role changes
+- User management
+- Ticket operations
+- System configuration changes
+
+---
+
+# 51. Backup and Recovery
+
+## 51.1 Database Backups
+
+The SQL Server database should be backed up on a scheduled basis.
+
+Recommended frequency:
+
+- Daily incremental backups
+- Weekly full backups
+
+---
+
+## 51.2 Application Backups
+
+Application backups include:
+
+- Source code
+- Docker Compose configuration
+- Environment configuration
+- Uploaded files
+
+---
+
+## 51.3 Recovery Strategy
+
+Recovery procedures include:
+
+- Database restoration
+- Docker container recreation
+- Volume restoration
+- Environment configuration recovery
+
+---
+
+# 52. Monitoring and Maintenance
+
+## 52.1 Monitoring
+
+The system should be monitored for:
+
+- Container health
+- Database connectivity
+- Queue processing
+- Reverb status
+- Disk usage
+- CPU usage
+- Memory usage
+
+---
+
+## 52.2 Log Management
+
+Logs include:
+
+- Laravel logs
+- Nginx logs
+- Docker logs
+- SQL Server logs
+- Queue logs
+
+---
+
+## 52.3 Maintenance
+
+Routine maintenance activities include:
+
+- Operating system updates
+- Docker image updates
+- Laravel dependency updates
+- Database optimization
+- Log rotation
+- Backup verification
+- Tailscale updates
