@@ -2,13 +2,29 @@
 
 namespace App\Providers;
 
+use App\Domain\Audit\Observers\AuditModelObserver;
+use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Auth\Models\User;
+use App\Domain\Evaluation\Models\EvaluationQuestion;
+use App\Domain\Evaluation\Models\EvaluationResponse;
 use App\Domain\Evaluation\Models\EvaluationTemplate;
 use App\Domain\Evaluation\Models\TicketEvaluation;
+use App\Domain\Faq\Models\Faq;
 use App\Domain\Notification\Models\Notification;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeFlag;
+use App\Domain\Office\Models\OfficeSchedule;
+use App\Domain\Office\Models\OfficeStaff;
+use App\Domain\Office\Models\OfficeStat;
 use App\Domain\Service\Models\Service;
 use App\Domain\Ticket\Models\Ticket;
+use App\Domain\Ticket\Models\TicketActivity;
+use App\Domain\Ticket\Models\TicketAssignment;
+use App\Domain\Ticket\Models\TicketAttachment;
+use App\Domain\Ticket\Models\TicketClaim;
+use App\Domain\Ticket\Models\TicketComment;
+use App\Domain\Ticket\Models\TicketTransfer;
+use App\Domain\ARTA\Models\ARTAMetric;
 use App\Policies\EvaluationPolicy;
 use App\Policies\EvaluationTemplatePolicy;
 use App\Policies\NotificationPolicy;
@@ -16,10 +32,15 @@ use App\Policies\OfficePolicy;
 use App\Policies\ServicePolicy;
 use App\Policies\TicketPolicy;
 use App\Policies\UserPolicy;
-use App\Domain\Audit\Services\AuditLogger;
 use App\Services\FileUploadSecurity;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -62,6 +83,93 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(TicketEvaluation::class, EvaluationPolicy::class);
         Gate::policy(EvaluationTemplate::class, EvaluationTemplatePolicy::class);
         Gate::policy(Notification::class, NotificationPolicy::class);
+
+        // ── Auto-audit all model CRUD ─────────────────────────────────────
+        $auditableModels = [
+            Ticket::class,
+            TicketComment::class,
+            TicketClaim::class,
+            TicketAttachment::class,
+            TicketAssignment::class,
+            TicketActivity::class,
+            TicketTransfer::class,
+            User::class,
+            Office::class,
+            OfficeStaff::class,
+            OfficeSchedule::class,
+            OfficeStat::class,
+            OfficeFlag::class,
+            Service::class,
+            Faq::class,
+            EvaluationTemplate::class,
+            TicketEvaluation::class,
+            EvaluationQuestion::class,
+            EvaluationResponse::class,
+            ARTAMetric::class,
+            Notification::class,
+        ];
+
+        foreach ($auditableModels as $modelClass) {
+            $modelClass::observe(AuditModelObserver::class);
+        }
+
+        // ── Auth event audit log ──────────────────────────────────────────
+        Event::listen(Login::class, function (Login $event): void {
+            app(AuditLogger::class)->log(
+                actor: $event->user,
+                action: 'auth.login',
+                entityType: 'User',
+                entityId: (string) $event->user->id,
+                payload: ['guard' => $event->guard],
+            );
+        });
+
+        Event::listen(Logout::class, function (Logout $event): void {
+            if (! $event->user) {
+                return;
+            }
+            app(AuditLogger::class)->log(
+                actor: $event->user,
+                action: 'auth.logout',
+                entityType: 'User',
+                entityId: (string) $event->user->id,
+                payload: ['guard' => $event->guard],
+            );
+        });
+
+        Event::listen(Failed::class, function (Failed $event): void {
+            $payload = ['guard' => $event->guard];
+            if ($event->user) {
+                $payload['user_id'] = $event->user->id;
+            } else {
+                $payload['credentials'] = array_keys($event->credentials ?? []);
+            }
+            app(AuditLogger::class)->log(
+                action: 'auth.login_failed',
+                entityType: 'User',
+                entityId: $event->user?->id ?? 'unknown',
+                payload: $payload,
+            );
+        });
+
+        Event::listen(Registered::class, function (Registered $event): void {
+            app(AuditLogger::class)->log(
+                actor: $event->user,
+                action: 'auth.registered',
+                entityType: 'User',
+                entityId: (string) $event->user->id,
+                payload: ['email' => $event->user->email],
+            );
+        });
+
+        Event::listen(PasswordReset::class, function (PasswordReset $event): void {
+            app(AuditLogger::class)->log(
+                actor: $event->user,
+                action: 'auth.password_reset',
+                entityType: 'User',
+                entityId: (string) $event->user->id,
+            );
+        });
 
         // ── Named rate limiters ───────────────────────────────────────────
         // auth-limited: strict per-IP limit on public auth endpoints

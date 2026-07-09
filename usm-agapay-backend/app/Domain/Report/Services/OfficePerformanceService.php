@@ -19,7 +19,7 @@ class OfficePerformanceService
 
         $tickets = Ticket::where('current_office_id', $officeId)
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
@@ -126,7 +126,7 @@ class OfficePerformanceService
             $tickets = Ticket::whereIn('id', $ticketIds)
                 ->where('current_office_id', $officeId)
                 ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
                 ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
                 ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
@@ -204,7 +204,7 @@ class OfficePerformanceService
         $monthExpr = "CONVERT(VARCHAR(7), created_at, 120)";
         $rows = Ticket::where('current_office_id', $officeId)
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
@@ -216,8 +216,8 @@ class OfficePerformanceService
     private function categoryBreakdown(int $officeId, array $filters): array
     {
         $rows = Ticket::where('current_office_id', $officeId)
-            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->join('services', 'tickets.service_id', '=', 'services.id')
             ->select('services.name', DB::raw('count(*) as total'))
@@ -230,7 +230,7 @@ class OfficePerformanceService
         $dateExpr = "CONVERT(VARCHAR(10), created_at, 120)";
         $rows = Ticket::where('current_office_id', $officeId)
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
@@ -244,7 +244,7 @@ class OfficePerformanceService
         $hourExpr = "DATEPART(HOUR, created_at)";
         $rows = Ticket::where('current_office_id', $officeId)
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
@@ -259,7 +259,7 @@ class OfficePerformanceService
         $rows = Ticket::where('current_office_id', $officeId)
             ->whereNotNull('resolved_at')
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
@@ -317,7 +317,7 @@ class OfficePerformanceService
     {
         $query = Ticket::where('current_office_id', $officeId)
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)));
@@ -335,7 +335,7 @@ class OfficePerformanceService
             $base->where('created_at', '>=', $filters['date_from']);
         }
         if (isset($filters['date_to'])) {
-            $base->where('created_at', '<=', $filters['date_to']);
+            $base->where('created_at', '<', Carbon::parse($filters['date_to'])->addDay());
         }
         return ['total_reassignments' => $base->count()];
     }

@@ -84,8 +84,14 @@ function createChart() {
 }
 
 function updateChart() {
-  if (!chartInstance) {
+  if (!chartInstance || !canvasRef.value) {
     if (canvasRef.value) createChart();
+    return;
+  }
+  if (chartInstance.canvas !== canvasRef.value) {
+    chartInstance.destroy();
+    chartInstance = null;
+    createChart();
     return;
   }
   const config = buildConfig();
@@ -94,8 +100,7 @@ function updateChart() {
   chartInstance.update('none');
 }
 
-watch(() => [props.labels, props.datasets], () => {
-  if (!chartInstance) return;
+watch(() => [props.labels, props.datasets, props.loading], () => {
   nextTick(updateChart);
 });
 

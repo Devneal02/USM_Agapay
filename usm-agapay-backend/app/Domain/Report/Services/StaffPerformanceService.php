@@ -18,7 +18,7 @@ class StaffPerformanceService
 
         $tickets = Ticket::whereIn('id', $ticketIds)
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
             ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))

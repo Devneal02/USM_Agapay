@@ -488,7 +488,7 @@ const routes = [
     component: AdminOffices,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
+      roles: ["system_admin", "office_admin", "client"],
       layout: "app",
       titleKey: "page.manageOffices",
       breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Offices" }],
@@ -524,7 +524,7 @@ const routes = [
     component: AdminServices,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
+      roles: ["office_admin", "system_admin", "client"],
       layout: "app",
       titleKey: "page.manageServices",
       breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Services" }],

@@ -10,18 +10,19 @@ use Illuminate\Support\Str;
 class AuditLogger
 {
     public function log(
-        User $actor,
         string $action,
         string $entityType,
         string $entityId,
         ?array $payload = [],
+        ?User $actor = null,
         ?Request $request = null,
     ): AuditLog {
+        $actor ??= auth()->user();
         $request ??= request();
 
         return AuditLog::create([
             'id' => (string) Str::uuid(),
-            'actor_id' => $actor->id,
+            'actor_id' => $actor?->id,
             'action' => $action,
             'entity_type' => $entityType,
             'entity_id' => $entityId,
