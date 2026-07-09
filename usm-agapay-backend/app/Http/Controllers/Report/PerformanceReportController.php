@@ -12,6 +12,7 @@ use App\Domain\Report\Services\UniversityPerformanceService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class PerformanceReportController extends Controller
@@ -216,7 +217,7 @@ class PerformanceReportController extends Controller
             ->when($request->filled('action'), fn($q, $v) => $q->where('action', $v))
             ->when($request->filled('entity_type'), fn($q, $v) => $q->where('entity_type', $v))
             ->when($request->filled('date_from'), fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($request->filled('date_to'), fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($request->filled('date_to'), fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->orderByDesc('created_at')
             ->paginate($request->input('per_page', 50));
 

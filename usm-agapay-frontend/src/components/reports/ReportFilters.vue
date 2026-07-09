@@ -38,7 +38,7 @@
           class="filter-input"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
-          <option v-for="c in categories" :key="c" :value="c">{{ c }}</option>
+          <option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
         </select>
       </div>
       <div v-if="showPriority" class="filter-group">
@@ -118,6 +118,10 @@ const emit = defineEmits(['apply']);
 
 const { t } = useI18n();
 const officesStore = useOfficesStore();
+
+const categoryOptions = computed(() =>
+  props.categories.map(c => typeof c === 'string' ? { value: c, label: c } : c)
+);
 
 
 const filters = reactive({

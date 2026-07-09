@@ -8,6 +8,7 @@ use App\Domain\Ticket\Models\Ticket;
 use App\Domain\Ticket\Models\TicketAssignment;
 use App\Domain\Evaluation\Models\TicketEvaluation;
 use App\Domain\Audit\Models\AuditLog;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class UniversityPerformanceService
@@ -15,8 +16,8 @@ class UniversityPerformanceService
     public function universityMetrics(array $filters = []): array
     {
         $baseQuery = Ticket::query()
-            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['office_id'] ?? null, fn($q, $v) => $q->where('current_office_id', $v))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
             ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
@@ -118,8 +119,8 @@ class UniversityPerformanceService
             : Office::all();
         return $offices->map(function ($office) use ($filters) {
             $tickets = Ticket::where('current_office_id', $office->id)
-                ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
+                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '<', Carbon::parse($v)->addDay()))
                 ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
                 ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
                 ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)))
@@ -179,8 +180,8 @@ class UniversityPerformanceService
         return $staff->map(function ($user) use ($filters) {
             $ticketIds = TicketAssignment::where('staff_id', $user->id)->pluck('ticket_id');
             $tickets = Ticket::whereIn('id', $ticketIds)
-                ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
+                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '<', Carbon::parse($v)->addDay()))
                 ->when($filters['office_id'] ?? null, fn($q, $v) => $q->where('current_office_id', $v))
                 ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
                 ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
@@ -246,8 +247,8 @@ class UniversityPerformanceService
     {
         return Office::all()->map(function ($office) use ($filters) {
             $count = Ticket::where('current_office_id', $office->id)
-                ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
-                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<=', $v))
+                ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
+                ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '<', Carbon::parse($v)->addDay()))
                 ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
                 ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
                 ->whereIn('status', ['open', 'in_progress', 'resolved', 'closed'])
