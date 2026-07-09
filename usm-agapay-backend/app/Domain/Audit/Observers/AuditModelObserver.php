@@ -4,19 +4,34 @@ namespace App\Domain\Audit\Observers;
 
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Audit\Services\AuditLogger;
+use App\Domain\Ticket\Models\Ticket;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 class AuditModelObserver
 {
+    private function tryLog(string $action, string $entityType, string $entityId, array $payload): void
+    {
+        try {
+            app(AuditLogger::class)->log(
+                actor: auth()->user(),
+                action: $action,
+                entityType: $entityType,
+                entityId: $entityId,
+                payload: $payload,
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public function created(Model $model): void
     {
-        if ($model instanceof AuditLog) {
+        if ($model instanceof AuditLog || $model instanceof Ticket) {
             return;
         }
 
-        app(AuditLogger::class)->log(
-            actor: auth()->user(),
+        $this->tryLog(
             action: $this->actionName($model, 'created'),
             entityType: class_basename($model),
             entityId: (string) $model->getKey(),
@@ -26,7 +41,13 @@ class AuditModelObserver
 
     public function updated(Model $model): void
     {
-        if ($model instanceof AuditLog) {
+        if ($model instanceof AuditLog || $model instanceof Ticket) {
+            return;
+        }
+
+        // Skip system-triggered updates (no authenticated user) — these are
+        // heartbeat timestamp touches from background processes, not human actions.
+        if (! auth()->user()) {
             return;
         }
 
@@ -43,8 +64,7 @@ class AuditModelObserver
             $after[$key] = $newValue;
         }
 
-        app(AuditLogger::class)->log(
-            actor: auth()->user(),
+        $this->tryLog(
             action: $this->actionName($model, 'updated'),
             entityType: class_basename($model),
             entityId: (string) $model->getKey(),
@@ -58,8 +78,7 @@ class AuditModelObserver
             return;
         }
 
-        app(AuditLogger::class)->log(
-            actor: auth()->user(),
+        $this->tryLog(
             action: $this->actionName($model, 'deleted'),
             entityType: class_basename($model),
             entityId: (string) $model->getKey(),
@@ -73,8 +92,7 @@ class AuditModelObserver
             return;
         }
 
-        app(AuditLogger::class)->log(
-            actor: auth()->user(),
+        $this->tryLog(
             action: $this->actionName($model, 'restored'),
             entityType: class_basename($model),
             entityId: (string) $model->getKey(),
@@ -88,8 +106,7 @@ class AuditModelObserver
             return;
         }
 
-        app(AuditLogger::class)->log(
-            actor: auth()->user(),
+        $this->tryLog(
             action: $this->actionName($model, 'force_deleted'),
             entityType: class_basename($model),
             entityId: (string) $model->getKey(),

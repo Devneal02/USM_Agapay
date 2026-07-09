@@ -14,7 +14,7 @@ export function useARTACountdown(getArtaMetric, getOfficeId) {
 
   function tick() {
     if (remaining.value <= 0) return
-    const officeId = typeof getOfficeId === 'function' ? getOfficeId() : getOfficeId
+    const officeId = typeof getOfficeId === 'function' ? getOfficeId() : (getOfficeId?.value ?? getOfficeId)
     if (!officeId) { remaining.value = Math.max(0, remaining.value - 1 / 3600); return }
     const office = offices.items.find(o => o.id === officeId)
     const schedule = (office?.schedules && Array.isArray(office.schedules) && office.schedules.length > 0) ? office.schedules : null
@@ -33,7 +33,7 @@ export function useARTACountdown(getArtaMetric, getOfficeId) {
   }
 
   onMounted(async () => {
-    const officeId = typeof getOfficeId === 'function' ? getOfficeId() : getOfficeId
+    const officeId = typeof getOfficeId === 'function' ? getOfficeId() : (getOfficeId?.value ?? getOfficeId)
     if (officeId && !offices.items.find(o => o.id === officeId)) {
       try { await offices.fetchOffice(officeId) } catch {}
     }

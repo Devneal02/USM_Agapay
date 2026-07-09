@@ -73,7 +73,7 @@
           <option value="transferred">Transferred</option>
           <option value="cancelled">Cancelled</option>
           <option value="cancelled_by_client">Cancelled by Client</option>
-          <option value="cancelled_by_office">Cancelled by Office</option>
+          <option value="cancelled_by_office">Cancelled by Staff</option>
         </select>
       </div>
     </div>

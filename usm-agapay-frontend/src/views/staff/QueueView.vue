@@ -253,10 +253,10 @@ const userOffices = computed(() => {
 });
 
 const stats = computed(() => [
-  { key: 'waiting',  label: t('queue.stats.waiting.label', 'Waiting'),  value: waitingCount.value,  icon: Clock,       accent: '#d97706', caption: t('queue.stats.waiting.caption', 'Submitted tickets') },
-  { key: 'open',  label: t('queue.stats.open.label', 'Open'),  value: openCount.value,  icon: UserCheck,    accent: 'var(--color-primary)', caption: t('queue.stats.open.caption', 'Assigned tickets') },
-  { key: 'progress', label: t('queue.stats.progress.label', 'In Progress'), value: progressCount.value, icon: Play,         accent: '#059669', caption: t('queue.stats.progress.caption', 'Currently active') },
-  { key: 'risk',     label: t('queue.stats.risk.label', 'At Risk'),     value: riskCount.value,     icon: ShieldAlert,  accent: '#dc2626', caption: t('queue.stats.risk.caption', 'ARTA deadline near') },
+  { key: 'waiting',  label: t('queue.stats.waiting.label', 'Waiting'),  value: waitingCount.value,  icon: Clock,       accent: 'amber', caption: t('queue.stats.waiting.caption', 'Submitted tickets') },
+  { key: 'open',  label: t('queue.stats.open.label', 'Open'),  value: openCount.value,  icon: UserCheck,    accent: 'blue', caption: t('queue.stats.open.caption', 'Assigned tickets') },
+  { key: 'progress', label: t('queue.stats.progress.label', 'In Progress'), value: progressCount.value, icon: Play,         accent: 'emerald', caption: t('queue.stats.progress.caption', 'Currently active') },
+  { key: 'risk',     label: t('queue.stats.risk.label', 'At Risk'),     value: riskCount.value,     icon: ShieldAlert,  accent: 'red', caption: t('queue.stats.risk.caption', 'ARTA deadline near') },
 ]);
 
 onMounted(async () => {

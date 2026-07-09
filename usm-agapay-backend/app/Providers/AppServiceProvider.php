@@ -106,7 +106,6 @@ class AppServiceProvider extends ServiceProvider
             EvaluationQuestion::class,
             EvaluationResponse::class,
             ARTAMetric::class,
-            Notification::class,
         ];
 
         foreach ($auditableModels as $modelClass) {

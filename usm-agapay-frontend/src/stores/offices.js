@@ -39,7 +39,7 @@ export const useOfficesStore = defineStore('offices', () => {
         loading.value = true;
         error.value   = null;
         try {
-            const { data } = await api.get('/offices');
+            const { data } = await api.get('/offices', { params: { per_page: 100 } });
             items.value = data.data ?? data;
         } catch (err) {
             error.value = err.response?.data?.message ?? 'Failed to load offices.';

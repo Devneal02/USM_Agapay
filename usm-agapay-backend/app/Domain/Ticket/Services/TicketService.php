@@ -253,7 +253,6 @@ class TicketService
                 $this->ensureCanProcessTicket($actor, $ticket);
             }
 
-            $ticket->assignment()->delete();
             $ticket->artaMetric()->delete();
             $ticket->update([
                 'status' => $newStatus,
@@ -628,6 +627,7 @@ class TicketService
             'action' => $action,
             'entity_type' => 'Ticket',
             'entity_id' => $ticket->id,
+            'ip_address' => request()->ip(),
             'payload' => $payload,
             'created_at' => now(),
         ]);

@@ -228,7 +228,7 @@ const stats = computed(() => [
     label: t('admin.dashboard.stats.totalLabel'),
     value: reports.tickets?.total ?? 0,
     icon: Ticket,
-    accent: 'var(--color-primary)',
+    accent: 'blue',
     caption: t('admin.dashboard.stats.totalCaption'),
   },
   {
@@ -236,7 +236,7 @@ const stats = computed(() => [
     label: t('admin.dashboard.stats.openLabel'),
     value: reports.tickets?.open ?? 0,
     icon: Clock,
-    accent: '#d97706',
+    accent: 'amber',
     caption: t('admin.dashboard.stats.openCaption'),
   },
   {
@@ -244,7 +244,7 @@ const stats = computed(() => [
     label: t('admin.dashboard.stats.complianceLabel'),
     value: `${reports.arta?.compliance_rate ?? 100}%`,
     icon: ShieldCheck,
-    accent: '#059669',
+    accent: 'emerald',
     caption: t('admin.dashboard.stats.complianceCaption'),
   },
   {
@@ -252,7 +252,7 @@ const stats = computed(() => [
     label: t('admin.dashboard.stats.evaluationsLabel'),
     value: `${reports.evaluations?.completion_rate ?? 0}%`,
     icon: Star,
-    accent: '#6366f1',
+    accent: 'purple',
     caption: t('admin.dashboard.stats.evaluationsCaption'),
   },
 ]);

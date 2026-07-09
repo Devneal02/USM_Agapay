@@ -515,16 +515,19 @@ async function submit() {
 
     if (!selectedService.value) {
         errors.service = t('ticket.create.fields.selectService');
+        ui.toastError(errors.service);
         hasErrors = true;
     }
 
     if (form.title.trim().length < 5) {
         errors.title = t('ticket.create.fields.titleRequired');
+        ui.toastError(errors.title);
         hasErrors = true;
     }
 
     if (form.description.trim().length < 10) {
-        ui.toastError(t('ticket.create.fields.descriptionRequired'));
+        errors.description = t('ticket.create.fields.descriptionRequired');
+        ui.toastError(errors.description);
         hasErrors = true;
     }
 
@@ -534,6 +537,7 @@ async function submit() {
     const oversized = dropZoneFiles.value.find((file) => file.size > 10 * 1024 * 1024);
     if (oversized) {
         errors.files = t('ticket.create.attachments.oversize', { name: oversized.name });
+        ui.toastError(errors.files);
         hasErrors = true;
     }
 

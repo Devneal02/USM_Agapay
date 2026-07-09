@@ -706,7 +706,7 @@
     "resolved": "Resolved",
     "closed": "Closed",
     "cancelled_by_client": "Cancelled by Client",
-    "cancelled_by_office": "Cancelled by Office",
+    "cancelled_by_office": "Cancelled by Staff",
     "transferred": "Transferred",
     "cancelled": "Cancelled",
     "open": "Open",

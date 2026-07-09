@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\Ticket;
 
+use App\Domain\ARTA\Services\ARTADateCalculator;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -125,7 +127,11 @@ class TicketResource extends JsonResource
         return [
             'start_date' => $this->artaMetric->start_date?->toISOString(),
             'due_date' => $this->artaMetric->due_date?->toISOString(),
-            'remaining_time' => (float) $this->artaMetric->remaining_time,
+            'remaining_time' => (float) app(ARTADateCalculator::class)->getRemainingWorkingHours(
+                $this->current_office_id ?? $this->office_id,
+                CarbonImmutable::now(),
+                $this->artaMetric->due_date,
+            ),
             'breached' => $this->artaMetric->breached,
             'warned_at' => $this->artaMetric->warned_at?->toISOString(),
         ];

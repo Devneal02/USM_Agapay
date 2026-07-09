@@ -16,20 +16,25 @@ class AuditLogger
         ?array $payload = [],
         ?User $actor = null,
         ?Request $request = null,
-    ): AuditLog {
+    ): ?AuditLog {
         $actor ??= auth()->user();
         $request ??= request();
 
-        return AuditLog::create([
-            'id' => (string) Str::uuid(),
-            'actor_id' => $actor?->id,
-            'action' => $action,
-            'entity_type' => $entityType,
-            'entity_id' => $entityId,
-            'payload' => $payload,
-            'ip_address' => $request?->ip(),
-            'user_agent' => $request?->userAgent(),
-            'created_at' => now(),
-        ]);
+        try {
+            return AuditLog::create([
+                'id' => (string) Str::uuid(),
+                'actor_id' => $actor?->id,
+                'action' => $action,
+                'entity_type' => $entityType,
+                'entity_id' => $entityId,
+                'payload' => $payload,
+                'ip_address' => $request?->ip(),
+                'user_agent' => $request?->userAgent(),
+                'created_at' => now(),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+            return null;
+        }
     }
 }
