@@ -17,6 +17,7 @@ services:
       DB_PASSWORD: ${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}
       DB_ENCRYPT: ${DB_ENCRYPT:-yes}
       DB_TRUST_SERVER_CERTIFICATE: ${DB_TRUST_SERVER_CERTIFICATE:-true}
+      AWS_ENDPOINT: http://minio:9000
     ports:
       - "${APP_PORT:-8000}:8000"
     volumes:

@@ -1,5 +1,5 @@
 <template>
-  <div class="relative" ref="dropdownRef">
+  <div v-can="'reports.export'" class="relative" ref="dropdownRef">
     <button
       @click="open = !open"
       :disabled="exporting"

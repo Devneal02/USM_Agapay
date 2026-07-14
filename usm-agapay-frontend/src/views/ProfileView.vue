@@ -115,6 +115,7 @@ const saveButtonLabel = computed(() => {
             ]"
           />
           <button
+            v-can="'profile.edit'"
             class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-card border border-border flex items-center justify-center hover:bg-muted transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/50"
             :aria-label="t('profile.changePhoto')"
             @click="triggerAvatarUpload"
@@ -204,7 +205,7 @@ const saveButtonLabel = computed(() => {
     </section>
 
 
-    <div class="flex items-center justify-end gap-3 pt-2">
+    <div v-can="'profile.edit'" class="flex items-center justify-end gap-3 pt-2">
       <button
         type="button"
         class="btn btn-ghost"

@@ -15,8 +15,8 @@
         <Upload class="w-8 h-8 text-primary animate-bounce" />
       </div>
       <div class="text-center">
-        <p class="text-sm font-semibold text-foreground">{{ t('discussion.dropTitle') }}</p>
-        <p class="text-xs text-muted-foreground mt-0.5">{{ t('discussion.dropHint') }}</p>
+        <p class="text-sm font-semibold text-foreground">Drop files here to upload</p>
+        <p class="text-xs text-muted-foreground mt-0.5">Upload multiple files to this ticket</p>
       </div>
     </div>
 
@@ -30,9 +30,9 @@
         <div class="bg-card p-4 rounded-full border border-border shadow-xs mb-4">
           <MessageSquareDashed :size="32" class="text-muted-foreground/40" />
         </div>
-        <h3 class="text-sm font-medium text-foreground">{{ t('discussion.emptyTitle') }}</h3>
+        <h3 class="text-sm font-medium text-foreground">No messages yet</h3>
         <p class="text-xs text-muted-foreground mt-1 max-w-[200px]">
-          {{ isClosed ? t('discussion.emptyDescClosed', 'There were no messages in this discussion.') : t('discussion.emptyDesc') }}
+          {{ isClosed ? 'There were no messages in this discussion.' : 'Send a message or attach a file to start the discussion.' }}
         </p>
       </div>
 
@@ -92,15 +92,14 @@
             v-else-if="item.type === 'attachment'" 
             :class="[
               'rounded-xl shadow-xs overflow-hidden max-w-full',
-              isImage(item.mimeType) ? 'border border-border bg-muted/10' : 'p-3 border rounded-xl',
+              isPreviewable(item.mimeType) ? 'border border-border bg-muted/10' : 'p-3 border rounded-xl',
               isOwn(item)
-                ? (isImage(item.mimeType) ? '' : 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-100 border-emerald-500/20 rounded-tr-none')
-                : (isImage(item.mimeType) ? '' : 'bg-card text-foreground border-border rounded-tl-none')
+                ? (isPreviewable(item.mimeType) ? '' : 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-100 border-emerald-500/20 rounded-tr-none')
+                : (isPreviewable(item.mimeType) ? '' : 'bg-card text-foreground border-border rounded-tl-none')
             ]"
           >
-            <!-- Image Attachment -->
             <div 
-              v-if="isImage(item.mimeType)" 
+              v-if="isPreviewable(item.mimeType)" 
               class="relative h-32 w-44 overflow-hidden bg-muted sm:w-56 md:h-40 md:w-60 group"
               :class="loadedUrls[item.id] ? 'cursor-pointer' : 'cursor-default'"
               @click="loadedUrls[item.id] && (selectedImage = item)"
@@ -108,6 +107,7 @@
               <SecureImage 
                 :ticketId="ticketId" 
                 :attachmentId="item.attachmentId" 
+                :mimeType="item.mimeType"
                 :alt="item.originalName"
                 @load="handleImageLoad(item.id, $event)"
               />
@@ -117,8 +117,8 @@
                 <button
                   class="bg-white/20 hover:bg-white/30 text-white p-2 rounded-full backdrop-blur-sm transition-colors duration-150 active:scale-90 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   @click.stop="downloadAttachment(item)"
-                  :aria-label="t('discussion.downloadImage')"
-                  :title="t('discussion.downloadImage')"
+                  :aria-label="'Download image'"
+                  :title="'Download image'"
                 >
                   <Download :size="16" />
                 </button>
@@ -142,8 +142,8 @@
                 @click="downloadAttachment(item)"
                 class="btn btn-ghost p-1.5 rounded-lg shrink-0 hover:bg-muted transition-colors duration-150 active:scale-90 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 :class="isOwn(item) ? 'text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-200' : 'text-muted-foreground hover:text-foreground'"
-                :aria-label="t('discussion.downloadFile')"
-                :title="t('discussion.downloadFile')"
+                :aria-label="'Download file'"
+                :title="'Download file'"
               >
                 <Download :size="16" />
               </button>
@@ -157,30 +157,19 @@
     <!-- Input Area -->
     <div v-if="!isClosed" class="border-t border-border bg-card p-3 sm:p-4 shrink-0">
       <!-- Staged Files Area -->
-      <div v-if="stagedFiles.length > 0" class="mb-3 flex flex-wrap gap-2">
-        <div 
-          v-for="(file, index) in stagedFiles" 
-          :key="index"
-          class="flex items-center gap-2 bg-muted/50 border border-border px-2.5 py-1.5 rounded-lg max-w-[200px]"
-        >
-          <ImageIcon v-if="file.type?.startsWith('image/')" :size="14" class="text-blue-500 shrink-0" />
-          <FileText v-else :size="14" class="text-muted-foreground shrink-0" />
-          <span class="text-xs text-foreground truncate flex-1">{{ file.name }}</span>
-          <button
-            type="button"
-            @click="removeStagedFile(index)"
-            class="text-muted-foreground hover:text-red-500 rounded-full p-0.5 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors duration-150 active:scale-90 transform-gpu cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-            :aria-label="t('discussion.removeFile')"
-            :title="t('discussion.removeFile')"
-          >
-            <X :size="12" />
-          </button>
-        </div>
-      </div>
+      <DragDropZone
+        ref="dragDropZoneRef"
+        v-model="stagedFiles"
+        :hide-dropzone="true"
+        accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"
+        :multiple="true"
+        :max-size="25 * 1024 * 1024"
+        class="mb-3"
+      />
 
       <textarea
         v-model.trim="commentText"
-        :placeholder="t('discussion.inputPlaceholder')"
+        :placeholder="'Type a message...'"
         rows="3"
         class="input resize-none w-full mb-3 transition-shadow duration-150 focus:ring-2 focus:ring-primary"
         @keydown.enter.exact.prevent="submit"
@@ -192,15 +181,8 @@
           class="btn btn-ghost w-full text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-auto"
         >
           <Paperclip :size="16" class="mr-2" />
-          {{ t('discussion.attach') }}
+          Attach
         </button>
-        <input
-          type="file"
-          ref="fileInput"
-          class="hidden"
-          multiple
-          @change="handleFileChange"
-        />
 
         <button
           type="button"
@@ -209,7 +191,7 @@
           class="btn btn-primary w-full shadow-sm cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95 transform-gpu disabled:hover:scale-100 disabled:active:scale-100 disabled:opacity-50 sm:w-auto"
         >
           <Send :size="16" class="mr-2" />
-          {{ t('discussion.send') }}
+          Send
         </button>
       </div>
     </div>
@@ -218,6 +200,8 @@
     <div v-else-if="closedMessage" class="border-t border-border bg-muted/30 p-4 shrink-0 flex items-center justify-center text-center min-h-[80px]">
       <p class="text-sm font-medium text-muted-foreground">{{ closedMessage }}</p>
     </div>
+
+    <!-- Staged File Preview Removed -->
 
     <!-- Lightbox Modal -->
     <Transition name="fade">
@@ -229,33 +213,58 @@
         <!-- Close Button -->
         <button
           class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2.5 transition-colors duration-150 active:scale-90 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          :aria-label="t('common.close')"
+          :aria-label="'Close'"
           @click.stop="selectedImage = null"
         >
           <X :size="24" />
         </button>
 
-        <!-- Image Container -->
-        <div class="max-w-4xl max-h-[75vh] flex items-center justify-center" @click.stop>
+        <!-- Preview Container -->
+        <div class="w-full max-w-5xl h-[85vh] flex flex-col items-center justify-center bg-white/5 rounded-lg overflow-hidden relative" @click.stop>
+          
           <img 
+            v-if="!selectedImage.mimeType || selectedImage.mimeType.startsWith('image/')"
             :src="loadedUrls[selectedImage.id]" 
             :alt="selectedImage.originalName"
-            class="max-w-full max-h-full object-contain rounded-lg shadow-2xl select-none"
+            class="max-w-full max-h-full object-contain shadow-2xl select-none rounded-lg"
           />
+          
+          <!-- Selected PDF View (Full Size) -->
+          <object 
+            v-else-if="selectedImage.mimeType === 'application/pdf'"
+            :data="loadedUrls[selectedImage.id]"
+            type="application/pdf"
+            class="w-full h-full border-0 bg-white rounded-lg shadow-2xl"
+          >
+            <div class="flex items-center justify-center h-full text-white flex-col gap-2">
+              <p>Unable to display PDF file.</p>
+              <button @click="downloadAttachment(selectedImage)" class="btn btn-secondary btn-sm">
+                Download PDF
+              </button>
+            </div>
+          </object>
+          
+          <div 
+            v-else-if="selectedImage.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'"
+            class="w-full h-full bg-white overflow-auto rounded-lg shadow-2xl"
+          >
+            <div :ref="el => { if (el && selectedImage) renderDocxLightbox(el, loadedUrls[selectedImage.id]) }" class="w-full min-h-full p-4"></div>
+          </div>
+          
         </div>
 
         <!-- Info Footer -->
         <div class="mt-4 text-center text-white" @click.stop>
           <h3 class="font-semibold text-sm">{{ selectedImage.originalName }}</h3>
           <p class="text-xs text-zinc-400 mt-1">
-            {{ t('discussion.uploadedBy', { author: selectedImage.author }) }} • {{ bytes(selectedImage.sizeBytes) }}
+            {{ 'Uploaded by ' + selectedImage.author }} • {{ bytes(selectedImage.sizeBytes) }}
           </p>
           <button
             @click="downloadAttachment(selectedImage)"
             class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-lg transition-all duration-150 hover:scale-105 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Download :size="14" />
-            {{ t('discussion.download') }}
+            Download
           </button>
         </div>
       </div>
@@ -279,8 +288,8 @@ import { bytes } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';
 import { useAttachmentDownload } from '@/composables/useAttachmentDownload';
 import { useFormat } from '@/composables/useFormat';
-import { useI18n } from '@/composables/useI18n';
 import SecureImage from './SecureImage.vue';
+import DragDropZone from './animations/DragDropZone.vue';
 
 const props = defineProps({
   comments: {
@@ -302,6 +311,14 @@ const props = defineProps({
   closedMessage: {
     type: String,
     default: ''
+  },
+  isClient: {
+    type: Boolean,
+    default: false
+  },
+  officeName: {
+    type: String,
+    default: ''
   }
 });
 
@@ -309,13 +326,11 @@ const emit = defineEmits(['submit-comment', 'submit-attachment']);
 
 const commentText = ref('');
 const feedContainer = ref(null);
-const fileInput = ref(null);
+const dragDropZoneRef = ref(null);
 const selectedImage = ref(null);
 const dragActive = ref(false);
 const loadedUrls = ref({});
 const stagedFiles = ref([]);
-
-const { t } = useI18n();
 
 const authStore = useAuthStore();
 const { downloadAttachment: _storeDownload } = useAttachmentDownload();
@@ -333,19 +348,55 @@ watch(() => props.ticketId, () => {
   loadedUrls.value = {};
 });
 
+// Masking helpers — must be declared before mixedFeed computed
+const maskName = (name, role) => {
+  if (!props.isClient || !name) return name;
+  if (role === 'office_admin') return props.officeName ? `${props.officeName} Admin` : 'Office Admin';
+  if (role === 'service_staff') return props.officeName ? `${props.officeName} Staff` : 'Staff';
+  if (role === 'system_admin') return 'System Admin';
+  return name;
+};
+
+const initials = (name) => {
+  if (!name) return '?';
+  return name.trim().split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase();
+};
+
+const isImage = (mimeType) => {
+  return mimeType && mimeType.startsWith('image/');
+};
+
+const isPreviewable = (mimeType) => {
+  if (!mimeType) return false;
+  if (mimeType.startsWith('image/')) return true;
+  if (mimeType === 'application/pdf') return true;
+  if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') return true;
+  return false;
+};
+
+const { formatDateTime } = useFormat();
+
+const formatTime = (value) => {
+  if (!value) return '';
+  return formatDateTime(value, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+};
+
 // Feed Merge & Sort
 const mixedFeed = computed(() => {
   const feed = [];
-  const unknownAuthor = t('common.unknown');
-  const fallbackName = t('discussion.fileNameFallback');
-  
+
   if (props.comments) {
     props.comments.forEach(c => {
       feed.push({
         id: `comment-${c.id}`,
         type: 'comment',
         text: c.body || c.text || '',
-        author: c.user?.name || c.author || unknownAuthor,
+        author: maskName(c.user?.name || c.author || 'Unknown', c.user?.role),
         isStaff: c.isStaff !== undefined ? c.isStaff : (c.user?.role && c.user.role !== 'client'),
         userId: c.user?.id || c.userId || null,
         created_at: c.created_at
@@ -358,10 +409,10 @@ const mixedFeed = computed(() => {
       feed.push({
         id: `attachment-${a.id}`,
         type: 'attachment',
-        originalName: a.original_name || a.originalName || fallbackName,
+        originalName: a.original_name || a.originalName || 'file',
         mimeType: a.mime_type || a.mimeType || '',
         sizeBytes: a.size_bytes !== undefined ? a.size_bytes : (a.sizeBytes || 0),
-        author: a.user?.name || a.author || unknownAuthor,
+        author: maskName(a.user?.name || a.author || 'Unknown', a.user?.role),
         isStaff: a.isStaff !== undefined ? a.isStaff : (a.user?.role && a.user.role !== 'client'),
         userId: a.user?.id || a.userId || null,
         attachmentId: a.id,
@@ -416,20 +467,9 @@ const handleImageLoad = (itemId, objectUrl) => {
 
 // File Attachment selection
 const triggerFileSelect = () => {
-  if (fileInput.value) {
-    fileInput.value.click();
-  }
+  dragDropZoneRef.value?.trigger();
 };
 
-const handleFileChange = (event) => {
-  const files = Array.from(event.target.files);
-  if (files.length > 0) {
-    stagedFiles.value.push(...files);
-  }
-  event.target.value = ''; // Reset
-};
-
-// Drag and Drop Overlay (Bypassed if ticket is closed)
 const handleDragEnter = () => {
   if (props.isClosed) return;
   dragCounter++;
@@ -450,19 +490,17 @@ const handleDragOver = (e) => {
 };
 
 const handleDrop = (e) => {
-  if (props.isClosed) return;
   dragCounter = 0;
   dragActive.value = false;
-  
-  const files = Array.from(e.dataTransfer.files);
-  if (files.length > 0) {
-    stagedFiles.value.push(...files);
+  if (!props.isClosed && e.dataTransfer.files) {
+    dragDropZoneRef.value?.validateAndAdd(e.dataTransfer.files);
   }
 };
 
 const removeStagedFile = (index) => {
   stagedFiles.value.splice(index, 1);
 };
+
 
 // Secure Downloads — mixedFeed items wrap raw attachments; normalise
 // them to the { id, original_name } shape the store expects.
@@ -474,30 +512,6 @@ const downloadAttachment = (item) => {
   });
 };
 
-const isImage = (mimeType) => {
-  return mimeType && mimeType.startsWith('image/');
-};
-
-const initials = (name) => {
-  if (!name) return '?';
-  return name.trim().split(/\s+/).map(n => n[0]).join('').substring(0, 2).toUpperCase();
-};
-
-const { formatDateTime } = useFormat();
-
-// Thin wrapper preserves the previous empty-string fallback for
-// falsy/invalid values; the locale-aware formatting itself comes from
-// the shared `useFormat` composable so the active language drives the
-// month name and time style.
-const formatTime = (value) => {
-  if (!value) return '';
-  return formatDateTime(value, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-};
 
 const submit = () => {
   if (commentText.value) {
@@ -505,8 +519,30 @@ const submit = () => {
     commentText.value = '';
   }
   if (stagedFiles.value.length > 0) {
-    emit('submit-attachment', stagedFiles.value);
+    const filesToUpload = stagedFiles.value.map(f => f.raw || f);
+    emit('submit-attachment', filesToUpload);
     stagedFiles.value = [];
+  }
+};
+
+const renderDocxLightbox = async (el, objectUrl) => {
+  if (!el || !objectUrl || el.dataset.rendered === objectUrl) return;
+  el.dataset.rendered = objectUrl;
+  
+  try {
+    const docx = await import('docx-preview');
+    const response = await fetch(objectUrl);
+    const blob = await response.blob();
+    el.innerHTML = '';
+    await docx.renderAsync(blob, el, el, {
+        inWrapper: false,
+        ignoreWidth: false,
+        ignoreHeight: false,
+        ignoreFonts: false,
+        breakPages: true
+    });
+  } catch (err) {
+    console.error('Failed to render DOCX in lightbox:', err);
   }
 };
 </script>

@@ -24,7 +24,7 @@ class ARTAController extends Controller
 
         $metrics = ARTAMetric::query()
             ->with('ticket.service', 'ticket.office', 'ticket.client')
-            ->when(! $user->hasPermissionTo('offices.manage'), function ($query) use ($user) {
+            ->when(! $user->hasRole('system_admin'), function ($query) use ($user) {
                 $officeIds = $user->offices()->pluck('offices.id');
                 $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
             })
@@ -62,13 +62,21 @@ class ARTAController extends Controller
         return response()->json($metric, 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show(Request $request, string $id): JsonResponse
     {
-        $metric = ARTAMetric::query()
+        $user = $request->user();
+
+        $query = ARTAMetric::query()
             ->with('ticket.service', 'ticket.office', 'ticket.client')
             ->whereKey($id)
-            ->orWhere('ticket_id', $id)
-            ->firstOrFail();
+            ->orWhere('ticket_id', $id);
+
+        if (! $user->hasRole('system_admin')) {
+            $officeIds = $user->offices()->pluck('offices.id');
+            $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
+        }
+
+        $metric = $query->firstOrFail();
 
         return response()->json($metric);
     }
@@ -82,7 +90,15 @@ class ARTAController extends Controller
             'breach_sent_at' => ['sometimes', 'nullable', 'date'],
         ]);
 
-        $metric = ARTAMetric::query()->findOrFail($id);
+        $user = $request->user();
+        $metric = ARTAMetric::query()
+            ->whereKey($id)
+            ->when(! $user->hasRole('system_admin'), function ($query) use ($user) {
+                $officeIds = $user->offices()->pluck('offices.id');
+                $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
+            })
+            ->firstOrFail();
+
         $metric->update($request->only(['remaining_time', 'breached', 'warning_sent_at', 'breach_sent_at']));
 
         return response()->json($metric);
@@ -101,7 +117,7 @@ class ARTAController extends Controller
                 DB::raw('sum(case when warned_at is not null and breached = 0 then 1 else 0 end) as warning')
             )
             ->where('start_date', '>=', now()->subMonths($months)->startOfMonth())
-            ->when(! $user->hasPermissionTo('offices.manage'), function ($query) use ($user) {
+            ->when(! $user->hasRole('system_admin'), function ($query) use ($user) {
                 $officeIds = $user->offices()->pluck('offices.id');
                 $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
             })

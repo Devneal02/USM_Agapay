@@ -115,9 +115,7 @@ class UpdateOfficeScheduleRequest extends FormRequest
                             return;
                         }
 
-                        if (strcmp($close, $open) <= 0) {
-                            $fail("Close time must be later than open time.");
-                        }
+
                     },
                 ],
             ],

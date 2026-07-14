@@ -19,8 +19,6 @@ class OfficeStaffController extends Controller
 {
     public function index(Office $office): JsonResponse
     {
-        $this->authorize('manageStaff', $office);
-
         return response()->json([
             'data' => UserResource::collection($office->staff()
                 ->where('role', 'service_staff')
@@ -37,8 +35,6 @@ class OfficeStaffController extends Controller
      */
     public function search(Request $request, Office $office): JsonResponse
     {
-        $this->authorize('manageStaff', $office);
-
         $query = User::query()
             ->where('role', 'service_staff')
             ->where('status', 'active')
@@ -64,7 +60,6 @@ class OfficeStaffController extends Controller
 
     public function store(StoreOfficeStaffRequest $request, Office $office): JsonResponse
     {
-        $this->authorize('manageStaff', $office);
         $staff = User::query()->where('role', 'service_staff')->findOrFail($request->validated('user_id'));
 
         return DB::transaction(function () use ($request, $office, $staff): JsonResponse {
@@ -91,7 +86,6 @@ class OfficeStaffController extends Controller
     public function destroy(Office $office, User $user): Response
     {
         $actor = request()->user();
-        $this->authorize('manageStaff', $office);
 
         DB::transaction(function () use ($actor, $office, $user): void {
             $office->staff()->detach($user->id);

@@ -36,6 +36,11 @@ class ARTADateCalculator
                 $dayStart = $current->startOfDay();
                 $openTime = $dayStart->setTimeFromTimeString($schedule->open_time);
                 $closeTime = $dayStart->setTimeFromTimeString($schedule->close_time);
+
+                if ($closeTime <= $openTime) {
+                    $closeTime = $closeTime->addDay();
+                }
+
                 $dailyHours = $openTime->diffInHours($closeTime);
 
                 if ($dailyHours > 0) {
@@ -103,6 +108,10 @@ class ARTADateCalculator
                 $dayStart = $current->startOfDay();
                 $openTime = $dayStart->setTimeFromTimeString($schedule->open_time);
                 $closeTime = $dayStart->setTimeFromTimeString($schedule->close_time);
+
+                if ($closeTime <= $openTime) {
+                    $closeTime = $closeTime->addDay();
+                }
 
                 if ($openTime < $closeTime) {
                     $periodStart = $current->max($openTime)->min($to);

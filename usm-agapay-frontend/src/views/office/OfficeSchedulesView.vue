@@ -110,20 +110,15 @@
                     Opens
                   </label>
                   <div class="schedule-time-input-wrap">
-                    <select
+                    <input
+                      type="time"
                       :id="`open-${i}`"
                       v-model="row.open_time"
                       class="schedule-time-input schedule-time-select cursor-pointer"
                       :aria-label="t('office.schedules.aria.opensAtFor', { day: dayLabels[i] })"
-                    >
-                      <option disabled value="">Select time</option>
-                      <option v-for="time in timeOptions" :key="time.value" :value="time.value">
-                        {{ time.label }}
-                      </option>
-                    </select>
-                    <div class="schedule-time-picker-btn pointer-events-none">
-                      <ChevronDown class="w-3.5 h-3.5" />
-                    </div>
+                      :disabled="row.is_closed || loading"
+                      @change="markDirty"
+                    />
                   </div>
                 </div>
 
@@ -139,20 +134,15 @@
                     Closes
                   </label>
                   <div class="schedule-time-input-wrap">
-                    <select
+                    <input
+                      type="time"
                       :id="`close-${i}`"
                       v-model="row.close_time"
                       class="schedule-time-input schedule-time-select cursor-pointer"
                       :aria-label="t('office.schedules.aria.closesAtFor', { day: dayLabels[i] })"
-                    >
-                      <option disabled value="">Select time</option>
-                      <option v-for="time in timeOptions" :key="time.value" :value="time.value">
-                        {{ time.label }}
-                      </option>
-                    </select>
-                    <div class="schedule-time-picker-btn pointer-events-none">
-                      <ChevronDown class="w-3.5 h-3.5" />
-                    </div>
+                      :disabled="row.is_closed || loading"
+                      @change="markDirty"
+                    />
                   </div>
                 </div>
 
@@ -218,6 +208,7 @@
           {{ t('common.refresh') }}
         </button>
         <button
+          v-can="'offices.schedules.edit'"
           type="button"
           class="btn btn-primary"
           :disabled="saving || loading"
@@ -271,22 +262,7 @@ const dayLabels = computed(() => [
   t('office.schedules.days.saturday'),
 ]);
 
-const timeOptions = computed(() => {
-  const options = [];
-  for (let h = 5; h <= 22; h++) {
-    for (let m = 0; m < 60; m += 30) {
-      const hour24 = h.toString().padStart(2, '0');
-      const min = m.toString().padStart(2, '0');
-      const value = `${hour24}:${min}`;
-      
-      const hour12 = h % 12 || 12;
-      const ampm = h < 12 ? 'AM' : 'PM';
-      const label = `${hour12}:${min} ${ampm}`;
-      options.push({ value, label });
-    }
-  }
-  return options;
-});
+
 
 const props = defineProps({
   officeId: { type: String, default: null },

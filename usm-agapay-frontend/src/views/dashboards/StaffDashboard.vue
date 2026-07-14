@@ -1,6 +1,7 @@
 <template>
   <div class="space-y-6">
     <AppPageHeader
+      :is-dashboard="true"
       :kicker="t('dashboard.staff.kicker')"
       :title="
         t('dashboard.welcomeName', {

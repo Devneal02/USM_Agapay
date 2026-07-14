@@ -22,6 +22,10 @@
               <Building2 :size="14" />
               {{ ticket.current_office.name }}
             </span>
+            <span v-if="ticket?.assignment?.staff" class="inline-flex items-center gap-1 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-md">
+              <UserCheck :size="14" />
+              {{ t('ticket.detail.assignedTo', 'Assigned to:') }} {{ maskName(ticket.assignment.staff.name, ticket.assignment.staff.role) }}
+            </span>
           </div>
         </div>
       </template>
@@ -32,6 +36,7 @@
         >
           <button
             v-if="canOpen"
+            v-can="'tickets.open'"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -42,6 +47,7 @@
           </button>
           <button
             v-if="canAssign"
+            v-can="'tickets.open'"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -52,6 +58,7 @@
           </button>
           <button
             v-if="canReassign"
+            v-can="'tickets.open'"
             type="button"
             class="btn btn-ghost border border-input"
             :disabled="tickets.loading"
@@ -62,6 +69,7 @@
           </button>
           <button
             v-if="canTransfer"
+            v-can="'tickets.transfer'"
             type="button"
             class="btn bg-orange-500 hover:bg-orange-600 text-white border-none"
             :disabled="tickets.loading"
@@ -72,6 +80,7 @@
           </button>
           <button
             v-if="canResolve"
+            v-can="'tickets.resolve'"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -85,6 +94,7 @@
               (canProcess || canClientCancel) &&
               !['resolved', 'waiting_for_evaluation'].includes(ticket?.status)
             "
+            v-can="'tickets.cancel'"
             type="button"
             class="btn btn-danger"
             :disabled="tickets.loading"
@@ -96,6 +106,12 @@
         </div>
       </template>
     </AppPageHeader>
+
+    <div v-if="renderError" class="m-4 p-4 bg-red-100 text-red-900 border border-red-500 rounded-lg">
+      <h3 class="font-bold">Vue Rendering Error:</h3>
+      <pre class="mt-2 whitespace-pre-wrap">{{ renderError.message || renderError }}</pre>
+      <pre class="mt-2 text-sm text-red-700/80">{{ renderError.stack }}</pre>
+    </div>
 
     <div
       v-if="tickets.loading && !ticket"
@@ -235,7 +251,7 @@
                   </p>
                   <p class="mt-0.5 text-xs text-muted-foreground">
                     {{
-                      activity.actor?.name ??
+                      maskName(activity.actor?.name, activity.actor?.role) ??
                       t("ticket.detail.timeline.actorSystem")
                     }}
                     · {{ formatDateTime(activity.created_at) }}
@@ -358,6 +374,8 @@
             :attachments="ticket.attachments"
             :is-closed="isDiscussionClosed"
             :closed-message="discussionClosedMessage"
+            :is-client="auth.isClient"
+            :office-name="ticket.current_office?.name || ''"
             @submit-comment="sendComment"
             @submit-attachment="sendAttachment"
           />
@@ -391,7 +409,7 @@
               />
             </div>
 
-            <div v-else class="form-field">
+            <div v-else-if="modal === 'cancel'" class="form-field">
               <p class="warning-strip">
                 <AlertCircle :size="18" aria-hidden="true" />
                 <span>{{ t("ticket.detail.modal.cancellationNote") }}</span>
@@ -404,6 +422,12 @@
                 v-model.trim="cancelReason"
                 class="textarea"
               />
+            </div>
+
+            <div v-else-if="modal === 'open'" class="form-field">
+              <p class="text-sm text-foreground">
+                {{ t("ticket.detail.modal.openConfirm", "Are you sure you want to open this ticket? It will become available for staff assignment.") }}
+              </p>
             </div>
           </div>
 
@@ -446,7 +470,7 @@
 </template>
 
 <script setup>
-import { computed, h, onMounted, reactive, ref, watch } from "vue";
+import { computed, h, onMounted, reactive, ref, watch, onErrorCaptured } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import {
   Activity,
@@ -480,6 +504,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useEvaluationsStore } from "@/stores/evaluations";
 import { useOfficesStore } from "@/stores/offices";
 import { useTicketsStore } from "@/stores/tickets";
+import { useUiStore } from "@/stores/ui";
 import { useRealtime } from "@/composables/useRealtime";
 import { useARTACountdown, formatHours } from "@/composables/useARTACountdown";
 import { useAttachmentDownload } from "@/composables/useAttachmentDownload";
@@ -498,6 +523,17 @@ const props = defineProps({ id: { type: String, required: true } });
 
 const auth = useAuthStore();
 const tickets = useTicketsStore();
+
+const maskName = (name, role) => {
+  if (!auth.isClient || !name) return name;
+  if (role === 'system_admin') return 'System Admin';
+  const officeName = tickets.current?.current_office?.name || '';
+  if (role === 'office_admin') return officeName ? `${officeName} Admin` : 'Office Admin';
+  if (role === 'service_staff') return officeName ? `${officeName} Staff` : 'Staff';
+  return name;
+};
+
+const ui = useUiStore();
 const offices = useOfficesStore();
 const evaluations = useEvaluationsStore();
 const realtime = useRealtime();
@@ -627,17 +663,24 @@ const showStaffEvaluationPanel = computed(
 );
 const timeline = computed(() => ticket.value?.activities ?? []);
 
-const modalTitle = computed(
-  () =>
-    ({
-      resolve: t("ticket.detail.modal.resolveTitle"),
-      cancel: t("ticket.detail.modal.cancelTitle"),
-    })[modal.value] ?? t("ticket.detail.modal.confirmAction"),
-);
+const modalTitle = computed(() => {
+  if (modal.value === "resolve") return t("ticket.detail.modal.resolveTitle");
+  if (modal.value === "cancel") return t("ticket.detail.modal.cancelTitle");
+  if (modal.value === "open") return t("ticket.detail.modal.openTitle", "Open Ticket");
+  return t("ticket.detail.modal.confirmAction");
+});
+
+const renderError = ref(null);
+onErrorCaptured((err, instance, info) => {
+  renderError.value = err;
+  console.error("Caught Vue render error:", err, info);
+  return false; // prevent propagation
+});
 
 const modalDisabled = computed(() => {
   if (modal.value === "resolve") return resolutionNote.value.length < 10;
   if (modal.value === "cancel") return cancelReason.value.length < 5;
+  if (modal.value === "open") return false;
   return true;
 });
 
@@ -725,7 +768,7 @@ async function run(action) {
 }
 
 function openTicket() {
-  run(() => tickets.openTicket(props.id));
+  modal.value = "open";
 }
 
 function openResolveModal() {
@@ -747,12 +790,14 @@ function confirmModal() {
     run(() => tickets.resolveTicket(props.id, resolutionNote.value));
   } else if (modal.value === "cancel") {
     run(() => tickets.cancelTicket(props.id, cancelReason.value));
+  } else if (modal.value === "open") {
+    run(() => tickets.openTicket(props.id));
   }
 }
 
 async function onTransferred() {
   transferDialogOpen.value = false;
-  toast.success(
+  ui.toastSuccess(
     t("ticket.detail.success.transfer", "Ticket transferred successfully"),
   );
   router.push({ name: 'office-ticket-queue' });

@@ -1,6 +1,7 @@
 <template>
   <div class="space-y-5">
     <AppPageHeader
+      :is-dashboard="true"
       kicker="Office Admin Dashboard"
       :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || 'there' })"
       subtitle="Overview of your office's tickets and performance."

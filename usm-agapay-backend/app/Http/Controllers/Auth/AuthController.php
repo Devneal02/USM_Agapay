@@ -257,6 +257,9 @@ class AuthController extends Controller
      */
     private function formatUser(User $user): array
     {
+        $rolePermissions = $user->getPermissionsViaRoles()->pluck('name')->values()->all();
+        $directPermissions = $user->getDirectPermissions()->pluck('name')->values()->all();
+
         $data = [
             'id' => $user->id,
             'name' => $user->name,
@@ -271,6 +274,8 @@ class AuthController extends Controller
             'warning' => $user->isWarning(),
             'roles' => $user->getRoleNames()->values()->all(),
             'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
+            'direct_permissions' => $directPermissions,
+            'role_permissions' => $rolePermissions,
         ];
 
         // Include office info for staff users

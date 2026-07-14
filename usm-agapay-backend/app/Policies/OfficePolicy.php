@@ -28,7 +28,7 @@ class OfficePolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('offices.view');
+        return $user->hasPermissionTo('offices.edit');
     }
 
     /**
@@ -36,7 +36,7 @@ class OfficePolicy
      */
     public function update(User $user, Office $office): bool
     {
-        if ($user->hasPermissionTo('offices.view')) {
+        if ($user->hasPermissionTo('offices.edit')) {
             return true;
         }
 
@@ -48,19 +48,6 @@ class OfficePolicy
      */
     public function delete(User $user, Office $office): bool
     {
-        return $user->hasPermissionTo('offices.view');
-    }
-
-    /**
-     * Determine whether the user can manage service-staff assignments
-     * for this office (assign, remove, list).
-     */
-    public function manageStaff(User $user, Office $office): bool
-    {
-        if ($user->hasPermissionTo('offices.view')) {
-            return true;
-        }
-
-        return $user->canManageOffice($office);
+        return $user->hasPermissionTo('offices.delete');
     }
 }

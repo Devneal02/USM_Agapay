@@ -4,7 +4,13 @@ namespace App\Http\Controllers\SystemAdmin;
 
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Services\RoleSyncService;
+use App\Domain\Auth\Services\UserPermissionService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SystemAdmin\BulkUpdateUserRoleRequest;
+use App\Http\Requests\SystemAdmin\GrantPermissionRequest;
+use App\Http\Requests\SystemAdmin\RevokePermissionRequest;
+use App\Http\Requests\SystemAdmin\UpdateUserRoleRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Traits\QueryFilterTrait;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,15 +26,19 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  * GET    /api/admin/users              — paginated, filterable list of users
  * GET    /api/admin/users/{id}         — show one user
  * PATCH  /api/admin/users/{id}/status  — change account status, writes audit log
- *
- * Distinct from UserController (which lives at /api/users and handles
- * general CRUD including role/office assignment). This controller is
- * focused on administrative oversight and status governance, and is
- * restricted to system_admin role.
+ * PUT    /api/admin/users/{id}/role    — change user role, writes audit log
+ * POST   /api/admin/users/{id}/permissions      — grant a direct permission
+ * DELETE /api/admin/users/{id}/permissions/{slug} — revoke a direct permission
+ * POST   /api/admin/users/bulk-role             — bulk role assignment
  */
 class UserController extends Controller
 {
     use QueryFilterTrait;
+
+    public function __construct(
+        private readonly RoleSyncService $roleSyncService,
+        private readonly UserPermissionService $permissionService,
+    ) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -87,7 +97,6 @@ class UserController extends Controller
 
         $previousStatus = $user->status;
 
-        // No-op when status didn't change
         if ($previousStatus === $newStatus) {
             return (new UserResource($user->load('offices')))->response();
         }
@@ -114,13 +123,9 @@ class UserController extends Controller
         return (new UserResource($user->load('offices')))->response();
     }
 
-    public function updateRole(Request $request, User $user): JsonResponse
+    public function updateRole(UpdateUserRoleRequest $request, User $user): JsonResponse
     {
-        $data = $request->validate([
-            'role' => ['required', 'string', 'exists:roles,name'],
-        ]);
-
-        $newRoleSlug = (string) $data['role'];
+        $newRoleSlug = (string) $request->validated('role');
 
         if ($request->user()->is($user) && $newRoleSlug !== 'system_admin') {
             throw new ConflictHttpException('You cannot demote your own account.');
@@ -128,17 +133,11 @@ class UserController extends Controller
 
         $previousRole = $user->role;
 
-        if (Role::where('name', $newRoleSlug)->exists()) {
-            $user->syncRoles([$newRoleSlug]);
-        }
-
         if ($previousRole === $newRoleSlug) {
             return (new UserResource($user->load('offices')))->response();
         }
 
-        // Update raw string column
-        $user->role = $newRoleSlug;
-        $user->save();
+        $user = $this->roleSyncService->syncRole($user, $newRoleSlug);
 
         AuditLog::create([
             'id' => (string) Str::uuid(),
@@ -156,5 +155,75 @@ class UserController extends Controller
         ]);
 
         return (new UserResource($user->load('offices')))->response();
+    }
+
+    public function grantPermission(GrantPermissionRequest $request, User $user): JsonResponse
+    {
+        $permissionSlug = (string) $request->validated('permission');
+
+        $user = $this->permissionService->grantPermission($user, $permissionSlug, $request);
+
+        return (new UserResource($user->load('offices')))->response();
+    }
+
+    public function revokePermission(RevokePermissionRequest $request, User $user): JsonResponse
+    {
+        $permissionSlug = (string) $request->validated('permission');
+
+        $user = $this->permissionService->revokePermission($user, $permissionSlug, $request);
+
+        return (new UserResource($user->load('offices')))->response();
+    }
+
+    public function bulkUpdateRole(BulkUpdateUserRoleRequest $request): JsonResponse
+    {
+        $userIds = $request->validated('user_ids');
+        $roleSlug = (string) $request->validated('role');
+        $actor = $request->user();
+        $affected = [];
+
+        foreach ($userIds as $userId) {
+            $user = User::find($userId);
+            if (! $user) {
+                continue;
+            }
+
+            if ($actor->is($user) && $roleSlug !== 'system_admin') {
+                continue;
+            }
+
+            $previousRole = $user->role;
+            if ($previousRole === $roleSlug) {
+                continue;
+            }
+
+            $user = $this->roleSyncService->syncRole($user, $roleSlug);
+
+            AuditLog::create([
+                'id' => (string) Str::uuid(),
+                'actor_id' => $actor->id,
+                'action' => 'user.role_changed',
+                'entity_type' => 'User',
+                'entity_id' => (string) $user->id,
+                'payload' => [
+                    'from' => $previousRole,
+                    'to' => $roleSlug,
+                    'bulk' => true,
+                ],
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+                'created_at' => now(),
+            ]);
+
+            $affected[] = $user->id;
+        }
+
+        return response()->json([
+            'message' => __('Roles updated successfully.'),
+            'data' => [
+                'affected_count' => count($affected),
+                'affected_user_ids' => $affected,
+            ],
+        ]);
     }
 }

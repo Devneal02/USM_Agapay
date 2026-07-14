@@ -29,6 +29,11 @@ class StoreTicketRequest extends FormRequest
             ],
             'title' => ['required', 'string', 'min:5', 'max:255'],
             'description' => ['required', 'string', 'min:10', 'max:5000'],
+            'files' => ['nullable', 'array', 'max:5'],
+            'files.*' => [
+                'file',
+                'max:10240', // 10MB per file
+            ],
         ];
     }
 

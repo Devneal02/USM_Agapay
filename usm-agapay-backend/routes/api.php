@@ -53,44 +53,31 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
 // The response is always 200; per-dependency status is in `checks`.
 Route::get('health/detailed', [HealthController::class, 'detailed']);
 
-Route::get('/debug-services', function () {
-    return [
-        'services' => \App\Domain\Service\Models\Service::all(),
-        'offices' => \App\Domain\Office\Models\Office::all()
-    ];
-});
-
-Route::get('/debug-services2', function (\Illuminate\Http\Request $request) {
-    $user = \App\Domain\Auth\Models\User::where('email', 'qa.system.admin@usm.test')->first();
-    if ($user) {
-        \Illuminate\Support\Facades\Auth::login($user);
-    }
-    $service = new \App\Domain\Service\Services\ServiceCatalogService();
-    return $service->list(['manage' => true, 'per_page' => 500]);
-});
-
 // ── Protected routes (requires valid Sanctum token) ──────────────────────
 Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-general'])->group(function () {
 
     // Auth
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
-        Route::get('me', [AuthController::class, 'me']);
-        Route::put('me', [AuthController::class, 'updateProfile']);
-        Route::post('me/avatar', [AuthController::class, 'updateAvatar']);
+        Route::get('me', [AuthController::class, 'me'])
+            ->middleware('permission:profile.view');
+        Route::put('me', [AuthController::class, 'updateProfile'])
+            ->middleware('permission:profile.edit');
+        Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
+            ->middleware('permission:profile.edit');
     });
 
     // Tickets
     Route::post('tickets/{ticket}/open', [TicketController::class, 'open'])
-        ->middleware(['role:office_admin,system_admin', 'permission:tickets.update']);
+        ->middleware(['role:office_admin,system_admin', 'permission:tickets.open']);
     Route::post('tickets/{ticket}/accept', [TicketController::class, 'accept'])
-        ->middleware('permission:tickets.claim');
+        ->middleware('permission:tickets.open');
     Route::post('tickets/{ticket}/resolve', [TicketController::class, 'resolve'])
         ->middleware(['role:service_staff,office_admin,system_admin', 'permission:tickets.resolve']);
     Route::get('tickets/{ticket}/transfers', [TransferController::class, 'history'])
         ->middleware(['role:client,service_staff,office_admin,system_admin', 'permission:tickets.view']);
     Route::patch('tickets/{ticket}/status', [TicketController::class, 'updateStatus'])
-        ->middleware(['role:office_admin,system_admin', 'permission:tickets.update']);
+        ->middleware(['role:office_admin,system_admin', 'permission:tickets.open']);
     Route::post('tickets/{ticket}/cancel', [TicketController::class, 'cancel'])
         ->middleware('permission:tickets.cancel');
     Route::get('tickets/{ticket}/comments', [CommentController::class, 'index'])
@@ -98,12 +85,12 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::post('tickets/{ticket}/comments', [TicketController::class, 'comment'])
         ->middleware(['permission:tickets.comment', 'throttle:api-comments']);
     Route::post('tickets/{ticket}/attachments', [TicketController::class, 'attach'])
-        ->middleware(['permission:tickets.attachments.manage', 'throttle:api-uploads', 'secure.upload']);
+        ->middleware(['permission:tickets.add.attachments', 'throttle:api-uploads', 'secure.upload']);
     Route::get('tickets/{ticket}/attachments/{attachment}/download', [\App\Http\Controllers\Ticket\AttachmentController::class, 'download'])
-        ->middleware('permission:tickets.attachments.manage')
+        ->middleware('permission:tickets.add.attachments')
         ->whereNumber('attachment');
     Route::get('tickets/{ticket}/evaluation-template', [EvaluationController::class, 'templateForTicket'])
-        ->middleware('permission:tickets.evaluation_template.view');
+        ->middleware('permission:tickets.evaluate');
     Route::post('tickets/{ticket}/evaluate', [EvaluationController::class, 'submitForTicket'])
         ->middleware('permission:tickets.evaluate');
     Route::get('tickets/can-create', [TicketController::class, 'canCreate'])
@@ -112,29 +99,32 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:tickets.create');
     Route::apiResource('tickets', TicketController::class)->only(['index', 'show'])
         ->middleware('permission:tickets.view');
+    // FLAGGED: tickets.delete has no equivalent in the new permission catalog — needs a decision
+    Route::delete('tickets/{ticket}', [TicketController::class, 'destroy'])
+        ->middleware(['role:system_admin', 'permission:tickets.delete']);
 
     // Offices: authenticated users may read; system admins create/delete;
     // office admins may update their assigned office only.
     Route::apiResource('offices', OfficeController::class)->only(['index', 'show'])
         ->middleware('permission:offices.view');
     Route::post('offices', [OfficeController::class, 'store'])
-        ->middleware(['role:system_admin', 'permission:offices.manage']);
+        ->middleware(['role:system_admin', 'permission:offices.edit']);
     Route::match(['put', 'patch'], 'offices/{office}', [OfficeController::class, 'update'])
-        ->middleware(['role:office_admin,system_admin', 'permission:offices.manage']);
+        ->middleware(['role:office_admin,system_admin', 'permission:offices.edit']);
     Route::delete('offices/{office}', [OfficeController::class, 'destroy'])
-        ->middleware(['role:system_admin', 'permission:offices.manage']);
+        ->middleware(['role:system_admin', 'permission:offices.delete']);
     Route::get('offices/{office}/staff', [OfficeStaffController::class, 'index'])
-        ->middleware(['role:office_admin,system_admin', 'permission:offices.staff.view']);
+        ->middleware(['role:office_admin,system_admin', 'permission:staff.view']);
     Route::get('offices/{office}/staff/search', [OfficeStaffController::class, 'search'])
-        ->middleware(['role:office_admin,system_admin', 'permission:offices.staff.view']);
+        ->middleware(['role:office_admin,system_admin', 'permission:staff.view']);
     Route::post('offices/{office}/staff', [OfficeStaffController::class, 'store'])
-        ->middleware(['role:office_admin,system_admin', 'permission:offices.staff.manage']);
+        ->middleware(['role:office_admin,system_admin', 'permission:staff.add']);
     Route::delete('offices/{office}/staff/{user}', [OfficeStaffController::class, 'destroy'])
-        ->middleware(['role:office_admin,system_admin', 'permission:offices.staff.manage']);
+        ->middleware(['role:office_admin,system_admin', 'permission:staff.remove']);
     Route::get('offices/{office}/schedules', [OfficeScheduleController::class, 'index'])
         ->middleware(['role:office_admin,system_admin', 'permission:offices.schedules.view']);
     Route::put('offices/{office}/schedules', [OfficeScheduleController::class, 'update'])
-        ->middleware(['role:office_admin,system_admin', 'permission:offices.schedules.manage']);
+        ->middleware(['role:office_admin,system_admin', 'permission:offices.schedules.edit']);
 
 
     // Office-admin assignment queue
@@ -142,9 +132,9 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('tickets', [AssignmentController::class, 'officeIndex'])
             ->middleware('permission:tickets.view');
         Route::post('tickets/{ticket}/assign', [AssignmentController::class, 'assign'])
-            ->middleware(['permission:tickets.assign', 'office.access']);
+            ->middleware(['permission:tickets.open', 'office.access']);
         Route::patch('tickets/{ticket}/reassign', [AssignmentController::class, 'reassign'])
-            ->middleware(['permission:tickets.assign', 'office.access']);
+            ->middleware(['permission:tickets.open', 'office.access']);
         Route::post('tickets/{ticket}/transfer', [TransferController::class, 'transfer'])
             ->middleware(['permission:tickets.transfer', 'office.access']);
     });
@@ -153,9 +143,12 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware(['role:service_staff', 'permission:tickets.view']);
 
     // User management: system admins can manage all users and office assignments.
-    Route::apiResource('users', UserController::class)
-        ->only(['index', 'show', 'update'])
-        ->middleware(['role:system_admin', 'permission:users.manage']);
+    Route::get('users', [UserController::class, 'index'])
+        ->middleware(['role:system_admin', 'permission:users.view']);
+    Route::get('users/{user}', [UserController::class, 'show'])
+        ->middleware(['role:system_admin', 'permission:users.view']);
+    Route::match(['put', 'patch'], 'users/{user}', [UserController::class, 'update'])
+        ->middleware(['role:system_admin', 'permission:users.edit']);
 
     // University services: authenticated users may read; office admins mutate
     // only services inside their assigned office; system admins may mutate all.
@@ -163,14 +156,16 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:services.view');
     Route::apiResource('services', ServiceController::class)
         ->except(['index', 'show'])
-        ->middleware(['role:office_admin,system_admin', 'permission:services.manage']);
+        ->middleware(['role:office_admin,system_admin', 'permission:services.edit']);
 
     // ARTA Compliance
     Route::prefix('arta')->middleware('role:service_staff,office_admin,system_admin')->group(function () {
         Route::get('/', [ARTAController::class, 'index'])->middleware('permission:arta.view');
         Route::get('trend', [ARTAController::class, 'trend'])->middleware('permission:arta.view');
+        // FLAGGED: arta.manage has no equivalent in the new permission catalog — needs a decision
         Route::post('/', [ARTAController::class, 'store'])->middleware('permission:arta.manage');
         Route::get('{id}', [ARTAController::class, 'show'])->middleware('permission:arta.view');
+        // FLAGGED: arta.manage has no equivalent in the new permission catalog — needs a decision
         Route::put('{id}', [ARTAController::class, 'update'])->middleware('permission:arta.manage');
     });
 
@@ -181,16 +176,24 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('{id}', [EvaluationController::class, 'show'])->middleware('permission:evaluations.results.view');
     });
 
-    Route::apiResource('evaluation-templates', EvaluationTemplateController::class)
-        ->middleware(['role:system_admin', 'permission:evaluations.manage']);
+    Route::get('evaluation-templates', [EvaluationTemplateController::class, 'index'])
+        ->middleware(['role:system_admin', 'permission:evaluations.view']);
+    Route::post('evaluation-templates', [EvaluationTemplateController::class, 'store'])
+        ->middleware(['role:system_admin', 'permission:evaluations.template.create']);
+    Route::get('evaluation-templates/{evaluation_template}', [EvaluationTemplateController::class, 'show'])
+        ->middleware(['role:system_admin', 'permission:evaluations.view']);
+    Route::match(['put', 'patch'], 'evaluation-templates/{evaluation_template}', [EvaluationTemplateController::class, 'update'])
+        ->middleware(['role:system_admin', 'permission:evaluations.template.edit']);
+    Route::delete('evaluation-templates/{evaluation_template}', [EvaluationTemplateController::class, 'destroy'])
+        ->middleware(['role:system_admin', 'permission:evaluations.template.delete']);
     Route::patch('evaluation-templates/{evaluation_template}/archive', [EvaluationTemplateController::class, 'archive'])
-        ->middleware(['role:system_admin', 'permission:evaluations.manage']);
+        ->middleware(['role:system_admin', 'permission:evaluations.template.edit']);
 
     // Notifications
     Route::prefix('notifications')->group(function () {
         Route::get('/', [NotificationController::class, 'index'])->middleware('permission:notifications.view');
-        Route::patch('{id}/read', [NotificationController::class, 'markAsRead'])->middleware('permission:notifications.manage');
-        Route::patch('read-all', [NotificationController::class, 'markAllAsRead'])->middleware('permission:notifications.manage');
+        Route::patch('{id}/read', [NotificationController::class, 'markAsRead'])->middleware('permission:notifications.view');
+        Route::patch('read-all', [NotificationController::class, 'markAllAsRead'])->middleware('permission:notifications.view');
     });
 
     // Reports (admin/staff only)
@@ -202,14 +205,16 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
         // Performance Reports
         Route::prefix('performance')->group(function () {
-            Route::get('staff-ranking', [PerformanceReportController::class, 'staffRanking'])->middleware('permission:reports.performance.office|reports.performance.university');
+            Route::get('staff-ranking', [PerformanceReportController::class, 'staffRanking'])->middleware('permission:reports.performance.office');
             Route::get('staff', [PerformanceReportController::class, 'staffOwn'])->middleware('permission:reports.performance.staff');
-            Route::get('staff/{staffId}', [PerformanceReportController::class, 'staffDetail'])->middleware('permission:reports.performance.office|reports.performance.university');
+            Route::get('staff/{staffId}', [PerformanceReportController::class, 'staffDetail'])->middleware('permission:reports.performance.office');
+            // FLAGGED: reports.performance.university has no equivalent in the new permission catalog — needs a decision
             Route::get('offices/ranking', [PerformanceReportController::class, 'officeRanking'])->middleware('permission:reports.performance.university');
             Route::get('office', [PerformanceReportController::class, 'officeOwn'])->middleware('permission:reports.performance.office');
-            Route::get('office/{officeId}', [PerformanceReportController::class, 'officeDetail'])->middleware('permission:reports.performance.office|reports.performance.university');
+            Route::get('office/{officeId}', [PerformanceReportController::class, 'officeDetail'])->middleware('permission:reports.performance.office');
+            // FLAGGED: reports.performance.university has no equivalent in the new permission catalog — needs a decision
             Route::get('university', [PerformanceReportController::class, 'university'])->middleware('permission:reports.performance.university');
-            Route::get('audit-logs', [PerformanceReportController::class, 'auditLogs'])->middleware('permission:reports.audit.view');
+            Route::get('audit-logs', [PerformanceReportController::class, 'auditLogs'])->middleware('permission:audit.view');
             Route::get('ticket-analytics', [PerformanceReportController::class, 'ticketAnalytics'])->middleware('permission:reports.view');
             Route::get('export/{type}', [PerformanceReportController::class, 'export'])->middleware('permission:reports.export');
         });
@@ -218,9 +223,12 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     // FAQ Management (admin)
     Route::apiResource('faqs', \App\Http\Controllers\Faq\FaqController::class)->only(['index', 'show'])
         ->middleware('permission:faq.view');
-    Route::apiResource('faqs', \App\Http\Controllers\Faq\FaqController::class)
-        ->except(['index', 'show'])
-        ->middleware(['role:office_admin,system_admin', 'permission:faq.manage']);
+    Route::post('faqs', [\App\Http\Controllers\Faq\FaqController::class, 'store'])
+        ->middleware(['role:office_admin,system_admin', 'permission:faq.edit']);
+    Route::match(['put', 'patch'], 'faqs/{faq}', [\App\Http\Controllers\Faq\FaqController::class, 'update'])
+        ->middleware(['role:office_admin,system_admin', 'permission:faq.edit']);
+    Route::delete('faqs/{faq}', [\App\Http\Controllers\Faq\FaqController::class, 'destroy'])
+        ->middleware(['role:office_admin,system_admin', 'permission:faq.delete']);
 
     // Audit Logs (admin only)
     Route::prefix('audit')->middleware(['role:system_admin', 'permission:audit.view'])->group(function () {
@@ -234,17 +242,29 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         // System-admin user management (V6 §4.2, §18).
         // Distinct from /api/users which handles general CRUD;
         // this namespace is focused on status governance and audit.
-        Route::get('users', [AdminUserController::class, 'index'])->middleware('permission:users.manage');
-        Route::get('users/{user}', [AdminUserController::class, 'show'])->middleware('permission:users.manage');
-        Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->middleware('permission:users.manage');
+        Route::get('users', [AdminUserController::class, 'index'])->middleware('permission:users.view');
+        Route::get('users/{user}', [AdminUserController::class, 'show'])->middleware('permission:users.view');
+        Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->middleware('permission:users.edit');
         Route::put('users/{user}/role', [AdminUserController::class, 'updateRole'])
-            ->middleware('permission:roles.manage');
+            ->middleware('permission:users.assign_roles');
+
+        // Per-user direct permission overrides
+        Route::post('users/{user}/permissions', [AdminUserController::class, 'grantPermission'])
+            ->middleware('permission:permissions.edit');
+        Route::delete('users/{user}/permissions/{slug}', [AdminUserController::class, 'revokePermission'])
+            ->middleware('permission:permissions.edit');
+
+        // Bulk role assignment
+        Route::post('users/bulk-role', [AdminUserController::class, 'bulkUpdateRole'])
+            ->middleware('permission:users.assign_roles');
 
         // Spatie Role Management
         Route::get('roles/permissions', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'permissions'])
-            ->middleware('permission:roles.manage');
+            ->middleware('permission:permissions.edit');
+        Route::get('roles/dependencies', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'dependencies'])
+            ->middleware('permission:permissions.edit');
         Route::apiResource('roles', \App\Http\Controllers\SystemAdmin\RoleController::class)
             ->only(['index', 'show', 'update'])
-            ->middleware('permission:roles.manage');
+            ->middleware('permission:permissions.edit');
     });
 });

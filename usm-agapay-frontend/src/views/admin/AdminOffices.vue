@@ -7,6 +7,7 @@
     >
       <template #actions>
         <button
+          v-can="'offices.edit'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -76,6 +77,7 @@
 
         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
           <button
+            v-can="'offices.edit'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
             @click="openEdit(office)"
@@ -83,13 +85,12 @@
             {{ t('common.edit') }}
           </button>
           <button
+            v-can.remove="'offices.delete'"
             type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
-            :disabled="savingId === office.id"
-            @click="toggleActive(office)"
+            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
+            @click="confirmDelete(office)"
           >
-            <Loader2 v-if="savingId === office.id" :size="14" class="animate-spin motion-reduce:animate-none" />
-            {{ office.active ? t('common.disable') : t('common.enable') }}
+            {{ t('common.delete') }}
           </button>
         </div>
       </article>
@@ -145,10 +146,9 @@
               <td class="tabular-nums">{{ office.performance_score ?? '—' }}</td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button type="button" @click="openEdit(office); close()">{{ t('common.edit') }}</button>
-                  <button type="button" :disabled="savingId === office.id" @click="toggleActive(office); close()">
-                    <Loader2 v-if="savingId === office.id" :size="14" class="animate-spin motion-reduce:animate-none" />
-                    {{ office.active ? t('common.disable') : t('common.enable') }}
+                  <button v-can="'offices.edit'" type="button" @click="openEdit(office); close()">{{ t('common.edit') }}</button>
+                  <button v-can.remove="'offices.delete'" type="button" class="text-red-600" @click="confirmDelete(office); close()">
+                    {{ t('common.delete') }}
                   </button>
                 </TableActionMenu>
               </td>
@@ -234,6 +234,31 @@
         </form>
       </div>
     </AnimatedTransition>
+
+    <!-- Delete confirmation modal -->
+    <AnimatedTransition variant="scale">
+      <div v-if="deleteModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-panel modal-panel--sm">
+          <div class="modal-header">
+            <h2 class="modal-title">{{ t('admin.offices.deleteTitle', 'Delete Office') }}</h2>
+            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="deleteModalOpen = false">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="modal-body">
+            <p class="text-sm text-muted-foreground">{{ t('admin.offices.deleteConfirm', 'Are you sure you want to delete this office? This action cannot be undone.') }}</p>
+            <p class="mt-2 font-medium text-foreground">{{ deletingItem?.name }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" @click="deleteModalOpen = false">{{ t('common.cancel') }}</button>
+            <button type="button" class="btn btn-danger" :disabled="saving" @click="doDelete">
+              <Loader2 v-if="saving" :size="14" class="animate-spin motion-reduce:animate-none" />
+              {{ t('common.delete') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </AnimatedTransition>
   </div>
 </template>
 
@@ -266,6 +291,8 @@ const saving = ref(false);
 const savingId = ref(null);
 const saveError = ref(null);
 const submitAttempted = ref(false);
+const deleteModalOpen = ref(false);
+const deletingItem = ref(null);
 const form = reactive({
     id: null,
     name: '',
@@ -341,13 +368,23 @@ async function save() {
     }
 }
 
-async function toggleActive(office) {
-    savingId.value = office.id;
+function confirmDelete(office) {
+    deletingItem.value = office;
+    deleteModalOpen.value = true;
+}
+
+async function doDelete() {
+    if (!deletingItem.value) return;
+    saving.value = true;
     try {
-        await offices.updateOffice(office.id, { active: ! office.active });
+        await offices.deleteOffice(deletingItem.value.id);
+        deleteModalOpen.value = false;
+        deletingItem.value = null;
         await load();
+    } catch (err) {
+        saveError.value = apiErrorMessage(err, t('admin.offices.errors.delete', 'Failed to delete office.'));
     } finally {
-        savingId.value = null;
+        saving.value = false;
     }
 }
 </script>

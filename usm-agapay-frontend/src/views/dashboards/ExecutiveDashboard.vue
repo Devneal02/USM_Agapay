@@ -1,6 +1,7 @@
 <template>
   <div class="space-y-6">
     <AppPageHeader
+      :is-dashboard="true"
       :kicker="t('dashboard.executive.kicker', 'Executive Dashboard')"
       :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || 'there' })"
       :subtitle="t('dashboard.executive.subtitle')"

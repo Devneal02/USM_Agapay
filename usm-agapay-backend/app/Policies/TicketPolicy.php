@@ -30,12 +30,9 @@ class TicketPolicy
         return false;
     }
 
-    /**
-     * Determine whether the user can create a ticket.
-     */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('tickets.view');
+        return $user->hasPermissionTo('tickets.create');
     }
 
     /**
@@ -43,19 +40,9 @@ class TicketPolicy
      */
     public function update(User $user, Ticket $ticket): bool
     {
-        // Service staff, office admins, and system admins can update tickets
-        // The middleware ensures they only hit their office's tickets.
-        // Clients should not be able to update tickets directly (they can only comment/cancel).
-        return $user->hasPermissionTo('tickets.view') && ! $user->isClient();
-    }
-
-    /**
-     * Determine whether the user can delete the ticket.
-     */
-    public function delete(User $user, Ticket $ticket): bool
-    {
-        // Only system admins should delete, which is granted via Gate::before.
-        // Returning false here means only users with Gate::before bypass can delete.
-        return false; 
+        // Clients should not be able to update tickets directly
+        // (they can only comment/cancel).  Staff and admins need
+        // the specific tickets.open permission, not just tickets.view.
+        return $user->hasPermissionTo('tickets.open') && ! $user->isClient();
     }
 }

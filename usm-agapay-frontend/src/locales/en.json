@@ -780,6 +780,8 @@
     "download": "Download",
     "uploadedBy": "Uploaded by {author}",
     "fileNameFallback": "file",
+    "preview": "Preview",
+    "noPreview": "No preview available",
     "closed": {
       "submitted": "Please wait for the office to open the ticket.",
       "notAssigned": "You must be assigned to this ticket to participate in the discussion.",
@@ -914,6 +916,7 @@
       "columnIdentifier": "Identifier",
       "columnOffices": "Offices",
       "changeStatus": "Change Status",
+      "viewPermissions": "View Permissions",
       "emptyTitle": "No users found",
       "emptyDescription": "Try adjusting your search or filters.",
       "editModal": {
@@ -934,6 +937,13 @@
         "reasonHint": "Max 500 characters. Captured in the audit log.",
         "reasonPlaceholder": "Why is this status being changed?",
         "submit": "Update Status"
+      },
+      "permissionsModal": {
+        "title": "User Permissions",
+        "roleDescription": "Permissions inherited from this role",
+        "permissions": "Permissions",
+        "total": "total",
+        "noPermissions": "No permissions assigned"
       },
       "errors": {
         "save": "User could not be saved.",

@@ -12,7 +12,7 @@ class EvaluationTemplatePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('evaluations.manage') && ! $user->isClient();
+        return $user->hasPermissionTo('evaluations.view') && ! $user->isClient();
     }
 
     /**
@@ -20,7 +20,7 @@ class EvaluationTemplatePolicy
      */
     public function view(User $user, EvaluationTemplate $evaluationTemplate): bool
     {
-        if ($user->hasPermissionTo('evaluations.manage')) {
+        if ($user->hasPermissionTo('evaluations.view')) {
             return true;
         }
 
@@ -32,7 +32,7 @@ class EvaluationTemplatePolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('evaluations.manage') && ! $user->isClient();
+        return $user->hasPermissionTo('evaluations.template.create') && ! $user->isClient();
     }
 
     /**
@@ -40,7 +40,7 @@ class EvaluationTemplatePolicy
      */
     public function update(User $user, EvaluationTemplate $evaluationTemplate): bool
     {
-        if ($user->hasPermissionTo('evaluations.manage') && ! $user->isClient()) {
+        if ($user->hasPermissionTo('evaluations.template.edit') && ! $user->isClient()) {
             return $user->canManageOffice($evaluationTemplate->office_id);
         }
 
@@ -52,7 +52,7 @@ class EvaluationTemplatePolicy
      */
     public function delete(User $user, EvaluationTemplate $evaluationTemplate): bool
     {
-        if ($user->hasPermissionTo('evaluations.manage') && ! $user->isClient()) {
+        if ($user->hasPermissionTo('evaluations.template.delete') && ! $user->isClient()) {
             return $user->canManageOffice($evaluationTemplate->office_id);
         }
 

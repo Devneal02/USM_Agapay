@@ -90,7 +90,7 @@ class OfficeCatalogService
             throw new AuthorizationException('You are not allowed to manage this office.');
         }
 
-        if (! $actor->hasPermissionTo('offices.manage')) {
+        if (! $actor->hasPermissionTo('offices.edit')) {
             if (array_key_exists('code', $data) || array_key_exists('active', $data)) {
                 throw new AuthorizationException('You lack permission to change office code or active status.');
             }

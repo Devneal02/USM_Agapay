@@ -6,8 +6,8 @@
       :subtitle="t('ticket.list.subtitle')"
     >
       <template #actions>
-        <!-- View toggle — always visible in header for non-clients -->
-        <div v-if="!auth.isClient" class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
+        <!-- View toggle — always visible in header -->
+        <div class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
           <button
             type="button"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
@@ -36,7 +36,7 @@
           </button>
         </div>
 
-        <RouterLink v-if="auth.isClient" to="/tickets/new" class="btn btn-primary">
+        <RouterLink v-can="'tickets.create'" to="/tickets/new" class="btn btn-primary">
           <Plus :size="16" aria-hidden="true" />
           {{ t('ticket.list.createTicket') }}
         </RouterLink>
@@ -72,7 +72,7 @@
         </select>
 
         <select
-          v-if="!auth.isClient"
+          v-if="auth.hasPermission('tickets.open')"
           v-model="filters.service_id"
           class="select flex-1 sm:max-w-[155px]"
           :aria-label="t('ticket.list.columns.service')"
@@ -84,7 +84,7 @@
         </select>
       </div>
 
-      <button v-if="!auth.isClient" type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
+      <button v-if="auth.hasPermission('tickets.open')" type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
         <RotateCcw class="mr-2 h-4 w-4" aria-hidden="true" />
         {{ t('ticket.list.reset') }}
       </button>
@@ -95,8 +95,8 @@
       <span>{{ tickets.error }}</span>
     </div>
 
-    <!-- Kanban View (Desktop) - Only for staff -->
-    <div v-if="!auth.isClient && viewMode === 'kanban'" class="hidden md:block w-full mt-4">
+    <!-- Kanban View (Desktop) -->
+    <div v-if="viewMode === 'kanban'" class="hidden md:block w-full mt-4">
       <TicketKanbanBoard v-if="!tickets.loading" :tickets="tickets.items" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
       <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <SkeletonLoader v-for="n in 5" :key="n" type="card" />
@@ -105,7 +105,7 @@
 
 
     <!-- Grid View (Desktop) -->
-    <div v-if="auth.isClient || viewMode === 'grid'" class="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div v-if="viewMode === 'grid'" class="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <div v-if="tickets.loading" class="col-span-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <SkeletonLoader
           v-for="n in 6"
@@ -314,7 +314,7 @@ const route = useRoute();
 const { t, locale } = useI18n();
 const { formatDateTime: formatDateTimeLocale } = useFormat();
 
-const viewMode = ref(auth.isClient ? 'grid' : 'kanban');
+const viewMode = ref('kanban');
 
 const statuses = computed(() => {
     const list = [
@@ -424,6 +424,14 @@ async function loadTickets() {
 
 function goToPage(page) {
     filters.page = page;
+    loadTickets();
+}
+
+function resetFilters() {
+    filters.search = '';
+    filters.status = '';
+    filters.service_id = '';
+    filters.page = 1;
     loadTickets();
 }
 

@@ -84,6 +84,7 @@
 
         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
           <button
+            v-can="'users.edit'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
             @click="openStatusChange(user)"
@@ -91,11 +92,19 @@
             {{ t('admin.users.changeStatus') }}
           </button>
           <button
+            v-can="'users.edit'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
             @click="openEdit(user)"
           >
             {{ t('common.edit') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
+            @click="openPermissions(user)"
+          >
+            {{ t('admin.users.viewPermissions') }}
           </button>
         </div>
       </article>
@@ -147,8 +156,9 @@
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button type="button" @click="openStatusChange(user); close()">{{ t('admin.users.changeStatus') }}</button>
-                  <button type="button" @click="openEdit(user); close()">{{ t('common.edit') }}</button>
+                  <button v-can="'users.edit'" type="button" @click="openStatusChange(user); close()">{{ t('admin.users.changeStatus') }}</button>
+                  <button v-can="'users.edit'" type="button" @click="openEdit(user); close()">{{ t('common.edit') }}</button>
+                  <button type="button" @click="openPermissions(user); close()">{{ t('admin.users.viewPermissions') }}</button>
                 </TableActionMenu>
               </td>
             </tr>
@@ -322,17 +332,81 @@
         </form>
       </div>
     </AnimatedTransition>
+
+    <!-- User Permissions Modal -->
+    <AnimatedTransition variant="scale">
+      <div v-if="permissionsModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-panel max-w-2xl">
+          <div class="modal-header">
+            <div>
+              <h2 class="modal-title">{{ t('admin.users.permissionsModal.title') }}</h2>
+              <p v-if="permissionsForm.userName" class="text-xs text-muted-foreground mt-0.5">
+                {{ permissionsForm.userName }} · {{ permissionsForm.userEmail }}
+              </p>
+            </div>
+            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('admin.users.editModal.closeAria')" @click="permissionsModalOpen = false">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div class="modal-body space-y-4">
+            <!-- Role Badge -->
+            <div class="flex items-center gap-3 p-3 bg-muted/30 rounded-lg">
+              <Shield :size="16" class="text-primary" />
+              <div>
+                <p class="text-sm font-medium text-foreground">{{ roleLabel(permissionsForm.role) }}</p>
+                <p class="text-xs text-muted-foreground">{{ t('admin.users.permissionsModal.roleDescription') }}</p>
+              </div>
+            </div>
+
+            <!-- Permissions List -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-foreground">{{ t('admin.users.permissionsModal.permissions') }}</h3>
+                <span class="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                  {{ permissionsForm.permissions.length }} {{ t('admin.users.permissionsModal.total') }}
+                </span>
+              </div>
+
+              <div v-if="permissionsForm.permissions.length > 0" class="max-h-64 overflow-y-auto custom-scrollbar space-y-1">
+                <div v-for="group in groupedUserPermissions" :key="group.key" class="mb-3">
+                  <div class="flex items-center gap-2 mb-1.5">
+                    <span class="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{{ group.label }}</span>
+                    <span class="text-[10px] text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded">{{ group.items.length }}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span v-for="perm in group.items" :key="perm" class="inline-flex items-center px-2 py-1 bg-primary/10 text-primary text-xs font-medium rounded-md border border-primary/20">
+                      {{ formatPermName(perm) }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div v-else class="text-center py-8">
+                <Shield :size="24" class="text-muted-foreground/30 mx-auto mb-2" />
+                <p class="text-sm text-muted-foreground">{{ t('admin.users.permissionsModal.noPermissions') }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" @click="permissionsModalOpen = false">{{ t('common.close') }}</button>
+          </div>
+        </div>
+      </div>
+    </AnimatedTransition>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, watch, computed } from 'vue';
 import {
     AlertCircle,
     Loader2,
     Search,
     Users,
     X,
+    Shield,
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -344,6 +418,7 @@ import { useOfficesStore } from '@/stores/offices';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useSpotieRolesStore } from '@/stores/spotieRoles';
 import { apiErrorMessage, roleLabel, titleCase } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
 
@@ -352,6 +427,7 @@ const users = useUsersStore();
 const offices = useOfficesStore();
 const auth = useAuthStore();
 const ui = useUiStore();
+const rolesStore = useSpotieRolesStore();
 const filters = reactive({ search: '', role: '', status: '' });
 const modalOpen = ref(false);
 const saveError = ref(null);
@@ -374,6 +450,62 @@ const statusForm = reactive({
     reason: '',
 });
 
+const permissionsModalOpen = ref(false);
+const permissionsForm = reactive({
+    userId: null,
+    userName: '',
+    userEmail: '',
+    role: '',
+    permissions: [],
+});
+
+const permCategoryLabels = {
+    tickets: 'Tickets',
+    offices: 'Offices',
+    services: 'Services',
+    users: 'Users',
+    roles: 'Roles',
+    reports: 'Reports',
+    evaluations: 'Evaluations',
+    arta: 'ARTA',
+    audit: 'Audit',
+    notifications: 'Notifications',
+    dashboard: 'Dashboard',
+    health: 'Health',
+    system: 'System',
+    profile: 'Profile',
+    settings: 'Settings',
+    help: 'Help',
+    faq: 'FAQ',
+};
+
+function formatPermName(slug) {
+    if (!slug) return '';
+    return slug.split('.').map(part => 
+        part.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+    ).join(' › ');
+}
+
+const groupedUserPermissions = computed(() => {
+    const groups = new Map();
+    
+    for (const perm of permissionsForm.permissions) {
+        const key = perm.split('.')[0] || 'other';
+        if (!groups.has(key)) {
+            groups.set(key, {
+                key,
+                label: permCategoryLabels[key] || key.charAt(0).toUpperCase() + key.slice(1),
+                items: [],
+            });
+        }
+        groups.get(key).items.push(perm);
+    }
+    
+    return Array.from(groups.values())
+        .map(g => ({ ...g, items: g.items.sort() }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+});
+
 let timer = null;
 
 watch(filters, () => {
@@ -382,7 +514,7 @@ watch(filters, () => {
 }, { deep: true });
 
 onMounted(async () => {
-    await Promise.allSettled([offices.fetchOffices(), loadUsers()]);
+    await Promise.allSettled([offices.fetchOffices(), loadUsers(), rolesStore.fetchRoles()]);
 });
 
 function loadUsers() {
@@ -417,6 +549,19 @@ function openStatusChange(user) {
     });
     statusSaveError.value = null;
     statusModalOpen.value = true;
+}
+
+function openPermissions(user) {
+    // Get permissions from the role's permissions (from the roles store)
+    const rolePerms = rolesStore.roles.find(r => r.slug === user.role)?.permissions ?? [];
+    Object.assign(permissionsForm, {
+        userId: user.id,
+        userName: user.name,
+        userEmail: user.email,
+        role: user.role,
+        permissions: rolePerms.map(p => p.slug).sort(),
+    });
+    permissionsModalOpen.value = true;
 }
 
 function toggleOffice(id) {

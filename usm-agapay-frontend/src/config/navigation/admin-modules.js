@@ -19,7 +19,7 @@ export const adminModules = [
     to: '/admin/staff',
     icon: UserCheck,
     group: 'Management',
-    permission: 'offices.view',
+    permission: 'staff.view',
   },
   {
     name: 'office-management',
@@ -51,7 +51,7 @@ export const adminModules = [
     to: '/admin/roles',
     icon: Shield,
     group: 'Management',
-    permission: 'roles.manage',
+    permission: 'permissions.edit',
   },
   {
     name: 'arta-compliance',
@@ -66,13 +66,13 @@ export const adminModules = [
     label: 'Evaluations',
     icon: Star,
     group: 'Management',
-    permission: 'evaluations.manage',
+    permission: 'evaluations.view',
     children: [
       {
         name: 'evaluation-templates',
         label: 'Evaluation Templates',
         to: '/admin/evaluations',
-        permission: 'evaluations.manage',
+        permission: 'evaluations.view',
       },
       {
         name: 'evaluation-results',
@@ -84,7 +84,7 @@ export const adminModules = [
         name: 'template-builder',
         label: 'Template Builder',
         to: '/admin/evaluations/create',
-        permission: 'evaluations.manage',
+        permission: 'evaluations.template.create',
       },
     ],
   },
@@ -122,7 +122,7 @@ export const adminModules = [
     to: '/admin/faq',
     icon: HelpCircle,
     group: 'Management',
-    permission: 'faq.manage',
+    permission: 'faq.view',
   },
 ];
 

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Auth\Models;
 
+use App\Domain\Auth\Observers\UserObserver;
 use App\Domain\Office\Models\Office;
 use App\Domain\Office\Models\OfficeStaff;
 use Database\Factories\UserFactory;
@@ -75,6 +76,11 @@ class User extends Authenticatable
         return UserFactory::new();
     }
 
+    protected static function booted(): void
+    {
+        static::observe(UserObserver::class);
+    }
+
     // ── Relationships ─────────────────────────────────────────────
 
     /**
@@ -146,7 +152,7 @@ class User extends Authenticatable
 
     public function canManageOffice(Office|int|string $office): bool
     {
-        if ($this->hasPermissionTo('offices.manage')) {
+        if ($this->hasPermissionTo('offices.edit')) {
             return true;
         }
 

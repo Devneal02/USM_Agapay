@@ -493,13 +493,17 @@ function handlePaste(event) {
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
     event.preventDefault();
     const incoming = Array.from(event.clipboardData.files);
-    const stamped = incoming.map((f) => ({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-        name: f.name,
-        size: f.size,
-        type: f.type,
-        raw: f,
-    }));
+    const stamped = incoming.map((f) => {
+        const isImage = f.type && f.type.startsWith('image/');
+        return {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+            name: f.name,
+            size: f.size,
+            type: f.type,
+            raw: f,
+            previewUrl: isImage ? URL.createObjectURL(f) : null
+        };
+    });
     dropZoneFiles.value = [...dropZoneFiles.value, ...stamped];
 }
 
@@ -544,11 +548,23 @@ async function submit() {
     if (hasErrors) return;
 
     try {
-        const ticket = await tickets.createTicket({
-            service_id: selectedService.value.id,
-            title: form.title,
-            description: form.description,
-        });
+        const rawFiles = dropZoneFiles.value.map(f => f.raw);
+        let payload;
+        if (rawFiles.length > 0) {
+            payload = new FormData();
+            payload.append('service_id', selectedService.value.id);
+            payload.append('title', form.title);
+            payload.append('description', form.description);
+            rawFiles.forEach((file) => payload.append('files[]', file));
+        } else {
+            payload = {
+                service_id: selectedService.value.id,
+                title: form.title,
+                description: form.description,
+            };
+        }
+
+        const ticket = await tickets.createTicket(payload);
 
         // Capture the spam warning header (if any) so the banner
         // above the form can show it for the rest of the session.
@@ -556,11 +572,6 @@ async function submit() {
         if (warning) {
             const score = String(warning).match(/score=(\d+)/);
             spamWarning.value = score ? Number(score[1]) : String(warning);
-        }
-
-        const rawFiles = dropZoneFiles.value.map(f => f.raw);
-        if (rawFiles.length) {
-            await tickets.addAttachments(ticket.id, rawFiles);
         }
 
         // Trigger the success pulse briefly before navigation
