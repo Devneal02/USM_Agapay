@@ -47,7 +47,7 @@ COPY --chown=laravel:laravel . .
 
 USER laravel
 
-RUN touch .env \
+RUN echo "CACHE_STORE=array" > .env && echo "DB_CONNECTION=sqlite" >> .env && mkdir -p database && touch database/database.sqlite \
     && if [ "${INSTALL_DEV}" = "true" ]; then \
     composer install --prefer-dist --no-progress --optimize-autoloader; \
     else \

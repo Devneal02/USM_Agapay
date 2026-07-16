@@ -18,10 +18,10 @@ import api from '@/services/api';
 // Notification types that are internal/admin-only and should never
 // appear in the user-facing feed regardless of the viewer's role.
 const HIDDEN_NOTIFICATION_TYPES = [
-    'rbac_role_permissions_changed',
-    'rbac_role_created',
-    'rbac_role_deleted',
-    'rbac_role_updated',
+    'rbac.role_permissions_changed',
+    'rbac.role_created',
+    'rbac.role_deleted',
+    'rbac.role_updated',
 ];
 
 const isVisible = (n) =>

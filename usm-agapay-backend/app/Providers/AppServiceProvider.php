@@ -47,6 +47,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Spatie\Permission\PermissionRegistrar;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -70,6 +71,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Clear Spatie permission cache on every request to prevent stale
+        // permissions after seeder runs in a separate process.
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         // Implicitly grant "System Admin" role all permissions
         // This ensures they are never locked out of any functionality,
         // even if the permissions are strictly checked elsewhere.

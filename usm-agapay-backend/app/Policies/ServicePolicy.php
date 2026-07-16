@@ -12,7 +12,7 @@ class ServicePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('services.view');
+        return $user->hasPermissionTo('services.view') || $user->hasPermissionTo('tickets.create');
     }
 
     /**
@@ -20,7 +20,7 @@ class ServicePolicy
      */
     public function view(User $user, Service $service): bool
     {
-        return $user->hasPermissionTo('services.view');
+        return $user->hasPermissionTo('services.view') || $user->hasPermissionTo('tickets.create');
     }
 
     /**

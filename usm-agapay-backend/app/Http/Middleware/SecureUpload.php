@@ -17,6 +17,10 @@ class SecureUpload
         'image/jpeg',
     ];
 
+    private const ALLOWED_EXTENSIONS = [
+        'pdf', 'docx', 'xlsx', 'jpg', 'jpeg', 'png',
+    ];
+
     private const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
     public function handle(Request $request, Closure $next): Response
@@ -33,7 +37,11 @@ class SecureUpload
                 }
 
                 $mime = $file->getMimeType();
-                if (! in_array($mime, self::ALLOWED_MIMES, true)) {
+                $extension = strtolower($file->getClientOriginalExtension());
+                $mimeOk = in_array($mime, self::ALLOWED_MIMES, true);
+                $extOk = in_array($extension, self::ALLOWED_EXTENSIONS, true);
+
+                if (!$mimeOk && !$extOk) {
                     throw new BadRequestHttpException("File type '{$mime}' is not allowed.");
                 }
                 

@@ -136,9 +136,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     error.value = null;
     try {
       const isFormData = payload instanceof FormData;
-      const response = await api.post("/tickets", payload, {
-        headers: isFormData ? { "Content-Type": "multipart/form-data" } : {}
-      });
+      const response = await api.post("/tickets", payload);
       const data = response.data;
       const ticket = data.data ?? data;
       ticket.__response = response;
@@ -256,9 +254,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     error.value = null;
 
     try {
-      const { data } = await api.post(`/tickets/${id}/attachments`, formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const { data } = await api.post(`/tickets/${id}/attachments`, formData);
       const ticket = data.data ?? data;
       syncTicket(ticket);
       return ticket;

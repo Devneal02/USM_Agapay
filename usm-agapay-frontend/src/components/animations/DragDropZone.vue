@@ -2,6 +2,7 @@
     <div class="flex flex-col gap-3 w-full">
         <label
             v-if="!hideDropzone"
+            for="drag-drop-file-input"
             :class="[
                 'relative flex flex-col items-center justify-center gap-2 px-6 py-10 text-center',
                 'rounded-xl border-2 border-dashed cursor-pointer select-none',
@@ -39,6 +40,7 @@
         </label>
 
         <input
+            id="drag-drop-file-input"
             ref="fileInputRef"
             type="file"
             class="sr-only"
@@ -90,7 +92,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { UploadCloud, FileText, X } from 'lucide-vue-next';
 import { bytes as formatSize } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
@@ -117,6 +119,10 @@ const error = ref('');
 let dragCounter = 0;
 
 const files = ref([...props.modelValue]);
+
+watch(() => props.modelValue, (val) => {
+    files.value = [...val];
+}, { deep: true });
 
 const validateAndAdd = (rawFiles) => {
     error.value = '';

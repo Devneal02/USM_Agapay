@@ -8,25 +8,40 @@
 
     <div class="space-y-6">
       <!-- Appearance Section -->
-      <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 0ms;">
-        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-2">
+      <section
+        class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up"
+        style="animation-delay: 0ms"
+      >
+        <header
+          class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-2"
+        >
           <Monitor :size="16" class="text-muted-foreground" />
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Appearance</p>
+            <p
+              class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium"
+            >
+              Appearance
+            </p>
             <h3 class="mt-0.5 text-lg font-semibold text-foreground">Theme</h3>
           </div>
         </header>
         <div class="p-4 sm:p-6">
           <div class="flex flex-col gap-4 max-w-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+            <div
+              class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4"
+            >
               <div>
                 <div class="font-medium">Dark Mode</div>
-                <div class="text-sm text-muted-foreground">Toggle the system color theme</div>
+                <div class="text-sm text-muted-foreground">
+                  Toggle the system color theme
+                </div>
               </div>
               <button
                 @click="ui.toggleTheme()"
-                class="relative inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                :class="ui.isDark ? 'bg-foreground' : 'bg-slate-200 dark:bg-slate-700'"
+                class="relative inline-flex h-6 w-11 shrink-0 items-center cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                :class="
+                  ui.isDark ? 'bg-foreground' : 'bg-slate-200 dark:bg-slate-700'
+                "
                 role="switch"
                 :aria-checked="ui.isDark"
               >
@@ -36,45 +51,46 @@
                 />
               </button>
             </div>
-
-            <hr class="border-border my-2" />
-
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 opacity-50 pointer-events-none">
-              <div>
-                <div class="font-medium">High Contrast (Beta)</div>
-                <div class="text-sm text-muted-foreground">Increase legibility across the app</div>
-              </div>
-              <button
-                aria-hidden="true"
-                tabindex="-1"
-                class="relative inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center cursor-not-allowed rounded-full border-2 border-transparent bg-slate-200 dark:bg-slate-700"
-              >
-                <span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 translate-x-0" />
-              </button>
-            </div>
           </div>
         </div>
       </section>
 
       <!-- Language Section -->
-      <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 80ms;">
-        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-2">
+      <section
+        class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up"
+        style="animation-delay: 80ms"
+      >
+        <header
+          class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-2"
+        >
           <Globe :size="16" class="text-muted-foreground" />
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Language</p>
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">Language & Region</h3>
+            <p
+              class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium"
+            >
+              Language
+            </p>
+            <h3 class="mt-0.5 text-lg font-semibold text-foreground">
+              Language & Region
+            </h3>
           </div>
         </header>
         <div class="p-4 sm:p-6">
           <div class="form-field max-w-sm">
-            <label class="form-label" for="system-language">System Language</label>
+            <label class="form-label" for="system-language"
+              >System Language</label
+            >
             <select
               id="system-language"
               :value="locale"
               class="input min-h-11"
               @change="onLanguageChange($event.target.value)"
             >
-              <option v-for="loc in availableLocales" :key="loc.code" :value="loc.code">
+              <option
+                v-for="loc in availableLocales"
+                :key="loc.code"
+                :value="loc.code"
+              >
                 {{ loc.label }}
               </option>
             </select>
@@ -104,11 +120,11 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
-import { Monitor, Globe, Check } from 'lucide-vue-next';
-import AppPageHeader from '@/components/AppPageHeader.vue';
-import { useUiStore } from '@/stores/ui';
-import { useI18n } from '@/composables/useI18n';
+import { ref, watch } from "vue";
+import { Monitor, Globe, Check } from "lucide-vue-next";
+import AppPageHeader from "@/components/AppPageHeader.vue";
+import { useUiStore } from "@/stores/ui";
+import { useI18n } from "@/composables/useI18n";
 
 const ui = useUiStore();
 const { locale, availableLocales, setLocale } = useI18n();

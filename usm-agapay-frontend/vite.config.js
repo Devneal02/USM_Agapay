@@ -30,7 +30,7 @@ export default defineConfig({
     // but the browser is connecting through nginx on :8088, causing
     // the HMR socket to silently fail every time.
     hmr: {
-      host: '127.0.0.1',
+      host: '192.168.100.17',
       clientPort: 8088,
       protocol: 'ws',
     },

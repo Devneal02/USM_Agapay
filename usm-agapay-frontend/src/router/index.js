@@ -109,7 +109,6 @@ const routes = [
     component: CreateTicketView,
     meta: {
       requiresAuth: true,
-      roles: ["client"],
       permission: "tickets.create",
       layout: "app",
       titleKey: "page.createTicket",
@@ -206,7 +205,6 @@ const routes = [
     props: true,
     meta: {
       requiresAuth: true,
-      roles: ["client"],
       permission: "tickets.evaluate",
       layout: "app",
       titleKey: "page.serviceEvaluation",

@@ -86,14 +86,6 @@ export const adminModules = [
 
   // ── Reports ────────────────────────────────────────────────
   {
-    name: "office-performance",
-    labelKey: "nav.items.officePerformance",
-    to: "/reports/performance/office",
-    icon: BarChart3,
-    group: "Reports",
-    permission: "reports.performance.office",
-  },
-  {
     name: "audit-logs-reports",
     labelKey: "nav.items.auditLogs",
     to: "/admin/audit",

@@ -295,69 +295,6 @@
                         >
                           {{ item.displayName }}
                         </p>
-                        <span
-                          v-if="
-                            getDependencyInfo(item.slug).directDeps.length > 0
-                          "
-                          class="inline-flex items-center gap-1 text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-1.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-800"
-                          :title="
-                            'Requires: ' +
-                            getDependencyInfo(item.slug)
-                              .directDeps.map((d) => getPermissionName(d))
-                              .join(', ')
-                          "
-                        >
-                          <Link2 :size="10" />
-                          requires
-                          {{ getDependencyInfo(item.slug).directDeps.length }}
-                        </span>
-                        <span
-                          v-if="isLockedByDependent(item.slug)"
-                          class="inline-flex items-center gap-1 text-[10px] font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-1.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-800"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="10"
-                            height="10"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <rect
-                              width="18"
-                              height="11"
-                              x="3"
-                              y="11"
-                              rx="2"
-                              ry="2"
-                            />
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                          </svg>
-                          locked
-                        </span>
-                        <span
-                          v-if="
-                            getDependencyInfo(item.slug).directDependents
-                              .length > 0 &&
-                            form.permissions.includes(item.slug)
-                          "
-                          class="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-1.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800"
-                          :title="
-                            'Required by: ' +
-                            getDependencyInfo(item.slug)
-                              .directDependents.map((d) => getPermissionName(d))
-                              .join(', ')
-                          "
-                        >
-                          <Info :size="10" />
-                          enables
-                          {{
-                            getDependencyInfo(item.slug).directDependents.length
-                          }}
-                        </span>
                       </div>
                       <p
                         v-if="item.description"
@@ -382,21 +319,6 @@
                           class="text-[10px] font-medium text-amber-600/80 dark:text-amber-400/80"
                         >
                           {{ getPermissionName(dep) }}
-                        </span>
-                      </div>
-                      <!-- Auto-added indicator -->
-                        <div
-                        v-if="
-                          form.permissions.includes(item.slug) &&
-                          !initialPermissions.includes(item.slug) &&
-                          isAutoAddedDep(item.slug)
-                        "
-                        class="mt-1 flex items-center gap-1"
-                      >
-                        <span
-                          class="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-1.5 py-0.5 rounded border border-amber-200 dark:border-amber-800"
-                        >
-                          Auto-added (dependency)
                         </span>
                       </div>
                     </div>

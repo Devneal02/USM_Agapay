@@ -56,6 +56,14 @@ export const coreNavigation = {
     },
     // Operations
     {
+      name: "ticket-create",
+      labelKey: "nav.items.createTicket",
+      to: "/tickets/new",
+      icon: Plus,
+      group: "Operations",
+      permission: "tickets.create",
+    },
+    {
       name: "tickets",
       labelKey: "nav.items.tickets",
       to: "/tickets",
@@ -95,6 +103,14 @@ export const coreNavigation = {
       permission: "dashboard.view",
     },
     // Operations
+    {
+      name: "ticket-create",
+      labelKey: "nav.items.createTicket",
+      to: "/tickets/new",
+      icon: Plus,
+      group: "Operations",
+      permission: "tickets.create",
+    },
     {
       name: "tickets",
       labelKey: "nav.items.tickets",
@@ -144,6 +160,14 @@ export const coreNavigation = {
     },
     // Operations
     {
+      name: "ticket-create",
+      labelKey: "nav.items.createTicket",
+      to: "/tickets/new",
+      icon: Plus,
+      group: "Operations",
+      permission: "tickets.create",
+    },
+    {
       name: "tickets",
       labelKey: "nav.items.tickets",
       to: "/tickets",
@@ -159,6 +183,15 @@ export const coreNavigation = {
       icon: Calendar,
       group: "Office",
       permission: "offices.schedules.view",
+    },
+    // Reports
+    {
+      name: "office-performance",
+      labelKey: "nav.items.officePerformance",
+      to: "/reports/performance/office",
+      icon: BarChart3,
+      group: "Reports",
+      permission: "reports.performance.office",
     },
   ],
 };

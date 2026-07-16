@@ -9,6 +9,7 @@ export const useServicesStore = defineStore('services', () => {
     const loading = ref(false);
     const saving = ref(false);
     const error = ref(null);
+    let fetchSeq = 0;
 
     const pagination = reactive({
         current_page: 1,
@@ -18,11 +19,13 @@ export const useServicesStore = defineStore('services', () => {
     });
 
     async function fetchServices(params = {}) {
+        const seq = ++fetchSeq;
         loading.value = true;
         error.value = null;
 
         try {
             const { data } = await api.get('/services', { params });
+            if (seq !== fetchSeq) return items.value;
             items.value = data.data ?? data;
             Object.assign(pagination, {
                 current_page: data.current_page ?? 1,
@@ -33,11 +36,12 @@ export const useServicesStore = defineStore('services', () => {
 
             return items.value;
         } catch (err) {
+            if (seq !== fetchSeq) throw err;
             error.value = apiErrorMessage(err, 'Failed to load services.');
             console.error('fetchServices error:', err);
             throw err;
         } finally {
-            loading.value = false;
+            if (seq === fetchSeq) loading.value = false;
         }
     }
 

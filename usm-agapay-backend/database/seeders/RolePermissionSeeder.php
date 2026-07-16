@@ -156,6 +156,7 @@ class RolePermissionSeeder extends Seeder
                 'tickets.add.attachments',
                 'tickets.evaluate',
                 'evaluations.submit',
+                'services.view',
                 'faq.view',
                 'dashboard.view',
                 'profile.view',

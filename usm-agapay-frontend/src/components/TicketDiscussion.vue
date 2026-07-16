@@ -8,7 +8,7 @@
   >
     <!-- Drag-and-Drop Overlay -->
     <div 
-      v-if="dragActive" 
+      v-if="dragActive && canAttach" 
       class="absolute inset-0 bg-primary/5 dark:bg-primary/15 backdrop-blur-sm border-2 border-dashed border-primary/40 m-2 rounded-lg flex flex-col items-center justify-center gap-3 z-30 pointer-events-none transition-all duration-200"
     >
       <div class="bg-card p-4 rounded-full shadow-md">
@@ -145,6 +145,7 @@
     <div v-if="!isClosed" class="border-t border-border bg-card p-3 sm:p-4 shrink-0">
       <!-- Staged Files Area -->
       <DragDropZone
+        v-can="'tickets.add.attachments'"
         ref="dragDropZoneRef"
         v-model="stagedFiles"
         :hide-dropzone="true"
@@ -163,6 +164,7 @@
       ></textarea>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <button
+          v-can="'tickets.add.attachments'"
           type="button"
           @click="triggerFileSelect"
           class="btn btn-ghost w-full text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-auto"
@@ -322,6 +324,7 @@ const stagedFiles = ref([]);
 const authStore = useAuthStore();
 const { downloadAttachment: _storeDownload } = useAttachmentDownload();
 const currentUser = computed(() => authStore.user);
+const canAttach = computed(() => authStore.hasPermission('tickets.add.attachments'));
 
 let dragCounter = 0;
 
@@ -458,13 +461,13 @@ const triggerFileSelect = () => {
 };
 
 const handleDragEnter = () => {
-  if (props.isClosed) return;
+  if (props.isClosed || !canAttach.value) return;
   dragCounter++;
   dragActive.value = true;
 };
 
 const handleDragLeave = () => {
-  if (props.isClosed) return;
+  if (props.isClosed || !canAttach.value) return;
   dragCounter--;
   if (dragCounter === 0) {
     dragActive.value = false;
@@ -472,14 +475,14 @@ const handleDragLeave = () => {
 };
 
 const handleDragOver = (e) => {
-  if (props.isClosed) return;
+  if (props.isClosed || !canAttach.value) return;
   e.dataTransfer.dropEffect = 'copy';
 };
 
 const handleDrop = (e) => {
   dragCounter = 0;
   dragActive.value = false;
-  if (!props.isClosed && e.dataTransfer.files) {
+  if (!props.isClosed && canAttach.value && e.dataTransfer.files) {
     dragDropZoneRef.value?.validateAndAdd(e.dataTransfer.files);
   }
 };

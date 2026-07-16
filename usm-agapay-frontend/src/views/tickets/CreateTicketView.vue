@@ -208,7 +208,7 @@
           </div>
         </section>
 
-        <section class="panel">
+        <section v-can="'tickets.add.attachments'" class="panel">
           <div class="panel-header">
             <h2 class="panel-title">{{ t('ticket.create.sections.attachments') }}</h2>
             <span class="text-xs text-muted-foreground">{{ t('ticket.create.attachments.allowedTypes') }}</span>
@@ -305,6 +305,7 @@ import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
 import { useTicketsStore } from '@/stores/tickets';
 import { useUiStore } from '@/stores/ui';
+import { useAuthStore } from '@/stores/auth';
 import { useI18n } from '@/composables/useI18n';
 import { parseTime } from '@/composables/useARTACountdown';
 import { apiErrorMessage } from '@/utils/format';
@@ -314,7 +315,10 @@ const services = useServicesStore();
 const tickets = useTicketsStore();
 const offices = useOfficesStore();
 const ui = useUiStore();
+const auth = useAuthStore();
 const { t } = useI18n();
+
+const canAttach = computed(() => auth.hasPermission('tickets.add.attachments'));
 
 // Surfaces the X-Spam-Warning header emitted by the SpamGuard
 // middleware when the composite score is in the 20-39 warning tier.
@@ -491,6 +495,7 @@ function handlePaste(event) {
     const target = event.target;
     if (!event?.clipboardData?.files?.length) return;
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (!canAttach.value) return;
     event.preventDefault();
     const incoming = Array.from(event.clipboardData.files);
     const stamped = incoming.map((f) => {
@@ -538,11 +543,13 @@ async function submit() {
     // Attachments are optional. We only validate the per-file size
     // (10 MB) when at least one file is uploaded; missing files are
     // accepted and the ticket can be created with no attachments.
-    const oversized = dropZoneFiles.value.find((file) => file.size > 10 * 1024 * 1024);
-    if (oversized) {
-        errors.files = t('ticket.create.attachments.oversize', { name: oversized.name });
-        ui.toastError(errors.files);
-        hasErrors = true;
+    if (canAttach.value) {
+        const oversized = dropZoneFiles.value.find((file) => file.size > 10 * 1024 * 1024);
+        if (oversized) {
+            errors.files = t('ticket.create.attachments.oversize', { name: oversized.name });
+            ui.toastError(errors.files);
+            hasErrors = true;
+        }
     }
 
     if (hasErrors) return;
