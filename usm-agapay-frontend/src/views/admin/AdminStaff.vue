@@ -7,6 +7,7 @@
     >
       <template #actions>
         <button
+          v-can="'staff.add'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openAddModal"
@@ -79,7 +80,7 @@
           </div>
         </dl>
         <div class="flex items-center justify-end pt-2 border-t border-border mt-3">
-          <button type="button" class="btn btn-danger py-1 px-3 text-xs" :disabled="loading" @click="removeStaff(staff)">
+          <button v-can.remove="'staff.remove'" type="button" class="btn btn-danger py-1 px-3 text-xs" :disabled="loading" @click="removeStaff(staff)">
             <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
             {{ t('admin.staff.remove') }}
           </button>
@@ -123,7 +124,7 @@
               <td class="text-xs text-muted-foreground">{{ (staff.offices ?? []).map((office) => office.code).join(', ') || '—' }}</td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button type="button" class="text-danger" :disabled="loading" @click="removeStaff(staff); close()">
+                  <button v-can.remove="'staff.remove'" type="button" class="text-danger" :disabled="loading" @click="removeStaff(staff); close()">
                     <Loader2 v-if="removingId === staff.id" :size="14" class="animate-spin motion-reduce:animate-none" />
                     {{ t('admin.staff.remove') }}
                   </button>

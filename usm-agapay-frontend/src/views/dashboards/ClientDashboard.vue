@@ -1,6 +1,7 @@
 <template>
   <div class="space-y-6">
     <AppPageHeader
+      :is-dashboard="true"
       :kicker="greeting + ','"
       :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || t('dashboard.client.fallbackName') })"
       :subtitle="t('dashboard.client.subtitle')"
@@ -49,9 +50,6 @@
               {{ t('dashboard.client.recentTickets') }}
             </h2>
           </div>
-          <div class="flex items-center gap-2">
-            <!-- Toggles removed for client (list view only) -->
-          </div>
           <RouterLink
             to="/tickets"
             class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none"
@@ -69,7 +67,7 @@
             {{ t('dashboard.client.noTicketsDesc') }}
           </p>
         </div>
-        <TransitionGroup name="ticket-list" tag="ul" class="divide-y divide-border">
+        <TransitionGroup v-else name="ticket-list" tag="ul" class="divide-y divide-border">
           <li v-for="ticket in recentTickets" :key="ticket.id">
             <RouterLink
               :to="`/tickets/${ticket.id}`"
@@ -137,6 +135,7 @@ const greeting = computed(() => {
   if (h < 18) return t('dashboard.client.greetingAfternoon');
   return t('dashboard.client.greetingEvening');
 });
+
 
 const recentTickets = computed(() => tickets.items.slice(0, 6));
 

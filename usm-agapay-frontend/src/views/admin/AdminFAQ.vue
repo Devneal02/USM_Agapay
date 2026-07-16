@@ -7,6 +7,7 @@
     >
       <template #actions>
         <button
+          v-can="'faq.edit'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -74,10 +75,11 @@
         <p class="text-sm text-muted-foreground line-clamp-3">{{ item.answer }}</p>
 
         <div class="flex items-center gap-2 pt-1 border-t border-border/60">
-          <button type="button" class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none" @click="openEdit(item)">
+          <button v-can="'faq.edit'" type="button" class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none" @click="openEdit(item)">
             {{ t('common.edit') }}
           </button>
           <button
+            v-can.remove="'faq.delete'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
             :disabled="faq.saving"
@@ -135,8 +137,9 @@
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button type="button" @click="openEdit(item); close()">{{ t('common.edit') }}</button>
+                  <button v-can="'faq.edit'" type="button" @click="openEdit(item); close()">{{ t('common.edit') }}</button>
                   <button
+                    v-can.remove="'faq.delete'"
                     type="button"
                     class="text-red-600"
                     :disabled="faq.saving"

@@ -1,6 +1,7 @@
 <template>
     <div class="flex flex-col gap-3 w-full">
         <label
+            v-if="!hideDropzone"
             :class="[
                 'relative flex flex-col items-center justify-center gap-2 px-6 py-10 text-center',
                 'rounded-xl border-2 border-dashed cursor-pointer select-none',
@@ -35,15 +36,16 @@
                     </slot>
                 </p>
             </div>
-
-            <input
-                type="file"
-                class="sr-only"
-                :accept="accept"
-                :multiple="multiple"
-                @change="onInputChange"
-            />
         </label>
+
+        <input
+            ref="fileInputRef"
+            type="file"
+            class="sr-only"
+            :accept="accept"
+            :multiple="multiple"
+            @change="onInputChange"
+        />
 
         <TransitionGroup
             v-if="files.length"
@@ -62,7 +64,10 @@
                 :key="file.id"
                 class="flex items-center gap-3 px-3 py-2 rounded-lg border border-border bg-card"
             >
-                <div class="shrink-0 w-9 h-9 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+                <div v-if="file.type.startsWith('image/')" class="shrink-0 w-10 h-10 rounded-md overflow-hidden bg-muted border border-border">
+                    <img :src="getFileUrl(file.raw)" class="w-full h-full object-cover" alt="" />
+                </div>
+                <div v-else class="shrink-0 w-9 h-9 rounded-md bg-primary/10 text-primary flex items-center justify-center">
                     <FileText :size="16" />
                 </div>
                 <div class="flex-1 min-w-0">
@@ -92,12 +97,17 @@ import { useI18n } from '@/composables/useI18n';
 
 const { t } = useI18n();
 
+const getFileUrl = (file) => {
+    return URL.createObjectURL(file);
+};
+
 const props = defineProps({
     accept: { type: String, default: '' },
     multiple: { type: Boolean, default: false },
     maxSize: { type: Number, default: 0 },
     prompt: { type: String, default: '' },
     modelValue: { type: Array, default: () => [] },
+    hideDropzone: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update:modelValue', 'files-dropped', 'file-removed', 'error']);
@@ -185,4 +195,13 @@ const removeFile = (id) => {
     emit('update:modelValue', files.value);
     emit('file-removed', id);
 };
+
+const fileInputRef = ref(null);
+const trigger = () => {
+    if (fileInputRef.value) {
+        fileInputRef.value.click();
+    }
+};
+
+defineExpose({ trigger, validateAndAdd });
 </script>

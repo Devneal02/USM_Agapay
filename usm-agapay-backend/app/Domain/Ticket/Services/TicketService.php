@@ -63,7 +63,7 @@ class TicketService
      */
     public function createForClient(User $client, array $data): Ticket
     {
-        if (! $client->hasPermissionTo('tickets.create') || $client->hasPermissionTo('tickets.update')) {
+        if (! $client->hasPermissionTo('tickets.create') || $client->hasPermissionTo('tickets.open')) {
             throw ValidationException::withMessages([
                 'role' => 'Only client accounts can create tickets.',
             ]);
@@ -97,6 +97,36 @@ class TicketService
                 'description' => $data['description'],
                 'status' => 'submitted',
             ]);
+
+            if (!empty($data['files'])) {
+                $this->fileSecurity->ensureBucketExists();
+                foreach ($data['files'] as $file) {
+                    $extension = strtolower($file->getClientOriginalExtension());
+                    $filename = (string) Str::uuid().($extension ? ".{$extension}" : '');
+                    $path = "ticket-attachments/{$ticket->id}";
+                    $storedPath = Storage::disk(config('filesystems.default'))->putFileAs($path, $file, $filename);
+
+                    if (! $storedPath) {
+                        Log::warning('TicketService: attachment upload returned empty', [
+                            'ticket_id' => $ticket->id,
+                            'filename' => $file->getClientOriginalName(),
+                            'disk' => config('filesystems.default'),
+                        ]);
+                        throw ValidationException::withMessages([
+                            'files' => 'Attachment upload failed. The storage service may be unavailable. Please try again in a moment.',
+                        ]);
+                    }
+
+                    $ticket->attachments()->create([
+                        'user_id' => $client->id,
+                        'filename' => $filename,
+                        'original_name' => \App\Http\Middleware\InputSanitization::sanitizeFilename($file->getClientOriginalName()),
+                        'mime_type' => (string) $file->getMimeType(),
+                        'size_bytes' => (int) $file->getSize(),
+                        'path' => $storedPath,
+                    ]);
+                }
+            }
 
             $this->recordActivity($ticket, $client, 'ticket.created', [
                 'service_id' => $service->id,
@@ -246,9 +276,9 @@ class TicketService
             }
 
             $previousStatus = $ticket->status;
-            $newStatus = $actor->hasPermissionTo('tickets.update') ? 'cancelled_by_office' : 'cancelled_by_client';
+            $newStatus = $actor->hasPermissionTo('tickets.open') ? 'cancelled_by_office' : 'cancelled_by_client';
 
-            if ($actor->hasPermissionTo('tickets.update')) {
+            if ($actor->hasPermissionTo('tickets.open')) {
                 $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
                 $this->ensureCanProcessTicket($actor, $ticket);
             }
@@ -260,7 +290,7 @@ class TicketService
                 'closed_at' => now(),
             ]);
 
-            if ($actor->hasPermissionTo('tickets.update')) {
+            if ($actor->hasPermissionTo('tickets.open')) {
                 OfficeFlag::create([
                     'office_id' => $ticket->current_office_id,
                     'ticket_id' => $ticket->id,
@@ -350,21 +380,13 @@ class TicketService
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
             $isClient = (int) $ticket->client_id === (int) $actor->id;
 
-            if ($actor->hasPermissionTo('tickets.update') && !$actor->hasPermissionTo('tickets.transfer')) {
+            if ($actor->hasPermissionTo('tickets.open') && !$actor->hasPermissionTo('tickets.transfer')) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot comment on this ticket until you have accepted it.');
                     }
-                } elseif ($isClient) {
-                    if (in_array($ticket->status, ['submitted'], true)) {
-                        throw new ConflictHttpException('You cannot add a comment until the office has opened the ticket.');
-                    }
-                } else {
+                } elseif (!$isClient) {
                     throw new ConflictHttpException('You cannot comment on this ticket until it is opened and assigned to you.');
-                }
-            } elseif (!$actor->hasPermissionTo('tickets.update')) {
-                if (in_array($ticket->status, ['submitted'], true)) {
-                    throw new ConflictHttpException('You cannot add a comment until the office has opened the ticket.');
                 }
             }
 
@@ -396,21 +418,13 @@ class TicketService
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
             $isClient = (int) $ticket->client_id === (int) $actor->id;
 
-            if ($actor->hasPermissionTo('tickets.update') && !$actor->hasPermissionTo('tickets.transfer')) {
+            if ($actor->hasPermissionTo('tickets.open') && !$actor->hasPermissionTo('tickets.transfer')) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot add attachments to this ticket until you have accepted it.');
                     }
-                } elseif ($isClient) {
-                    if (in_array($ticket->status, ['submitted'], true)) {
-                        throw new ConflictHttpException('You cannot add attachments until the office has opened the ticket.');
-                    }
-                } else {
+                } elseif (!$isClient) {
                     throw new ConflictHttpException('You cannot add attachments to this ticket until it is opened and assigned to you.');
-                }
-            } elseif (!$actor->hasPermissionTo('tickets.update')) {
-                if (in_array($ticket->status, ['submitted'], true)) {
-                    throw new ConflictHttpException('You cannot add attachments until the office has opened the ticket.');
                 }
             }
 
@@ -466,6 +480,40 @@ class TicketService
         return ['allowed' => true];
     }
 
+    public function deleteTicket(Ticket $ticket): void
+    {
+        DB::transaction(function () use ($ticket): void {
+            $ticketId = $ticket->id;
+
+            $ticket->artaMetric()->delete();
+            $ticket->assignment()->delete();
+            $ticket->comments()->delete();
+            $ticket->transfers()->delete();
+            $ticket->activities()->delete();
+
+            foreach ($ticket->attachments as $attachment) {
+                Storage::disk(config('filesystems.default'))->delete($attachment->path);
+            }
+            $ticket->attachments()->delete();
+
+            $ticket->evaluation?->responses()?->delete();
+            $ticket->evaluation()?->delete();
+
+            $ticket->delete();
+
+            AuditLog::create([
+                'id' => (string) Str::uuid(),
+                'actor_id' => request()->user()->id,
+                'action' => 'ticket.deleted',
+                'entity_type' => 'Ticket',
+                'entity_id' => $ticketId,
+                'ip_address' => request()->ip(),
+                'payload' => ['ticket_id' => $ticketId],
+                'created_at' => now(),
+            ]);
+        });
+    }
+
     private function ensureClientCanCreateTicket(User $client): void
     {
         $check = $this->checkClientCanCreateTicket($client);
@@ -496,7 +544,7 @@ class TicketService
             });
         }
 
-        if ($user->hasPermissionTo('tickets.update')) {
+        if ($user->hasPermissionTo('tickets.open')) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
                   ->orWhere(function (Builder $q2) use ($user) {
@@ -523,11 +571,11 @@ class TicketService
 
     private function ensureCanProcessTicket(User $actor, Ticket $ticket): void
     {
-        if ($actor->hasPermissionTo('offices.manage')) {
+        if ($actor->hasPermissionTo('offices.edit')) {
             return;
         }
 
-        if ($actor->hasPermissionTo('tickets.update') && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
+        if ($actor->hasPermissionTo('tickets.open') && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
             return;
         }
 
@@ -540,7 +588,7 @@ class TicketService
             return;
         }
 
-        if (! $actor->hasPermissionTo('tickets.update')) {
+        if (! $actor->hasPermissionTo('tickets.open')) {
             return;
         }
 
@@ -649,8 +697,8 @@ class TicketService
     {
         $recipientIds = collect();
 
-        if (! $actor->hasPermissionTo('tickets.update')) {
-            $permission = $action === 'ticket.created' ? 'tickets.transfer' : 'tickets.update';
+        if (! $actor->hasPermissionTo('tickets.open')) {
+            $permission = $action === 'ticket.created' ? 'tickets.transfer' : 'tickets.open';
 
             $recipientIds = clone User::permission($permission)
                 ->where('status', 'active')
@@ -660,7 +708,7 @@ class TicketService
             $recipientIds->push($ticket->client_id);
 
             if ($action === 'ticket.transferred') {
-                $recipientIds = $recipientIds->merge(User::permission('tickets.update')
+                $recipientIds = $recipientIds->merge(User::permission('tickets.open')
                     ->where('status', 'active')
                     ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
                     ->pluck('id'));

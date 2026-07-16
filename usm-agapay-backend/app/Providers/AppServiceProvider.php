@@ -29,9 +29,11 @@ use App\Policies\EvaluationPolicy;
 use App\Policies\EvaluationTemplatePolicy;
 use App\Policies\NotificationPolicy;
 use App\Policies\OfficePolicy;
+use App\Policies\RolePolicy;
 use App\Policies\ServicePolicy;
 use App\Policies\TicketPolicy;
 use App\Policies\UserPolicy;
+use Spatie\Permission\Models\Role;
 use App\Services\FileUploadSecurity;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -75,6 +77,11 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('system_admin') ? true : null;
         });
 
+        // ── Dynamic Relationships ──────────────────────────────────────────
+        \Spatie\Permission\Models\Permission::resolveRelationUsing('group', function ($permissionModel) {
+            return $permissionModel->belongsTo(\App\Domain\Auth\Models\PermissionGroup::class, 'permission_group_id');
+        });
+
         // ✨ Policy registrations ✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨✨
         Gate::policy(Ticket::class, TicketPolicy::class);
         Gate::policy(Office::class, OfficePolicy::class);
@@ -83,6 +90,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(TicketEvaluation::class, EvaluationPolicy::class);
         Gate::policy(EvaluationTemplate::class, EvaluationTemplatePolicy::class);
         Gate::policy(Notification::class, NotificationPolicy::class);
+        Gate::policy(Role::class, RolePolicy::class);
 
         // ── Auto-audit all model CRUD ─────────────────────────────────────
         $auditableModels = [

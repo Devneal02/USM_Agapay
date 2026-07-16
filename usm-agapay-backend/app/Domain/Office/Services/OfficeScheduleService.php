@@ -35,12 +35,16 @@ class OfficeScheduleService
         $openTime = Carbon::parse($schedule->open_time)->format('H:i');
         $closeTime = Carbon::parse($schedule->close_time)->format('H:i');
 
+        if ($closeTime <= $openTime) {
+            return $currentTime >= $openTime || $currentTime < $closeTime;
+        }
+
         return $currentTime >= $openTime && $currentTime < $closeTime;
     }
 
     public function ensureOfficeIsOpen(int $officeId, ?User $actor = null, ?Carbon $now = null): void
     {
-        if ($actor && $actor->hasPermissionTo('offices.manage')) {
+        if ($actor && $actor->hasPermissionTo('offices.edit')) {
             return;
         }
 

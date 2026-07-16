@@ -761,6 +761,8 @@
     "download": "I-download",
     "uploadedBy": "Na-upload ni {author}",
     "fileNameFallback": "file",
+    "preview": "I-preview",
+    "noPreview": "Walang available na preview",
     "closed": {
       "submitted": "Mangyaring maghintay na buksan ng opisina ang ticket.",
       "notAssigned": "Kailangan mong ma-assign sa ticket na ito upang makilahok sa diskusyon.",

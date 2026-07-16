@@ -4,7 +4,39 @@
       :kicker="t('office.schedules.kicker')"
       :title="pageTitle"
       :subtitle="pageSubtitle"
-    />
+    >
+      <template #actions>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          :disabled="loading"
+          @click="load"
+        >
+          <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
+          {{ t('common.refresh') }}
+        </button>
+        <button
+          v-can="'offices.schedules.edit'"
+          type="button"
+          class="btn btn-primary"
+          :disabled="saving || loading"
+          @click="save"
+        >
+          <Save v-if="!saving" :size="15" aria-hidden="true" />
+          <Loader2 v-else :size="15" class="animate-spin motion-reduce:animate-none" />
+          {{ t('office.schedules.saveButton') }}
+        </button>
+      </template>
+    </AppPageHeader>
+
+    <!-- Info note -->
+    <div class="border border-border bg-muted/30 text-foreground p-4 rounded-xl mb-4 flex gap-3">
+      <AlertCircle class="shrink-0 mt-0.5 text-blue-500" :size="18" />
+      <div>
+        <h4 class="font-medium text-sm text-foreground">About ARTA schedules</h4>
+        <p class="text-xs mt-1 text-muted-foreground">Office schedules determine how ARTA deadlines are calculated. Only working days (non-closed days) count toward the processing time limit.</p>
+      </div>
+    </div>
 
     <div v-if="error" class="error-strip mb-4" role="alert">
       <AlertCircle :size="18" aria-hidden="true" />
@@ -110,20 +142,15 @@
                     Opens
                   </label>
                   <div class="schedule-time-input-wrap">
-                    <select
+                    <input
+                      type="time"
                       :id="`open-${i}`"
                       v-model="row.open_time"
                       class="schedule-time-input schedule-time-select cursor-pointer"
                       :aria-label="t('office.schedules.aria.opensAtFor', { day: dayLabels[i] })"
-                    >
-                      <option disabled value="">Select time</option>
-                      <option v-for="time in timeOptions" :key="time.value" :value="time.value">
-                        {{ time.label }}
-                      </option>
-                    </select>
-                    <div class="schedule-time-picker-btn pointer-events-none">
-                      <ChevronDown class="w-3.5 h-3.5" />
-                    </div>
+                      :disabled="row.is_closed || loading"
+                      @change="markDirty"
+                    />
                   </div>
                 </div>
 
@@ -139,20 +166,15 @@
                     Closes
                   </label>
                   <div class="schedule-time-input-wrap">
-                    <select
+                    <input
+                      type="time"
                       :id="`close-${i}`"
                       v-model="row.close_time"
                       class="schedule-time-input schedule-time-select cursor-pointer"
                       :aria-label="t('office.schedules.aria.closesAtFor', { day: dayLabels[i] })"
-                    >
-                      <option disabled value="">Select time</option>
-                      <option v-for="time in timeOptions" :key="time.value" :value="time.value">
-                        {{ time.label }}
-                      </option>
-                    </select>
-                    <div class="schedule-time-picker-btn pointer-events-none">
-                      <ChevronDown class="w-3.5 h-3.5" />
-                    </div>
+                      :disabled="row.is_closed || loading"
+                      @change="markDirty"
+                    />
                   </div>
                 </div>
 
@@ -206,38 +228,7 @@
         </template>
       </div>
 
-      <!-- Action buttons -->
-      <div class="px-4 py-3 border-t border-border bg-muted/10 flex items-center justify-end gap-3 rounded-b-xl">
-        <button
-          type="button"
-          class="btn btn-ghost"
-          :disabled="loading"
-          @click="load"
-        >
-          <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
-          {{ t('common.refresh') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary"
-          :disabled="saving || loading"
-          @click="save"
-        >
-          <Save v-if="!saving" :size="15" aria-hidden="true" />
-          <Loader2 v-else :size="15" class="animate-spin motion-reduce:animate-none" />
-          {{ t('office.schedules.saveButton') }}
-        </button>
-      </div>
     </section>
-
-    <!-- Info note -->
-    <div class="border border-border bg-muted/30 text-foreground p-4 rounded-xl mt-4 flex gap-3">
-      <AlertCircle class="shrink-0 mt-0.5 text-blue-500" :size="18" />
-      <div>
-        <h4 class="font-medium text-sm text-foreground">About ARTA schedules</h4>
-        <p class="text-xs mt-1 text-muted-foreground">Office schedules determine how ARTA deadlines are calculated. Only working days (non-closed days) count toward the processing time limit.</p>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -271,22 +262,7 @@ const dayLabels = computed(() => [
   t('office.schedules.days.saturday'),
 ]);
 
-const timeOptions = computed(() => {
-  const options = [];
-  for (let h = 5; h <= 22; h++) {
-    for (let m = 0; m < 60; m += 30) {
-      const hour24 = h.toString().padStart(2, '0');
-      const min = m.toString().padStart(2, '0');
-      const value = `${hour24}:${min}`;
-      
-      const hour12 = h % 12 || 12;
-      const ampm = h < 12 ? 'AM' : 'PM';
-      const label = `${hour12}:${min} ${ampm}`;
-      options.push({ value, label });
-    }
-  }
-  return options;
-});
+
 
 const props = defineProps({
   officeId: { type: String, default: null },

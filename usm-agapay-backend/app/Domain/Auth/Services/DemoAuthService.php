@@ -16,6 +16,10 @@ class DemoAuthService
 {
     public const PASSWORD = 'password';
 
+    public function __construct(
+        private readonly RoleSyncService $roleSyncService,
+    ) {}
+
     private const USERS = [
         'client_1' => [
             'name' => 'QA Client 1',
@@ -92,7 +96,7 @@ class DemoAuthService
             }
 
             if (Role::where('name', $actualRole)->exists()) {
-                $user->syncRoles([$actualRole]);
+                $this->roleSyncService->syncRole($user, $actualRole);
             }
 
             return $user->load('offices');

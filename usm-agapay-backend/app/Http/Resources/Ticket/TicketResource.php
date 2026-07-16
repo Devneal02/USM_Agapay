@@ -95,6 +95,7 @@ class TicketResource extends JsonResource
                 'actor' => $activity->relationLoaded('actor') && $activity->actor ? [
                     'id' => $activity->actor->id,
                     'name' => $activity->actor->name,
+                    'role' => $activity->actor->role,
                 ] : null,
             ])->values()),
             'evaluation' => $this->whenLoaded('evaluation', fn () => [
@@ -166,10 +167,12 @@ class TicketResource extends JsonResource
                 'id' => $this->assignment->staff->id,
                 'name' => $this->assignment->staff->name,
                 'email' => $this->assignment->staff->email,
+                'role' => $this->assignment->staff->role,
             ] : null,
             'assigned_by' => $this->assignment->relationLoaded('assignedBy') && $this->assignment->assignedBy ? [
                 'id' => $this->assignment->assignedBy->id,
                 'name' => $this->assignment->assignedBy->name,
+                'role' => $this->assignment->assignedBy->role,
             ] : null,
         ];
     }

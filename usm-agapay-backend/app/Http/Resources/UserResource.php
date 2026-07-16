@@ -21,6 +21,10 @@ class UserResource extends JsonResource
             'status' => $this->status,
             'is_system_admin' => $this->is_system_admin,
             'email_verified_at' => $this->email_verified_at?->toISOString(),
+            'direct_permissions' => $this->when(
+                $this->relationLoaded('directPermissions'),
+                fn () => $this->directPermissions->pluck('name')->values()->all(),
+            ),
             'offices' => $this->whenLoaded('offices', fn () => $this->offices->map(fn ($office) => [
                 'id' => $office->id,
                 'name' => $office->name,

@@ -151,9 +151,17 @@ class TicketController extends Controller
         return response()->json(['message' => 'Not implemented'], 501);
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, string $ticket): JsonResponse
     {
-        // TODO: delete a ticket
-        return response()->json(['message' => 'Not implemented'], 501);
+        $user = $request->user();
+        $model = $this->tickets->findVisible($user, $ticket);
+
+        if ($user->isClient() && $model->client_id !== $user->id) {
+            abort(403, 'You can only delete your own tickets.');
+        }
+
+        $this->tickets->deleteTicket($model);
+
+        return response()->noContent();
     }
 }

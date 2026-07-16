@@ -21,9 +21,7 @@ class OfficeAccessMiddleware
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        // Users with offices.view bypass office-specific checks
-        // (Gate::before already grants system_admin all permissions)
-        if ($user->hasPermissionTo('offices.view')) {
+        if ($user->hasRole('system_admin')) {
             return $next($request);
         }
 

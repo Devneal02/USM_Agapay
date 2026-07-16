@@ -12,6 +12,10 @@
         <input v-model.trim="filters.search" type="search" class="input pl-9" :placeholder="t('admin.users.searchPlaceholder')">
       </div>
       <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+        <button v-can="'users.create'" type="button" class="btn btn-primary" @click="openCreate">
+          <Plus :size="16" aria-hidden="true" />
+          {{ t('admin.users.createUser') }}
+        </button>
         <select v-model="filters.role" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterRoleAria')">
           <option value="">{{ t('admin.users.allRoles') }}</option>
           <option value="client">{{ t('role.client') }}</option>
@@ -84,18 +88,20 @@
 
         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
           <button
-            type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
-            @click="openStatusChange(user)"
-          >
-            {{ t('admin.users.changeStatus') }}
-          </button>
-          <button
+            v-can="'users.edit'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
             @click="openEdit(user)"
           >
             {{ t('common.edit') }}
+          </button>
+          <button
+            v-can="'users.delete'"
+            type="button"
+            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-destructive"
+            @click="confirmDelete(user)"
+          >
+            {{ t('common.delete') }}
           </button>
         </div>
       </article>
@@ -147,8 +153,8 @@
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button type="button" @click="openStatusChange(user); close()">{{ t('admin.users.changeStatus') }}</button>
-                  <button type="button" @click="openEdit(user); close()">{{ t('common.edit') }}</button>
+                  <button v-can="'users.edit'" type="button" @click="openEdit(user); close()">{{ t('common.edit') }}</button>
+                  <button v-can="'users.delete'" type="button" class="text-destructive" @click="confirmDelete(user); close()">{{ t('common.delete') }}</button>
                 </TableActionMenu>
               </td>
             </tr>
@@ -259,80 +265,140 @@
       </div>
     </AnimatedTransition>
 
+
+    <!-- Create User Modal -->
     <AnimatedTransition variant="scale">
-      <div v-if="statusModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
-        <form class="modal-panel" @submit.prevent="saveStatusChange">
+      <div v-if="createModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+        <form class="modal-panel" @submit.prevent="saveCreate">
           <div class="modal-header">
-            <div>
-              <h2 class="modal-title">{{ t('admin.users.statusModal.title') }}</h2>
-              <p v-if="statusForm.id" class="text-xs text-muted-foreground mt-0.5">
-                {{ statusForm.name }} · {{ statusForm.email }}
-              </p>
-            </div>
-            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('admin.users.editModal.closeAria')" @click="statusModalOpen = false">
+            <h2 class="modal-title">{{ t('admin.users.createModal.title') }}</h2>
+            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('admin.users.editModal.closeAria')" @click="createModalOpen = false">
               <X :size="18" aria-hidden="true" />
             </button>
           </div>
 
           <div class="modal-body space-y-4">
             <FeedbackInput
-              :label="t('admin.users.statusModal.newStatus')"
-              input-id="user-status-new"
+              :label="t('admin.users.createModal.name')"
+              input-id="create-user-name"
               required
+              :state="(createSubmitAttempted && !createForm.name) ? 'error' : 'idle'"
+              :error="(createSubmitAttempted && !createForm.name) ? t('admin.users.editModal.nameRequired') : ''"
             >
               <template #default="{ inputId }">
-                <select :id="inputId" v-model="statusForm.status" class="select" required>
-                  <option value="active">{{ t('status.active') }}</option>
-                  <option value="warning">{{ t('status.warning-user') }}</option>
-                  <option value="suspended">{{ t('status.suspended') }}</option>
-                  <option value="disabled">{{ t('status.disabled') }}</option>
-                </select>
+                <input :id="inputId" v-model.trim="createForm.name" type="text" class="input" required>
               </template>
             </FeedbackInput>
 
             <FeedbackInput
-              :label="t('admin.users.statusModal.reason')"
-              input-id="user-status-reason"
-              :hint="t('admin.users.statusModal.reasonHint')"
+              :label="t('admin.users.createModal.email')"
+              input-id="create-user-email"
+              required
+              :state="(createSubmitAttempted && !createForm.email) ? 'error' : 'idle'"
+              :error="(createSubmitAttempted && !createForm.email) ? t('admin.users.createModal.emailRequired') : ''"
             >
               <template #default="{ inputId }">
-                <textarea
-                  :id="inputId"
-                  v-model="statusForm.reason"
-                  class="input min-h-[96px] resize-y"
-                  maxlength="500"
-                  :placeholder="t('admin.users.statusModal.reasonPlaceholder')"
-                ></textarea>
+                <input :id="inputId" v-model.trim="createForm.email" type="email" class="input" required>
               </template>
             </FeedbackInput>
 
-            <div v-if="statusSaveError" class="error-strip" role="alert">
+            <div class="two-col-grid">
+              <FeedbackInput
+                :label="t('admin.users.createModal.password')"
+                input-id="create-user-password"
+                required
+                :state="(createSubmitAttempted && !createForm.password) ? 'error' : 'idle'"
+                :error="(createSubmitAttempted && !createForm.password) ? t('admin.users.createModal.passwordRequired') : ''"
+              >
+                <template #default="{ inputId }">
+                  <input :id="inputId" v-model="createForm.password" type="password" class="input" required minlength="8">
+                </template>
+              </FeedbackInput>
+
+              <FeedbackInput
+                :label="t('admin.users.createModal.passwordConfirmation')"
+                input-id="create-user-password-confirm"
+                required
+              >
+                <template #default="{ inputId }">
+                  <input :id="inputId" v-model="createForm.password_confirmation" type="password" class="input" required>
+                </template>
+              </FeedbackInput>
+            </div>
+
+            <FeedbackInput
+              :label="t('admin.users.createModal.role')"
+              input-id="create-user-role"
+            >
+              <template #default="{ inputId }">
+                <select :id="inputId" v-model="createForm.role" class="select">
+                  <option value="client">{{ t('role.client') }}</option>
+                  <option value="service_staff">{{ t('role.service_staff') }}</option>
+                  <option value="office_admin">{{ t('role.office_admin') }}</option>
+                </select>
+              </template>
+            </FeedbackInput>
+
+            <div v-if="createSaveError" class="error-strip" role="alert">
               <AlertCircle :size="18" aria-hidden="true" />
-              <span>{{ statusSaveError }}</span>
+              <span>{{ createSaveError }}</span>
             </div>
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" @click="statusModalOpen = false">{{ t('common.cancel') }}</button>
-            <button type="submit" class="btn btn-primary" :disabled="users.saving || !statusForm.status">
+            <button type="button" class="btn btn-ghost" @click="createModalOpen = false">{{ t('common.cancel') }}</button>
+            <button type="submit" class="btn btn-primary" :disabled="users.saving">
               <Loader2 v-if="users.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
-              {{ t('admin.users.statusModal.submit') }}
+              {{ t('admin.users.createModal.submit') }}
             </button>
           </div>
         </form>
+      </div>
+    </AnimatedTransition>
+
+    <!-- Delete User Confirmation -->
+    <AnimatedTransition variant="scale">
+      <div v-if="deleteModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-panel">
+          <div class="modal-header">
+            <h2 class="modal-title">{{ t('admin.users.deleteModal.title') }}</h2>
+            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('admin.users.editModal.closeAria')" @click="deleteModalOpen = false">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="modal-body">
+            <p class="text-sm text-muted-foreground">
+              {{ t('admin.users.deleteModal.description', { name: deleteTarget?.name }) }}
+            </p>
+            <div v-if="deleteSaveError" class="error-strip mt-3" role="alert">
+              <AlertCircle :size="18" aria-hidden="true" />
+              <span>{{ deleteSaveError }}</span>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" @click="deleteModalOpen = false">{{ t('common.cancel') }}</button>
+            <button type="button" class="btn bg-destructive text-destructive-foreground hover:bg-destructive/90" :disabled="users.saving" @click="handleDelete">
+              <Loader2 v-if="users.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
+              {{ t('common.delete') }}
+            </button>
+          </div>
+        </div>
       </div>
     </AnimatedTransition>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, watch, computed } from 'vue';
 import {
     AlertCircle,
     Loader2,
+    Plus,
     Search,
+    Trash2,
     Users,
     X,
+    Shield,
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -344,6 +410,7 @@ import { useOfficesStore } from '@/stores/offices';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import { useUiStore } from '@/stores/ui';
+import { useSpotieRolesStore } from '@/stores/spotieRoles';
 import { apiErrorMessage, roleLabel, titleCase } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
 
@@ -352,6 +419,7 @@ const users = useUsersStore();
 const offices = useOfficesStore();
 const auth = useAuthStore();
 const ui = useUiStore();
+const rolesStore = useSpotieRolesStore();
 const filters = reactive({ search: '', role: '', status: '' });
 const modalOpen = ref(false);
 const saveError = ref(null);
@@ -364,15 +432,24 @@ const form = reactive({
     office_ids: [],
 });
 
-const statusModalOpen = ref(false);
-const statusSaveError = ref(null);
-const statusForm = reactive({
-    id: null,
+
+
+const createModalOpen = ref(false);
+const createSubmitAttempted = ref(false);
+const createSaveError = ref(null);
+const createForm = reactive({
     name: '',
     email: '',
-    status: 'active',
-    reason: '',
+    password: '',
+    password_confirmation: '',
+    role: 'client',
 });
+
+const deleteModalOpen = ref(false);
+const deleteSaveError = ref(null);
+const deleteTarget = ref(null);
+
+
 
 let timer = null;
 
@@ -382,7 +459,7 @@ watch(filters, () => {
 }, { deep: true });
 
 onMounted(async () => {
-    await Promise.allSettled([offices.fetchOffices(), loadUsers()]);
+    await Promise.allSettled([offices.fetchOffices(), loadUsers(), rolesStore.fetchRoles()]);
 });
 
 function loadUsers() {
@@ -407,17 +484,7 @@ function openEdit(user) {
     modalOpen.value = true;
 }
 
-function openStatusChange(user) {
-    Object.assign(statusForm, {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        status: user.status,
-        reason: '',
-    });
-    statusSaveError.value = null;
-    statusModalOpen.value = true;
-}
+
 
 function toggleOffice(id) {
     if (form.office_ids.includes(id)) {
@@ -447,20 +514,60 @@ async function save() {
     }
 }
 
-async function saveStatusChange() {
-    if (!statusForm.id || !statusForm.status) return;
-    statusSaveError.value = null;
+
+
+function openCreate() {
+    Object.assign(createForm, {
+        name: '',
+        email: '',
+        password: '',
+        password_confirmation: '',
+        role: 'client',
+    });
+    createSubmitAttempted.value = false;
+    createSaveError.value = null;
+    createModalOpen.value = true;
+}
+
+async function saveCreate() {
+    createSubmitAttempted.value = true;
+    if (!createForm.name || !createForm.email || !createForm.password) return;
+    createSaveError.value = null;
 
     try {
-        await users.changeUserStatus(statusForm.id, {
-            status: statusForm.status,
-            reason: statusForm.reason.trim() || undefined,
+        await users.createUser({
+            name: createForm.name,
+            email: createForm.email,
+            password: createForm.password,
+            password_confirmation: createForm.password_confirmation,
+            role: createForm.role,
         });
-        ui.toastSuccess(t('admin.users.toast.statusUpdated', { status: titleCase(statusForm.status) }));
-        statusModalOpen.value = false;
+        ui.toastSuccess(t('admin.users.toast.userCreated'));
+        createModalOpen.value = false;
         await loadUsers();
     } catch (err) {
-        statusSaveError.value = apiErrorMessage(err, t('admin.users.errors.statusChange'));
+        createSaveError.value = apiErrorMessage(err, t('admin.users.errors.create'));
+    }
+}
+
+function confirmDelete(user) {
+    deleteTarget.value = user;
+    deleteSaveError.value = null;
+    deleteModalOpen.value = true;
+}
+
+async function handleDelete() {
+    if (!deleteTarget.value) return;
+    deleteSaveError.value = null;
+
+    try {
+        await users.deleteUser(deleteTarget.value.id);
+        ui.toastSuccess(t('admin.users.toast.userDeleted'));
+        deleteModalOpen.value = false;
+        deleteTarget.value = null;
+        await loadUsers();
+    } catch (err) {
+        deleteSaveError.value = apiErrorMessage(err, t('admin.users.errors.delete'));
     }
 }
 </script>

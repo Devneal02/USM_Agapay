@@ -27,7 +27,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('users.view');
+        return $user->hasPermissionTo('users.create');
     }
 
     /**
@@ -35,7 +35,7 @@ class UserPolicy
      */
     public function update(User $user, User $targetUser): bool
     {
-        return $user->hasPermissionTo('users.view');
+        return $user->hasPermissionTo('users.edit');
     }
 
     /**
@@ -43,6 +43,6 @@ class UserPolicy
      */
     public function delete(User $user, User $targetUser): bool
     {
-        return $user->hasPermissionTo('users.view');
+        return $user->hasPermissionTo('users.delete');
     }
 }

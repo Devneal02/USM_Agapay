@@ -6,9 +6,7 @@ import { apiErrorMessage } from '@/utils/format';
 export const usePerformanceReportsStore = defineStore('performanceReports', () => {
     const staffMetrics = ref(null);
     const officeMetrics = ref(null);
-    const universityMetrics = ref(null);
     const staffRankings = ref(null);
-    const officeRankings = ref(null);
     const auditLogs = ref({ data: [] });
     const ticketAnalytics = ref(null);
     const loading = ref(false);
@@ -89,36 +87,6 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
         }
     }
 
-    async function fetchOfficeRankings(params = {}) {
-        loading.value = true;
-        error.value = null;
-        try {
-            const { data } = await api.get('/reports/performance/offices/ranking', { params });
-            officeRankings.value = data.data;
-            return data.data;
-        } catch (err) {
-            error.value = apiErrorMessage(err, 'Failed to load office rankings.');
-            throw err;
-        } finally {
-            loading.value = false;
-        }
-    }
-
-    async function fetchUniversityMetrics(params = {}) {
-        loading.value = true;
-        error.value = null;
-        try {
-            const { data } = await api.get('/reports/performance/university', { params });
-            universityMetrics.value = data.data;
-            return data.data;
-        } catch (err) {
-            error.value = apiErrorMessage(err, 'Failed to load university metrics.');
-            throw err;
-        } finally {
-            loading.value = false;
-        }
-    }
-
     async function fetchAuditLogs(params = {}) {
         loading.value = true;
         error.value = null;
@@ -152,9 +120,7 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
     return {
         staffMetrics,
         officeMetrics,
-        universityMetrics,
         staffRankings,
-        officeRankings,
         auditLogs,
         ticketAnalytics,
         loading,
@@ -164,8 +130,6 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
         fetchStaffRankings,
         fetchOfficeMetrics,
         fetchOfficeDetail,
-        fetchOfficeRankings,
-        fetchUniversityMetrics,
         fetchAuditLogs,
         fetchTicketAnalytics,
     };

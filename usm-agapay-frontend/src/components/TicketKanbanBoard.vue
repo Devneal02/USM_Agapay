@@ -316,13 +316,16 @@ function priorityClass(priority) {
   padding: 0.625rem;
   min-height: 120px;
   max-height: calc(100dvh - 20rem);
-  overflow-y: auto;
+  overflow-y: scroll;
   overflow-x: hidden;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
 .kanban-cards-container::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
+}
+.kanban-cards-container::-webkit-scrollbar-track {
+  background: transparent;
 }
 .kanban-cards-container::-webkit-scrollbar-thumb {
   background: var(--color-border);
@@ -343,6 +346,7 @@ function priorityClass(priority) {
   transition: all 0.15s ease;
   outline: none;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .kanban-card:hover {

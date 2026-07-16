@@ -761,6 +761,8 @@
     "download": "I-download",
     "uploadedBy": "Gi-upload ni {author}",
     "fileNameFallback": "file",
+    "preview": "I-preview",
+    "noPreview": "Walay available nga preview",
     "closed": {
       "submitted": "Palihug paghulat nga ablihan sa opisina ang ticket.",
       "notAssigned": "Kinahanglan nga ma-assign ka niini nga ticket aron makaapil sa diskusyon.",

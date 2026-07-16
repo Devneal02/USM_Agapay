@@ -19,6 +19,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
  */
 class GoogleAuthService
 {
+    public function __construct(
+        private readonly RoleSyncService $roleSyncService,
+    ) {}
     /**
      * Find an existing user or create a new one from the Google payload.
      *
@@ -60,9 +63,9 @@ class GoogleAuthService
             ]);
             $user->assignRole('client');
         } else {
-            // Ensure existing users have their Spatie role assigned properly
+            // Ensure existing users have their Spatie role synced with the role column
             if (! $user->hasRole($user->role)) {
-                $user->syncRoles([$user->role]);
+                $this->roleSyncService->syncRole($user, $user->role);
             }
         }
 

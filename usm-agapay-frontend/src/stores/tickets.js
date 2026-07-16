@@ -135,7 +135,10 @@ export const useTicketsStore = defineStore("tickets", () => {
     loading.value = true;
     error.value = null;
     try {
-      const response = await api.post("/tickets", payload);
+      const isFormData = payload instanceof FormData;
+      const response = await api.post("/tickets", payload, {
+        headers: isFormData ? { "Content-Type": "multipart/form-data" } : {}
+      });
       const data = response.data;
       const ticket = data.data ?? data;
       ticket.__response = response;
@@ -271,17 +274,18 @@ export const useTicketsStore = defineStore("tickets", () => {
     const ui = useUiStore();
     try {
       const { data } = await api.get(
-        `/tickets/${ticketId}/attachments/${attachmentId}/download`
+        `/tickets/${ticketId}/attachments/${attachmentId}/download`,
+        { responseType: "blob" }
       );
       
-      const downloadUrl = data.download_url;
+      const downloadUrl = window.URL.createObjectURL(new Blob([data]));
       const link = document.createElement("a");
       link.href = downloadUrl;
       link.setAttribute("download", originalName);
-      link.setAttribute("target", "_blank");
       document.body.appendChild(link);
       link.click();
       link.remove();
+      window.URL.revokeObjectURL(downloadUrl);
     } catch (e) {
       console.error("Download failed", e);
       const message = await readDownloadErrorMessage(e, originalName);

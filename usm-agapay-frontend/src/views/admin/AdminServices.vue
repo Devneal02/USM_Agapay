@@ -7,6 +7,7 @@
     >
       <template #actions>
         <button
+          v-can="'services.edit'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -105,6 +106,7 @@
 
         <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
           <button
+            v-can="'services.edit'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
             @click="openEdit(service)"
@@ -112,13 +114,13 @@
             {{ t('common.edit') }}
           </button>
           <button
+            v-can.remove="'services.edit'"
             type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
+            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
             :disabled="services.saving"
-            @click="toggleActive(service)"
+            @click="confirmDelete(service)"
           >
-            <Loader2 v-if="togglingId === service.id" :size="14" class="animate-spin motion-reduce:animate-none" />
-            {{ service.active ? t('common.disable') : t('common.enable') }}
+            {{ t('common.delete') }}
           </button>
         </div>
       </article>
@@ -178,14 +180,15 @@
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button type="button" @click="openEdit(service); close()">{{ t('common.edit') }}</button>
+                  <button v-can="'services.edit'" type="button" @click="openEdit(service); close()">{{ t('common.edit') }}</button>
                   <button
+                    v-can.remove="'services.edit'"
                     type="button"
+                    class="text-red-600"
                     :disabled="services.saving"
-                    @click="toggleActive(service); close()"
+                    @click="confirmDelete(service); close()"
                   >
-                    <Loader2 v-if="togglingId === service.id" :size="14" class="animate-spin motion-reduce:animate-none" />
-                    {{ service.active ? t('common.disable') : t('common.enable') }}
+                    {{ t('common.delete') }}
                   </button>
                 </TableActionMenu>
               </td>
@@ -314,6 +317,31 @@
         </form>
       </div>
     </AnimatedTransition>
+
+    <!-- Delete confirmation modal -->
+    <AnimatedTransition variant="scale">
+      <div v-if="deleteModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-panel modal-panel--sm">
+          <div class="modal-header">
+            <h2 class="modal-title">{{ t('admin.services.deleteTitle', 'Delete Service') }}</h2>
+            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="deleteModalOpen = false">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </div>
+          <div class="modal-body">
+            <p class="text-sm text-muted-foreground">{{ t('admin.services.deleteConfirm', 'Are you sure you want to delete this service? This action cannot be undone.') }}</p>
+            <p class="mt-2 font-medium text-foreground">{{ deletingItem?.name }}</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" @click="deleteModalOpen = false">{{ t('common.cancel') }}</button>
+            <button type="button" class="btn btn-danger" :disabled="services.saving" @click="doDelete">
+              <Loader2 v-if="services.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
+              {{ t('common.delete') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </AnimatedTransition>
   </div>
 </template>
 
@@ -354,6 +382,8 @@ const officeFilter = ref('');
 const modalOpen = ref(false);
 const saveError = ref(null);
 const togglingId = ref(null);
+const deleteModalOpen = ref(false);
+const deletingItem = ref(null);
 const fieldErrors = reactive({});
 
 const form = reactive({
@@ -478,15 +508,20 @@ async function save() {
     }
 }
 
-async function toggleActive(service) {
-    togglingId.value = service.id;
+function confirmDelete(service) {
+    deletingItem.value = service;
+    deleteModalOpen.value = true;
+}
+
+async function doDelete() {
+    if (!deletingItem.value) return;
     try {
-        await services.updateService(service.id, { active: ! service.active });
+        await services.deleteService(deletingItem.value.id);
+        deleteModalOpen.value = false;
+        deletingItem.value = null;
         await loadServices();
-    } catch {
-        // Store error is shown above the table.
-    } finally {
-        togglingId.value = null;
+    } catch (err) {
+        saveError.value = apiErrorMessage(err, t('admin.services.errors.delete', 'Failed to delete service.'));
     }
 }
 </script>

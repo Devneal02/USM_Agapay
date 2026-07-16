@@ -36,7 +36,7 @@ class EvaluationPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('evaluations.results.view');
+        return $user->hasPermissionTo('evaluations.submit');
     }
 
     /**

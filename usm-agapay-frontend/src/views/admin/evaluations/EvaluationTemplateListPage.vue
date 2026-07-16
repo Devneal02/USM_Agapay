@@ -7,6 +7,7 @@
     >
       <template #actions>
         <router-link
+          v-can="'evaluations.template.create'"
           to="/admin/evaluations/create"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
@@ -93,6 +94,7 @@
         <!-- Card Actions -->
         <div class="flex items-center border-t border-border/60 divide-x divide-border/60">
           <button
+            v-can="'evaluations.template.assign'"
             type="button"
             class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors min-h-[44px]"
             @click="openAssignPanel(template)"
@@ -101,6 +103,7 @@
             Assign
           </button>
           <router-link
+            v-can="'evaluations.template.edit'"
             :to="`/admin/evaluations/${template.id}/edit`"
             class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors min-h-[44px]"
           >
@@ -108,6 +111,7 @@
             Edit
           </router-link>
           <button
+            v-can.remove="'evaluations.template.delete'"
             type="button"
             class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-red-400 hover:text-red-500 hover:bg-red-500/5 transition-colors min-h-[44px]"
             @click="confirmDelete(template)"

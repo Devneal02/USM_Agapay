@@ -92,6 +92,38 @@ export const useUsersStore = defineStore("users", () => {
     }
   }
 
+  async function createUser(payload) {
+    saving.value = true;
+    error.value = null;
+
+    try {
+      const { data } = await api.post("/admin/users", payload);
+      const user = data.data ?? data;
+      items.value.unshift(user);
+      return user;
+    } catch (err) {
+      error.value = apiErrorMessage(err, "Failed to create user.");
+      throw err;
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  async function deleteUser(id) {
+    saving.value = true;
+    error.value = null;
+
+    try {
+      await api.delete(`/admin/users/${id}`);
+      items.value = items.value.filter((item) => item.id !== id);
+    } catch (err) {
+      error.value = apiErrorMessage(err, "Failed to delete user.");
+      throw err;
+    } finally {
+      saving.value = false;
+    }
+  }
+
   return {
     items,
     loading,
@@ -102,6 +134,8 @@ export const useUsersStore = defineStore("users", () => {
     updateUser,
     changeUserStatus,
     changeUserRole,
+    createUser,
+    deleteUser,
   };
 });
 

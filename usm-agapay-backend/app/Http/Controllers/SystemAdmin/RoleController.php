@@ -2,19 +2,32 @@
 
 namespace App\Http\Controllers\SystemAdmin;
 
+use App\Domain\Auth\Models\PermissionDependency;
+use App\Domain\Auth\Models\PermissionGroup;
+use App\Domain\Auth\Services\RoleService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SystemAdmin\UpdateRoleRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
+/**
+ * RoleController
+ *
+ * Thin HTTP controller for Spatie role management.  All business logic
+ * — dependency resolution, validation, caching, audit logging, and
+ * user notification — is delegated to {@see RoleService}.
+ */
 class RoleController extends Controller
 {
+    public function __construct(
+        private readonly RoleService $roleService,
+    ) {}
+
     public function index(): JsonResponse
     {
         $roles = Role::where('guard_name', 'web')
-            ->with(['permissions' => function($query) {
+            ->with(['permissions' => function ($query) {
                 $query->where('guard_name', 'web');
             }])
             ->withCount('users')->orderBy('name')->get();
@@ -24,44 +37,43 @@ class RoleController extends Controller
 
     public function show(Role $role): JsonResponse
     {
-        return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function($query) {
+        return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
             $query->where('guard_name', 'web');
         }]))]);
     }
 
-    public function update(Request $request, Role $role): JsonResponse
+    public function update(UpdateRoleRequest $request, Role $role): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:1000'],
-            'permissions' => ['nullable', 'array'],
-            'permissions.*' => ['string', 'exists:permissions,name'],
-        ]);
+        $role = $this->roleService->updatePermissions($role, $request->validated(), $request);
 
-        $role->update([
-            'display_name' => $data['name'],
-            'description' => array_key_exists('description', $data) ? $data['description'] : $role->description,
-        ]);
-
-        if (array_key_exists('permissions', $data)) {
-            // Fetch permission models for the 'web' guard to avoid auto-creating sanctum permissions
-            $permissions = Permission::where('guard_name', 'web')
-                ->whereIn('name', $data['permissions'])
-                ->get();
-            $role->syncPermissions($permissions);
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
-        }
-
-        return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function($query) {
+        return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
             $query->where('guard_name', 'web');
         }]))]);
     }
 
     public function permissions(): JsonResponse
     {
-        $permissions = Permission::where('guard_name', 'web')->orderBy('name')->get();
+        $permissions = Permission::where('guard_name', 'web')
+            ->with('group')
+            ->orderBy('name')
+            ->get();
 
         return response()->json(['data' => $permissions->map(fn (Permission $permission) => $this->permissionPayload($permission))->values()]);
+    }
+
+    public function dependencies(): JsonResponse
+    {
+        $dependencies = PermissionDependency::with(['permission', 'dependsOn'])
+            ->whereHas('permission', fn ($q) => $q->where('guard_name', 'web'))
+            ->whereHas('dependsOn', fn ($q) => $q->where('guard_name', 'web'))
+            ->get()
+            ->map(fn (PermissionDependency $dep) => [
+                'permission' => $dep->permission->name,
+                'depends_on' => $dep->dependsOn->name,
+            ])
+            ->values();
+
+        return response()->json(['data' => $dependencies]);
     }
 
     /**
@@ -88,11 +100,19 @@ class RoleController extends Controller
      */
     private function permissionPayload(Permission $permission): array
     {
+        $group = $permission->relationLoaded('group') ? $permission->group : null;
+
         return [
             'id' => $permission->id,
             'name' => $permission->display_name ?: $permission->name,
             'slug' => $permission->name,
             'description' => $permission->description,
+            'group' => $group ? [
+                'id' => $group->id,
+                'key' => $group->key,
+                'name' => $group->name,
+                'sort_order' => $group->sort_order,
+            ] : null,
             'created_at' => $permission->created_at?->toISOString(),
             'updated_at' => $permission->updated_at?->toISOString(),
         ];
