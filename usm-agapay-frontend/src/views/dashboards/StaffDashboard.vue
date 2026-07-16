@@ -73,7 +73,7 @@
         </p>
       </div>
       <RouterLink
-        to="/queue"
+        to="/tickets"
         class="text-xs text-red-600 dark:text-red-400 border border-red-300 px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors shrink-0 text-center w-full sm:w-auto motion-reduce:transition-none"
       >
         {{ t("dashboard.staff.artaAlert.viewQueue") }}
@@ -100,7 +100,7 @@
           </div>
           <div class="flex items-center gap-2"></div>
           <RouterLink
-            to="/staff/assigned"
+            to="/tickets"
             class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none"
           >
             {{ t("dashboard.staff.assigned.viewAll") }}

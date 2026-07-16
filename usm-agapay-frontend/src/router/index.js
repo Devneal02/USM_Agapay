@@ -5,7 +5,7 @@
  *
  * Route meta conventions:
  *   requiresAuth  {boolean}   — redirect to /login if not authenticated
- *   roles         {string[]}  — allowed roles; redirect to /dashboard if not in list
+ *   roles         {string[]}  — allowed roles; redirect to safeHome if not in list
  *   layout        {string}    — 'app' | 'client' | 'staff' | 'admin' | 'none'
  *   titleKey      {string}    — i18n key (e.g. 'page.dashboard') resolved
  *                               by the afterEach guard into document.title
@@ -37,15 +37,12 @@ const HelpSupportView = () => import("@/views/HelpSupportView.vue");
 const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
 
 // Staff
-const QueueView = () => import("@/views/staff/QueueView.vue");
 const EvaluationTemplateListPage = () => import("@/views/admin/evaluations/EvaluationTemplateListPage.vue");
 const EvaluationTemplateFormPage = () => import("@/views/admin/evaluations/EvaluationTemplateFormPage.vue");
 const EvaluationResultsPage = () => import("@/views/admin/evaluations/EvaluationResultsPage.vue");
 const EvaluationResultDetailPage = () => import("@/views/admin/evaluations/EvaluationResultDetailPage.vue");
 
 // Office
-const OfficeTicketQueuePage = () =>
-  import("@/modules/office-admin/OfficeTicketQueuePage.vue");
 const OfficeSchedulesView = () =>
   import("@/views/office/OfficeSchedulesView.vue");
 const OfficeStaffView = () => import("@/views/office/OfficeStaffView.vue");
@@ -54,13 +51,7 @@ const OfficeStaffView = () => import("@/views/office/OfficeStaffView.vue");
 // Performance Reports
 const StaffPerformanceView = () => import("@/views/reports/StaffPerformanceView.vue");
 const OfficeAdminPerformanceView = () => import("@/views/reports/OfficeAdminPerformanceView.vue");
-const SystemAdminPerformanceView = () => import("@/views/reports/SystemAdminPerformanceView.vue");
-const AuditLogsView = () => import("@/views/reports/AuditLogsView.vue");
-const OfficePerformanceMonitorView = () => import("@/views/reports/OfficePerformanceMonitorView.vue");
-const TestRoute = () => import("@/views/reports/TestRoute.vue");
-
 // Admin
-const AdminDashboard = () => import("@/views/admin/AdminDashboard.vue");
 const AdminOffices = () => import("@/views/admin/AdminOffices.vue");
 const AdminUsers = () => import("@/views/admin/AdminUsers.vue");
 const RoleManagement = () => import("@/views/admin/RoleManagement.vue");
@@ -133,7 +124,7 @@ const routes = [
       requiresAuth: true,
       permission: "tickets.view",
       layout: "app",
-      titleKey: "page.myTickets",
+      titleKey: "page.tickets",
       breadcrumb: [{ label: "Tickets" }],
     },
   },
@@ -223,27 +214,12 @@ const routes = [
     },
   },
 
-  // ── Staff routes ───────────────────────────────────────────
-  {
-    path: "/staff/assigned",
-    name: "staff-assigned",
-    component: TicketsView,
-    meta: {
-      requiresAuth: true,
-      roles: ["service_staff"],
-      permission: "tickets.view",
-      layout: "staff",
-      titleKey: "page.myAssignedTickets",
-      breadcrumb: [{ label: "My Assigned Tickets" }],
-    },
-  },
   {
     path: "/admin/evaluations",
     name: "admin-evaluations",
     component: EvaluationTemplateListPage,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "evaluations.view",
       layout: "app",
       titleKey: "page.evaluationBuilder",
@@ -256,7 +232,6 @@ const routes = [
     component: EvaluationTemplateFormPage,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "evaluations.template.create",
       layout: "app",
       titleKey: "page.evaluationBuilder",
@@ -269,7 +244,6 @@ const routes = [
     component: EvaluationTemplateFormPage,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "evaluations.template.edit",
       layout: "app",
       titleKey: "page.evaluationBuilder",
@@ -282,7 +256,6 @@ const routes = [
     component: () => import('@/views/admin/evaluations/BulkAssignServicesPage.vue'),
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "evaluations.template.assign",
       layout: "app",
       titleKey: "page.evaluationBuilder",
@@ -295,7 +268,6 @@ const routes = [
     component: EvaluationResultsPage,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin", "office_admin"],
       permission: "evaluations.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
@@ -308,49 +280,19 @@ const routes = [
     component: EvaluationResultDetailPage,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin", "office_admin"],
       permission: "evaluations.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
       breadcrumb: [{ label: "Evaluation Results", to: "/admin/evaluations/results" }, { label: "Detail" }],
     },
   },
-  {
-    path: "/queue",
-    name: "queue",
-    component: QueueView,
-    meta: {
-      requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
-      permission: "tickets.view",
-      layout: "staff",
-      titleKey: "page.ticketQueue",
-      breadcrumb: [{ label: "Queue" }],
-    },
-  },
-
   // ── Office routes ──────────────────────────────────────────
-  {
-    path: "/office/queue",
-    name: "office-ticket-queue",
-    component: OfficeTicketQueuePage,
-    meta: {
-      requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
-      permission: "tickets.view",
-      layout: "app",
-      titleKey: "page.ticketQueue",
-      breadcrumb: [{ label: "Office" }, { label: "Queue" }],
-    },
-  },
-
   {
     path: "/office/schedules",
     name: "office-schedules-current",
     component: OfficeSchedulesView,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
       permission: "offices.schedules.view",
       layout: "app",
       titleKey: "page.officeSchedules",
@@ -364,7 +306,6 @@ const routes = [
     props: true,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
       permission: "offices.schedules.view",
       layout: "app",
       titleKey: "page.officeSchedules",
@@ -377,7 +318,6 @@ const routes = [
     component: OfficeStaffView,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
       permission: "staff.view",
       layout: "app",
       titleKey: "page.officeStaff",
@@ -391,7 +331,6 @@ const routes = [
     props: true,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
       permission: "staff.view",
       layout: "app",
       titleKey: "page.officeStaff",
@@ -408,7 +347,6 @@ const routes = [
     component: StaffPerformanceView,
     meta: {
       requiresAuth: true,
-      roles: ["service_staff"],
       permission: "reports.performance.staff",
       layout: "app",
       titleKey: "page.staffPerformance",
@@ -421,79 +359,26 @@ const routes = [
     component: OfficeAdminPerformanceView,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin"],
-      permission: "reports.view",
+      permission: "reports.performance.office",
       layout: "app",
       titleKey: "page.officeReports",
       breadcrumb: [{ label: "Reports" }, { label: "Office Performance" }],
     },
   },
-  {
-    path: "/reports/performance/university",
-    name: "performance-university",
-    component: SystemAdminPerformanceView,
-    meta: {
-      requiresAuth: true,
-      roles: ["system_admin"],
-      permission: "reports.view",
-      layout: "app",
-      titleKey: "page.universityPerformance",
-      breadcrumb: [{ label: "Reports" }, { label: "University Performance" }],
-    },
-  },
-  {
-    path: "/reports/performance/audit",
-    name: "performance-audit",
-    component: AuditLogsView,
-    meta: {
-      requiresAuth: true,
-      roles: ["system_admin"],
-      permission: "audit.view",
-      layout: "app",
-      titleKey: "page.auditLogsReports",
-      breadcrumb: [{ label: "Reports" }, { label: "Audit Logs" }],
-    },
-  },
 
 
   // ── Admin routes ───────────────────────────────────────────
-  {
-    path: "/admin",
-    name: "admin-dashboard",
-    component: AdminDashboard,
-    meta: {
-      requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
-      permission: "dashboard.view",
-      layout: "app",
-      titleKey: "page.adminOverview",
-      breadcrumb: [{ label: "Admin" }],
-    },
-  },
-  {
-    path: "/admin/tickets",
-    name: "admin-tickets",
-    component: TicketsView,
-    meta: {
-      requiresAuth: true,
-      roles: ["system_admin"],
-      permission: "tickets.view",
-      layout: "app",
-      titleKey: "page.allTickets",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "All Tickets" }],
-    },
-  },
+
   {
     path: "/admin/offices",
     name: "admin-offices",
     component: AdminOffices,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin", "office_admin", "client"],
       permission: "offices.view",
       layout: "app",
       titleKey: "page.manageOffices",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Offices" }],
+      breadcrumb: [{ label: "Admin" }, { label: "Offices" }],
     },
   },
   {
@@ -502,11 +387,10 @@ const routes = [
     component: AdminUsers,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "users.view",
       layout: "app",
       titleKey: "page.manageUsers",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Users" }],
+      breadcrumb: [{ label: "Admin" }, { label: "Users" }],
     },
   },
   {
@@ -515,11 +399,10 @@ const routes = [
     component: RoleManagement,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "permissions.edit",
       layout: "app",
       titleKey: "page.manageRoles",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Roles" }],
+      breadcrumb: [{ label: "Admin" }, { label: "Roles" }],
     },
   },
   {
@@ -528,11 +411,10 @@ const routes = [
     component: AdminServices,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin", "client"],
       permission: "services.view",
       layout: "app",
       titleKey: "page.manageServices",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Services" }],
+      breadcrumb: [{ label: "Admin" }, { label: "Services" }],
     },
   },
   {
@@ -541,11 +423,10 @@ const routes = [
     component: AdminStaff,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
       permission: "staff.view",
       layout: "app",
       titleKey: "page.manageOfficeStaff",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Staff" }],
+      breadcrumb: [{ label: "Admin" }, { label: "Staff" }],
     },
   },
   {
@@ -554,11 +435,10 @@ const routes = [
     component: AdminAudit,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "audit.view",
       layout: "app",
       titleKey: "page.auditLogs",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Audit" }],
+      breadcrumb: [{ label: "Admin" }, { label: "Audit" }],
     },
   },
   {
@@ -567,11 +447,10 @@ const routes = [
     component: AdminARTA,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin", "office_admin"],
       permission: "arta.view",
       layout: "app",
       titleKey: "page.artaCompliance",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "ARTA" }],
+      breadcrumb: [{ label: "Admin" }, { label: "ARTA" }],
     },
   },
   {
@@ -580,11 +459,10 @@ const routes = [
     component: AdminFAQ,
     meta: {
       requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
       permission: "faq.view",
       layout: "app",
       titleKey: "page.faqManagement",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "FAQ" }],
+      breadcrumb: [{ label: "Admin" }, { label: "FAQ" }],
     },
   },
   {
@@ -593,25 +471,10 @@ const routes = [
     component: AdminHealth,
     meta: {
       requiresAuth: true,
-      roles: ["system_admin"],
       permission: "health.view",
       layout: "app",
       titleKey: "page.systemHealth",
-      breadcrumb: [{ label: "Admin", to: "/admin" }, { label: "Health" }],
-    },
-  },
-
-  // ── Test route ─────────────────────────────────────────────
-  {
-    path: "/reports/performance/test",
-    name: "performance-test",
-    component: TestRoute,
-    meta: {
-      requiresAuth: true,
-      roles: ["office_admin", "system_admin"],
-      permission: "reports.view",
-      layout: "app",
-      titleKey: "page.dashboard",
+      breadcrumb: [{ label: "Admin" }, { label: "Health" }],
     },
   },
 
@@ -658,8 +521,10 @@ router.beforeEach(async (to) => {
   // Public routes
   if (!to.meta?.requiresAuth) {
     // Redirect authenticated users away from /login
+    // (but not if safeHome() would send them back here)
     if (to.name === "login" && auth.isAuthenticated) {
-      return "/dashboard";
+      const home = auth.safeHome();
+      return home === '/login' ? true : home;
     }
     return true;
   }
@@ -672,15 +537,13 @@ router.beforeEach(async (to) => {
   // Role guard
   const allowedRoles = to.meta?.roles ?? [];
   if (allowedRoles.length && !allowedRoles.includes(auth.role)) {
-    if (to.name === "dashboard" || to.path === "/dashboard") return false;
-    return "/dashboard";
+    return auth.safeHome();
   }
 
   // Permission guard — now reads directly from route meta
   const requiredPermission = to.meta?.permission;
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
-    if (to.name === "dashboard" || to.path === "/dashboard") return false;
-    return "/dashboard";
+    return auth.safeHome();
   }
 
   return true;

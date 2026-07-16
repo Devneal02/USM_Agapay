@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SystemAdmin\BulkUpdateUserRoleRequest;
 use App\Http\Requests\SystemAdmin\GrantPermissionRequest;
 use App\Http\Requests\SystemAdmin\RevokePermissionRequest;
+use App\Http\Requests\SystemAdmin\StoreUserRequest;
 use App\Http\Requests\SystemAdmin\UpdateUserRoleRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Traits\QueryFilterTrait;
@@ -79,6 +80,71 @@ class UserController extends Controller
     public function show(User $user): JsonResponse
     {
         return (new UserResource($user->load('offices')))->response();
+    }
+
+    public function store(StoreUserRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+
+        $user = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => bcrypt($data['password']),
+            'role' => $data['role'],
+            'status' => 'active',
+            'phone' => $data['phone'] ?? null,
+            'college_program' => $data['college_program'] ?? null,
+        ]);
+
+        $role = Role::where('name', $data['role'])->first();
+        if ($role) {
+            $user->assignRole($role);
+        }
+
+        AuditLog::create([
+            'id' => (string) Str::uuid(),
+            'actor_id' => $request->user()->id,
+            'action' => 'user.created',
+            'entity_type' => 'User',
+            'entity_id' => (string) $user->id,
+            'payload' => [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => now(),
+        ]);
+
+        return (new UserResource($user->load('offices')))->response();
+    }
+
+    public function destroy(User $user, Request $request): JsonResponse
+    {
+        if ($request->user()->is($user)) {
+            throw new ConflictHttpException('You cannot delete your own account.');
+        }
+
+        AuditLog::create([
+            'id' => (string) Str::uuid(),
+            'actor_id' => $request->user()->id,
+            'action' => 'user.deleted',
+            'entity_type' => 'User',
+            'entity_id' => (string) $user->id,
+            'payload' => [
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => now(),
+        ]);
+
+        $user->delete();
+
+        return response()->json(['message' => 'User deleted successfully.']);
     }
 
     public function updateStatus(Request $request, User $user): JsonResponse

@@ -38,7 +38,7 @@ export function useAuth() {
 
         // Route to role-appropriate landing page
         const dest = store.isAdmin ? '/admin'
-                   : store.isStaff ? '/queue'
+                   : store.isStaff ? '/tickets'
                    : '/dashboard';
 
         await router.replace(dest);
@@ -61,7 +61,7 @@ export function useAuth() {
     function requireRole(roles) {
         const allowed = Array.isArray(roles) ? roles : [roles];
         if (!allowed.includes(store.role)) {
-            router.replace('/dashboard');
+            router.replace(store.safeHome());
         }
     }
 

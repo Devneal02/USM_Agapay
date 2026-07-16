@@ -14,7 +14,7 @@
           <h2 class="text-2xl md:text-3xl font-semibold tracking-tight text-foreground mb-2">{{ t('evaluationForm.submitted.title') }}</h2>
           <p class="text-muted-foreground text-sm mb-4">{{ t('evaluationForm.submitted.message', { id: ticketId }) }}</p>
           <button
-            @click="router.push('/dashboard')"
+            @click="router.push(auth.safeHome())"
             class="inline-flex items-center gap-1.5 px-4 py-2 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
           >
             {{ t('evaluationForm.backToDashboard') }}
@@ -30,7 +30,7 @@
   <div v-else-if="store.error" class="flex items-center justify-center h-full p-8">
     <div class="text-center max-w-sm">
       <p class="text-destructive">{{ store.error }}</p>
-      <button @click="router.push('/dashboard')" class="mt-4 px-4 py-2 border rounded-lg text-sm">
+      <button @click="router.push(auth.safeHome())" class="mt-4 px-4 py-2 border rounded-lg text-sm">
         {{ t('common.back') }}
       </button>
     </div>
@@ -183,7 +183,7 @@
 
     <div class="flex items-center justify-between" style="animation-delay: 480ms;">
       <button
-        @click="router.push('/dashboard')"
+        @click="router.push(auth.safeHome())"
         class="px-4 py-2 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {{ t('common.cancel') }}
@@ -210,11 +210,13 @@ import { Star, CheckCircle2 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useI18n } from '@/composables/useI18n';
 import { useEvaluationsStore } from '@/stores/evaluations';
+import { useAuthStore } from '@/stores/auth';
 
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 const store = useEvaluationsStore();
+const auth = useAuthStore();
 
 const ticketId = route.params.id;
 const ticketTitle = computed(() => '');

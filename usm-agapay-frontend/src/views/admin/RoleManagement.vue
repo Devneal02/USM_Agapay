@@ -181,7 +181,7 @@
                       :key="dep"
                       class="inline-flex items-center px-1.5 py-0.5 bg-amber-100 dark:bg-amber-800/30 rounded text-[10px] font-medium text-amber-700 dark:text-amber-300"
                     >
-                      {{ formatName(dep) }}
+                      {{ getPermissionName(dep) }}
                     </span>
                     <span
                       v-if="dependencySummary.autoAdded.length > 5"
@@ -303,7 +303,7 @@
                           :title="
                             'Requires: ' +
                             getDependencyInfo(item.slug)
-                              .directDeps.map((d) => formatName(d))
+                              .directDeps.map((d) => getPermissionName(d))
                               .join(', ')
                           "
                         >
@@ -348,7 +348,7 @@
                           :title="
                             'Required by: ' +
                             getDependencyInfo(item.slug)
-                              .directDependents.map((d) => formatName(d))
+                              .directDependents.map((d) => getPermissionName(d))
                               .join(', ')
                           "
                         >
@@ -381,7 +381,7 @@
                           :key="dep"
                           class="text-[10px] font-medium text-amber-600/80 dark:text-amber-400/80"
                         >
-                          {{ formatName(dep) }}
+                          {{ getPermissionName(dep) }}
                         </span>
                       </div>
                       <!-- Auto-added indicator -->
@@ -550,6 +550,17 @@ function formatName(str) {
     .replace(/\b\w/g, (l) => l.toUpperCase());
 }
 
+function getPermissionName(slug) {
+  const perm = rolesStore.permissions.find(p => p.slug === slug);
+  if (perm) {
+    if (slug.startsWith("access_") && slug.endsWith("_page")) {
+      return formatName(slug.replace("access_", "").replace("_page", ""));
+    }
+    return formatName(perm.name);
+  }
+  return formatName(slug.replace(/\./g, " "));
+}
+
 const groupedPermissions = computed(() => {
   const groups = new Map();
 
@@ -657,9 +668,9 @@ onMounted(async () => {
     rolesStore.fetchDependencies(),
   ]);
 
-  // Default expand all groups
+  // Default collapse all groups
   groupedPermissions.value.forEach((group) => {
-    expandedGroups[group.key] = true;
+    expandedGroups[group.key] = false;
   });
 
   if (rolesStore.roles.length > 0) {
@@ -774,10 +785,10 @@ async function save() {
     await rolesStore.fetchRoles();
     await authStore.fetchMe();
 
-    // Update selected role ref with fresh data
+    // Re-select role with fresh server data so form.permissions & initialPermissions match
     const freshRole = rolesStore.roles.find((r) => r.id === form.id);
     if (freshRole) {
-      selectedRole.value = freshRole;
+      selectRole(freshRole);
     }
   } catch (err) {
     saveError.value = rolesStore.error || "Failed to save role";

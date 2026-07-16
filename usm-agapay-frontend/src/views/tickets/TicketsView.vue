@@ -1,13 +1,12 @@
 <template>
   <div class="app-page">
     <AppPageHeader
-      :kicker="auth.isClient ? t('ticket.list.kickerClient') : t('ticket.list.kickerStaff')"
-      :title="auth.isClient ? t('ticket.list.titleClient') : t('ticket.list.titleStaff')"
+      :title="t('nav.items.tickets')"
       :subtitle="t('ticket.list.subtitle')"
     >
       <template #actions>
-        <!-- View toggle — always visible in header -->
-        <div class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
+        <!-- View toggle — hidden for clients -->
+        <div v-if="!auth.isClient" class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
           <button
             type="button"
             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
@@ -96,7 +95,7 @@
     </div>
 
     <!-- Kanban View (Desktop) -->
-    <div v-if="viewMode === 'kanban'" class="hidden md:block w-full mt-4">
+    <div v-if="viewMode === 'kanban' && !auth.isClient" class="hidden md:block w-full mt-4">
       <TicketKanbanBoard v-if="!tickets.loading" :tickets="tickets.items" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
       <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <SkeletonLoader v-for="n in 5" :key="n" type="card" />
@@ -105,7 +104,7 @@
 
 
     <!-- Grid View (Desktop) -->
-    <div v-if="viewMode === 'grid'" class="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div v-if="viewMode === 'grid' || auth.isClient" class="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
       <div v-if="tickets.loading" class="col-span-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <SkeletonLoader
           v-for="n in 6"
@@ -279,7 +278,7 @@
 
 <script setup>
 import { onMounted, onUnmounted, reactive, ref, watch, computed } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { RouterLink } from 'vue-router';
 import {
     AlertCircle,
     Inbox,
@@ -310,11 +309,10 @@ const auth = useAuthStore();
 const tickets = useTicketsStore();
 const services = useServicesStore();
 const offices = useOfficesStore();
-const route = useRoute();
 const { t, locale } = useI18n();
 const { formatDateTime: formatDateTimeLocale } = useFormat();
 
-const viewMode = ref('kanban');
+const viewMode = ref(auth.isClient ? 'grid' : 'kanban');
 
 const statuses = computed(() => {
     const list = [
@@ -415,11 +413,7 @@ function params() {
 }
 
 async function loadTickets() {
-    if (route.name === 'staff-assigned') {
-        await tickets.fetchAssignedTickets(params());
-    } else {
-        await tickets.fetchTickets(params());
-    }
+    await tickets.fetchTickets(params());
 }
 
 function goToPage(page) {

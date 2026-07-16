@@ -87,7 +87,7 @@
       <section class="rounded-lg border border-border bg-card">
         <header class="flex items-center justify-between border-b border-border px-4 py-3">
           <h2 class="text-sm font-semibold text-foreground">Recent Ticket Activity</h2>
-          <router-link to="/office/queue" class="text-xs font-medium text-primary hover:underline">
+          <router-link to="/tickets" class="text-xs font-medium text-primary hover:underline">
             View Queue →
           </router-link>
         </header>

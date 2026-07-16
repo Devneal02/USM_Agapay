@@ -19,22 +19,16 @@
       class="w-full h-full object-cover transition-opacity duration-200 pointer-events-none"
     />
 
-    <!-- Loaded PDF -->
-    <div v-else-if="isPdf" class="w-full h-full relative pointer-events-none">
-      <iframe :src="src + '#toolbar=0&navpanes=0&scrollbar=0'" class="w-full h-full border-0 absolute inset-0 pointer-events-none scale-[2.5] origin-top-left" style="width: 250%; height: 250%;"></iframe>
-      <div class="absolute inset-0 bg-transparent z-10"></div>
-    </div>
-
-    <!-- Loaded DOCX -->
-    <div v-show="isDocx" class="w-full h-full relative overflow-hidden pointer-events-none bg-white">
-      <div ref="docxContainer" class="absolute top-0 left-0 origin-top-left transform scale-[0.4] w-[250%] h-[250%] pointer-events-none"></div>
+    <!-- Fallback for Non-Image Files -->
+    <div v-else class="w-full h-full flex items-center justify-center bg-primary/10 text-primary">
+      <FileText class="w-1/2 h-1/2 max-w-[24px] max-h-[24px] opacity-90" />
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref, watch, onBeforeUnmount, nextTick } from 'vue';
-import { Image as ImageIcon } from 'lucide-vue-next';
+import { Image as ImageIcon, FileText } from 'lucide-vue-next';
 import api from '@/services/api';
 
 const props = defineProps({
@@ -54,7 +48,6 @@ const error = ref(false);
 const isImage = ref(false);
 const isPdf = ref(false);
 const isDocx = ref(false);
-const docxContainer = ref(null);
 
 let abortController = null;
 
@@ -91,23 +84,12 @@ const loadImage = async () => {
       URL.revokeObjectURL(src.value);
     }
     
-    const objectUrl = URL.createObjectURL(response.data);
+    // Create a new blob with the explicit MIME type so the browser knows how to render it natively
+    const blobType = props.mimeType || response.headers['content-type'] || 'application/octet-stream';
+    const typedBlob = new Blob([response.data], { type: blobType });
+    
+    const objectUrl = URL.createObjectURL(typedBlob);
     src.value = objectUrl;
-
-    if (isDocx.value) {
-      await nextTick();
-      if (docxContainer.value) {
-        docxContainer.value.innerHTML = '';
-        const docx = await import('docx-preview');
-        await docx.renderAsync(response.data, docxContainer.value, docxContainer.value, {
-            inWrapper: false,
-            ignoreWidth: true,
-            ignoreHeight: true,
-            ignoreFonts: true,
-            breakPages: false
-        });
-      }
-    }
     
     emit('load', objectUrl);
   } catch (err) {

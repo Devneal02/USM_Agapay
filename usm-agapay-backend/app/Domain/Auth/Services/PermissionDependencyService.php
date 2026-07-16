@@ -25,27 +25,27 @@ class PermissionDependencyService
      */
     public function resolveDependencies(array $permissionSlugs): array
     {
-        $resolved = collect($permissionSlugs);
-        $toCheck = collect($permissionSlugs);
+        $resolved = array_values(array_unique($permissionSlugs));
+        $toCheck = $resolved;
 
-        while ($toCheck->isNotEmpty()) {
-            $current = $toCheck->pull(0);
+        while (! empty($toCheck)) {
+            $deps = PermissionDependency::whereHas('permission', fn ($q) => $q->whereIn('name', $toCheck)->where('guard_name', 'web'))
+                ->with(['permission', 'dependsOn'])
+                ->get();
 
-            $deps = PermissionDependency::whereHas('permission', fn ($q) => $q->where('name', $current)->where('guard_name', 'web'))
-                ->with('dependsOn')
-                ->get()
-                ->pluck('dependsOn.name')
-                ->filter();
+            $toCheck = [];
 
             foreach ($deps as $dep) {
-                if (! $resolved->contains($dep)) {
-                    $resolved->push($dep);
-                    $toCheck->push($dep);
+                $depName = $dep->dependsOn?->name;
+
+                if ($depName && ! in_array($depName, $resolved, true)) {
+                    $resolved[] = $depName;
+                    $toCheck[] = $depName;
                 }
             }
         }
 
-        return $resolved->values()->all();
+        return $resolved;
     }
 
     /**

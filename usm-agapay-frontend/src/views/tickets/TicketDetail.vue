@@ -47,7 +47,7 @@
           </button>
           <button
             v-if="canAssign"
-            v-can="'tickets.open'"
+            v-can="['tickets.open', 'staff.assign']"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -58,7 +58,7 @@
           </button>
           <button
             v-if="canReassign"
-            v-can="'tickets.open'"
+            v-can="['tickets.open', 'staff.assign']"
             type="button"
             class="btn btn-ghost border border-input"
             :disabled="tickets.loading"
@@ -298,8 +298,8 @@
               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 shrink-0"
               @click="
                 $router.push({
-                  path: '/evaluations/form',
-                  query: { ticket_id: ticket.id },
+                  name: 'ticket-evaluate',
+                  params: { id: ticket.id },
                 })
               "
             >
@@ -800,7 +800,7 @@ async function onTransferred() {
   ui.toastSuccess(
     t("ticket.detail.success.transfer", "Ticket transferred successfully"),
   );
-  router.push({ name: 'office-ticket-queue' });
+  router.push({ name: 'tickets' });
 }
 
 function openAssignModal(mode) {

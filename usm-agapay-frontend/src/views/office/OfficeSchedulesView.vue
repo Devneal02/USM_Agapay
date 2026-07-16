@@ -4,7 +4,39 @@
       :kicker="t('office.schedules.kicker')"
       :title="pageTitle"
       :subtitle="pageSubtitle"
-    />
+    >
+      <template #actions>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          :disabled="loading"
+          @click="load"
+        >
+          <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
+          {{ t('common.refresh') }}
+        </button>
+        <button
+          v-can="'offices.schedules.edit'"
+          type="button"
+          class="btn btn-primary"
+          :disabled="saving || loading"
+          @click="save"
+        >
+          <Save v-if="!saving" :size="15" aria-hidden="true" />
+          <Loader2 v-else :size="15" class="animate-spin motion-reduce:animate-none" />
+          {{ t('office.schedules.saveButton') }}
+        </button>
+      </template>
+    </AppPageHeader>
+
+    <!-- Info note -->
+    <div class="border border-border bg-muted/30 text-foreground p-4 rounded-xl mb-4 flex gap-3">
+      <AlertCircle class="shrink-0 mt-0.5 text-blue-500" :size="18" />
+      <div>
+        <h4 class="font-medium text-sm text-foreground">About ARTA schedules</h4>
+        <p class="text-xs mt-1 text-muted-foreground">Office schedules determine how ARTA deadlines are calculated. Only working days (non-closed days) count toward the processing time limit.</p>
+      </div>
+    </div>
 
     <div v-if="error" class="error-strip mb-4" role="alert">
       <AlertCircle :size="18" aria-hidden="true" />
@@ -196,39 +228,7 @@
         </template>
       </div>
 
-      <!-- Action buttons -->
-      <div class="px-4 py-3 border-t border-border bg-muted/10 flex items-center justify-end gap-3 rounded-b-xl">
-        <button
-          type="button"
-          class="btn btn-ghost"
-          :disabled="loading"
-          @click="load"
-        >
-          <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
-          {{ t('common.refresh') }}
-        </button>
-        <button
-          v-can="'offices.schedules.edit'"
-          type="button"
-          class="btn btn-primary"
-          :disabled="saving || loading"
-          @click="save"
-        >
-          <Save v-if="!saving" :size="15" aria-hidden="true" />
-          <Loader2 v-else :size="15" class="animate-spin motion-reduce:animate-none" />
-          {{ t('office.schedules.saveButton') }}
-        </button>
-      </div>
     </section>
-
-    <!-- Info note -->
-    <div class="border border-border bg-muted/30 text-foreground p-4 rounded-xl mt-4 flex gap-3">
-      <AlertCircle class="shrink-0 mt-0.5 text-blue-500" :size="18" />
-      <div>
-        <h4 class="font-medium text-sm text-foreground">About ARTA schedules</h4>
-        <p class="text-xs mt-1 text-muted-foreground">Office schedules determine how ARTA deadlines are calculated. Only working days (non-closed days) count toward the processing time limit.</p>
-      </div>
-    </div>
   </div>
 </template>
 

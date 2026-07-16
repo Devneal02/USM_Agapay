@@ -239,6 +239,8 @@ class RolePermissionSeeder extends Seeder
             'system_admin' => Permission::query()->pluck('name')->all(),
         ];
 
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
         foreach ($rolePermissions as $roleSlug => $permSlugs) {
             Role::findByName($roleSlug)->syncPermissions($permSlugs);
         }

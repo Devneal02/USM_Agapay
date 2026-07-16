@@ -36,16 +36,16 @@
                     </slot>
                 </p>
             </div>
-
-            <input
-                ref="fileInputRef"
-                type="file"
-                class="sr-only"
-                :accept="accept"
-                :multiple="multiple"
-                @change="onInputChange"
-            />
         </label>
+
+        <input
+            ref="fileInputRef"
+            type="file"
+            class="sr-only"
+            :accept="accept"
+            :multiple="multiple"
+            @change="onInputChange"
+        />
 
         <TransitionGroup
             v-if="files.length"

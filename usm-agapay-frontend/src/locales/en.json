@@ -110,19 +110,22 @@
       "account": "Account",
       "staff": "Staff",
       "officeAdmin": "Office Admin",
-      "admin": "Admin"
+      "admin": "Admin",
+      "support": "Support",
+      "system": "System"
     },
     "items": {
       "dashboard": "Dashboard",
       "createTicket": "Create Ticket",
-      "myTickets": "My Tickets",
+      "myTickets": "Tickets",
+      "tickets": "Tickets",
       "evaluations": "Evaluations",
       "evaluationBuilder": "Evaluation Builder",
       "evaluationResults": "Evaluation Results",
       "profile": "Profile",
       "staffDashboard": "Dashboard",
       "myAssignedTickets": "Tickets",
-      "queue": "Office Queue",
+      "queue": "Queue",
       "ticketWorkspace": "Ticket Workspace",
       "reports": "Reports",
       "officeOverview": "Dashboard",
@@ -133,14 +136,19 @@
       "universityDashboard": "Dashboard",
       "offices": "Offices",
       "users": "Users",
+      "roles": "Roles & Permissions",
       "artaSettings": "ARTA Settings",
       "notifications": "Notifications",
-      "allTickets": "All Tickets",
+      "allTickets": "Tickets",
       "staffPerformance": "My Performance",
-      "officePerformance": "Office Performance",
-      "universityPerformance": "University Performance",
+      "officePerformance": "Office Reports",
+      "universityPerformance": "University Reports",
       "officeMonitor": "Office Monitor",
-      "auditLogs": "Audit Logs"
+      "auditLogs": "Audit Logs",
+      "settings": "Settings",
+      "systemHealth": "System Health",
+      "faqManagement": "FAQ Management",
+      "help": "Help & Support"
     },
     "mobile": {
       "home": "Home",
@@ -245,6 +253,7 @@
       },
       "adminLinks": {
         "users": "Users",
+        "roles": "Roles & Permissions",
         "offices": "Offices",
         "services": "Services",
         "arta": "ARTA Compliance"
@@ -659,6 +668,7 @@
     "dashboard": "Dashboard",
     "createTicket": "Create Ticket",
     "myTickets": "My Tickets",
+    "tickets": "Tickets",
     "myAssignedTickets": "My Assigned Tickets",
     "ticketDetail": "Ticket Detail",
     "notifications": "Notifications",
@@ -685,13 +695,13 @@
     "auditLogs": "Audit Logs",
     "artaCompliance": "ARTA Compliance",
     "systemHealth": "System Health",
-    "allTickets": "All Tickets",
-    "staffPerformance": "My Performance",
-    "officePerformance": "Office Performance",
-    "universityPerformance": "University Performance",
+    "allTickets": "Tickets",
+    "staffPerformance": "Performance",
+    "officePerformance": "Office Reports",
+    "universityPerformance": "University Reports",
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
-    "faqManagement": "FAQ Management",
+    "faqManagement": "FAQ",
     "notFound": "404 Not Found"
   },
   "status": {
@@ -803,8 +813,8 @@
   "admin": {
     "offices": {
       "kicker": "University offices",
-      "title": "Manage Offices",
-      "subtitle": "Maintain the offices that own services, staff queues, schedules, and ticket routing.",
+      "title": "Offices",
+      "subtitle": "Overview of offices, services, staff queues, schedules, and ticket routing.",
       "newOffice": "New Office",
       "searchPlaceholder": "Search offices",
       "table": {
@@ -836,8 +846,8 @@
     },
     "services": {
       "kicker": "Service catalog",
-      "title": "Manage Services",
-      "subtitle": "Publish the services clients can search for when creating tickets. The office is assigned from the service.",
+      "title": "Services",
+      "subtitle": "Overview of services clients can search for when creating tickets.",
       "newService": "New Service",
       "searchPlaceholder": "Search services or offices",
       "searchAria": "Search services",
@@ -877,8 +887,8 @@
     },
     "staff": {
       "kicker": "Office staff",
-      "title": "Manage Office Staff",
-      "subtitle": "Assign active service staff to offices so they can claim and process tickets.",
+      "title": "Office Staff",
+      "subtitle": "Overview of active service staff assigned to offices.",
       "selectOffice": "Select office",
       "selectOfficeAria": "Select office",
       "refresh": "Refresh",
@@ -903,8 +913,8 @@
     },
     "users": {
       "kicker": "Identity",
-      "title": "Manage Users",
-      "subtitle": "Review accounts, update role assignments, manage account status, and assign staff to offices.",
+      "title": "Users",
+      "subtitle": "Overview of accounts, role assignments, account status, and staff to offices.",
       "searchPlaceholder": "Search users",
       "filterRoleAria": "Filter by role",
       "allRoles": "All roles",
@@ -917,6 +927,7 @@
       "columnOffices": "Offices",
       "changeStatus": "Change Status",
       "viewPermissions": "View Permissions",
+      "createUser": "Create User",
       "emptyTitle": "No users found",
       "emptyDescription": "Try adjusting your search or filters.",
       "editModal": {
@@ -945,12 +956,31 @@
         "total": "total",
         "noPermissions": "No permissions assigned"
       },
+      "createModal": {
+        "title": "Create User",
+        "name": "Name",
+        "email": "Email",
+        "emailRequired": "Email is required.",
+        "password": "Password",
+        "passwordRequired": "Password is required.",
+        "passwordConfirmation": "Confirm Password",
+        "role": "Role",
+        "submit": "Create User"
+      },
+      "deleteModal": {
+        "title": "Delete User",
+        "description": "Are you sure you want to delete {name}? This action cannot be undone."
+      },
       "errors": {
         "save": "User could not be saved.",
-        "statusChange": "Status could not be changed."
+        "statusChange": "Status could not be changed.",
+        "create": "User could not be created.",
+        "delete": "User could not be deleted."
       },
       "toast": {
-        "statusUpdated": "Status updated to {status}."
+        "statusUpdated": "Status updated to {status}.",
+        "userCreated": "User created successfully.",
+        "userDeleted": "User deleted successfully."
       }
     },
     "dashboard": {
@@ -995,8 +1025,8 @@
     },
     "faq": {
       "kicker": "Knowledge base",
-      "title": "FAQ Management",
-      "subtitle": "Manage frequently asked questions displayed on the Help & Support page.",
+      "title": "FAQ",
+      "subtitle": "Frequently asked questions displayed on the Help & Support page.",
       "newFaq": "New FAQ",
       "searchPlaceholder": "Search questions",
       "searchAria": "Search FAQ questions",
@@ -1176,9 +1206,9 @@
   "office": {
     "staff": {
       "kicker": "Office operations",
-      "title": "Office Staff",
+      "title": "Staff",
       "titleWithOffice": "{name} — Staff",
-      "subtitle": "Manage the service staff roster that can claim and resolve tickets for this office.",
+      "subtitle": "The service staff roster that can claim and resolve tickets for this office.",
       "missingOfficeWarning": "Office context is missing. Open this page from the office dashboard.",
       "addSection": {
         "title": "Add Service Staff",
@@ -1267,9 +1297,9 @@
     },
     "schedules": {
       "kicker": "Office operations",
-      "title": "Office Schedules",
+      "title": "Schedules",
       "titleWithOffice": "{name} — Schedules",
-      "subtitle": "Set weekly opening hours for clients and staff to see.",
+      "subtitle": "Weekly opening hours for clients and staff.",
       "missingOfficeWarning": "Office context is missing. Use the office switcher on the dashboard.",
       "noOfficeSelected": "No office selected.",
       "sectionTitle": "Weekly Schedule",
@@ -1496,8 +1526,8 @@
     }
   },
   "evaluationBuilder": {
-    "title": "Evaluation Template Builder",
-    "subtitle": "Design survey templates for service quality evaluation.",
+    "title": "Evaluation Builder",
+    "subtitle": "Survey templates for service quality evaluation.",
     "preview": "Preview",
     "save": "Save Template",
     "saved": "✓ Saved!",
@@ -1539,8 +1569,8 @@
   "profile": {
     "page": {
       "kicker": "Account",
-      "title": "Profile Settings",
-      "subtitle": "Manage your personal information and preferences."
+      "title": "Profile",
+      "subtitle": "Your personal information and preferences."
     },
     "clientIdNotSpecified": "Client ID not specified",
     "changePhoto": "Change photo",
@@ -1630,7 +1660,7 @@
     },
     "staff": {
       "kicker": "Performance Reports",
-      "title": "My Performance Report",
+      "title": "Performance Report",
       "subtitle": "Personal ticket handling performance, productivity metrics, and historical trends.",
       "errors": { "load": "Failed to load staff performance." },
       "cards": {
@@ -1686,7 +1716,7 @@
     },
     "office": {
       "kicker": "Performance Reports",
-      "title": "Office Performance Report",
+      "title": "Office Reports",
       "subtitle": "Office-wide performance analytics, staff productivity, and operational metrics.",
       "errors": { "load": "Failed to load office performance." },
       "cards": {
@@ -1740,7 +1770,7 @@
     },
     "university": {
       "kicker": "Performance Reports",
-      "title": "University Performance Dashboard",
+      "title": "University Reports",
       "subtitle": "University-wide analytics, office comparisons, rankings, and system monitoring.",
       "errors": { "load": "Failed to load university performance." },
       "cards": {

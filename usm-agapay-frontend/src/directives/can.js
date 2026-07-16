@@ -19,13 +19,13 @@
  * exist in the DOM for unauthorized users.
  */
 
+import { ref, watchEffect } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 
 function checkPermission(el, binding) {
   const authStore = useAuthStore();
   const { value, modifiers } = binding;
 
-  // No value = always show
   if (!value || (Array.isArray(value) && value.length === 0)) {
     el.style.display = '';
     return;
@@ -57,18 +57,33 @@ function checkPermission(el, binding) {
 }
 
 export const canDirective = {
-  mounted: checkPermission,
-  updated: checkPermission,
+  mounted(el, binding) {
+    const authStore = useAuthStore();
+    const currentBinding = ref(binding);
+    el._canBinding = currentBinding;
+
+    const stop = watchEffect(() => {
+      void authStore.permissions;
+      checkPermission(el, currentBinding.value);
+    });
+    el._canStopWatch = stop;
+  },
+  updated(el, binding) {
+    if (el._canBinding) {
+      el._canBinding.value = binding;
+    } else {
+      checkPermission(el, binding);
+    }
+  },
+  unmounted(el) {
+    if (el._canStopWatch) {
+      el._canStopWatch();
+      delete el._canStopWatch;
+    }
+    delete el._canBinding;
+  },
 };
 
-/**
- * Vue directive for role-based UI rendering.
- *
- * Usage:
- *   <div v-role="'system_admin'">Admin only</div>
- *   <div v-role="['office_admin', 'system_admin']">Admin or office admin</div>
- *   <div v-role.not="'client'">Not client</div>
- */
 function checkRole(el, binding) {
   const authStore = useAuthStore();
   const { value, modifiers } = binding;
@@ -91,6 +106,29 @@ function checkRole(el, binding) {
 }
 
 export const roleDirective = {
-  mounted: checkRole,
-  updated: checkRole,
+  mounted(el, binding) {
+    const authStore = useAuthStore();
+    const currentBinding = ref(binding);
+    el._roleBinding = currentBinding;
+
+    const stop = watchEffect(() => {
+      void authStore.role;
+      checkRole(el, currentBinding.value);
+    });
+    el._roleStopWatch = stop;
+  },
+  updated(el, binding) {
+    if (el._roleBinding) {
+      el._roleBinding.value = binding;
+    } else {
+      checkRole(el, binding);
+    }
+  },
+  unmounted(el) {
+    if (el._roleStopWatch) {
+      el._roleStopWatch();
+      delete el._roleStopWatch;
+    }
+    delete el._roleBinding;
+  },
 };

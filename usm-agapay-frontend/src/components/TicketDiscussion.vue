@@ -90,19 +90,15 @@
           <!-- Attachment -->
           <div 
             v-else-if="item.type === 'attachment'" 
-            :class="[
-              'rounded-xl shadow-xs overflow-hidden max-w-full',
-              isPreviewable(item.mimeType) ? 'border border-border bg-muted/10' : 'p-3 border rounded-xl',
-              isOwn(item)
-                ? (isPreviewable(item.mimeType) ? '' : 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-900 dark:text-emerald-100 border-emerald-500/20 rounded-tr-none')
-                : (isPreviewable(item.mimeType) ? '' : 'bg-card text-foreground border-border rounded-tl-none')
-            ]"
+            class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border border-border bg-card max-w-sm transition-colors hover:bg-accent/50 group"
+            :class="isOwn(item) ? 'rounded-tr-none' : 'rounded-tl-none'"
           >
+            <!-- Previewable Thumbnail -->
             <div 
               v-if="isPreviewable(item.mimeType)" 
-              class="relative h-32 w-44 overflow-hidden bg-muted sm:w-56 md:h-40 md:w-60 group"
-              :class="loadedUrls[item.id] ? 'cursor-pointer' : 'cursor-default'"
+              class="shrink-0 w-8 h-8 rounded-md overflow-hidden bg-muted border border-border cursor-pointer relative"
               @click="loadedUrls[item.id] && (selectedImage = item)"
+              title="Click to view full size"
             >
               <SecureImage 
                 :ticketId="ticketId" 
@@ -111,43 +107,34 @@
                 :alt="item.originalName"
                 @load="handleImageLoad(item.id, $event)"
               />
-              
-              <!-- Hover Download Trigger -->
-              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
-                <button
-                  class="bg-white/20 hover:bg-white/30 text-white p-2 rounded-full backdrop-blur-sm transition-colors duration-150 active:scale-90 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  @click.stop="downloadAttachment(item)"
-                  :aria-label="'Download image'"
-                  :title="'Download image'"
-                >
-                  <Download :size="16" />
-                </button>
-              </div>
+            </div>
+            <!-- Non-Previewable File Icon -->
+            <div 
+              v-else 
+              class="shrink-0 w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center"
+            >
+              <FileText :size="14" />
             </div>
 
-            <!-- Non-Image Attachment (File Card) -->
-            <div v-else class="flex items-center gap-3 w-full min-w-0">
-              <div class="p-2 bg-muted rounded-lg shrink-0">
-                <FileText :size="20" class="text-muted-foreground" />
-              </div>
-              <div class="flex-1 min-w-0">
-                <p class="text-xs font-semibold truncate" :class="isOwn(item) ? 'text-emerald-950 dark:text-emerald-200' : 'text-foreground'">
-                  {{ item.originalName }}
-                </p>
-                <p class="text-xs text-muted-foreground mt-0.5">
-                  {{ bytes(item.sizeBytes) }}
-                </p>
-              </div>
-              <button
-                @click="downloadAttachment(item)"
-                class="btn btn-ghost p-1.5 rounded-lg shrink-0 hover:bg-muted transition-colors duration-150 active:scale-90 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                :class="isOwn(item) ? 'text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-200' : 'text-muted-foreground hover:text-foreground'"
-                :aria-label="'Download file'"
-                :title="'Download file'"
-              >
-                <Download :size="16" />
-              </button>
+            <!-- Details -->
+            <div class="flex-1 min-w-0 pr-1">
+              <p class="text-xs font-medium text-foreground truncate" :title="item.originalName">
+                {{ item.originalName }}
+              </p>
+              <p class="text-[10px] text-muted-foreground mt-0.5">
+                {{ bytes(item.sizeBytes) }}
+              </p>
             </div>
+
+            <!-- Download Button -->
+            <button
+              @click.stop="downloadAttachment(item)"
+              class="shrink-0 p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary opacity-0 group-hover:opacity-100"
+              :aria-label="'Download file'"
+              :title="'Download file'"
+            >
+              <Download :size="16" />
+            </button>
           </div>
         </div>
       </div>

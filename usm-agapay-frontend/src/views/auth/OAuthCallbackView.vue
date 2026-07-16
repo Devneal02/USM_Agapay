@@ -55,13 +55,10 @@ onMounted(async () => {
   try {
     const data = await store.loginWithGoogle(code);
 
-    const roleMap = {
-      system_admin:  '/admin',
-      office_admin:  '/admin',
-      service_staff: '/queue',
-      client:        '/dashboard',
+    const roleDest = {
+      service_staff: '/tickets',
     };
-    const dest = roleMap[data?.user?.role] ?? '/dashboard';
+    const dest = roleDest[data?.user?.role] ?? store.safeHome();
     await router.replace(dest);
   } catch (err) {
     failed.value = true;

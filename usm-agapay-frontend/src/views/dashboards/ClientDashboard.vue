@@ -50,32 +50,6 @@
               {{ t('dashboard.client.recentTickets') }}
             </h2>
           </div>
-          <div class="flex items-center gap-2">
-            <div class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
-              <button
-                type="button"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
-                :class="viewMode === 'list' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
-                @click="viewMode = 'list'"
-                :aria-label="t('ticket.list.tableView', 'List View')"
-                :aria-pressed="viewMode === 'list'"
-              >
-                <List :size="14" />
-                {{ t('ticket.list.list', 'List') }}
-              </button>
-              <button
-                type="button"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150"
-                :class="viewMode === 'kanban' ? 'bg-card shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-card/60'"
-                @click="viewMode = 'kanban'"
-                :aria-label="t('ticket.list.kanbanView', 'Kanban View')"
-                :aria-pressed="viewMode === 'kanban'"
-              >
-                <Trello :size="14" />
-                {{ t('ticket.list.kanban', 'Kanban') }}
-              </button>
-            </div>
-          </div>
           <RouterLink
             to="/tickets"
             class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 focus-visible:outline-none focus-visible:text-foreground motion-reduce:transition-none"
@@ -92,9 +66,6 @@
           <p class="mt-1 text-sm text-muted-foreground">
             {{ t('dashboard.client.noTicketsDesc') }}
           </p>
-        </div>
-        <div v-else-if="viewMode === 'kanban'" class="w-full">
-          <TicketKanbanBoard :tickets="recentTickets" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
         </div>
         <TransitionGroup v-else name="ticket-list" tag="ul" class="divide-y divide-border">
           <li v-for="ticket in recentTickets" :key="ticket.id">
@@ -145,7 +116,6 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import StatCard from '@/components/StatCard.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
-import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
 import { useNotificationsStore } from '@/stores/notifications';
@@ -166,7 +136,6 @@ const greeting = computed(() => {
   return t('dashboard.client.greetingEvening');
 });
 
-const viewMode = ref('list');
 
 const recentTickets = computed(() => tickets.items.slice(0, 6));
 

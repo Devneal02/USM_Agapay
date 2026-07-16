@@ -223,6 +223,10 @@ export const useAuthStore = defineStore('auth', () => {
         return permissions.value.includes(permissionName);
     }
 
+    function safeHome() {
+        return hasPermission('dashboard.view') ? '/dashboard' : '/login';
+    }
+
     return {
         // state
         user, token, loading, error, warning,
@@ -231,6 +235,6 @@ export const useAuthStore = defineStore('auth', () => {
         // actions
         loginWithEmail, loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
         // helpers
-        hasPermission,
+        hasPermission, safeHome,
     };
 });

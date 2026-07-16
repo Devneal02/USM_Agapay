@@ -46,6 +46,19 @@
       </template>
     </AppPageHeader>
 
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+      <StatCard
+        v-for="(stat, i) in stats"
+        :key="stat.key"
+        :label="stat.label"
+        :value="stat.value"
+        :sublabel="stat.caption"
+        :icon="stat.icon"
+        :accent="stat.accent"
+        :animation-delay="`${i * 80}ms`"
+      />
+    </section>
+
     <div class="flex flex-col sm:flex-row gap-3 max-w-2xl">
       <div class="relative flex-1">
         <Search
@@ -249,9 +262,12 @@ import {
   Trello,
   Loader2,
   MessageCircleQuestion,
+  Play,
   RefreshCcw,
   Search,
+  ShieldAlert,
   User,
+  UserCheck,
   UserCheck2,
   UserPlus,
   UsersRound,
@@ -262,6 +278,7 @@ import { useFormat } from "@/composables/useFormat";
 import StatusBadge from "@/components/StatusBadge.vue";
 import StatusPill from "@/components/StatusPill.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
+import StatCard from "@/components/StatCard.vue";
 import TicketKanbanBoard from "@/components/TicketKanbanBoard.vue";
 import AssignModal from "./components/AssignModal.vue";
 import TransferModal from "./components/TransferModal.vue";
@@ -277,6 +294,18 @@ const selectedTicket = ref(null);
 const assignMode = ref("assign");
 const isAssignModalOpen = ref(false);
 const isTransferModalOpen = ref(false);
+
+const waitingCount = computed(() => tickets.value.filter((t) => t.status === 'submitted').length);
+const openCount = computed(() => tickets.value.filter((t) => t.status === 'open').length);
+const progressCount = computed(() => tickets.value.filter((t) => t.status === 'in_progress').length);
+const riskCount = computed(() => tickets.value.filter((t) => t.arta_metric?.warned_at || t.arta_metric?.breached).length);
+
+const stats = computed(() => [
+  { key: 'waiting', label: 'Waiting', value: waitingCount.value, icon: Clock, accent: 'amber', caption: 'Submitted tickets' },
+  { key: 'open', label: 'Open', value: openCount.value, icon: UserCheck, accent: 'blue', caption: 'Assigned tickets' },
+  { key: 'progress', label: 'In Progress', value: progressCount.value, icon: Play, accent: 'emerald', caption: 'Currently active' },
+  { key: 'risk', label: 'At Risk', value: riskCount.value, icon: ShieldAlert, accent: 'red', caption: 'ARTA deadline near' },
+]);
 
 const { formatDateTime } = useFormat();
 function formatDateTimeShort(dateString) {

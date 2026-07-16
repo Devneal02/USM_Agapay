@@ -15,6 +15,19 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import api from '@/services/api';
 
+// Notification types that are internal/admin-only and should never
+// appear in the user-facing feed regardless of the viewer's role.
+const HIDDEN_NOTIFICATION_TYPES = [
+    'rbac_role_permissions_changed',
+    'rbac_role_created',
+    'rbac_role_deleted',
+    'rbac_role_updated',
+];
+
+const isVisible = (n) =>
+    !HIDDEN_NOTIFICATION_TYPES.includes((n.type ?? '').toLowerCase()) &&
+    !HIDDEN_NOTIFICATION_TYPES.includes((n.data?.action ?? '').toLowerCase());
+
 export const useNotificationsStore = defineStore('notifications', () => {
     // ── State ────────────────────────────────────────────────────
     const items   = ref([]);
@@ -36,7 +49,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
         error.value   = null;
         try {
             const { data } = await api.get('/notifications');
-            items.value = data;
+            items.value = data.filter(isVisible);
         } catch (err) {
             error.value = err.response?.data?.message ?? 'Failed to load notifications.';
         } finally {
@@ -69,6 +82,8 @@ export const useNotificationsStore = defineStore('notifications', () => {
 
     /** Called by useRealtime composable when a push arrives */
     function pushNotification(notification) {
+        // Silently drop hidden notification types
+        if (!isVisible(notification)) return;
         // Prepend so newest is first
         items.value.unshift(notification);
     }

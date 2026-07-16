@@ -4,9 +4,7 @@ namespace App\Domain\Auth\Services;
 
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Notification\Models\Notification;
-use App\Events\NotificationSent;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
@@ -76,7 +74,11 @@ class RoleService
         $newPermissionSlugs = collect($resolvedPermissions)->sort()->values()->all();
 
         if ($oldPermissionSlugs !== $newPermissionSlugs) {
-            $this->logAuditAndNotify($role, $oldPermissionSlugs, $newPermissionSlugs, $request);
+            try {
+                $this->logAuditAndNotify($role, $oldPermissionSlugs, $newPermissionSlugs, $request);
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return $role;
@@ -107,7 +109,7 @@ class RoleService
 
         // Notify each user assigned to this role about the change.
         foreach ($role->users as $user) {
-            $notification = Notification::create([
+            Notification::create([
                 'id' => (string) Str::uuid(),
                 'user_id' => $user->id,
                 'type' => 'rbac.role_permissions_changed',
@@ -118,8 +120,6 @@ class RoleService
                     'message' => 'Your role permissions have been updated.',
                 ],
             ]);
-
-            event(new NotificationSent($notification));
         }
     }
 }

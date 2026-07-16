@@ -1,143 +1,200 @@
-import { Roles } from '@/constants/roles';
+import { Roles } from "@/constants/roles";
 import {
   LayoutDashboard,
   Plus,
   FileText,
-  Star,
-  Inbox,
-  ClipboardList,
   Calendar,
   BarChart3,
   Bell,
   User,
-} from 'lucide-vue-next';
+  Settings,
+  HelpCircle,
+  UserCheck,
+} from "lucide-vue-next";
 
 export const coreNavigation = {
+  // ── Client ───────────────────────────────────────────────────
   [Roles.CLIENT]: [
+    // Main
     {
-      name: 'dashboard',
-      labelKey: 'nav.items.dashboard',
-      to: '/dashboard',
+      name: "dashboard",
+      labelKey: "nav.items.dashboard",
+      to: "/dashboard",
       icon: LayoutDashboard,
-      group: 'Main',
+      group: "Main",
+      permission: "dashboard.view",
     },
+    // Operations
     {
-      name: 'ticket-create',
-      labelKey: 'nav.items.createTicket',
-      to: '/tickets/new',
+      name: "ticket-create",
+      labelKey: "nav.items.createTicket",
+      to: "/tickets/new",
       icon: Plus,
-      group: 'Main',
+      group: "Operations",
+      permission: "tickets.create",
     },
     {
-      name: 'my-tickets',
-      labelKey: 'nav.items.myTickets',
-      to: '/tickets',
+      name: "tickets",
+      labelKey: "nav.items.myTickets",
+      to: "/tickets",
       icon: FileText,
-      group: 'Main',
-    },
-    {
-      name: 'evaluations',
-      labelKey: 'nav.items.evaluations',
-      to: '/evaluations',
-      icon: Star,
-      group: 'Main',
+      group: "Operations",
+      permission: "tickets.view",
     },
   ],
 
+  // ── Service Staff ─────────────────────────────────────────────
   [Roles.SERVICE_STAFF]: [
+    // Main
     {
-      name: 'dashboard',
-      labelKey: 'nav.items.dashboard',
-      to: '/dashboard',
+      name: "dashboard",
+      labelKey: "nav.items.dashboard",
+      to: "/dashboard",
       icon: LayoutDashboard,
-      group: 'Main',
+      group: "Main",
+      permission: "dashboard.view",
     },
+    // Operations
     {
-      name: 'staff-assigned',
-      labelKey: 'nav.items.myAssignedTickets',
-      to: '/staff/assigned',
-      icon: Inbox,
-      group: 'Operations',
+      name: "tickets",
+      labelKey: "nav.items.tickets",
+      to: "/tickets",
+      icon: FileText,
+      group: "Operations",
+      permission: "tickets.view",
     },
+    // Office
     {
-      name: 'office-queue',
-      labelKey: 'nav.items.queue',
-      to: '/office/queue',
-      icon: ClipboardList,
-      group: 'Operations',
-    },
-    {
-      name: 'staff-performance',
-      labelKey: 'nav.items.staffPerformance',
-      to: '/reports/performance/staff',
-      icon: BarChart3,
-      group: 'Reports',
-    },
-  ],
-
-  [Roles.OFFICE_ADMIN]: [
-    {
-      name: 'dashboard',
-      labelKey: 'nav.items.dashboard',
-      to: '/dashboard',
-      icon: LayoutDashboard,
-      group: 'Main',
-    },
-    {
-      name: 'office-queue',
-      labelKey: 'nav.items.queue',
-      to: '/office/queue',
-      icon: ClipboardList,
-      group: 'Operations',
-    },
-    {
-      name: 'all-tickets',
-      labelKey: 'nav.items.allTickets',
-      to: '/admin/tickets',
-      icon: Inbox,
-      group: 'Operations',
-    },
-    {
-      name: 'office-schedules',
-      labelKey: 'nav.items.schedules',
-      to: 'DYNAMIC_OFFICE_SCHEDULES',
+      name: "office-schedules",
+      labelKey: "nav.items.schedules",
+      to: "DYNAMIC_OFFICE_SCHEDULES",
       icon: Calendar,
-      group: 'Office',
+      group: "Office",
+      permission: "offices.schedules.view",
     },
+    // Reports
     {
-      name: 'admin-dashboard',
-      labelKey: 'nav.items.officeOverview',
-      to: '/admin',
-      icon: LayoutDashboard,
-      group: 'Office',
+      name: "staff-performance",
+      labelKey: "nav.items.staffPerformance",
+      to: "/reports/performance/staff",
+      icon: BarChart3,
+      group: "Reports",
+      permission: "reports.performance.staff",
     },
   ],
 
-  [Roles.SYSTEM_ADMIN]: [
+  // ── Office Admin ──────────────────────────────────────────────
+  [Roles.OFFICE_ADMIN]: [
+    // Main
     {
-      name: 'dashboard',
-      labelKey: 'nav.items.dashboard',
-      to: '/dashboard',
+      name: "dashboard",
+      labelKey: "nav.items.dashboard",
+      to: "/dashboard",
       icon: LayoutDashboard,
-      group: 'Main',
+      group: "Main",
+      permission: "dashboard.view",
+    },
+    // Operations
+    {
+      name: "tickets",
+      labelKey: "nav.items.tickets",
+      to: "/tickets",
+      icon: FileText,
+      group: "Operations",
+      permission: "tickets.view",
+    },
+    // Office
+    {
+      name: "office-schedules",
+      labelKey: "nav.items.schedules",
+      to: "DYNAMIC_OFFICE_SCHEDULES",
+      icon: Calendar,
+      group: "Office",
+      permission: "offices.schedules.view",
+    },
+    {
+      name: "office-staff",
+      labelKey: "nav.items.officeStaff",
+      to: "/office/staff",
+      icon: UserCheck,
+      group: "Office",
+      permission: "staff.view",
+    },
+    // Reports
+    {
+      name: "office-performance",
+      labelKey: "nav.items.officePerformance",
+      to: "/reports/performance/office",
+      icon: BarChart3,
+      group: "Reports",
+      permission: "reports.performance.office",
+    },
+  ],
+
+  // ── System Admin ──────────────────────────────────────────────
+  [Roles.SYSTEM_ADMIN]: [
+    // Main
+    {
+      name: "dashboard",
+      labelKey: "nav.items.dashboard",
+      to: "/dashboard",
+      icon: LayoutDashboard,
+      group: "Main",
+      permission: "dashboard.view",
+    },
+    // Operations
+    {
+      name: "tickets",
+      labelKey: "nav.items.tickets",
+      to: "/tickets",
+      icon: FileText,
+      group: "Operations",
+      permission: "tickets.view",
+    },
+    // Office
+    {
+      name: "office-schedules",
+      labelKey: "nav.items.schedules",
+      to: "DYNAMIC_OFFICE_SCHEDULES",
+      icon: Calendar,
+      group: "Office",
+      permission: "offices.schedules.view",
     },
   ],
 };
 
 export const UNIVERSAL_ITEMS = [
   {
-    name: 'notifications',
-    labelKey: 'nav.items.notifications',
-    to: '/notifications',
+    name: "notifications",
+    labelKey: "nav.items.notifications",
+    to: "/notifications",
     icon: Bell,
-    group: 'Account',
+    group: "Account",
+    permission: "notifications.view",
   },
   {
-    name: 'profile',
-    labelKey: 'nav.items.profile',
-    to: '/profile',
+    name: "profile",
+    labelKey: "nav.items.profile",
+    to: "/profile",
     icon: User,
-    group: 'Account',
+    group: "Account",
+    permission: "profile.view",
+  },
+  {
+    name: "settings",
+    labelKey: "nav.items.settings",
+    to: "/settings",
+    icon: Settings,
+    group: "Account",
+    permission: "settings.view",
+  },
+  {
+    name: "help",
+    labelKey: "nav.items.help",
+    to: "/help",
+    icon: HelpCircle,
+    group: "Account",
+    permission: "help.view",
   },
 ];
 
