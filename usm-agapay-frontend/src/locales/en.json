@@ -399,7 +399,8 @@
         "requiredDocuments": "Required documents",
         "selectServiceFirst": "Select a service first. The system will route the ticket to the correct office.",
         "submit": "Submit Ticket",
-        "submitFailed": "Ticket could not be submitted."
+        "submitFailed": "Ticket could not be submitted.",
+        "submitSuccess": "Ticket created successfully."
       },
       "officeClosed": "{office} is currently closed. Office hours: {open} – {close}. Please try again during office hours.",
       "warning": {

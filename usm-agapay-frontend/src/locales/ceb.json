@@ -378,7 +378,8 @@
         "requiredDocuments": "Gikinahanglan nga mga dokumento",
         "selectServiceFirst": "Pilia una ang serbisyo. I-route sa system ang ticket sa husto nga opisina.",
         "submit": "Isumite ang Ticket",
-        "submitFailed": "Dili ma-isumite ang ticket."
+        "submitFailed": "Dili ma-isumite ang ticket.",
+        "submitSuccess": "Malampuson nga nahimo ang ticket."
       },
       "officeClosed": "Sira ang {office} karon. Oras sa opisina: {open} – {close}. Palihog sulayi pag-usab sa oras sa opisina.",
       "warning": {

@@ -378,7 +378,8 @@
         "requiredDocuments": "Mga kinakailangang dokumento",
         "selectServiceFirst": "Pumili muna ng serbisyo. Ire-route ng system ang ticket sa tamang opisina.",
         "submit": "Isumite ang Ticket",
-        "submitFailed": "Hindi maisumite ang ticket."
+        "submitFailed": "Hindi maisumite ang ticket.",
+        "submitSuccess": "Matagumpay na nagawa ang ticket."
       },
       "officeClosed": "Sarado ang {office} sa kasalukuyan. Oras ng opisina: {open} – {close}. Mangyaring subukan muli sa oras ng opisina.",
       "warning": {
