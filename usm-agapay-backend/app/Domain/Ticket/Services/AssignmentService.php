@@ -156,7 +156,7 @@ class AssignmentService
      */
     public function listForOffice(User $admin, array $filters, array $statuses, int $perPage): LengthAwarePaginator
     {
-        $officeIds = $admin->hasPermissionTo('offices.edit')
+        $officeIds = $admin->hasRole('system_admin')
             ? null
             : $admin->offices()->pluck('offices.id');
 
@@ -252,7 +252,7 @@ class AssignmentService
     {
         $query = Ticket::query()->with('claim', 'assignment');
 
-        if (! $admin->hasPermissionTo('offices.edit')) {
+        if (! $admin->hasRole('system_admin')) {
             $officeIds = $admin->offices()->pluck('offices.id');
             $query->whereIn('current_office_id', $officeIds);
         }
