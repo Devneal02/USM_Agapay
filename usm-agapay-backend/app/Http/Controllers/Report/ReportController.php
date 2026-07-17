@@ -147,7 +147,7 @@ class ReportController extends Controller
                       $q2->where('staff_id', $user->id);
                   });
             });
-        } elseif (!$user->hasPermissionTo('offices.edit')) {
+        } elseif (!$user->hasRole('system_admin')) {
             $officeIds = $this->visibleOfficeIds($request);
             if ($officeIds !== null) {
                 $query->where(function ($q) use ($user, $officeIds) {
@@ -181,7 +181,7 @@ class ReportController extends Controller
     {
         $user = $request->user();
 
-        if ($user->hasPermissionTo('offices.edit')) {
+        if ($user->hasRole('system_admin')) {
             return null;
         }
 

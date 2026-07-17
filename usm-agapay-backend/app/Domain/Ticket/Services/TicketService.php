@@ -571,7 +571,7 @@ class TicketService
 
     private function ensureCanProcessTicket(User $actor, Ticket $ticket): void
     {
-        if ($actor->hasPermissionTo('offices.edit')) {
+        if ($actor->hasRole('system_admin')) {
             return;
         }
 

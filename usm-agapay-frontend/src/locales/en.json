@@ -740,7 +740,7 @@
   "role": {
     "client": "Client",
     "service_staff": "Service Staff",
-    "office_admin": "Office Admin",
+    "office_admin": "Office Administrator",
     "system_admin": "System Administrator"
   },
   "arta": {
@@ -794,7 +794,7 @@
     "preview": "Preview",
     "noPreview": "No preview available",
     "closed": {
-      "submitted": "Please wait for the office to open the ticket.",
+      "submitted": "Ticket is not yet open. Discussion is locked.",
       "notAssigned": "You must be assigned to this ticket to participate in the discussion.",
       "officeAdmin": "Office Admins can only view the discussion.",
       "closed": "This ticket is closed. Discussion is locked."

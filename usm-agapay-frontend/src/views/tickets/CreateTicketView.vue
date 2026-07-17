@@ -29,7 +29,7 @@
       </EmptyState>
     </div>
 
-    <form class="split-grid" @submit.prevent="submit" @paste="handlePaste">
+    <form v-if="canCreateCheck.allowed" class="split-grid" @submit.prevent="submit" @paste="handlePaste">
       <div
         v-if="spamWarning"
         class="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
