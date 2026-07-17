@@ -363,7 +363,7 @@ const displayedServices = computed(() => {
     return filteredServices.value.slice(0, DEFAULT_VISIBLE);
 });
 
-const DRAFT_KEY = 'agapay_ticket_draft';
+const DRAFT_KEY = `agapay_ticket_draft_${auth.user?.id ?? 'anon'}`;
 
 // DragDropZone managed list
 const dropZoneFiles = ref([]);
@@ -572,6 +572,7 @@ async function submit() {
         }
 
         const ticket = await tickets.createTicket(payload);
+        ui.toastSuccess(t('ticket.create.review.submitSuccess'));
 
         // Capture the spam warning header (if any) so the banner
         // above the form can show it for the rest of the session.
