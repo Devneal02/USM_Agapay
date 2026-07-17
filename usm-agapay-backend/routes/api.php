@@ -128,9 +128,9 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('tickets', [AssignmentController::class, 'officeIndex'])
             ->middleware('permission:tickets.view');
         Route::post('tickets/{ticket}/assign', [AssignmentController::class, 'assign'])
-            ->middleware(['permission:tickets.open,staff.assign', 'office.access']);
+            ->middleware(['permission:tickets.open|staff.assign', 'office.access']);
         Route::patch('tickets/{ticket}/reassign', [AssignmentController::class, 'reassign'])
-            ->middleware(['permission:tickets.open,staff.assign', 'office.access']);
+            ->middleware(['permission:tickets.open|staff.assign', 'office.access']);
         Route::post('tickets/{ticket}/transfer', [TransferController::class, 'transfer'])
             ->middleware(['permission:tickets.transfer', 'office.access']);
     });
