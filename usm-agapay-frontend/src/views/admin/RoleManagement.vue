@@ -14,7 +14,7 @@
         class="w-72 lg:w-80 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
       >
         <div
-          class="flex items-center p-5 border-b border-border/50 h-16 shrink-0 bg-background/20"
+          class="flex items-center p-4 border-b border-border/50 h-14 shrink-0 bg-background/20"
         >
           <h2
             class="font-bold text-xs tracking-[0.2em] text-muted-foreground uppercase"
@@ -35,7 +35,7 @@
             <button
               v-for="role in rolesStore.roles"
               :key="role.id"
-              class="w-full text-left px-4 py-3.5 rounded-xl transition-all duration-300 flex flex-col relative overflow-hidden group"
+              class="w-full text-left px-3 py-2.5 rounded-xl transition-all duration-300 flex flex-col relative overflow-hidden group"
               :class="
                 selectedRole?.id === role.id
                   ? 'bg-primary shadow-md shadow-primary/20 scale-[1.02]'
@@ -104,7 +104,7 @@
         <template v-if="selectedRole">
           <!-- Main Header -->
           <header
-            class="flex items-center justify-between p-5 border-b border-border/50 bg-card/40 h-16 shrink-0 gap-4 backdrop-blur-sm z-10"
+            class="flex items-center justify-between p-4 border-b border-border/50 bg-card/40 h-14 shrink-0 gap-4 backdrop-blur-sm z-10"
           >
             <div class="flex items-center gap-3 overflow-hidden">
               <div
@@ -199,7 +199,7 @@
                 class="bg-card/40 border border-border/40 rounded-xl overflow-hidden hover:border-border/80 transition-colors duration-300 shadow-sm"
               >
                 <div
-                  class="flex items-center px-4 py-3.5 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer"
+                  class="flex items-center px-3 py-2.5 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer"
                   @click="
                     group.items.length > 1
                       ? toggleGroupExpand(group.key)
@@ -250,16 +250,15 @@
                   >
                 </div>
 
-                <!-- Expanded state items -->
                 <div
                   v-if="group.items.length > 1"
                   v-show="expandedGroups[group.key]"
-                  class="bg-background/30 border-t border-border/30 p-2 space-y-1"
+                  class="bg-background/30 border-t border-border/30 p-1.5 space-y-1"
                 >
                   <label
                     v-for="item in group.items"
                     :key="item.slug"
-                    class="flex items-start p-3 cursor-pointer hover:bg-muted/40 rounded-lg transition-all duration-200 group"
+                    class="flex items-start px-2 py-1.5 cursor-pointer hover:bg-muted/40 rounded-lg transition-all duration-200 group"
                     :class="{
                       'opacity-60 cursor-not-allowed':
                         isLockedByDependent(item.slug) &&

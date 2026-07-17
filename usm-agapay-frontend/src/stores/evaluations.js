@@ -73,6 +73,20 @@ export const useEvaluationsStore = defineStore('evaluations', () => {
         }
     }
 
+    async function deleteEvaluation(evaluationId) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            await api.delete(`/evaluations/${evaluationId}`);
+        } catch (err) {
+            error.value = apiErrorMessage(err, 'Failed to delete evaluation.');
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
         template,
         loading,
@@ -82,5 +96,6 @@ export const useEvaluationsStore = defineStore('evaluations', () => {
         fetchEvaluation,
         submitEvaluation,
         fetchEvaluations,
+        deleteEvaluation,
     };
 });

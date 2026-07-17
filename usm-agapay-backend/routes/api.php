@@ -235,7 +235,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->middleware('permission:users.delete');
         Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->middleware('permission:users.edit');
         Route::put('users/{user}/role', [AdminUserController::class, 'updateRole'])
-            ->middleware('permission:users.assign_roles');
+            ->middleware('permission:users.edit');
 
         // Per-user direct permission overrides
         Route::post('users/{user}/permissions', [AdminUserController::class, 'grantPermission'])
@@ -245,7 +245,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
         // Bulk role assignment
         Route::post('users/bulk-role', [AdminUserController::class, 'bulkUpdateRole'])
-            ->middleware('permission:users.assign_roles');
+            ->middleware('permission:users.edit');
 
         // Spatie Role Management
         Route::get('roles/permissions', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'permissions'])

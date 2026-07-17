@@ -90,51 +90,67 @@
           <!-- Attachment -->
           <div 
             v-else-if="item.type === 'attachment'" 
-            class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border border-border bg-card max-w-sm transition-colors hover:bg-accent/50 group"
-            :class="isOwn(item) ? 'rounded-tr-none' : 'rounded-tl-none'"
+            class="flex flex-col gap-1"
           >
-            <!-- Previewable Thumbnail -->
+            <!-- Large Image Preview -->
             <div 
-              v-if="isPreviewable(item.mimeType)" 
-              class="shrink-0 w-8 h-8 rounded-md overflow-hidden bg-muted border border-border cursor-pointer relative"
+              v-if="isImage(item.mimeType)" 
+              class="relative rounded-xl overflow-hidden border border-border cursor-pointer max-w-[240px] sm:max-w-[280px] group shadow-sm bg-muted/20"
+              :class="isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm'"
               @click="loadedUrls[item.id] && (selectedImage = item)"
-              title="Click to view full size"
             >
               <SecureImage 
                 :ticketId="ticketId" 
                 :attachmentId="item.attachmentId" 
                 :mimeType="item.mimeType"
                 :alt="item.originalName"
+                class="w-full h-auto object-cover max-h-[300px]"
                 @load="handleImageLoad(item.id, $event)"
               />
+              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[1px]">
+                <button
+                  @click.stop="downloadAttachment(item)"
+                  class="bg-white/20 hover:bg-white/40 text-white rounded-full p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-sm"
+                  aria-label="Download image"
+                  title="Download image"
+                >
+                  <Download :size="20" />
+                </button>
+              </div>
             </div>
-            <!-- Non-Previewable File Icon -->
+            
+            <!-- Non-Image Attachment (PDF, DOCX, etc.) -->
             <div 
               v-else 
-              class="shrink-0 w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center"
+              class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-card shadow-sm max-w-sm transition-colors hover:bg-accent/50 group"
+              :class="[isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm', isPreviewable(item.mimeType) ? 'cursor-pointer' : '']"
+              @click="isPreviewable(item.mimeType) && loadedUrls[item.id] && (selectedImage = item)"
             >
-              <FileText :size="14" />
-            </div>
+              <div class="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
+                <FileText :size="18" />
+              </div>
 
-            <!-- Details -->
-            <div class="flex-1 min-w-0 pr-1">
-              <p class="text-xs font-medium text-foreground truncate" :title="item.originalName">
-                {{ item.originalName }}
-              </p>
-              <p class="text-[10px] text-muted-foreground mt-0.5">
-                {{ bytes(item.sizeBytes) }}
-              </p>
-            </div>
+              <!-- Details -->
+              <div class="flex-1 min-w-0 pr-2">
+                <p class="text-sm font-medium text-foreground truncate" :title="item.originalName">
+                  {{ item.originalName }}
+                </p>
+                <p class="text-[11px] font-medium text-muted-foreground mt-0.5">
+                  {{ bytes(item.sizeBytes) }}
+                  <span v-if="isPreviewable(item.mimeType)" class="ml-1 text-primary/70 uppercase text-[9px] font-bold tracking-wide">· Preview</span>
+                </p>
+              </div>
 
-            <!-- Download Button -->
-            <button
-              @click.stop="downloadAttachment(item)"
-              class="shrink-0 p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary opacity-0 group-hover:opacity-100"
-              :aria-label="'Download file'"
-              :title="'Download file'"
-            >
-              <Download :size="16" />
-            </button>
+              <!-- Download Button -->
+              <button
+                @click.stop="downloadAttachment(item)"
+                class="shrink-0 p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary opacity-0 group-hover:opacity-100"
+                aria-label="Download file"
+                title="Download file"
+              >
+                <Download :size="16" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -149,11 +165,38 @@
         ref="dragDropZoneRef"
         v-model="stagedFiles"
         :hide-dropzone="true"
+        :hide-files="true"
         accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"
         :multiple="true"
         :max-size="25 * 1024 * 1024"
-        class="mb-3"
+        class="hidden"
       />
+
+      <!-- Staged Files Preview -->
+      <div v-if="stagedFiles.length > 0" class="flex flex-wrap gap-2 mb-3 max-h-[140px] overflow-y-auto scrollbar-thin pr-1">
+        <div 
+          v-for="(file, index) in stagedFiles" 
+          :key="file.id" 
+          class="flex items-center gap-2 bg-muted/50 border border-border rounded-md p-1.5 pr-2 w-[200px] shadow-sm group relative"
+        >
+          <img v-if="isImage(file.type)" :src="getStagedFileUrl(file)" class="w-9 h-9 rounded object-cover border border-border/50 shrink-0" />
+          <div v-else class="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-border/50">
+            <FileText :size="16" />
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-medium text-foreground truncate" :title="file.name">{{ file.name }}</p>
+            <p class="text-[10px] font-medium text-muted-foreground">{{ bytes(file.size) }}</p>
+          </div>
+          <button 
+            @click="removeStagedFile(index)" 
+            type="button" 
+            class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-95 transition-all focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+            title="Remove attachment"
+          >
+            <X :size="12" />
+          </button>
+        </div>
+      </div>
 
       <textarea
         v-model.trim="commentText"
@@ -365,6 +408,14 @@ const isPreviewable = (mimeType) => {
 };
 
 const { formatDateTime } = useFormat();
+
+const stagedUrls = {};
+const getStagedFileUrl = (file) => {
+  if (!stagedUrls[file.id]) {
+    stagedUrls[file.id] = URL.createObjectURL(file.raw);
+  }
+  return stagedUrls[file.id];
+};
 
 const formatTime = (value) => {
   if (!value) return '';

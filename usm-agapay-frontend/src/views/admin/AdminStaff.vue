@@ -106,7 +106,7 @@
             <th class="text-right">{{ t('common.actions') }}</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-border">
+        <tbody>
           <tr v-if="loading" v-for="n in 3" :key="`staff-skel-${n}`">
             <td v-for="c in 5" :key="`staff-skel-col-${c}`">
               <SkeletonLoader type="text" class="max-w-[120px]" />

@@ -12,10 +12,7 @@
         <input v-model.trim="filters.search" type="search" class="input pl-9" :placeholder="t('admin.users.searchPlaceholder')">
       </div>
       <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-        <button v-can="'users.create'" type="button" class="btn btn-primary" @click="openCreate">
-          <Plus :size="16" aria-hidden="true" />
-          {{ t('admin.users.createUser') }}
-        </button>
+
         <select v-model="filters.role" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterRoleAria')">
           <option value="">{{ t('admin.users.allRoles') }}</option>
           <option value="client">{{ t('role.client') }}</option>
@@ -266,95 +263,6 @@
     </AnimatedTransition>
 
 
-    <!-- Create User Modal -->
-    <AnimatedTransition variant="scale">
-      <div v-if="createModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
-        <form class="modal-panel" @submit.prevent="saveCreate">
-          <div class="modal-header">
-            <h2 class="modal-title">{{ t('admin.users.createModal.title') }}</h2>
-            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('admin.users.editModal.closeAria')" @click="createModalOpen = false">
-              <X :size="18" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div class="modal-body space-y-4">
-            <FeedbackInput
-              :label="t('admin.users.createModal.name')"
-              input-id="create-user-name"
-              required
-              :state="(createSubmitAttempted && !createForm.name) ? 'error' : 'idle'"
-              :error="(createSubmitAttempted && !createForm.name) ? t('admin.users.editModal.nameRequired') : ''"
-            >
-              <template #default="{ inputId }">
-                <input :id="inputId" v-model.trim="createForm.name" type="text" class="input" required>
-              </template>
-            </FeedbackInput>
-
-            <FeedbackInput
-              :label="t('admin.users.createModal.email')"
-              input-id="create-user-email"
-              required
-              :state="(createSubmitAttempted && !createForm.email) ? 'error' : 'idle'"
-              :error="(createSubmitAttempted && !createForm.email) ? t('admin.users.createModal.emailRequired') : ''"
-            >
-              <template #default="{ inputId }">
-                <input :id="inputId" v-model.trim="createForm.email" type="email" class="input" required>
-              </template>
-            </FeedbackInput>
-
-            <div class="two-col-grid">
-              <FeedbackInput
-                :label="t('admin.users.createModal.password')"
-                input-id="create-user-password"
-                required
-                :state="(createSubmitAttempted && !createForm.password) ? 'error' : 'idle'"
-                :error="(createSubmitAttempted && !createForm.password) ? t('admin.users.createModal.passwordRequired') : ''"
-              >
-                <template #default="{ inputId }">
-                  <input :id="inputId" v-model="createForm.password" type="password" class="input" required minlength="8">
-                </template>
-              </FeedbackInput>
-
-              <FeedbackInput
-                :label="t('admin.users.createModal.passwordConfirmation')"
-                input-id="create-user-password-confirm"
-                required
-              >
-                <template #default="{ inputId }">
-                  <input :id="inputId" v-model="createForm.password_confirmation" type="password" class="input" required>
-                </template>
-              </FeedbackInput>
-            </div>
-
-            <FeedbackInput
-              :label="t('admin.users.createModal.role')"
-              input-id="create-user-role"
-            >
-              <template #default="{ inputId }">
-                <select :id="inputId" v-model="createForm.role" class="select">
-                  <option value="client">{{ t('role.client') }}</option>
-                  <option value="service_staff">{{ t('role.service_staff') }}</option>
-                  <option value="office_admin">{{ t('role.office_admin') }}</option>
-                </select>
-              </template>
-            </FeedbackInput>
-
-            <div v-if="createSaveError" class="error-strip" role="alert">
-              <AlertCircle :size="18" aria-hidden="true" />
-              <span>{{ createSaveError }}</span>
-            </div>
-          </div>
-
-          <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" @click="createModalOpen = false">{{ t('common.cancel') }}</button>
-            <button type="submit" class="btn btn-primary" :disabled="users.saving">
-              <Loader2 v-if="users.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
-              {{ t('admin.users.createModal.submit') }}
-            </button>
-          </div>
-        </form>
-      </div>
-    </AnimatedTransition>
 
     <!-- Delete User Confirmation -->
     <AnimatedTransition variant="scale">
@@ -433,18 +341,6 @@ const form = reactive({
 });
 
 
-
-const createModalOpen = ref(false);
-const createSubmitAttempted = ref(false);
-const createSaveError = ref(null);
-const createForm = reactive({
-    name: '',
-    email: '',
-    password: '',
-    password_confirmation: '',
-    role: 'client',
-});
-
 const deleteModalOpen = ref(false);
 const deleteSaveError = ref(null);
 const deleteTarget = ref(null);
@@ -515,40 +411,6 @@ async function save() {
 }
 
 
-
-function openCreate() {
-    Object.assign(createForm, {
-        name: '',
-        email: '',
-        password: '',
-        password_confirmation: '',
-        role: 'client',
-    });
-    createSubmitAttempted.value = false;
-    createSaveError.value = null;
-    createModalOpen.value = true;
-}
-
-async function saveCreate() {
-    createSubmitAttempted.value = true;
-    if (!createForm.name || !createForm.email || !createForm.password) return;
-    createSaveError.value = null;
-
-    try {
-        await users.createUser({
-            name: createForm.name,
-            email: createForm.email,
-            password: createForm.password,
-            password_confirmation: createForm.password_confirmation,
-            role: createForm.role,
-        });
-        ui.toastSuccess(t('admin.users.toast.userCreated'));
-        createModalOpen.value = false;
-        await loadUsers();
-    } catch (err) {
-        createSaveError.value = apiErrorMessage(err, t('admin.users.errors.create'));
-    }
-}
 
 function confirmDelete(user) {
     deleteTarget.value = user;

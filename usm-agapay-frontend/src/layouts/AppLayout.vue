@@ -25,26 +25,35 @@
         ui.sidebarCollapsed ? 'md:w-[72px]' : 'md:w-64',
       ]"
     >
-      <!-- Logo area -->
       <div
-        class="h-16 flex items-center px-4 shrink-0 border-b border-sidebar-border"
+        class="flex items-center justify-between px-3 sm:px-4 md:px-5 py-4 sm:py-5 shrink-0"
       >
-        <div class="flex items-center gap-2.5 overflow-hidden w-full">
+        <RouterLink to="/" class="flex items-center gap-2.5 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
           <div
-            class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden"
+            class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden transition-transform group-hover:scale-105 relative"
           >
             <img
               src="/logo.png"
               alt="USM Agapay Logo"
-              class="w-full h-full object-contain p-0.5"
+              class="w-full h-full object-contain p-0.5 transition-opacity"
+              :class="{ 'group-hover:opacity-0': ui.sidebarCollapsed }"
             />
+            
+            <button
+              v-if="ui.sidebarCollapsed"
+              @click.prevent="ui.toggleSidebar()"
+              class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-sidebar-accent text-sidebar-foreground cursor-pointer"
+              :aria-label="t('nav.header.expandSidebar')"
+            >
+              <PanelLeft size="16" />
+            </button>
           </div>
           <div
             v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
             class="min-w-0 flex-1"
           >
             <div
-              class="text-sidebar-foreground font-bold tracking-tight leading-none"
+              class="text-sidebar-foreground font-bold tracking-tight leading-none transition-colors"
               style="font-size: 14px"
             >
               {{ t("brand.name") }}
@@ -56,22 +65,23 @@
               {{ t("brand.tagline") }}
             </div>
           </div>
-        </div>
+        </RouterLink>
+
+        <!-- Desktop Sidebar Toggle -->
+        <button
+          v-show="!ui.sidebarCollapsed"
+          @click="ui.toggleSidebar()"
+          :aria-label="
+            ui.sidebarCollapsed
+              ? t('nav.header.expandSidebar')
+              : t('nav.header.collapseSidebar')
+          "
+          class="hidden md:flex p-1 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent rounded-md transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
+        >
+          <PanelLeft size="16" />
+        </button>
       </div>
 
-      <!-- Collapse Toggle Button (Desktop) -->
-      <button
-        @click="ui.toggleSidebar()"
-        :aria-label="
-          ui.sidebarCollapsed
-            ? t('nav.header.expandSidebar')
-            : t('nav.header.collapseSidebar')
-        "
-        class="hidden md:flex absolute -right-3 top-20 w-6 h-6 items-center justify-center bg-background border border-border rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shadow-sm z-50 transition-transform duration-200"
-        :class="ui.sidebarCollapsed ? 'rotate-180' : ''"
-      >
-        <ChevronLeft size="14" />
-      </button>
 
       <!-- Navigation -->
       <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-4">
@@ -100,7 +110,7 @@
                   "
                   :aria-label="item.label"
                   :class="[
-                    'w-full flex items-center px-2 py-1.5 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    'w-full flex items-center px-2 py-1 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                     ui.sidebarCollapsed && !ui.sidebarOpen
                       ? 'justify-center'
@@ -148,7 +158,7 @@
                       :aria-label="child.label"
                       :aria-current="isActive ? 'page' : undefined"
                       :class="[
-                        'w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                        'w-full flex items-center gap-2 px-2 py-1 rounded-md text-sm transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         isActive
                           ? 'bg-sidebar-accent/50 text-sidebar-accent-foreground font-medium'
                           : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground',
@@ -177,7 +187,7 @@
                   :aria-label="item.label"
                   :aria-current="isActive ? 'page' : undefined"
                   :class="[
-                    'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    'w-full flex items-center gap-2.5 px-2 py-1 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     isActive
                       ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
@@ -228,7 +238,7 @@
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
       <!-- Header -->
       <header
-        class="relative z-40 min-h-16 bg-background/80 backdrop-blur-md border-b border-border flex items-center px-3 sm:px-4 md:px-6 py-2 gap-2 sm:gap-4 shrink-0"
+        class="relative z-40 bg-background/80 backdrop-blur-md border-b border-border flex items-center px-3 sm:px-4 md:px-5 py-3 sm:py-3.5 gap-2 sm:gap-4 shrink-0"
       >
         <!-- Mobile Menu Toggle -->
         <button
@@ -237,6 +247,8 @@
         >
           <Menu size="20" />
         </button>
+
+
 
         <!-- Title / Breadcrumbs -->
         <div class="flex-1 md:flex-none min-w-0"></div>
@@ -367,7 +379,7 @@
 
       <!-- Page Content -->
       <main
-        class="flex-1 overflow-y-auto bg-background px-4 py-4 sm:px-5 md:p-6"
+        class="flex-1 overflow-y-auto bg-background px-3 py-3 sm:px-4 md:px-4 md:py-3"
       >
         <slot />
       </main>
@@ -436,6 +448,7 @@ import {
   Sun,
   Moon,
   Loader2,
+  PanelLeft,
 } from "lucide-vue-next";
 import { useUiStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";

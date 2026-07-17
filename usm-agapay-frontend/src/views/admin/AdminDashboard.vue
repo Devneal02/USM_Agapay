@@ -132,7 +132,7 @@
         </div>
 
         <!-- Desktop performance table (md+) -->
-        <div class="table-wrap border-0 rounded-none hidden md:block">
+        <div class="table-wrap hidden md:block">
           <table class="data-table">
             <thead>
               <tr>

@@ -73,16 +73,15 @@
     </div>
 
     <!-- Table -->
-    <div :class="['overflow-x-auto border border-border rounded-xl bg-card shadow-sm', useMobileCards ? 'hidden md:block' : '']">
-      <table class="w-full text-sm">
-        <thead :class="['bg-muted/30', { 'sticky top-0 z-10': stickyHeader }]">
+    <div :class="['table-wrap', useMobileCards ? 'hidden md:block' : '']">
+      <table class="data-table">
+        <thead :class="[{ 'sticky top-0 z-10': stickyHeader }]">
           <tr>
             <th
               v-for="col in columns"
               :key="col.key"
               :style="col.width ? { width: typeof col.width === 'number' ? col.width + 'px' : col.width } : undefined"
               :class="[
-                'px-4 py-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-border',
                 col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left',
                 col.headerClassName || ''
               ]"
@@ -107,13 +106,11 @@
             <tr
               v-for="i in skeletonRows"
               :key="`skel-${i}`"
-              class="border-b border-border last:border-b-0"
             >
               <td
                 v-for="c in columns"
                 :key="c.key"
                 :class="[
-                  'px-4 py-3',
                   colWidthClass(c)
                 ]"
               >
@@ -141,15 +138,14 @@
               :key="rowKey(row)"
               @click="onRowClick ? onRowClick(row) : undefined"
               :class="[
-                'border-b border-border last:border-b-0 hover:bg-muted/40 transition-colors duration-150',
-                onRowClick ? 'cursor-pointer' : ''
+                'row-hover',
+                onRowClick ? 'table-row-action' : ''
               ]"
             >
               <td
                 v-for="col in columns"
                 :key="col.key"
                 :class="[
-                  'px-4 py-3 text-sm text-foreground',
                   col.align === 'right' ? 'text-right' : col.align === 'center' ? 'text-center' : 'text-left',
                   col.className || ''
                 ]"

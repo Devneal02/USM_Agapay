@@ -86,7 +86,6 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'users.edit', 'name' => 'Edit Users', 'description' => 'Update and manage user accounts.', 'group' => 'users'],
             ['slug' => 'users.create', 'name' => 'Create Users', 'description' => 'Create new user accounts.', 'group' => 'users'],
             ['slug' => 'users.delete', 'name' => 'Delete Users', 'description' => 'Delete or deactivate user accounts.', 'group' => 'users'],
-            ['slug' => 'users.assign_roles', 'name' => 'Assign Roles', 'description' => 'Assign and manage user roles.', 'group' => 'users'],
 
             // ── Reports (4) ───────────────────────────────────────────────
             ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports and snapshots.', 'group' => 'reports'],
@@ -140,7 +139,6 @@ class RolePermissionSeeder extends Seeder
         //   staff.assign/add/remove → staff.view
         //   services.edit → services.view
         //   users.edit/create → users.view;  users.delete → users.edit
-        //   users.assign_roles → users.edit
         //   reports.performance.staff/office/export → reports.view
         //   evaluations.template.create/edit/assign → evaluations.view
         //   evaluations.template.delete → evaluations.template.edit
@@ -271,7 +269,6 @@ class RolePermissionSeeder extends Seeder
             'users.edit' => ['users.view'],
             'users.create' => ['users.view'],
             'users.delete' => ['users.edit'],
-            'users.assign_roles' => ['users.edit'],
 
             'reports.performance.staff' => ['reports.view'],
             'reports.performance.office' => ['reports.view'],

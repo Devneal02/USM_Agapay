@@ -63,7 +63,7 @@ class TicketService
      */
     public function createForClient(User $client, array $data): Ticket
     {
-        if (! $client->hasPermissionTo('tickets.create') || $client->hasPermissionTo('tickets.open')) {
+        if (! $client->hasRole('client')) {
             throw ValidationException::withMessages([
                 'role' => 'Only client accounts can create tickets.',
             ]);

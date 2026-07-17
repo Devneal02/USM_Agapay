@@ -57,70 +57,77 @@
       <SkeletonLoader v-for="n in 6" :key="`skel-${n}`" type="card" />
     </div>
 
-    <!-- Template Cards Grid -->
-    <div v-else-if="filteredTemplates.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <article
-        v-for="template in filteredTemplates"
-        :key="template.id"
-        class="group rounded-xl border border-border bg-card overflow-hidden transition-all duration-200 hover:shadow-lg hover:border-primary/30 hover:-translate-y-0.5 flex flex-col"
-      >
-        <!-- Card Header -->
-        <div class="p-5 pb-3 flex-1 flex flex-col">
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <div class="min-w-0 flex-1">
-              <h3 class="font-semibold text-foreground truncate text-base">{{ template.name }}</h3>
-              <p class="mt-1 text-xs text-muted-foreground line-clamp-2">
-                {{ template.description || 'No description provided' }}
-              </p>
-            </div>
-            <span :class="['status-pill shrink-0', template.active ? 'status-pill-emerald' : 'status-pill-gray']">
-              {{ template.active ? 'Active' : 'Inactive' }}
-            </span>
-          </div>
-
-          <!-- Stats Row -->
-          <div class="flex items-center gap-4 text-xs text-muted-foreground mt-auto pt-2">
-            <div class="flex items-center gap-1.5">
-              <ClipboardList :size="13" class="text-primary/70" />
-              <span class="tabular-nums">{{ template.questions?.length ?? 0 }} questions</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <Layers :size="13" class="text-primary/70" />
-              <span class="tabular-nums">{{ template.services_count ?? 0 }} services</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card Actions -->
-        <div class="flex items-center border-t border-border/60 divide-x divide-border/60">
-          <button
-            v-can="'evaluations.template.assign'"
-            type="button"
-            class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 transition-colors min-h-[44px]"
-            @click="openAssignPanel(template)"
-          >
-            <Link2 :size="13" />
-            Assign
-          </button>
-          <router-link
-            v-can="'evaluations.template.edit'"
-            :to="`/admin/evaluations/${template.id}/edit`"
-            class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors min-h-[44px]"
-          >
-            <Pencil :size="13" />
-            Edit
-          </router-link>
-          <button
-            v-can.remove="'evaluations.template.delete'"
-            type="button"
-            class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 text-xs font-medium text-red-400 hover:text-red-500 hover:bg-red-500/5 transition-colors min-h-[44px]"
-            @click="confirmDelete(template)"
-          >
-            <Trash2 :size="13" />
-            Delete
-          </button>
-        </div>
-      </article>
+    <!-- Table -->
+    <div v-else-if="filteredTemplates.length" class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+          <th scope="col">Template Name</th>
+            <th scope="col">Status</th>
+            <th scope="col">Questions</th>
+            <th scope="col">Services</th>
+            <th scope="col" class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="template in filteredTemplates" :key="template.id">
+            <td class="align-middle">
+              <div class="font-medium text-foreground">{{ template.name }}</div>
+              <div class="text-xs text-muted-foreground mt-0.5 max-w-[300px] truncate">{{ template.description || 'No description provided' }}</div>
+            </td>
+            <td class="align-middle">
+              <span :class="['status-pill shrink-0', template.active ? 'status-pill-emerald' : 'status-pill-gray']">
+                {{ template.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td class="text-muted-foreground align-middle">
+              <div class="flex items-center gap-1.5">
+                <ClipboardList :size="14" class="text-primary/70" />
+                <span class="tabular-nums">{{ template.questions?.length ?? 0 }}</span>
+              </div>
+            </td>
+            <td class="text-muted-foreground align-middle">
+              <div class="flex items-center gap-1.5">
+                <Layers :size="14" class="text-primary/70" />
+                <span class="tabular-nums">{{ template.services_count ?? 0 }}</span>
+              </div>
+            </td>
+            <td class="text-right align-middle">
+              <TableActionMenu>
+                <template #default="{ close }">
+                  <button
+                    v-can="'evaluations.template.assign'"
+                    type="button"
+                    class="table-row-action"
+                    @click="openAssignPanel(template); close()"
+                  >
+                    <Link2 :size="14" />
+                    Assign
+                  </button>
+                  <router-link
+                    v-can="'evaluations.template.edit'"
+                    :to="`/admin/evaluations/${template.id}/edit`"
+                    class="table-row-action"
+                    @click="close"
+                  >
+                    <Pencil :size="14" />
+                    Edit
+                  </router-link>
+                  <button
+                    v-can.remove="'evaluations.template.delete'"
+                    type="button"
+                    class="text-danger table-row-action"
+                    @click="confirmDelete(template); close()"
+                  >
+                    <Trash2 :size="14" />
+                    Delete
+                  </button>
+                </template>
+              </TableActionMenu>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
 
     <!-- Empty State -->
@@ -271,6 +278,7 @@ import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';

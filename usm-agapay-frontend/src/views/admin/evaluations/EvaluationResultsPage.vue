@@ -36,37 +36,36 @@
     </div>
 
     <!-- Table -->
-    <div class="panel overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm whitespace-nowrap">
-          <thead class="bg-muted/50 text-muted-foreground text-xs uppercase tracking-wider">
-            <tr>
-              <th scope="col" class="px-6 py-3 font-medium">Ticket ID</th>
-              <th scope="col" class="px-6 py-3 font-medium">Client</th>
-              <th scope="col" class="px-6 py-3 font-medium">Template</th>
-              <th scope="col" class="px-6 py-3 font-medium">Service</th>
-              <th scope="col" class="px-6 py-3 font-medium">Date Submitted</th>
-              <th scope="col" class="px-6 py-3 font-medium text-right">Actions</th>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+              <th>Ticket ID</th>
+              <th>Client</th>
+              <th>Template</th>
+              <th>Service</th>
+              <th>Date Submitted</th>
+              <th class="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="store.loading && !evaluations.length">
-              <td colspan="6" class="px-6 py-8 text-center text-muted-foreground">
+              <td colspan="6" class="text-center">
                 <Loader2 :size="24" class="animate-spin mx-auto text-primary/50" />
               </td>
             </tr>
             <tr v-else-if="!filteredEvaluations.length">
-              <td colspan="6" class="px-6 py-8 text-center text-muted-foreground">
+              <td colspan="6" class="text-center">
                 No evaluation results found.
               </td>
             </tr>
-            <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id" class="hover:bg-muted/30 transition-colors">
-              <td class="px-6 py-4 font-medium text-foreground">
+            <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id">
+              <td class="font-medium text-foreground">
                 <router-link :to="`/tickets/${evaluation.ticket_id}`" class="hover:text-primary hover:underline">
                   #{{ evaluation.ticket_id.split('-')[0] }}
                 </router-link>
               </td>
-              <td class="px-6 py-4">
+              <td>
                 <div class="flex items-center gap-2">
                   <div class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-medium shrink-0">
                     {{ evaluation.client?.name?.charAt(0) || 'U' }}
@@ -74,23 +73,36 @@
                   <span class="text-foreground truncate max-w-[150px]">{{ evaluation.client?.name || 'Unknown' }}</span>
                 </div>
               </td>
-              <td class="px-6 py-4 text-muted-foreground">
+              <td class="text-muted-foreground">
                 {{ evaluation.template?.name || 'N/A' }}
               </td>
-              <td class="px-6 py-4 text-muted-foreground truncate max-w-[150px]">
+              <td class="text-muted-foreground truncate max-w-[150px]">
                 {{ evaluation.ticket?.service?.name || 'N/A' }}
               </td>
-              <td class="px-6 py-4 text-muted-foreground">
+              <td class="text-muted-foreground">
                 {{ formatDate(evaluation.submitted_at) }}
               </td>
-              <td class="px-6 py-4 text-right">
-                <router-link
-                  :to="`/admin/evaluations/results/${evaluation.id}`"
-                  class="btn btn-ghost py-1.5 px-3 text-xs"
-                >
-                  <Eye :size="14" class="mr-1.5" />
-                  View
-                </router-link>
+              <td class="text-right">
+                <TableActionMenu>
+                  <template #default="{ close }">
+                    <router-link
+                      :to="`/admin/evaluations/results/${evaluation.id}`"
+                      class="table-row-action"
+                      @click="close"
+                    >
+                      <Eye :size="14" />
+                      View
+                    </router-link>
+                    <button
+                      type="button"
+                      class="text-danger table-row-action"
+                      @click="confirmDelete(evaluation); close()"
+                    >
+                      <Trash2 :size="14" />
+                      Delete
+                    </button>
+                  </template>
+                </TableActionMenu>
               </td>
             </tr>
           </tbody>
@@ -122,24 +134,39 @@
           </button>
         </div>
       </div>
-    </div>
+
+    <!-- Confirm Delete Modal -->
+    <AppConfirmDialog
+      v-model:open="deleteModalOpen"
+      title="Delete Evaluation Result"
+      :description="`Are you sure you want to delete this evaluation result for ticket #${evaluationToDelete?.ticket_id?.split('-')[0]}? This action cannot be undone.`"
+      confirm-label="Delete"
+      tone="destructive"
+      @confirm="executeDelete"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import { 
-  Search, RefreshCcw, AlertCircle, Loader2, Eye,
+  Search, RefreshCcw, AlertCircle, Loader2, Eye, Trash2,
   ChevronLeft, ChevronRight
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import TableActionMenu from '@/components/TableActionMenu.vue';
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useEvaluationsStore } from '@/stores/evaluations';
+import { useUiStore } from '@/stores/ui';
 
 const store = useEvaluationsStore();
+const ui = useUiStore();
 const search = ref('');
 const evaluations = ref([]);
 const meta = ref({ current_page: 1, last_page: 1, per_page: 15, total: 0 });
 const page = ref(1);
+const deleteModalOpen = ref(false);
+const evaluationToDelete = ref(null);
 
 const filteredEvaluations = computed(() => {
   if (!search.value) return evaluations.value;
@@ -177,5 +204,24 @@ function formatDate(dateString) {
     hour: '2-digit',
     minute: '2-digit'
   });
+}
+
+function confirmDelete(evaluation) {
+  evaluationToDelete.value = evaluation;
+  deleteModalOpen.value = true;
+}
+
+async function executeDelete() {
+  if (!evaluationToDelete.value) return;
+  try {
+    await store.deleteEvaluation(evaluationToDelete.value.id);
+    ui.toastSuccess('Evaluation result deleted successfully');
+    load();
+  } catch (e) {
+    console.error('Failed to delete evaluation result', e);
+    ui.toastError('Failed to delete evaluation result');
+  } finally {
+    evaluationToDelete.value = null;
+  }
 }
 </script>

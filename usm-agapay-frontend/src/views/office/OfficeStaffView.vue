@@ -36,7 +36,7 @@
         <span class="text-xs text-muted-foreground tabular-nums">{{ t('office.staff.currentSection.assignedCount', { count: staffItems.length }) }}</span>
       </div>
 
-      <div class="table-wrap border-0 rounded-none">
+      <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>

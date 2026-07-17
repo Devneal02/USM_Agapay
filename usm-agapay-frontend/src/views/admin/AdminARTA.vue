@@ -421,27 +421,26 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Desktop table -->
-      <div class="table-wrap border-0 rounded-none hidden md:block">
-        <table class="w-full">
+      <div class="table-wrap hidden md:block">
+        <table class="data-table">
           <thead>
-            <tr class="bg-muted/30 border-b border-border">
+            <tr>
               <th
                 v-for="col in TABLE_COLUMNS"
                 :key="col"
-                class="text-left px-4 py-3 text-[11px] tracking-[0.14em] uppercase text-muted-foreground font-medium whitespace-nowrap"
               >
                 {{ col }}
               </th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-border">
+          <tbody>
             <tr v-if="loading">
               <td :colspan="8" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>
             </tr>
             <tr v-else-if="metrics.length === 0">
-              <td :colspan="8" class="px-4 py-12 text-center text-sm text-muted-foreground">
+              <td :colspan="8" class="text-center text-sm text-muted-foreground">
                 No ARTA-tracked tickets found.
               </td>
             </tr>
@@ -451,24 +450,24 @@ onBeforeUnmount(() => {
               :key="metric.id"
               :class="['row-hover', rowBgClass(ticketStatus(metric))]"
             >
-              <td class="px-4 py-3">
+              <td>
                 <span class="font-mono-tabular text-xs text-muted-foreground">{{ metric.ticket_id }}</span>
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <span class="text-sm text-foreground">{{ metric.ticket?.title || 'Untitled' }}</span>
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <span class="text-sm text-muted-foreground">{{ metric.ticket?.office?.name || metric.ticket?.current_office?.name || '—' }}</span>
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <span class="text-sm text-muted-foreground">{{ metric.ticket?.client?.name || '—' }}</span>
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <span :class="['text-xs px-2 py-0.5 rounded-full border font-medium', artaClasses(metric.ticket?.service?.arta_classification)]">
                   {{ metric.ticket?.service?.arta_classification || '—' }}
                 </span>
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <div class="flex items-center gap-2">
                   <div class="w-24 h-1.5 bg-muted rounded-full">
                     <div
@@ -479,7 +478,7 @@ onBeforeUnmount(() => {
                   <span class="text-xs text-muted-foreground whitespace-nowrap">{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span>
                 </div>
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <span :class="['inline-flex items-center gap-1.5 text-xs border rounded-full px-2.5 py-1 font-medium', STATUS_CONFIG[ticketStatus(metric)].bg, STATUS_CONFIG[ticketStatus(metric)].border, STATUS_CONFIG[ticketStatus(metric)].text]">
                   <CheckCircle2 v-if="ticketStatus(metric) === 'compliant'" :size="14" />
                   <AlertTriangle v-else-if="ticketStatus(metric) === 'warning'" :size="14" />
@@ -487,7 +486,7 @@ onBeforeUnmount(() => {
                   {{ STATUS_CONFIG[ticketStatus(metric)].label }}
                 </span>
               </td>
-              <td class="px-4 py-3">
+              <td>
                 <button
                   v-if="ticketStatus(metric) !== 'compliant'"
                   class="text-xs px-3 py-1 rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"

@@ -50,7 +50,7 @@
         />
 
         <TransitionGroup
-            v-if="files.length"
+            v-if="files.length && !hideFiles"
             tag="ul"
             class="grid grid-cols-1 sm:grid-cols-2 gap-4"
             enter-active-class="transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0"
@@ -123,6 +123,7 @@ const props = defineProps({
     prompt: { type: String, default: '' },
     modelValue: { type: Array, default: () => [] },
     hideDropzone: { type: Boolean, default: false },
+    hideFiles: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update:modelValue', 'files-dropped', 'file-removed', 'error']);

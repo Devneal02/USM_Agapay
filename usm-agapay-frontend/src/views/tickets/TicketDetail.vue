@@ -628,39 +628,33 @@ const discussionClosedMessage = computed(() => {
 
 const isDiscussionClosed = computed(() => !!discussionClosedMessage.value);
 const canProcess = computed(
-  () =>
-    ticket.value &&
-    !isClosed.value &&
-    (auth.isStaff || auth.isSystemAdmin || auth.isOfficeAdmin),
+  () => ticket.value && !isClosed.value,
 );
-const canResolve = computed(() => {
-  if (!canProcess.value || ticket.value?.status !== "in_progress") return false;
-  return auth.isStaff && ticket.value?.assignment?.staff?.id === auth.user?.id;
-});
+const canResolve = computed(() =>
+  canProcess.value &&
+  ticket.value?.status === "in_progress" &&
+  ticket.value?.assignment?.staff?.id === auth.user?.id,
+);
 const canOpen = computed(
-  () => auth.isOfficeAdmin && ticket.value?.status === "submitted",
+  () => ticket.value?.status === "submitted",
 );
 const canAssign = computed(
   () =>
-    auth.isOfficeAdmin &&
     ticket.value?.status === "open" &&
     !ticket.value?.assignment?.staff?.id,
 );
 const canReassign = computed(
   () =>
-    auth.isOfficeAdmin &&
     ["open", "in_progress"].includes(ticket.value?.status) &&
-    ticket.value?.assignment?.staff?.id,
+    !!ticket.value?.assignment?.staff?.id,
 );
-
 const canTransfer = computed(
   () =>
-    auth.isOfficeAdmin &&
     canProcess.value &&
     ticket.value?.status === "submitted",
 );
 const canClientCancel = computed(
-  () => auth.isClient && ticket.value && !isClosed.value,
+  () => ticket.value && !isClosed.value,
 );
 const showEvaluation = computed(
   () => auth.isClient && ticket.value?.status === "waiting_for_evaluation",
