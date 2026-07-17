@@ -119,6 +119,13 @@
     >
       {{ t("ticket.detail.loading") }}
     </div>
+    <div v-else-if="!ticket && actionError" class="m-4 p-4 bg-red-100 text-red-900 border border-red-500 rounded-lg">
+      <h3 class="font-bold">{{ t("ticket.detail.errors.loadFailed", "Failed to load ticket") }}</h3>
+      <p class="mt-2 text-sm">{{ actionError }}</p>
+    </div>
+    <div v-else-if="!ticket" class="panel panel-body text-sm text-muted-foreground">
+      {{ t("ticket.detail.notFound", "Ticket not found.") }}
+    </div>
     <div v-else-if="ticket" class="grid min-w-0 gap-4 xl:grid-cols-12">
       <div class="space-y-4 order-1 xl:order-2 xl:col-span-4">
         <section
