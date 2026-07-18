@@ -2,7 +2,6 @@
     <div class="flex flex-col gap-3 w-full">
         <label
             v-if="!hideDropzone"
-            for="drag-drop-file-input"
             :class="[
                 'relative flex flex-col items-center justify-center gap-2 px-6 py-10 text-center',
                 'rounded-xl border-2 border-dashed cursor-pointer select-none',
@@ -11,6 +10,11 @@
                     ? 'border-primary bg-primary/5 scale-[1.01] shadow-[0_0_0_4px_rgba(16,185,129,0.15)] motion-reduce:scale-100 motion-reduce:shadow-none'
                     : 'border-border bg-muted/40 hover:border-primary/50 hover:bg-muted',
             ]"
+            role="button"
+            tabindex="0"
+            @click.prevent="onLabelClick"
+            @keydown.enter.prevent="onLabelClick"
+            @keydown.space.prevent="onLabelClick"
             @dragenter.prevent.stop="onDragEnter"
             @dragover.prevent.stop="onDragOver"
             @dragleave.prevent.stop="onDragLeave"
@@ -43,7 +47,8 @@
             id="drag-drop-file-input"
             ref="fileInputRef"
             type="file"
-            class="sr-only"
+            class="fixed top-[-9999px] left-[-9999px] opacity-0 pointer-events-none"
+            tabindex="-1"
             :accept="accept"
             :multiple="multiple"
             @change="onInputChange"
@@ -84,11 +89,11 @@
                         <X :size="16" />
                     </button>
                 </div>
-                
+
                 <!-- Preview Body -->
                 <div class="relative bg-white dark:bg-zinc-900 aspect-video flex items-center justify-center overflow-hidden">
-                    <template v-if="file.type.startsWith('image/')">
-                        <img :src="getFileUrl(file.raw)" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" alt="" />
+                    <template v-if="file.type?.startsWith('image/')">
+                        <img :src="file.url || getFileUrl(file.raw)" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" alt="" />
                     </template>
                     <template v-else>
                         <div class="flex flex-col items-center justify-center text-muted-foreground/40 w-full h-full min-h-[8rem] bg-muted/20">
@@ -105,7 +110,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onBeforeUnmount } from 'vue';
 import { UploadCloud, FileText, X } from 'lucide-vue-next';
 import { bytes as formatSize } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
@@ -131,11 +136,30 @@ const emit = defineEmits(['update:modelValue', 'files-dropped', 'file-removed', 
 const isDragging = ref(false);
 const error = ref('');
 let dragCounter = 0;
+let savedScrollY = 0;
 
-const files = ref([...props.modelValue]);
+function ensureUrl(file) {
+    if (!file.url && file.raw && file.type?.startsWith('image/')) {
+        file.url = URL.createObjectURL(file.raw);
+    }
+    return file;
+}
+
+function revokeUrl(file) {
+    if (file.url) {
+        URL.revokeObjectURL(file.url);
+        file.url = null;
+    }
+}
+
+const files = ref((props.modelValue || []).map(ensureUrl));
 
 watch(() => props.modelValue, (val) => {
-    files.value = [...val];
+    const incoming = val || [];
+    const existingIds = new Set(files.value.map((f) => f.id));
+    const merged = [...files.value, ...incoming.filter((f) => !existingIds.has(f.id))];
+    merged.forEach(ensureUrl);
+    files.value = merged;
 }, { deep: true });
 
 const validateAndAdd = (rawFiles) => {
@@ -160,6 +184,9 @@ const validateAndAdd = (rawFiles) => {
         }
     }
 
+    const scrollY = savedScrollY || window.scrollY;
+    savedScrollY = 0;
+
     const stamped = incoming.map((f) => ({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
         name: f.name,
@@ -167,6 +194,8 @@ const validateAndAdd = (rawFiles) => {
         type: f.type,
         raw: f,
     }));
+
+    stamped.forEach(ensureUrl);
 
     if (props.multiple) {
         files.value = [...files.value, ...stamped];
@@ -176,6 +205,10 @@ const validateAndAdd = (rawFiles) => {
 
     emit('update:modelValue', files.value);
     emit('files-dropped', stamped);
+
+    requestAnimationFrame(() => {
+        window.scrollTo({ top: scrollY, behavior: 'instant' });
+    });
 };
 
 const onDragEnter = (e) => {
@@ -195,6 +228,11 @@ const onDragLeave = (e) => {
     }
 };
 
+const onLabelClick = () => {
+    savedScrollY = window.scrollY;
+    fileInputRef.value?.click();
+};
+
 const onDrop = (e) => {
     dragCounter = 0;
     isDragging.value = false;
@@ -211,6 +249,8 @@ const onInputChange = (e) => {
 };
 
 const removeFile = (id) => {
+    const removed = files.value.find((f) => f.id === id);
+    revokeUrl(removed);
     files.value = files.value.filter((f) => f.id !== id);
     emit('update:modelValue', files.value);
     emit('file-removed', id);
@@ -218,10 +258,15 @@ const removeFile = (id) => {
 
 const fileInputRef = ref(null);
 const trigger = () => {
+    savedScrollY = window.scrollY;
     if (fileInputRef.value) {
         fileInputRef.value.click();
     }
 };
+
+onBeforeUnmount(() => {
+    files.value.forEach(revokeUrl);
+});
 
 defineExpose({ trigger, validateAndAdd });
 </script>

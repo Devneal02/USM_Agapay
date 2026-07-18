@@ -99,16 +99,11 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:tickets.create');
     Route::apiResource('tickets', TicketController::class)->only(['index', 'show'])
         ->middleware('permission:tickets.view');
-    // Offices: authenticated users may read; system admins create/delete;
-    // office admins may update their assigned office only.
-    Route::apiResource('offices', OfficeController::class)->only(['index', 'show'])
-        ->middleware('permission:offices.view');
-    Route::post('offices', [OfficeController::class, 'store'])
-        ->middleware('permission:offices.edit');
-    Route::match(['put', 'patch'], 'offices/{office}', [OfficeController::class, 'update'])
-        ->middleware('permission:offices.edit');
-    Route::delete('offices/{office}', [OfficeController::class, 'destroy'])
-        ->middleware('permission:offices.delete');
+    // Offices: authorization handled by OfficeController via authorizeResource + OfficePolicy.
+    Route::apiResource('offices', OfficeController::class)->only(['index', 'show']);
+    Route::post('offices', [OfficeController::class, 'store']);
+    Route::match(['put', 'patch'], 'offices/{office}', [OfficeController::class, 'update']);
+    Route::delete('offices/{office}', [OfficeController::class, 'destroy']);
     Route::get('offices/{office}/staff', [OfficeStaffController::class, 'index'])
         ->middleware('permission:staff.view');
     Route::get('offices/{office}/staff/search', [OfficeStaffController::class, 'search'])

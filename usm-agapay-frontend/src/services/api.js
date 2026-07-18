@@ -40,7 +40,6 @@ const api = axios.create({
   withXSRFToken: true, // let Axios handle XSRF-TOKEN → X-XSRF-TOKEN header
   headers: {
     Accept: "application/json",
-    "Content-Type": "application/json",
     "X-Requested-With": "XMLHttpRequest",
     // Default locale; the i18n store overrides this on construction and
     // on every setLocale() call. The request interceptor below also

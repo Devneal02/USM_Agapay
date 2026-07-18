@@ -497,19 +497,21 @@ function handlePaste(event) {
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
     if (!canAttach.value) return;
     event.preventDefault();
+    const scrollY = window.scrollY;
     const incoming = Array.from(event.clipboardData.files);
-    const stamped = incoming.map((f) => {
-        const isImage = f.type && f.type.startsWith('image/');
-        return {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-            name: f.name,
-            size: f.size,
-            type: f.type,
-            raw: f,
-            previewUrl: isImage ? URL.createObjectURL(f) : null
-        };
+    const stamped = incoming.map((f) => ({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        raw: f,
+    }));
+    requestAnimationFrame(() => {
+        dropZoneFiles.value = [...dropZoneFiles.value, ...stamped];
+        requestAnimationFrame(() => {
+            window.scrollTo({ top: scrollY, behavior: 'instant' });
+        });
     });
-    dropZoneFiles.value = [...dropZoneFiles.value, ...stamped];
 }
 
 async function submit() {
