@@ -384,7 +384,7 @@ watch(() => props.ticketId, () => {
 // Masking helpers — must be declared before mixedFeed computed
 const maskName = (name, role) => {
   if (!props.isClient || !name) return name;
-  if (role === 'office_admin') return props.officeName ? `${props.officeName} Admin` : 'Office Admin';
+  if (role === 'office_admin') return props.officeName ? `${props.officeName} Administrator` : 'Office Administrator';
   if (role === 'service_staff') return props.officeName ? `${props.officeName} Staff` : 'Staff';
   if (role === 'system_admin') return 'System Admin';
   return name;

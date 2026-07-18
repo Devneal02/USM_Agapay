@@ -32,6 +32,7 @@ const NotificationsView = () => import("@/views/NotificationsView.vue");
 const ProfileView = () => import("@/views/ProfileView.vue");
 const SettingsView = () => import("@/views/SettingsView.vue");
 const HelpSupportView = () => import("@/views/HelpSupportView.vue");
+const FAQView = () => import("@/views/FAQView.vue");
 
 // Evaluations
 const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
@@ -178,6 +179,18 @@ const routes = [
       layout: "app",
       titleKey: "page.help",
       breadcrumb: [{ label: "Help" }],
+    },
+  },
+  {
+    path: "/faq",
+    name: "faq",
+    component: FAQView,
+    meta: {
+      requiresAuth: true,
+      permission: "faq.view",
+      layout: "app",
+      titleKey: "page.faq",
+      breadcrumb: [{ label: "FAQ" }],
     },
   },
 

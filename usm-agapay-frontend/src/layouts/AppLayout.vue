@@ -110,7 +110,7 @@
                   "
                   :aria-label="item.label"
                   :class="[
-                    'w-full flex items-center px-2 py-1 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    'w-full flex items-center px-2 py-1 rounded-md text-[14px] transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                     ui.sidebarCollapsed && !ui.sidebarOpen
                       ? 'justify-center'
@@ -119,6 +119,7 @@
                 >
                   <div class="flex items-center gap-2.5 min-w-0">
                     <component
+                      v-if="item.icon"
                       :is="item.icon"
                       :size="16"
                       class="shrink-0 text-sidebar-foreground/70"
@@ -158,7 +159,7 @@
                       :aria-label="child.label"
                       :aria-current="isActive ? 'page' : undefined"
                       :class="[
-                        'w-full flex items-center gap-2 px-2 py-1 rounded-md text-sm transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                        'w-full flex items-center gap-2 px-2 py-1 rounded-md text-[14px] transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         isActive
                           ? 'bg-sidebar-accent/50 text-sidebar-accent-foreground font-medium'
                           : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground',
@@ -187,7 +188,7 @@
                   :aria-label="item.label"
                   :aria-current="isActive ? 'page' : undefined"
                   :class="[
-                    'w-full flex items-center gap-2.5 px-2 py-1 rounded-md text-sm transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    'w-full flex items-center gap-2.5 px-2 py-1 rounded-md text-[14px] transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     isActive
                       ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
@@ -197,6 +198,7 @@
                   ]"
                 >
                   <component
+                    v-if="item.icon"
                     :is="item.icon"
                     :size="16"
                     :class="[
@@ -309,18 +311,7 @@
                 avatarInitials
               }}</span>
             </div>
-            <div class="hidden sm:block text-left">
-              <div
-                class="text-sm font-medium text-foreground leading-none max-w-[120px] truncate"
-              >
-                {{ authStore.fullName }}
-              </div>
-              <div
-                class="text-xs text-muted-foreground mt-0.5 truncate max-w-[120px]"
-              >
-                {{ authStore.user?.email }}
-              </div>
-            </div>
+
             <ChevronDown
               size="12"
               class="text-muted-foreground hidden sm:block"
@@ -379,7 +370,7 @@
 
       <!-- Page Content -->
       <main
-        class="flex-1 overflow-y-auto bg-background px-3 py-3 sm:px-4 md:px-4 md:py-3"
+        class="flex-1 overflow-y-auto bg-background px-4 py-3 sm:px-5 md:px-5 md:py-4"
       >
         <slot />
       </main>

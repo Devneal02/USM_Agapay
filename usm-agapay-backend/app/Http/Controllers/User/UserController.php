@@ -97,7 +97,13 @@ class UserController extends Controller
                     throw new AuthorizationException('Only roles that handle tickets can be assigned to offices.');
                 }
 
-                $user->offices()->sync($data['office_ids']);
+                $officeIds = $data['office_ids'];
+
+                if ($role === 'office_admin' && count($officeIds) > 1) {
+                    $officeIds = array_slice($officeIds, 0, 1);
+                }
+
+                $user->offices()->sync($officeIds);
             } elseif ($request->has('role')) {
                 $roleModel = Role::where('name', $request->input('role'))->first();
                 if ($roleModel && ! $roleModel->hasPermissionTo('tickets.open')) {

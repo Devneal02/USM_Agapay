@@ -8,43 +8,78 @@
     >
       <MoreVertical :size="16" />
     </button>
-    <Transition
-      enter-active-class="transition ease-out duration-100"
-      enter-from-class="transform opacity-0 scale-95"
-      enter-to-class="transform opacity-100 scale-100"
-      leave-active-class="transition ease-in duration-75"
-      leave-from-class="transform opacity-100 scale-100"
-      leave-to-class="transform opacity-0 scale-95"
-    >
-      <div
-        v-if="open"
-        class="absolute right-0 top-9 min-w-[140px] bg-popover border border-border rounded-lg shadow-lg py-1 z-[60] text-popover-foreground flex flex-col overflow-hidden"
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition ease-out duration-100"
+        enter-from-class="transform opacity-0 scale-95"
+        enter-to-class="transform opacity-100 scale-100"
+        leave-active-class="transition ease-in duration-75"
+        leave-from-class="transform opacity-100 scale-100"
+        leave-to-class="transform opacity-0 scale-95"
       >
-        <slot :close="closeDropdown"></slot>
-      </div>
-    </Transition>
+        <div
+          v-if="open"
+          ref="menuRef"
+          :style="{ top: position.top, right: position.right }"
+          class="fixed min-w-[140px] bg-popover border border-border rounded-lg shadow-lg py-1 z-[60] text-popover-foreground flex flex-col overflow-hidden"
+          @click.stop
+        >
+          <slot :close="closeDropdown"></slot>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { MoreVertical } from 'lucide-vue-next';
 
 const open = ref(false);
 const dropdownRef = ref(null);
+const menuRef = ref(null);
+const position = ref({ top: '0px', right: '0px' });
 
 function closeDropdown() {
   open.value = false;
 }
 
+function updatePosition() {
+  if (open.value && dropdownRef.value) {
+    const rect = dropdownRef.value.getBoundingClientRect();
+    position.value = {
+      top: `${rect.bottom + 4}px`,
+      right: `${window.innerWidth - rect.right}px`
+    };
+  }
+}
+
 function handleClickOutside(e) {
-  if (dropdownRef.value && !dropdownRef.value.contains(e.target)) {
+  if (open.value) {
+    if (dropdownRef.value && dropdownRef.value.contains(e.target)) return;
+    if (menuRef.value && menuRef.value.contains(e.target)) return;
     open.value = false;
   }
 }
 
+watch(open, async (val) => {
+  if (val) {
+    await nextTick();
+    updatePosition();
+    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('resize', updatePosition);
+  } else {
+    window.removeEventListener('scroll', updatePosition, true);
+    window.removeEventListener('resize', updatePosition);
+  }
+});
+
 onMounted(() => document.addEventListener('click', handleClickOutside));
-onUnmounted(() => document.removeEventListener('click', handleClickOutside));
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside);
+  window.removeEventListener('scroll', updatePosition, true);
+  window.removeEventListener('resize', updatePosition);
+});
 </script>
 
 <style scoped>

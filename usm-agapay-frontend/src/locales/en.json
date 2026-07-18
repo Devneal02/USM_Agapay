@@ -24,7 +24,7 @@
         "tag": "Service"
       },
       "office_admin": {
-        "label": "Office Admin",
+        "label": "Office Administrator",
         "tag": "Department"
       },
       "system_admin": {
@@ -109,7 +109,7 @@
       "management": "Management",
       "account": "Account",
       "staff": "Staff",
-      "officeAdmin": "Office Admin",
+      "officeAdmin": "Office Administrator",
       "admin": "Admin",
       "support": "Support",
       "system": "System"
@@ -148,7 +148,8 @@
       "settings": "Settings",
       "systemHealth": "System Health",
       "faqManagement": "FAQ Management",
-      "help": "Help & Support"
+      "help": "Help & Support",
+      "faq": "FAQ"
     },
     "mobile": {
       "home": "Home",
@@ -173,7 +174,7 @@
     },
     "role": {
       "systemAdmin": "System Admin",
-      "officeAdmin": "Office Admin",
+      "officeAdmin": "Office Administrator",
       "serviceStaff": "Service Staff",
       "client": "Client",
       "signedIn": "Signed in"
@@ -675,6 +676,7 @@
     "notifications": "Notifications",
     "settings": "Settings",
     "help": "Help & Support",
+    "faq": "Frequently Asked Questions",
     "profile": "Profile",
     "evaluationRequired": "Evaluation Required",
     "serviceEvaluation": "Service Evaluation",
@@ -796,7 +798,7 @@
     "closed": {
       "submitted": "Ticket is not yet open. Discussion is locked.",
       "notAssigned": "You must be assigned to this ticket to participate in the discussion.",
-      "officeAdmin": "Office Admins can only view the discussion.",
+      "officeAdmin": "Office Administrators can only view the discussion.",
       "closed": "This ticket is closed. Discussion is locked."
     }
   },
@@ -893,7 +895,7 @@
       "selectOffice": "Select office",
       "selectOfficeAria": "Select office",
       "refresh": "Refresh",
-      "addStaffPanelTitle": "Add Staff",
+      "addStaffPanelTitle": "New Staff",
       "userIdLabel": "Service staff user ID",
       "userIdHint": "The account must already have the Service Staff role and Active status.",
       "userIdPlaceholder": "Enter user ID",
@@ -939,7 +941,7 @@
         "role": "Role",
         "status": "Status",
         "officeAssignments": "Office assignments",
-        "officeAssignmentsHint": "Only service staff and office admins can be assigned to offices.",
+        "officeAssignmentsHint": "Only service staff and office administrators can be assigned to offices.",
         "save": "Save User"
       },
       "statusModal": {
@@ -1605,7 +1607,19 @@
     "emailSupport": "Email Support",
     "faqLabel": "FAQ",
     "faqTitle": "Frequently Asked Questions",
-    "supportTeam": "Support Team"
+    "supportTeam": "Support Team",
+    "faq": {
+      "kicker": "Knowledge Base",
+      "title": "Frequently Asked Questions",
+      "subtitle": "Browse frequently asked questions to find quick answers.",
+      "searchPlaceholder": "Search questions or answers",
+      "filterCategory": "Filter by category",
+      "allCategories": "All categories",
+      "empty": {
+        "title": "No FAQs found",
+        "description": "There are no frequently asked questions available yet."
+      }
+    }
   },
   "notFound": {
     "message": "The page you are looking for does not exist or has been moved.",
@@ -1781,7 +1795,7 @@
         "closed": "Closed",
         "offices": "Total Offices",
         "staff": "Total Staff",
-        "admins": "Office Admins",
+        "admins": "Office Administrators",
         "avgResolution": "Avg Resolution Time",
         "avgResponse": "Avg Response Time",
         "satisfaction": "Satisfaction"

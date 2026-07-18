@@ -12,7 +12,7 @@
           @click="isAddModalOpen = true"
         >
           <UserPlus :size="16" />
-          Add Staff
+          New Staff
         </button>
       </template>
     </AppPageHeader>

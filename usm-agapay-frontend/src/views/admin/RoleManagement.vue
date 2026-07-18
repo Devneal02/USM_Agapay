@@ -11,31 +11,26 @@
     >
       <!-- Left Sidebar: Roles List -->
       <aside
-        class="w-72 lg:w-80 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
+        class="w-64 lg:w-72 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
       >
-        <div
-          class="flex items-center p-4 border-b border-border/50 h-14 shrink-0 bg-background/20"
-        >
-          <h2
-            class="font-bold text-xs tracking-[0.2em] text-muted-foreground uppercase"
-          >
-            Roles
-          </h2>
-        </div>
+        <header class="px-5 h-[68px] border-b border-border/50 shrink-0 bg-background/20 flex items-center gap-2">
+          <Shield class="text-muted-foreground" :size="16" />
+          <h2 class="text-lg font-semibold text-foreground">Roles</h2>
+        </header>
 
-        <div class="flex-1 overflow-y-auto custom-scrollbar p-3">
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-2">
           <div v-if="rolesStore.loading" class="space-y-3">
             <div
               v-for="i in 5"
               :key="i"
-              class="h-14 bg-muted/40 animate-pulse rounded-xl"
+              class="h-12 bg-muted/40 animate-pulse rounded-xl"
             ></div>
           </div>
           <div v-else class="space-y-1">
             <button
               v-for="role in rolesStore.roles"
               :key="role.id"
-              class="w-full text-left px-3 py-2.5 rounded-xl transition-all duration-300 flex flex-col relative overflow-hidden group"
+              class="w-full text-left px-2.5 py-2 rounded-lg transition-all duration-300 flex flex-col relative overflow-hidden group"
               :class="
                 selectedRole?.id === role.id
                   ? 'bg-primary shadow-md shadow-primary/20 scale-[1.02]'
@@ -51,7 +46,7 @@
 
               <div class="relative z-10 flex items-center justify-between">
                 <span
-                  class="font-semibold text-sm tracking-wide"
+                  class="font-semibold text-xs tracking-wide"
                   :class="
                     selectedRole?.id === role.id
                       ? 'text-primary-foreground'
@@ -60,7 +55,7 @@
                   >{{ role.name }}</span
                 >
                 <span
-                  class="text-xs font-medium px-2 py-0.5 rounded-full"
+                  class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
                   :class="
                     selectedRole?.id === role.id
                       ? 'bg-primary-foreground/20 text-primary-foreground'
@@ -71,7 +66,7 @@
               </div>
 
               <span
-                class="relative z-10 text-xs mt-1.5 line-clamp-1"
+                class="relative z-10 text-[11px] mt-0.5 line-clamp-1"
                 :class="
                   selectedRole?.id === role.id
                     ? 'text-primary-foreground/80'
@@ -104,24 +99,16 @@
         <template v-if="selectedRole">
           <!-- Main Header -->
           <header
-            class="flex items-center justify-between p-4 border-b border-border/50 bg-card/40 h-14 shrink-0 gap-4 backdrop-blur-sm z-10"
+            class="flex items-center justify-between px-5 h-[68px] border-b border-border/50 bg-card/40 shrink-0 gap-4 backdrop-blur-sm z-10"
           >
-            <div class="flex items-center gap-3 overflow-hidden">
-              <div
-                class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0"
-              >
-                <Key class="text-primary" :size="16" />
-              </div>
+            <div class="flex items-center gap-2 overflow-hidden">
+              <Key class="text-muted-foreground shrink-0" :size="16" />
               <h2
-                class="font-bold text-foreground flex items-center whitespace-nowrap overflow-hidden text-ellipsis"
+                class="text-lg font-semibold text-foreground flex items-center whitespace-nowrap overflow-hidden text-ellipsis"
               >
-                PERMISSIONS
-                <span
-                  class="text-muted-foreground/70 font-medium text-sm ml-3 hidden sm:flex items-center gap-2"
-                >
-                  <span class="w-1 h-1 rounded-full bg-border"></span>
-                  {{ selectedRole.name }}
-                  <span class="bg-muted px-2 py-0.5 rounded-md text-xs"
+                Permissions
+                <span class="ml-3 hidden sm:flex items-center">
+                  <span class="bg-muted text-foreground font-medium px-2 py-0.5 rounded-full text-xs"
                     >{{ selectedPermissionsCount }}/{{
                       totalPermissionsCount
                     }}</span
@@ -159,7 +146,7 @@
             <!-- Dependency Summary Banner -->
             <div
               v-if="dependencySummary.autoAdded.length > 0"
-              class="mx-4 mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg"
+              class="mx-3 mt-3 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg"
             >
               <div class="flex items-start gap-2">
                 <Link2
@@ -192,14 +179,14 @@
                 </div>
               </div>
             </div>
-            <div class="p-4 space-y-4 pb-12">
+            <div class="p-3 space-y-3 pb-8">
               <div
                 v-for="group in filteredGroups"
                 :key="group.key"
                 class="bg-card/40 border border-border/40 rounded-xl overflow-hidden hover:border-border/80 transition-colors duration-300 shadow-sm"
               >
                 <div
-                  class="flex items-center px-3 py-2.5 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer"
+                  class="flex items-center px-3 py-2 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer"
                   @click="
                     group.items.length > 1
                       ? toggleGroupExpand(group.key)
@@ -208,15 +195,15 @@
                 >
                   <button
                     v-if="group.items.length > 1"
-                    class="text-muted-foreground hover:text-foreground transition-transform duration-300 mr-2 flex items-center justify-center w-6 h-6 rounded-full hover:bg-muted/50"
+                    class="text-muted-foreground hover:text-foreground transition-transform duration-300 mr-2 flex items-center justify-center w-5 h-5 rounded-full hover:bg-muted/50"
                     :class="{ 'rotate-90': expandedGroups[group.key] }"
                   >
                     <ChevronRight :size="16" />
                   </button>
-                  <div v-else class="w-8"></div>
+                  <div v-else class="w-6"></div>
 
                   <button
-                    class="mr-4 flex items-center justify-center w-5 h-5 rounded-md border transition-all duration-200"
+                    class="mr-3 flex items-center justify-center w-4 h-4 rounded-md border transition-all duration-200"
                     :class="
                       isGroupAllSelected(group)
                         ? 'bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/30'
@@ -239,12 +226,12 @@
                   </button>
 
                   <span
-                    class="text-sm font-bold uppercase text-foreground tracking-wider flex-1"
+                    class="text-xs font-bold uppercase text-foreground tracking-wider flex-1"
                     >{{ group.label }}</span
                   >
                   <span
                     v-if="group.items.length > 1"
-                    class="text-xs font-semibold text-muted-foreground bg-background border border-border/50 px-2.5 py-0.5 rounded-full shadow-sm"
+                    class="text-[10px] font-semibold text-muted-foreground bg-background border border-border/50 px-2 py-0.5 rounded-full shadow-sm"
                     >{{ getGroupSelectedCount(group) }} /
                     {{ group.items.length }}</span
                   >
@@ -253,12 +240,12 @@
                 <div
                   v-if="group.items.length > 1"
                   v-show="expandedGroups[group.key]"
-                  class="bg-background/30 border-t border-border/30 p-1.5 space-y-1"
+                  class="bg-background/30 border-t border-border/30 p-1 space-y-0.5"
                 >
                   <label
                     v-for="item in group.items"
                     :key="item.slug"
-                    class="flex items-start px-2 py-1.5 cursor-pointer hover:bg-muted/40 rounded-lg transition-all duration-200 group"
+                    class="flex items-start px-2 py-1 cursor-pointer hover:bg-muted/40 rounded-lg transition-all duration-200 group"
                     :class="{
                       'opacity-60 cursor-not-allowed':
                         isLockedByDependent(item.slug) &&
@@ -267,7 +254,7 @@
                   >
                     <div class="pt-0.5">
                       <div
-                        class="mr-4 flex items-center justify-center w-5 h-5 rounded-md border transition-all duration-200 group-hover:border-primary/50"
+                        class="mr-3 flex items-center justify-center w-4 h-4 rounded-md border transition-all duration-200 group-hover:border-primary/50"
                         :class="
                           form.permissions.includes(item.slug)
                             ? 'bg-primary border-primary text-primary-foreground shadow-sm shadow-primary/20'
@@ -290,14 +277,14 @@
                     <div class="flex-1">
                       <div class="flex items-center gap-2 flex-wrap">
                         <p
-                          class="text-sm font-semibold text-foreground group-hover:text-primary transition-colors duration-200"
+                          class="text-xs font-semibold text-foreground group-hover:text-primary transition-colors duration-200"
                         >
                           {{ item.displayName }}
                         </p>
                       </div>
                       <p
                         v-if="item.description"
-                        class="text-xs text-muted-foreground/80 mt-1 leading-relaxed"
+                        class="text-[11px] text-muted-foreground/80 mt-0.5 leading-relaxed"
                       >
                         {{ item.description }}
                       </p>
@@ -364,6 +351,17 @@
         </div>
       </main>
     </div>
+    <!-- Unsaved Changes Modal -->
+    <AppConfirmDialog
+      v-model:open="showUnsavedChangesModal"
+      title="Unsaved Changes"
+      description="You have unsaved changes. Are you sure you want to leave?"
+      confirm-label="Leave"
+      cancel-label="Stay"
+      tone="default"
+      @confirm="confirmLeave"
+      @cancel="cancelLeave"
+    />
   </div>
 </template>
 
@@ -392,7 +390,9 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue";
+import { onBeforeRouteLeave } from "vue-router";
 import AppPageHeader from "@/components/AppPageHeader.vue";
+import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
 import {
   Plus,
   Search,
@@ -419,6 +419,9 @@ const selectedRole = ref(null);
 const saveError = ref(null);
 const searchQuery = ref("");
 const expandedGroups = reactive({});
+
+const showUnsavedChangesModal = ref(false);
+const pendingAction = ref(null);
 
 const form = reactive({
   id: null,
@@ -600,6 +603,15 @@ onMounted(async () => {
 });
 
 function selectRole(role) {
+  if (hasChanges.value && selectedRole.value?.id !== role.id) {
+    pendingAction.value = () => doSelectRole(role);
+    showUnsavedChangesModal.value = true;
+    return;
+  }
+  doSelectRole(role);
+}
+
+function doSelectRole(role) {
   selectedRole.value = role;
   form.id = role.id;
   form.name = role.name;
@@ -610,6 +622,31 @@ function selectRole(role) {
   saveError.value = null;
   searchQuery.value = "";
 }
+
+function confirmLeave() {
+  showUnsavedChangesModal.value = false;
+  if (pendingAction.value) {
+    pendingAction.value();
+    pendingAction.value = null;
+  }
+}
+
+function cancelLeave() {
+  showUnsavedChangesModal.value = false;
+  if (pendingAction.value && pendingAction.value.isRouteLeave) {
+    pendingAction.value.next(false);
+  }
+  pendingAction.value = null;
+}
+
+onBeforeRouteLeave((to, from, next) => {
+  if (hasChanges.value) {
+    pendingAction.value = Object.assign(() => next(), { isRouteLeave: true, next });
+    showUnsavedChangesModal.value = true;
+  } else {
+    next();
+  }
+});
 
 function togglePermission(slug) {
   if (form.permissions.includes(slug)) {

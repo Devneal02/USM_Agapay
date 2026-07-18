@@ -228,16 +228,17 @@
             v-show="['service_staff', 'office_admin'].includes(form.role)"
             :label="t('admin.users.editModal.officeAssignments')"
             input-id="user-offices"
-            :hint="t('admin.users.editModal.officeAssignmentsHint')"
+            :hint="form.role === 'office_admin' ? t('admin.users.editModal.officeAdminSingleHint', 'Office admins can only be assigned to one office.') : t('admin.users.editModal.officeAssignmentsHint')"
           >
             <template #default>
               <div class="grid max-h-48 gap-2 overflow-y-auto rounded-lg border border-border p-3">
                 <label v-for="office in offices.items" :key="office.id" class="flex items-center gap-2 text-sm text-muted-foreground">
                   <input
-                    type="checkbox"
+                    :type="form.role === 'office_admin' ? 'radio' : 'checkbox'"
+                    :name="form.role === 'office_admin' ? 'office_select' : undefined"
                     :checked="form.office_ids.includes(office.id)"
                     :disabled="!['service_staff', 'office_admin'].includes(form.role)"
-                    @change="toggleOffice(office.id)"
+                    @change="form.role === 'office_admin' ? selectOffice(office.id) : toggleOffice(office.id)"
                   >
                   {{ office.name }}
                 </label>
@@ -354,6 +355,12 @@ watch(filters, () => {
     timer = window.setTimeout(loadUsers, 250);
 }, { deep: true });
 
+watch(() => form.role, (newRole) => {
+    if (newRole === 'office_admin' && form.office_ids.length > 1) {
+        form.office_ids = [form.office_ids[0]];
+    }
+});
+
 onMounted(async () => {
     await Promise.allSettled([offices.fetchOffices(), loadUsers(), rolesStore.fetchRoles()]);
 });
@@ -388,6 +395,10 @@ function toggleOffice(id) {
     } else {
         form.office_ids = [...form.office_ids, id];
     }
+}
+
+function selectOffice(id) {
+    form.office_ids = [id];
 }
 
 async function save() {

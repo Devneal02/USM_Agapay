@@ -10,6 +10,7 @@ import {
   HelpCircle,
   UserCheck,
   Activity,
+  MessageSquare,
 } from "lucide-vue-next";
 
 export const adminModules = [
@@ -99,8 +100,8 @@ export const adminModules = [
     name: "admin-faq",
     labelKey: "nav.items.faqManagement",
     to: "/admin/faq",
-    icon: HelpCircle,
-    group: "Support",
+    icon: MessageSquare,
+    group: "Management",
     permission: "faq.view",
   },
 

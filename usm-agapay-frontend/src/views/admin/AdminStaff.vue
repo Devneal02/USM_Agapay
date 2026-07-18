@@ -13,7 +13,7 @@
           @click="openAddModal"
         >
           <Plus :size="16" aria-hidden="true" />
-          {{ t('admin.staff.addStaff', 'Add Staff') }}
+          {{ t('admin.staff.addStaff', 'New Staff') }}
         </button>
       </template>
     </AppPageHeader>

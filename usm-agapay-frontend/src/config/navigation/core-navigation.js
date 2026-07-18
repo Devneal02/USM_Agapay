@@ -9,6 +9,7 @@ import {
   User,
   Settings,
   HelpCircle,
+  LifeBuoy,
   UserCheck,
 } from "lucide-vue-next";
 
@@ -225,9 +226,17 @@ export const UNIVERSAL_ITEMS = [
     name: "help",
     labelKey: "nav.items.help",
     to: "/help",
-    icon: HelpCircle,
+    icon: LifeBuoy,
     group: "Account",
     permission: "help.view",
+  },
+  {
+    name: "faq",
+    labelKey: "nav.items.faq",
+    to: "/faq",
+    icon: HelpCircle,
+    group: "Account",
+    permission: "faq.view",
   },
 ];
 

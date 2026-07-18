@@ -13,11 +13,11 @@
       </template>
     </AppPageHeader>
 
-    <div v-if="isChecking" class="flex justify-center p-12">
+    <div v-if="isChecking" class="flex justify-center p-6">
       <Loader2 :size="32" class="animate-spin text-muted-foreground" aria-hidden="true" />
     </div>
 
-    <div v-else-if="!canCreateCheck.allowed" class="mx-auto mt-8 max-w-2xl">
+    <div v-else-if="!canCreateCheck.allowed" class="mx-auto mt-4 max-w-2xl">
       <EmptyState
         :title="t('ticket.create.notAllowed')"
         :description="canCreateCheck.reason"
@@ -32,22 +32,22 @@
     <form v-if="canCreateCheck.allowed" class="split-grid" @submit.prevent="submit" @paste="handlePaste">
       <div
         v-if="spamWarning"
-        class="mb-4 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+        class="mb-3 flex items-start gap-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
         role="status"
       >
-        <AlertTriangle :size="18" class="mt-0.5 shrink-0" aria-hidden="true" />
+        <AlertTriangle :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
         <span>
           {{ t('ticket.create.spamWarning', { score: spamWarning }) }}
         </span>
       </div>
 
-      <div class="space-y-4">
+      <div class="space-y-3">
         <section class="panel">
           <div class="panel-header">
             <h2 class="panel-title">{{ t('ticket.create.sections.service') }}</h2>
           </div>
 
-          <div class="panel-body space-y-4">
+          <div class="panel-body space-y-3">
             <FeedbackInput
               :label="t('ticket.create.fields.searchServices')"
               input-id="service-search"
@@ -80,11 +80,11 @@
 
             <div v-else-if="services.items.length">
               <!-- Office filter chips — click to narrow the list, click "All" to clear -->
-              <div v-if="availableOffices.length > 1" class="flex flex-wrap gap-1.5">
+              <div v-if="availableOffices.length > 1" class="flex flex-wrap gap-1">
                 <button
                   type="button"
                   :class="[
-                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    'rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors',
                     selectedOffice === null
                       ? 'border-emerald-500 bg-emerald-500 text-white'
                       : 'border-border bg-card text-foreground hover:border-emerald-400 hover:bg-muted',
@@ -98,7 +98,7 @@
                   :key="office.id ?? office.name"
                   type="button"
                   :class="[
-                    'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                    'rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors',
                     selectedOffice === office.name
                       ? 'border-emerald-500 bg-emerald-500 text-white'
                       : 'border-border bg-card text-foreground hover:border-emerald-400 hover:bg-muted',
@@ -113,13 +113,13 @@
                 {{ t('ticket.create.fields.showingOf', { shown: displayedServices.length, total: filteredServices.length }) }}<span v-if="filteredServices.length > displayedServices.length">{{ t('ticket.create.fields.typeToFilter') }}</span>
               </p>
 
-              <div class="grid gap-2">
+              <div class="grid gap-1.5">
                 <button
                   v-for="service in displayedServices"
                   :key="service.id"
                   type="button"
                   :class="[
-                    'w-full rounded-lg border p-3 text-left transition-colors',
+                    'w-full rounded-lg border p-2.5 text-left transition-colors',
                     selectedService?.id === service.id
                       ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10'
                       : 'border-border bg-card hover:border-emerald-400 hover:bg-muted',
@@ -127,9 +127,9 @@
                   @click="selectedService = service"
                 >
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-semibold text-foreground">{{ service.name }}</span>
+                    <span class="font-semibold text-sm text-foreground">{{ service.name }}</span>
                   </div>
-                  <p class="mt-1 text-sm text-muted-foreground line-clamp-2 text-pretty">
+                  <p class="mt-0.5 text-xs text-muted-foreground line-clamp-2 text-pretty">
                     {{ service.description || t('ticket.create.fields.noDescription') }}
                   </p>
                 </button>
@@ -157,10 +157,10 @@
 
         <div
           v-if="selectedOfficeClosed"
-          class="warning-strip"
+          class="warning-strip !py-2 !px-3 !text-xs"
           role="alert"
         >
-          <Clock :size="18" aria-hidden="true" />
+          <Clock :size="16" aria-hidden="true" />
           <span>{{ t('ticket.create.officeClosed', { office: officeClosedName, open: officeOpenTime, close: officeCloseTime }) }}</span>
         </div>
 
@@ -169,7 +169,7 @@
             <h2 class="panel-title">{{ t('ticket.create.sections.details') }}</h2>
           </div>
 
-          <div class="panel-body space-y-4">
+          <div class="panel-body space-y-3">
             <FeedbackInput
               :label="t('ticket.create.fields.title')"
               input-id="ticket-title"
@@ -214,7 +214,7 @@
             <span class="text-xs text-muted-foreground">{{ t('ticket.create.attachments.allowedTypes') }}</span>
           </div>
 
-          <div class="panel-body space-y-3">
+          <div class="panel-body space-y-2">
             <DragDropZone
               v-model="dropZoneFiles"
               :prompt="t('ticket.create.attachments.dropPrompt')"
@@ -234,18 +234,18 @@
         </section>
       </div>
 
-      <aside class="space-y-4">
+      <aside class="space-y-3">
         <section class="panel">
           <div class="panel-header">
             <h2 class="panel-title">{{ t('ticket.create.review.review') }}</h2>
           </div>
 
-          <div class="panel-body space-y-4">
+          <div class="panel-body space-y-3">
             <div v-if="selectedService" class="space-y-3">
               <div>
-                <p class="text-xs font-semibold text-muted-foreground">{{ t('ticket.create.review.selectedService') }}</p>
-                <p class="mt-1 text-sm font-semibold text-foreground">{{ selectedService.name }}</p>
-                <p class="text-xs text-muted-foreground">{{ selectedService.office?.name }}</p>
+                <p class="text-[11px] font-semibold text-muted-foreground">{{ t('ticket.create.review.selectedService') }}</p>
+                <p class="text-xs font-semibold text-foreground">{{ selectedService.name }}</p>
+                <p class="text-[11px] text-muted-foreground">{{ selectedService.office?.name }}</p>
               </div>
 
 
@@ -274,8 +274,8 @@
            </div>
          </section>
 
-         <section class="warning-strip">
-           <AlertCircle :size="18" aria-hidden="true" />
+         <section class="warning-strip !py-2 !px-3 !text-xs mt-3">
+           <AlertCircle :size="16" aria-hidden="true" />
            <span>{{ t('ticket.create.warning.onlyOneActive') }}</span>
          </section>
        </aside>

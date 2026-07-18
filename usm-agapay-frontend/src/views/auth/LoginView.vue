@@ -190,8 +190,8 @@ const ROLES = [
   { key: 'client_2',        icon: Ticket,    label: 'QA Client 2',       tag: 'Client' },
   { key: 'service_staff_1', icon: Clock,     label: 'QA Staff 1',        tag: 'Service Staff' },
   { key: 'service_staff_2', icon: Clock,     label: 'QA Staff 2',        tag: 'Service Staff' },
-  { key: 'office_admin_1',  icon: Building2, label: 'QA Office Admin 1', tag: 'Office Admin' },
-  { key: 'office_admin_2',  icon: Building2, label: 'QA Office Admin 2', tag: 'Office Admin' },
+  { key: 'office_admin_1',  icon: Building2, label: 'QA Office Admin 1', tag: 'Office Administrator' },
+  { key: 'office_admin_2',  icon: Building2, label: 'QA Office Admin 2', tag: 'Office Administrator' },
   { key: 'system_admin',    icon: Shield,    label: 'QA System Admin',   tag: 'Platform' },
 ];
 

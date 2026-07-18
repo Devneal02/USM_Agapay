@@ -535,7 +535,7 @@ const maskName = (name, role) => {
   if (!auth.isClient || !name) return name;
   if (role === 'system_admin') return 'System Admin';
   const officeName = tickets.current?.current_office?.name || '';
-  if (role === 'office_admin') return officeName ? `${officeName} Admin` : 'Office Admin';
+  if (role === 'office_admin') return officeName ? `${officeName} Administrator` : 'Office Administrator';
   if (role === 'service_staff') return officeName ? `${officeName} Staff` : 'Staff';
   return name;
 };
@@ -610,7 +610,7 @@ const discussionClosedMessage = computed(() => {
   if (!ticket.value) return "";
   if (isClosedTicket(ticket.value?.status))
     return t("discussion.closed.closed");
-  // Office admin can discuss any non-closed ticket in their office
+  // Office administrator can discuss any non-closed ticket in their office
   if (auth.isOfficeAdmin) return "";
   if (ticket.value.status === "submitted")
     return t("discussion.closed.submitted");

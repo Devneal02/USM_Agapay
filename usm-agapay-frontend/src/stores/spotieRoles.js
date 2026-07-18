@@ -16,14 +16,21 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
       try {
         const response = await api.get("/admin/roles");
         const validSlugs = [
-          "system_admin",
-          "office_admin",
-          "service_staff",
           "client",
+          "service_staff",
+          "office_admin",
+          "system_admin",
         ];
-        this.roles = response.data.data.filter((r) =>
-          validSlugs.includes(r.slug),
-        );
+        
+        this.roles = response.data.data
+          .filter((r) => validSlugs.includes(r.slug))
+          .map((r) => {
+            if (r.slug === "office_admin") {
+              return { ...r, name: "Office Administrator" };
+            }
+            return r;
+          })
+          .sort((a, b) => validSlugs.indexOf(a.slug) - validSlugs.indexOf(b.slug));
       } catch (err) {
         this.error = err.response?.data?.message || "Failed to fetch roles";
         console.error("Error fetching roles:", err);
