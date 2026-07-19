@@ -16,16 +16,6 @@
           ? `${t('dashboard.staff.subtitle')}`
           : t('dashboard.staff.subtitle')
       "
-    >
-      <template #actions>
-        <span
-          v-if="userOffices"
-          class="hidden items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1.5 text-sm font-medium text-foreground sm:inline-flex"
-        >
-          <Building2 :size="14" class="text-muted-foreground" />
-          {{ userOffices }}
-        </span>
-      </template>
     </AppPageHeader>
 
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">

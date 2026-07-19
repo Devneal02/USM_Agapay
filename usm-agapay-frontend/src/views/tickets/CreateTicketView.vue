@@ -243,9 +243,9 @@
           <div class="panel-body space-y-3">
             <div v-if="selectedService" class="space-y-3">
               <div>
-                <p class="text-[11px] font-semibold text-muted-foreground">{{ t('ticket.create.review.selectedService') }}</p>
-                <p class="text-xs font-semibold text-foreground">{{ selectedService.name }}</p>
-                <p class="text-[11px] text-muted-foreground">{{ selectedService.office?.name }}</p>
+                <p class="text-xs font-semibold text-muted-foreground mb-0.5">{{ t('ticket.create.review.selectedService') }}</p>
+                <p class="text-sm font-semibold text-foreground">{{ selectedService.name }}</p>
+                <p class="text-xs text-muted-foreground mt-0.5">{{ selectedService.office?.name }}</p>
               </div>
 
 
@@ -274,9 +274,9 @@
            </div>
          </section>
 
-         <section class="warning-strip !py-2 !px-3 !text-xs mt-3">
-           <AlertCircle :size="16" aria-hidden="true" />
-           <span>{{ t('ticket.create.warning.onlyOneActive') }}</span>
+          <section class="warning-strip !py-3 !px-4 !text-sm mt-3">
+            <AlertCircle :size="18" aria-hidden="true" />
+            <span>{{ t('ticket.create.warning.onlyOneActive') }}</span>
          </section>
        </aside>
      </form>

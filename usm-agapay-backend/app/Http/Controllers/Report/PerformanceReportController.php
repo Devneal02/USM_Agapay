@@ -69,6 +69,13 @@ class PerformanceReportController extends Controller
             $officeId = $user->offices()->first()?->id;
         }
 
+        if ($officeId && !$user->hasRole('system_admin')) {
+            $userOfficeIds = $user->offices()->pluck('id')->toArray();
+            if (!in_array((int) $officeId, $userOfficeIds)) {
+                return response()->json(['message' => 'Forbidden.'], 403);
+            }
+        }
+
         $staff = User::permission('tickets.view')
             ->when($officeId, fn($q, $id) => $q->whereHas('offices', fn($oq) => $oq->where('offices.id', $id)))
             ->with('offices')
@@ -259,8 +266,36 @@ class PerformanceReportController extends Controller
     public function export(Request $request, string $type)
     {
         $user = $request->user();
+        $scope = $request->input('scope', 'own');
 
-        $data = match ($request->input('scope', 'own')) {
+        if ($scope === 'university' && !$user->hasRole('system_admin')) {
+            return response()->json(['message' => 'Forbidden.'], 403);
+        }
+
+        if ($scope === 'staff') {
+            $staffId = (int) $request->input('staff_id', $user->id);
+            if ($staffId !== $user->id && !$user->hasRole('system_admin')) {
+                if (!$user->hasPermissionTo('offices.view')) {
+                    return response()->json(['message' => 'Forbidden.'], 403);
+                }
+                $staffBelongsToOffice = $user->offices()->whereHas('staff', fn($q) => $q->where('user_id', $staffId))->exists();
+                if (!$staffBelongsToOffice) {
+                    return response()->json(['message' => 'Forbidden.'], 403);
+                }
+            }
+        }
+
+        if ($scope === 'office') {
+            $officeId = $request->input('office_id');
+            if ($officeId && !$user->hasRole('system_admin')) {
+                $userOfficeIds = $user->offices()->pluck('id')->toArray();
+                if (!in_array((int) $officeId, $userOfficeIds)) {
+                    return response()->json(['message' => 'Forbidden.'], 403);
+                }
+            }
+        }
+
+        $data = match ($scope) {
             'staff' => $this->staffService->metricsForStaff(
                 $request->input('staff_id', $user->id),
                 $request->only(['date_from', 'date_to', 'status', 'category', 'priority'])
@@ -269,9 +304,7 @@ class PerformanceReportController extends Controller
                 $request->input('office_id', $user->offices()->first()?->id),
                 $request->only(['date_from', 'date_to', 'status', 'category', 'priority'])
             ),
-            'university' => $user->hasRole('system_admin')
-                ? $this->universityService->universityMetrics($request->only(['date_from', 'date_to', 'office_id', 'status', 'category', 'priority']))
-                : [],
+            'university' => $this->universityService->universityMetrics($request->only(['date_from', 'date_to', 'office_id', 'status', 'category', 'priority'])),
             default => [],
         };
 

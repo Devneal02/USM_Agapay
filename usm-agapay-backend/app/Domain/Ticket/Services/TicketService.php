@@ -12,7 +12,6 @@ use App\Domain\Office\Services\OfficeScheduleService;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
 use App\Events\NotificationSent;
-use App\Events\TicketAssigned;
 use App\Events\TicketStatusChanged;
 use App\Events\TicketUpdated;
 use App\Services\FileUploadSecurity;
@@ -244,8 +243,6 @@ class TicketService
                 throw new ConflictHttpException('Ticket cannot be resolved from its current status.');
             }
 
-            $this->ensureStaffCanProcess($actor, $ticket);
-
             $previousStatus = $ticket->status;
             $ticket->update([
                 'status' => 'waiting_for_evaluation',
@@ -276,9 +273,10 @@ class TicketService
             }
 
             $previousStatus = $ticket->status;
-            $newStatus = $actor->hasPermissionTo('tickets.open') ? 'cancelled_by_office' : 'cancelled_by_client';
+            $isStaff = ! $actor->hasRole('client');
+            $newStatus = $isStaff ? 'cancelled_by_office' : 'cancelled_by_client';
 
-            if ($actor->hasPermissionTo('tickets.open')) {
+            if ($isStaff) {
                 $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
                 $this->ensureCanProcessTicket($actor, $ticket);
             }
@@ -290,7 +288,7 @@ class TicketService
                 'closed_at' => now(),
             ]);
 
-            if ($actor->hasPermissionTo('tickets.open')) {
+            if ($isStaff) {
                 OfficeFlag::create([
                     'office_id' => $ticket->current_office_id,
                     'ticket_id' => $ticket->id,
@@ -378,14 +376,13 @@ class TicketService
             }
 
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
-            $isClient = (int) $ticket->client_id === (int) $actor->id;
 
-            if ($actor->hasPermissionTo('tickets.open') && !$actor->hasPermissionTo('tickets.transfer')) {
+            if ($actor->hasRole('service_staff')) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot comment on this ticket until you have accepted it.');
                     }
-                } elseif (!$isClient) {
+                } else {
                     throw new ConflictHttpException('You cannot comment on this ticket until it is opened and assigned to you.');
                 }
             }
@@ -416,14 +413,13 @@ class TicketService
             }
 
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
-            $isClient = (int) $ticket->client_id === (int) $actor->id;
 
-            if ($actor->hasPermissionTo('tickets.open') && !$actor->hasPermissionTo('tickets.transfer')) {
+            if ($actor->hasRole('service_staff')) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot add attachments to this ticket until you have accepted it.');
                     }
-                } elseif (!$isClient) {
+                } else {
                     throw new ConflictHttpException('You cannot add attachments to this ticket until it is opened and assigned to you.');
                 }
             }
@@ -544,16 +540,6 @@ class TicketService
             });
         }
 
-        if ($user->hasPermissionTo('tickets.open')) {
-            return $query->where(function (Builder $q) use ($user) {
-                $q->where('client_id', $user->id)
-                  ->orWhere(function (Builder $q2) use ($user) {
-                      $q2->whereIn('current_office_id', $user->offices()->pluck('offices.id'))
-                         ->whereHas('assignment', fn (Builder $q3) => $q3->where('staff_id', $user->id));
-                  });
-            });
-        }
-
         return $query->where('client_id', $user->id);
     }
 
@@ -580,23 +566,6 @@ class TicketService
         }
 
         throw new AuthorizationException('You are not allowed to process this ticket.');
-    }
-
-    private function ensureStaffCanProcess(User $actor, Ticket $ticket): void
-    {
-        if ($actor->hasPermissionTo('tickets.transfer')) {
-            return;
-        }
-
-        if (! $actor->hasPermissionTo('tickets.open')) {
-            return;
-        }
-
-        $assignment = $ticket->assignment()->first();
-
-        if ($assignment && (int) $assignment->staff_id !== (int) $actor->id) {
-            throw new ConflictHttpException('Only the assigned staff can process this ticket.');
-        }
     }
 
     /**
@@ -697,7 +666,7 @@ class TicketService
     {
         $recipientIds = collect();
 
-        if (! $actor->hasPermissionTo('tickets.open')) {
+        if ($actor->hasRole('client')) {
             $permission = $action === 'ticket.created' ? 'tickets.transfer' : 'tickets.open';
 
             $recipientIds = clone User::permission($permission)

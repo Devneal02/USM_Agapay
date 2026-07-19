@@ -12,7 +12,6 @@ use App\Http\Requests\Ticket\StoreTicketAttachmentRequest;
 use App\Http\Requests\Ticket\StoreTicketCommentRequest;
 use App\Http\Requests\Ticket\StoreTicketRequest;
 use App\Http\Requests\Ticket\TicketNoteRequest;
-use App\Http\Requests\Ticket\UpdateTicketStatusRequest;
 use App\Http\Traits\QueryFilterTrait;
 use App\Http\Resources\Ticket\TicketResource;
 use Illuminate\Http\JsonResponse;
@@ -92,16 +91,6 @@ class TicketController extends Controller
             $ticket,
             $request->validated('resolution_note'),
         )))->response();
-    }
-
-    public function updateStatus(UpdateTicketStatusRequest $request, string $ticket): JsonResponse
-    {
-        $ticket = $this->tickets->findVisible($request->user(), $ticket);
-
-        $ticket->update(['status' => $request->validated('status')]);
-
-        return (new TicketResource($this->tickets->findVisible($request->user(), $ticket)))
-            ->response();
     }
 
     public function cancel(CancelTicketRequest $request, string $ticket): JsonResponse

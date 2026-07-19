@@ -9,6 +9,7 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
     const staffRankings = ref(null);
     const auditLogs = ref({ data: [] });
     const ticketAnalytics = ref(null);
+    const universityMetrics = ref(null);
     const loading = ref(false);
     const error = ref(null);
 
@@ -117,12 +118,28 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
         }
     }
 
+    async function fetchUniversityMetrics(params = {}) {
+        loading.value = true;
+        error.value = null;
+        try {
+            const { data } = await api.get('/reports/performance/university', { params });
+            universityMetrics.value = data.data;
+            return data.data;
+        } catch (err) {
+            error.value = apiErrorMessage(err, 'Failed to load university performance.');
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
         staffMetrics,
         officeMetrics,
         staffRankings,
         auditLogs,
         ticketAnalytics,
+        universityMetrics,
         loading,
         error,
         fetchStaffMetrics,
@@ -132,5 +149,6 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
         fetchOfficeDetail,
         fetchAuditLogs,
         fetchTicketAnalytics,
+        fetchUniversityMetrics,
     };
 });

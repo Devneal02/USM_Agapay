@@ -27,28 +27,32 @@
         </header>
         <div class="p-4 sm:p-6">
           <div class="flex flex-col gap-4 max-w-xl">
-            <div
-              class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4"
-            >
-              <div>
-                <div class="font-medium">Dark Mode</div>
-                <div class="text-sm text-muted-foreground">
-                  Toggle the system color theme
-                </div>
-              </div>
-              <button
-                @click="ui.toggleTheme()"
-                class="relative inline-flex h-6 w-11 shrink-0 items-center cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                :class="
-                  ui.isDark ? 'bg-foreground' : 'bg-slate-200 dark:bg-slate-700'
-                "
-                role="switch"
-                :aria-checked="ui.isDark"
+            <div>
+              <h3 class="text-lg font-semibold text-foreground">Appearance settings</h3>
+              <p class="text-sm text-muted-foreground">Update your account's appearance settings</p>
+            </div>
+            
+            <div class="inline-flex items-center p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-border w-fit mt-2">
+              <button 
+                @click="ui.setTheme('light')"
+                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                :class="ui.theme === 'light' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
-                <span
-                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform duration-200"
-                  :class="ui.isDark ? 'translate-x-5' : 'translate-x-0'"
-                />
+                <Sun :size="16" /> Light
+              </button>
+              <button 
+                @click="ui.setTheme('dark')"
+                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                :class="ui.theme === 'dark' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
+              >
+                <Moon :size="16" /> Dark
+              </button>
+              <button 
+                @click="ui.setTheme('system')"
+                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                :class="ui.theme === 'system' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
+              >
+                <Monitor :size="16" /> System
               </button>
             </div>
           </div>
@@ -121,7 +125,7 @@
 
 <script setup>
 import { ref, watch } from "vue";
-import { Monitor, Globe, Check } from "lucide-vue-next";
+import { Monitor, Globe, Check, Sun, Moon } from "lucide-vue-next";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";

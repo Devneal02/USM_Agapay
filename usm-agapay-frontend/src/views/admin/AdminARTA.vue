@@ -1,132 +1,210 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import SkeletonLoader from '@/components/animations/SkeletonLoader.vue'
-import AppPageHeader from '@/components/AppPageHeader.vue'
-import SectionLabel from '@/components/SectionLabel.vue'
-import CardHeading from '@/components/CardHeading.vue'
-import { AlertTriangle, CheckCircle2, XCircle, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-vue-next'
-import api from '@/services/api'
-import { useReportsStore } from '@/stores/reports'
-import { useAuthStore } from '@/stores/auth'
-import { formatDate } from '@/utils/format'
-import echo from '@/services/echo'
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
+import SkeletonLoader from "@/components/animations/SkeletonLoader.vue";
+import AppPageHeader from "@/components/AppPageHeader.vue";
+import SectionLabel from "@/components/SectionLabel.vue";
+import CardHeading from "@/components/CardHeading.vue";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  TrendingUp,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-vue-next";
+import api from "@/services/api";
+import { useReportsStore } from "@/stores/reports";
+import { useAuthStore } from "@/stores/auth";
+import { formatDate } from "@/utils/format";
+import echo from "@/services/echo";
 
-const reportsStore = useReportsStore()
-const authStore = useAuthStore()
+const reportsStore = useReportsStore();
+const authStore = useAuthStore();
 
-const loading = ref(true)
-const error = ref(null)
+const loading = ref(true);
+const error = ref(null);
 
-const metrics = ref([])
-const pagination = ref({ current_page: 1, last_page: 1, total: 0, per_page: 15 })
-const page = ref(1)
-const statusFilter = ref('')
-const officeFilter = ref('')
-const offices = ref([])
+const metrics = ref([]);
+const pagination = ref({
+  current_page: 1,
+  last_page: 1,
+  total: 0,
+  per_page: 15,
+});
+const page = ref(1);
+const statusFilter = ref("");
+const officeFilter = ref("");
+const offices = ref([]);
 
-const TICKET_STATUSES = ['submitted', 'waiting_for_assignment', 'assigned', 'open', 'in_progress', 'pending_client_response']
+const TICKET_STATUSES = [
+  "submitted",
+  "waiting_for_assignment",
+  "assigned",
+  "open",
+  "in_progress",
+  "pending_client_response",
+];
 
 const summary = computed(() => {
-  const s = reportsStore.arta || { total_tracked: 0, on_track: 0, warning: 0, breached: 0, compliance_rate: 100 }
-  return s
-})
+  const s = reportsStore.arta || {
+    total_tracked: 0,
+    on_track: 0,
+    warning: 0,
+    breached: 0,
+    compliance_rate: 100,
+  };
+  return s;
+});
 
-const trendData = ref([])
+const trendData = ref([]);
 
 const monthlyTrend = computed(() => {
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  return trendData.value.map(item => {
-    const total = item.total || 1
-    const compliant = Math.round(((total - item.breached) / total) * 100)
-    const breachPct = Math.round((item.breached / total) * 100)
-    const warningPct = Math.max(0, 100 - compliant - breachPct)
-    const [, m] = item.month.split('-')
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  return trendData.value.map((item) => {
+    const total = item.total || 1;
+    const compliant = Math.round(((total - item.breached) / total) * 100);
+    const breachPct = Math.round((item.breached / total) * 100);
+    const warningPct = Math.max(0, 100 - compliant - breachPct);
+    const [, m] = item.month.split("-");
     return {
       month: monthNames[parseInt(m) - 1] || item.month,
       compliant: Math.max(0, compliant),
       warning: Math.max(0, warningPct),
       breach: Math.max(0, breachPct),
-    }
-  })
-})
+    };
+  });
+});
 
 const STATUS_CONFIG = {
-  compliant: { label: 'Compliant', bar: 'bg-emerald-500', barVar: '#059669', text: 'text-emerald-700', bg: 'bg-emerald-50 dark:bg-emerald-500/10', border: 'border-emerald-200' },
-  warning:   { label: 'Warning',   bar: 'bg-amber-500',   barVar: '#d97706', text: 'text-amber-700',   bg: 'bg-amber-50 dark:bg-amber-500/10',   border: 'border-amber-200 dark:border-amber-500/20' },
-  breach:    { label: 'Breach',    bar: 'bg-red-500',     barVar: '#dc2626', text: 'text-red-700',     bg: 'bg-red-50 dark:bg-red-500/10',     border: 'border-red-200 dark:border-red-500/20' },
-}
+  compliant: {
+    label: "Compliant",
+    bar: "bg-emerald-500",
+    barVar: "#059669",
+    text: "text-emerald-700",
+    bg: "bg-emerald-50 dark:bg-emerald-500/10",
+    border: "border-emerald-200",
+  },
+  warning: {
+    label: "Warning",
+    bar: "bg-amber-500",
+    barVar: "#d97706",
+    text: "text-amber-700",
+    bg: "bg-amber-50 dark:bg-amber-500/10",
+    border: "border-amber-200 dark:border-amber-500/20",
+  },
+  breach: {
+    label: "Breach",
+    bar: "bg-red-500",
+    barVar: "#dc2626",
+    text: "text-red-700",
+    bg: "bg-red-50 dark:bg-red-500/10",
+    border: "border-red-200 dark:border-red-500/20",
+  },
+};
 
-const TABLE_COLUMNS = ['Ticket ID', 'Service', 'Office', 'Client', 'ARTA Class', 'Hours Used / Target', 'Status', 'Action']
-const statusKeys = ['compliant', 'warning', 'breach']
+const TABLE_COLUMNS = [
+  "Ticket ID",
+  "Service",
+  "Office",
+  "Client",
+  "ARTA Class",
+  "Hours Used / Target",
+  "Status",
+  "Action",
+];
+const statusKeys = ["compliant", "warning", "breach"];
 
 const counts = computed(() => ({
   compliant: summary.value.on_track || 0,
   warning: summary.value.warning || 0,
   breach: summary.value.breached || 0,
-}))
+}));
 
 function statusPct(status) {
-  const total = summary.value.total_tracked || 1
-  return Math.round(((counts.value[status] || 0) / total) * 100)
+  const total = summary.value.total_tracked || 1;
+  return Math.round(((counts.value[status] || 0) / total) * 100);
 }
 
 function ticketStatus(metric) {
-  if (metric.breached) return 'breach'
-  if (metric.warned_at) return 'warning'
-  if (metric.remaining_time != null && metric.remaining_time <= 24) return 'warning'
-  return 'compliant'
+  if (metric.breached) return "breach";
+  if (metric.warned_at) return "warning";
+  if (metric.remaining_time != null && metric.remaining_time <= 24)
+    return "warning";
+  return "compliant";
 }
 
-const TARGET_MAP = { simple: 72, complex: 168, highly_technical: 480 }
+const TARGET_MAP = { simple: 72, complex: 168, highly_technical: 480 };
 
 function targetHours(metric) {
-  return TARGET_MAP[metric.ticket?.service?.arta_classification?.toLowerCase()] || 72
+  return (
+    TARGET_MAP[metric.ticket?.service?.arta_classification?.toLowerCase()] || 72
+  );
 }
 
 function hoursUsed(metric) {
-  const target = targetHours(metric)
-  if (metric.remaining_time == null) return 0
-  return Math.max(0, Math.min(target, Math.round((target - metric.remaining_time) * 10) / 10))
+  const target = targetHours(metric);
+  if (metric.remaining_time == null) return 0;
+  return Math.max(
+    0,
+    Math.min(target, Math.round((target - metric.remaining_time) * 10) / 10),
+  );
 }
 
 function ticketPct(metric) {
-  const target = targetHours(metric)
-  if (target <= 0) return 0
-  return Math.min(100, Math.round((hoursUsed(metric) / target) * 100))
+  const target = targetHours(metric);
+  if (target <= 0) return 0;
+  return Math.min(100, Math.round((hoursUsed(metric) / target) * 100));
 }
 
 function artaClasses(classification) {
-  const map = { simple: 'status-pill-emerald', complex: 'status-pill-amber', highly_technical: 'status-pill-red' }
-  return map[classification?.toLowerCase()] || 'status-pill-gray'
+  const map = {
+    simple: "status-pill-emerald",
+    complex: "status-pill-amber",
+    highly_technical: "status-pill-red",
+  };
+  return map[classification?.toLowerCase()] || "status-pill-gray";
 }
 
 function rowBgClass(status) {
-  if (status === 'breach') return 'bg-red-50 dark:bg-red-500/10/30'
-  if (status === 'warning') return 'bg-amber-50 dark:bg-amber-500/10/20'
-  return ''
+  if (status === "breach") return "bg-red-50 dark:bg-red-500/10/30";
+  if (status === "warning") return "bg-amber-50 dark:bg-amber-500/10/20";
+  return "";
 }
 
 async function fetchMetrics() {
   try {
-    const params = { page: page.value, per_page: pagination.value.per_page }
-    if (statusFilter.value) params.arta_status = statusFilter.value
-    const { data } = await api.get('/arta', { params })
-    metrics.value = data.data || []
+    const params = { page: page.value, per_page: pagination.value.per_page };
+    if (statusFilter.value) params.arta_status = statusFilter.value;
+    const { data } = await api.get("/arta", { params });
+    metrics.value = data.data || [];
     pagination.value = {
       current_page: data.current_page,
       last_page: data.last_page,
       total: data.total,
       per_page: data.per_page,
-    }
+    };
   } catch (err) {
-    error.value = err.response?.data?.message || 'Failed to load ARTA metrics.'
+    error.value = err.response?.data?.message || "Failed to load ARTA metrics.";
   }
 }
 
 async function fetchOffices() {
   try {
-    const { data } = await api.get('/offices')
-    offices.value = data.data || []
+    const { data } = await api.get("/offices");
+    offices.value = data.data || [];
   } catch {
     // non-critical
   }
@@ -134,93 +212,93 @@ async function fetchOffices() {
 
 async function fetchTrend() {
   try {
-    const { data } = await api.get('/arta/trend', { params: { months: 12 } })
-    trendData.value = data.data || []
+    const { data } = await api.get("/arta/trend", { params: { months: 12 } });
+    trendData.value = data.data || [];
   } catch {
     // non-critical
   }
 }
 
 async function loadAll() {
-  loading.value = true
-  error.value = null
+  loading.value = true;
+  error.value = null;
   try {
     await Promise.all([
       reportsStore.fetchReports(),
       fetchMetrics(),
       fetchTrend(),
       fetchOffices(),
-    ])
+    ]);
   } catch {
     // individual handlers set error
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 function goToPage(p) {
-  if (p < 1 || p > pagination.value.last_page) return
-  page.value = p
-  fetchMetrics()
+  if (p < 1 || p > pagination.value.last_page) return;
+  page.value = p;
+  fetchMetrics();
 }
 
 function applyFilters() {
-  page.value = 1
-  fetchMetrics()
+  page.value = 1;
+  fetchMetrics();
 }
 
 function clearFilters() {
-  statusFilter.value = ''
-  officeFilter.value = ''
-  page.value = 1
-  fetchMetrics()
+  statusFilter.value = "";
+  officeFilter.value = "";
+  page.value = 1;
+  fetchMetrics();
 }
 
 function viewTicket(ticketId) {
-  window.location.href = `/tickets/${ticketId}`
+  window.location.href = `/tickets/${ticketId}`;
 }
 
-let echoChannel = null
+let echoChannel = null;
 
 function subscribeToRealtime() {
-  const offices = authStore.user?.offices
-  if (!offices?.length || !window.Echo) return
+  const offices = authStore.user?.offices;
+  if (!offices?.length || !window.Echo) return;
 
   for (const office of offices) {
-    const channel = window.Echo.private(`office.${office.id}`)
-    channel.listen('.OfficeScoreUpdated', () => {
-      reportsStore.fetchReports()
-      fetchMetrics()
-    })
-    echoChannel = channel
+    const channel = window.Echo.private(`office.${office.id}`);
+    channel.listen(".OfficeScoreUpdated", () => {
+      reportsStore.fetchReports();
+      fetchMetrics();
+    });
+    echoChannel = channel;
   }
 }
 
 function unsubscribeFromRealtime() {
-  const offices = authStore.user?.offices
+  const offices = authStore.user?.offices;
   if (echoChannel && offices?.length) {
     for (const office of offices) {
-      window.Echo?.leave(`office.${office.id}`)
+      window.Echo?.leave(`office.${office.id}`);
     }
-    echoChannel = null
+    echoChannel = null;
   }
 }
 
 onMounted(async () => {
-  await loadAll()
-  subscribeToRealtime()
-})
+  await loadAll();
+  subscribeToRealtime();
+});
 
 onBeforeUnmount(() => {
-  unsubscribeFromRealtime()
-})
+  unsubscribeFromRealtime();
+});
 </script>
 
 <template>
   <div class="app-page space-y-6">
     <AppPageHeader
       kicker="Compliance"
-      title="ARTA Compliance Dashboard"
+      title="ARTA Metrics"
       subtitle="Monitor Anti-Red Tape Act processing time compliance across all offices."
     />
 
@@ -237,25 +315,50 @@ onBeforeUnmount(() => {
       <div
         v-for="(status, idx) in statusKeys"
         :key="status"
-        :class="['stat-block', STATUS_CONFIG[status].bg, STATUS_CONFIG[status].border]"
-        :style="{ animationDelay: (idx * 80) + 'ms', '--accent-color': STATUS_CONFIG[status].barVar }"
+        :class="[
+          'stat-block',
+          STATUS_CONFIG[status].bg,
+          STATUS_CONFIG[status].border,
+        ]"
+        :style="{
+          animationDelay: idx * 80 + 'ms',
+          '--accent-color': STATUS_CONFIG[status].barVar,
+        }"
       >
         <div class="flex items-center justify-between">
           <div :class="['flex items-center gap-2', STATUS_CONFIG[status].text]">
             <CheckCircle2 v-if="status === 'compliant'" :size="14" />
             <AlertTriangle v-else-if="status === 'warning'" :size="14" />
             <XCircle v-else :size="14" />
-            <p class="text-[11px] tracking-[0.14em] uppercase font-medium">{{ STATUS_CONFIG[status].label }}</p>
+            <p class="text-[11px] tracking-[0.14em] uppercase font-medium">
+              {{ STATUS_CONFIG[status].label }}
+            </p>
           </div>
-          <div v-if="loading" class="w-12 h-8 rounded bg-muted/50 animate-pulse" />
-          <span v-else :class="['font-mono-tabular text-3xl md:text-4xl font-medium', STATUS_CONFIG[status].text]">{{ counts[status] }}</span>
+          <div
+            v-if="loading"
+            class="w-12 h-8 rounded bg-muted/50 animate-pulse"
+          />
+          <span
+            v-else
+            :class="[
+              'font-mono-tabular text-3xl md:text-4xl font-medium',
+              STATUS_CONFIG[status].text,
+            ]"
+            >{{ counts[status] }}</span
+          >
         </div>
         <div class="w-full h-1.5 bg-card/60 dark:bg-card/40 rounded-full mt-4">
-          <div v-if="!loading" :class="['h-full rounded-full', STATUS_CONFIG[status].bar]" :style="{ width: statusPct(status) + '%' }" />
+          <div
+            v-if="!loading"
+            :class="['h-full rounded-full', STATUS_CONFIG[status].bar]"
+            :style="{ width: statusPct(status) + '%' }"
+          />
         </div>
         <p :class="['text-xs mt-2', STATUS_CONFIG[status].text]">
           <template v-if="loading">&nbsp;</template>
-          <template v-else>{{ statusPct(status) }}% of all tracked tickets</template>
+          <template v-else
+            >{{ statusPct(status) }}% of all tracked tickets</template
+          >
         </p>
       </div>
     </section>
@@ -265,13 +368,17 @@ onBeforeUnmount(() => {
       <header class="mb-4">
         <SectionLabel>Trend</SectionLabel>
         <CardHeading tag="h3" size="lg" class="mt-0.5 flex items-center gap-2">
-          <TrendingUp :size="16" class="text-primary" /> Monthly ARTA Compliance Trend (%)
+          <TrendingUp :size="16" class="text-primary" /> Monthly ARTA Compliance
+          Trend (%)
         </CardHeading>
       </header>
       <div v-if="loading" class="h-[200px] flex items-center justify-center">
         <p class="text-sm text-muted-foreground">Loading chart data...</p>
       </div>
-      <div v-else-if="monthlyTrend.length === 0" class="h-[200px] flex items-center justify-center">
+      <div
+        v-else-if="monthlyTrend.length === 0"
+        class="h-[200px] flex items-center justify-center"
+      >
         <p class="text-sm text-muted-foreground">No data available yet.</p>
       </div>
       <div v-else class="flex items-end gap-4 h-[200px]">
@@ -297,28 +404,40 @@ onBeforeUnmount(() => {
               :title="'Breach: ' + item.breach + '%'"
             />
           </div>
-          <span class="text-xs text-muted-foreground mt-1">{{ item.month }}</span>
+          <span class="text-xs text-muted-foreground mt-1">{{
+            item.month
+          }}</span>
         </div>
       </div>
-      <div v-if="monthlyTrend.length > 0" class="flex items-center gap-4 mt-3 justify-center">
+      <div
+        v-if="monthlyTrend.length > 0"
+        class="flex items-center gap-4 mt-3 justify-center"
+      >
         <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500" /> Compliant %
+          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500" />
+          Compliant %
         </div>
         <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-500" /> Warning %
+          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-500" />
+          Warning %
         </div>
         <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-red-500" /> Breach %
+          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-red-500" /> Breach
+          %
         </div>
       </div>
     </section>
 
     <!-- Filters & Active Tickets Table -->
     <section class="editorial-card overflow-hidden">
-      <div class="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+      <div
+        class="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3"
+      >
         <div>
           <SectionLabel>Active</SectionLabel>
-          <CardHeading tag="h3" size="lg" class="mt-0.5">Active Tickets &mdash; Compliance Status</CardHeading>
+          <CardHeading tag="h3" size="lg" class="mt-0.5"
+            >Active Tickets &mdash; Compliance Status</CardHeading
+          >
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <select
@@ -346,30 +465,60 @@ onBeforeUnmount(() => {
 
       <!-- Mobile ticket cards -->
       <div class="md:hidden px-5 py-4 space-y-3">
-        <div v-if="loading" class="space-y-3" aria-busy="true" aria-live="polite">
-          <SkeletonLoader v-for="n in 4" :key="`arta-mob-skel-${n}`" type="card" />
+        <div
+          v-if="loading"
+          class="space-y-3"
+          aria-busy="true"
+          aria-live="polite"
+        >
+          <SkeletonLoader
+            v-for="n in 4"
+            :key="`arta-mob-skel-${n}`"
+            type="card"
+          />
         </div>
 
         <template v-else-if="metrics.length === 0">
-          <p class="text-sm text-muted-foreground text-center py-8">No ARTA-tracked tickets found.</p>
+          <p class="text-sm text-muted-foreground text-center py-8">
+            No ARTA-tracked tickets found.
+          </p>
         </template>
 
         <article
           v-for="metric in metrics"
           v-else
           :key="`arta-mob-${metric.id}`"
-          :class="['rounded-lg border p-3 space-y-2.5', STATUS_CONFIG[ticketStatus(metric)].border, rowBgClass(ticketStatus(metric))]"
+          :class="[
+            'rounded-lg border p-3 space-y-2.5',
+            STATUS_CONFIG[ticketStatus(metric)].border,
+            rowBgClass(ticketStatus(metric)),
+          ]"
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
-              <p class="text-sm font-semibold text-foreground truncate">{{ metric.ticket?.title || 'Untitled' }}</p>
-              <p class="font-mono-tabular text-xs text-muted-foreground">{{ metric.ticket_id }}</p>
+              <p class="text-sm font-semibold text-foreground truncate">
+                {{ metric.ticket?.title || "Untitled" }}
+              </p>
+              <p class="font-mono-tabular text-xs text-muted-foreground">
+                {{ metric.ticket_id }}
+              </p>
             </div>
             <span
-              :class="['inline-flex items-center gap-1 text-[11px] border rounded-full px-2 py-0.5 font-medium shrink-0', STATUS_CONFIG[ticketStatus(metric)].bg, STATUS_CONFIG[ticketStatus(metric)].border, STATUS_CONFIG[ticketStatus(metric)].text]"
+              :class="[
+                'inline-flex items-center gap-1 text-[11px] border rounded-full px-2 py-0.5 font-medium shrink-0',
+                STATUS_CONFIG[ticketStatus(metric)].bg,
+                STATUS_CONFIG[ticketStatus(metric)].border,
+                STATUS_CONFIG[ticketStatus(metric)].text,
+              ]"
             >
-              <CheckCircle2 v-if="ticketStatus(metric) === 'compliant'" :size="12" />
-              <AlertTriangle v-else-if="ticketStatus(metric) === 'warning'" :size="12" />
+              <CheckCircle2
+                v-if="ticketStatus(metric) === 'compliant'"
+                :size="12"
+              />
+              <AlertTriangle
+                v-else-if="ticketStatus(metric) === 'warning'"
+                :size="12"
+              />
               <XCircle v-else :size="12" />
               {{ STATUS_CONFIG[ticketStatus(metric)].label }}
             </span>
@@ -378,17 +527,30 @@ onBeforeUnmount(() => {
           <dl class="text-xs space-y-1">
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">Office</dt>
-              <dd class="text-right text-foreground truncate max-w-[60%]">{{ metric.ticket?.office?.name || metric.ticket?.current_office?.name || '—' }}</dd>
+              <dd class="text-right text-foreground truncate max-w-[60%]">
+                {{
+                  metric.ticket?.office?.name ||
+                  metric.ticket?.current_office?.name ||
+                  "—"
+                }}
+              </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">Client</dt>
-              <dd class="text-right text-foreground truncate max-w-[60%]">{{ metric.ticket?.client?.name || '—' }}</dd>
+              <dd class="text-right text-foreground truncate max-w-[60%]">
+                {{ metric.ticket?.client?.name || "—" }}
+              </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">ARTA Class</dt>
               <dd>
-                <span :class="['text-[11px] px-2 py-0.5 rounded-full border font-medium', artaClasses(metric.ticket?.service?.arta_classification)]">
-                  {{ metric.ticket?.service?.arta_classification || '—' }}
+                <span
+                  :class="[
+                    'text-[11px] px-2 py-0.5 rounded-full border font-medium',
+                    artaClasses(metric.ticket?.service?.arta_classification),
+                  ]"
+                >
+                  {{ metric.ticket?.service?.arta_classification || "—" }}
                 </span>
               </dd>
             </div>
@@ -399,22 +561,31 @@ onBeforeUnmount(() => {
               <div class="flex items-center gap-2">
                 <div class="flex-1 h-1.5 bg-muted rounded-full">
                   <div
-                    :class="['h-full rounded-full', STATUS_CONFIG[ticketStatus(metric)].bar]"
+                    :class="[
+                      'h-full rounded-full',
+                      STATUS_CONFIG[ticketStatus(metric)].bar,
+                    ]"
                     :style="{ width: ticketPct(metric) + '%' }"
                   />
                 </div>
-                <span class="text-xs text-muted-foreground whitespace-nowrap">{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span>
+                <span class="text-xs text-muted-foreground whitespace-nowrap"
+                  >{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span
+                >
               </div>
             </div>
             <button
               v-if="ticketStatus(metric) !== 'compliant'"
               class="text-xs px-3 py-1.5 min-h-[44px] rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              :class="ticketStatus(metric) === 'breach'
-                ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
-                : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'"
+              :class="
+                ticketStatus(metric) === 'breach'
+                  ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
+                  : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'
+              "
               @click="viewTicket(metric.ticket_id)"
             >
-              {{ ticketStatus(metric) === 'breach' ? 'Escalate' : 'Prioritize' }}
+              {{
+                ticketStatus(metric) === "breach" ? "Escalate" : "Prioritize"
+              }}
             </button>
           </div>
         </article>
@@ -425,10 +596,7 @@ onBeforeUnmount(() => {
         <table class="data-table">
           <thead>
             <tr>
-              <th
-                v-for="col in TABLE_COLUMNS"
-                :key="col"
-              >
+              <th v-for="col in TABLE_COLUMNS" :key="col">
                 {{ col }}
               </th>
             </tr>
@@ -440,7 +608,10 @@ onBeforeUnmount(() => {
               </td>
             </tr>
             <tr v-else-if="metrics.length === 0">
-              <td :colspan="8" class="text-center text-sm text-muted-foreground">
+              <td
+                :colspan="8"
+                class="text-center text-sm text-muted-foreground"
+              >
                 No ARTA-tracked tickets found.
               </td>
             </tr>
@@ -451,37 +622,70 @@ onBeforeUnmount(() => {
               :class="['row-hover', rowBgClass(ticketStatus(metric))]"
             >
               <td>
-                <span class="font-mono-tabular text-xs text-muted-foreground">{{ metric.ticket_id }}</span>
+                <span class="font-mono-tabular text-xs text-muted-foreground">{{
+                  metric.ticket_id
+                }}</span>
               </td>
               <td>
-                <span class="text-sm text-foreground">{{ metric.ticket?.title || 'Untitled' }}</span>
+                <span class="text-sm text-foreground">{{
+                  metric.ticket?.title || "Untitled"
+                }}</span>
               </td>
               <td>
-                <span class="text-sm text-muted-foreground">{{ metric.ticket?.office?.name || metric.ticket?.current_office?.name || '—' }}</span>
+                <span class="text-sm text-muted-foreground">{{
+                  metric.ticket?.office?.name ||
+                  metric.ticket?.current_office?.name ||
+                  "—"
+                }}</span>
               </td>
               <td>
-                <span class="text-sm text-muted-foreground">{{ metric.ticket?.client?.name || '—' }}</span>
+                <span class="text-sm text-muted-foreground">{{
+                  metric.ticket?.client?.name || "—"
+                }}</span>
               </td>
               <td>
-                <span :class="['text-xs px-2 py-0.5 rounded-full border font-medium', artaClasses(metric.ticket?.service?.arta_classification)]">
-                  {{ metric.ticket?.service?.arta_classification || '—' }}
+                <span
+                  :class="[
+                    'text-xs px-2 py-0.5 rounded-full border font-medium',
+                    artaClasses(metric.ticket?.service?.arta_classification),
+                  ]"
+                >
+                  {{ metric.ticket?.service?.arta_classification || "—" }}
                 </span>
               </td>
               <td>
                 <div class="flex items-center gap-2">
                   <div class="w-24 h-1.5 bg-muted rounded-full">
                     <div
-                      :class="['h-full rounded-full', STATUS_CONFIG[ticketStatus(metric)].bar]"
+                      :class="[
+                        'h-full rounded-full',
+                        STATUS_CONFIG[ticketStatus(metric)].bar,
+                      ]"
                       :style="{ width: ticketPct(metric) + '%' }"
                     />
                   </div>
-                  <span class="text-xs text-muted-foreground whitespace-nowrap">{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span>
+                  <span class="text-xs text-muted-foreground whitespace-nowrap"
+                    >{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span
+                  >
                 </div>
               </td>
               <td>
-                <span :class="['inline-flex items-center gap-1.5 text-xs border rounded-full px-2.5 py-1 font-medium', STATUS_CONFIG[ticketStatus(metric)].bg, STATUS_CONFIG[ticketStatus(metric)].border, STATUS_CONFIG[ticketStatus(metric)].text]">
-                  <CheckCircle2 v-if="ticketStatus(metric) === 'compliant'" :size="14" />
-                  <AlertTriangle v-else-if="ticketStatus(metric) === 'warning'" :size="14" />
+                <span
+                  :class="[
+                    'inline-flex items-center gap-1.5 text-xs border rounded-full px-2.5 py-1 font-medium',
+                    STATUS_CONFIG[ticketStatus(metric)].bg,
+                    STATUS_CONFIG[ticketStatus(metric)].border,
+                    STATUS_CONFIG[ticketStatus(metric)].text,
+                  ]"
+                >
+                  <CheckCircle2
+                    v-if="ticketStatus(metric) === 'compliant'"
+                    :size="14"
+                  />
+                  <AlertTriangle
+                    v-else-if="ticketStatus(metric) === 'warning'"
+                    :size="14"
+                  />
                   <XCircle v-else :size="14" />
                   {{ STATUS_CONFIG[ticketStatus(metric)].label }}
                 </span>
@@ -490,12 +694,18 @@ onBeforeUnmount(() => {
                 <button
                   v-if="ticketStatus(metric) !== 'compliant'"
                   class="text-xs px-3 py-1 rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  :class="ticketStatus(metric) === 'breach'
-                    ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
-                    : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'"
+                  :class="
+                    ticketStatus(metric) === 'breach'
+                      ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
+                      : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'
+                  "
                   @click="viewTicket(metric.ticket_id)"
                 >
-                  {{ ticketStatus(metric) === 'breach' ? 'Escalate' : 'Prioritize' }}
+                  {{
+                    ticketStatus(metric) === "breach"
+                      ? "Escalate"
+                      : "Prioritize"
+                  }}
                 </button>
               </td>
             </tr>
@@ -504,7 +714,10 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Pagination -->
-      <div v-if="pagination.last_page > 1" class="px-5 py-3 border-t border-border flex items-center justify-between">
+      <div
+        v-if="pagination.last_page > 1"
+        class="px-5 py-3 border-t border-border flex items-center justify-between"
+      >
         <span class="text-xs text-muted-foreground">
           Page {{ pagination.current_page }} of {{ pagination.last_page }}
         </span>
@@ -519,7 +732,12 @@ onBeforeUnmount(() => {
           <button
             v-for="p in pagination.last_page"
             :key="p"
-            :class="['px-3 py-1.5 text-xs rounded-md border transition-colors', p === pagination.current_page ? 'bg-primary text-primary-foreground border-primary' : 'border-border hover:bg-muted']"
+            :class="[
+              'px-3 py-1.5 text-xs rounded-md border transition-colors',
+              p === pagination.current_page
+                ? 'bg-primary text-primary-foreground border-primary'
+                : 'border-border hover:bg-muted',
+            ]"
             @click="goToPage(p)"
           >
             {{ p }}

@@ -36,6 +36,7 @@ const FAQView = () => import("@/views/FAQView.vue");
 
 // Evaluations
 const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
+const PendingEvaluationsView = () => import("@/views/PendingEvaluationsView.vue");
 
 // Staff
 const EvaluationTemplateListPage = () => import("@/views/admin/evaluations/EvaluationTemplateListPage.vue");
@@ -47,11 +48,11 @@ const EvaluationResultDetailPage = () => import("@/views/admin/evaluations/Evalu
 const OfficeSchedulesView = () =>
   import("@/views/office/OfficeSchedulesView.vue");
 const OfficeStaffView = () => import("@/views/office/OfficeStaffView.vue");
+const OfficeServicesPage = () => import("@/modules/office-admin/OfficeServicesPage.vue");
 
 
 // Performance Reports
-const StaffPerformanceView = () => import("@/views/reports/StaffPerformanceView.vue");
-const OfficeAdminPerformanceView = () => import("@/views/reports/OfficeAdminPerformanceView.vue");
+const ReportsView = () => import("@/views/ReportsView.vue");
 // Admin
 const AdminOffices = () => import("@/views/admin/AdminOffices.vue");
 const AdminUsers = () => import("@/views/admin/AdminUsers.vue");
@@ -60,8 +61,9 @@ const AdminServices = () => import("@/views/admin/AdminServices.vue");
 const AdminStaff = () => import("@/views/admin/AdminStaff.vue");
 const AdminAudit = () => import("@/views/admin/AdminAudit.vue");
 const AdminARTA = () => import("@/views/admin/AdminARTA.vue");
-const AdminHealth = () => import("@/views/admin/AdminHealthView.vue");
 const AdminFAQ = () => import("@/views/admin/AdminFAQ.vue");
+const AdminSchedules = () => import("@/views/admin/AdminSchedulesView.vue");
+const AdminTicketManagement = () => import("@/views/admin/AdminTicketManagement.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -224,6 +226,18 @@ const routes = [
       breadcrumb: [{ label: "Tickets", to: "/tickets" }, { label: "Evaluate" }],
     },
   },
+  {
+    path: "/evaluations/pending",
+    name: "pending-evaluations",
+    component: PendingEvaluationsView,
+    meta: {
+      requiresAuth: true,
+      permission: "tickets.evaluate",
+      layout: "app",
+      titleKey: "evaluations.pending.title",
+      breadcrumb: [{ label: "Evaluations" }, { label: "Pending" }],
+    },
+  },
 
   {
     path: "/admin/evaluations",
@@ -231,7 +245,7 @@ const routes = [
     component: EvaluationTemplateListPage,
     meta: {
       requiresAuth: true,
-      permission: "evaluations.view",
+      permission: "evaluations.manage.view",
       layout: "app",
       titleKey: "page.evaluationBuilder",
       breadcrumb: [{ label: "Evaluations" }],
@@ -279,7 +293,7 @@ const routes = [
     component: EvaluationResultsPage,
     meta: {
       requiresAuth: true,
-      permission: "evaluations.results.view",
+      permission: "evaluations.manage.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
       breadcrumb: [{ label: "Evaluation Results" }],
@@ -291,7 +305,7 @@ const routes = [
     component: EvaluationResultDetailPage,
     meta: {
       requiresAuth: true,
-      permission: "evaluations.results.view",
+      permission: "evaluations.manage.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
       breadcrumb: [{ label: "Evaluation Results", to: "/admin/evaluations/results" }, { label: "Detail" }],
@@ -305,6 +319,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "offices.schedules.view",
+      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
       breadcrumb: [{ label: "Office" }, { label: "Schedules" }],
@@ -318,6 +333,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "offices.schedules.view",
+      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
       breadcrumb: [{ label: "Office" }, { label: "Schedules" }],
@@ -330,6 +346,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "staff.view",
+      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
       breadcrumb: [{ label: "Office" }, { label: "Staff" }],
@@ -343,6 +360,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "staff.view",
+      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
       breadcrumb: [{ label: "Office" }, { label: "Staff" }],
@@ -351,30 +369,32 @@ const routes = [
 
 
 
-  // ── Performance Reports ────────────────────────────────────
+  // ── Reports ────────────────────────────────────────────────
   {
-    path: "/reports/performance/staff",
-    name: "performance-staff",
-    component: StaffPerformanceView,
+    path: "/reports",
+    name: "reports",
+    component: ReportsView,
     meta: {
       requiresAuth: true,
-      permission: "reports.performance.staff",
+      permission: "reports.view",
+      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
-      titleKey: "page.staffPerformance",
-      breadcrumb: [{ label: "Reports" }, { label: "My Performance" }],
+      titleKey: "nav.items.reports",
+      breadcrumb: [{ label: "Reports" }],
     },
+  },
+  // Legacy redirects — keep old URLs working
+  {
+    path: "/reports/performance/staff",
+    redirect: "/reports",
   },
   {
     path: "/reports/performance/office",
-    name: "performance-office",
-    component: OfficeAdminPerformanceView,
-    meta: {
-      requiresAuth: true,
-      permission: "reports.performance.office",
-      layout: "app",
-      titleKey: "page.officeReports",
-      breadcrumb: [{ label: "Reports" }, { label: "Office Performance" }],
-    },
+    redirect: "/reports",
+  },
+  {
+    path: "/reports/performance/university",
+    redirect: "/reports",
   },
 
 
@@ -410,7 +430,7 @@ const routes = [
     component: RoleManagement,
     meta: {
       requiresAuth: true,
-      permission: "permissions.edit",
+      permission: "permissions.manage.view",
       layout: "app",
       titleKey: "page.manageRoles",
       breadcrumb: [{ label: "Admin" }, { label: "Roles" }],
@@ -422,7 +442,7 @@ const routes = [
     component: AdminServices,
     meta: {
       requiresAuth: true,
-      permission: "services.view",
+      permission: "services.manage.view",
       layout: "app",
       titleKey: "page.manageServices",
       breadcrumb: [{ label: "Admin" }, { label: "Services" }],
@@ -434,7 +454,7 @@ const routes = [
     component: AdminStaff,
     meta: {
       requiresAuth: true,
-      permission: "staff.view",
+      permission: "staff.manage.view",
       layout: "app",
       titleKey: "page.manageOfficeStaff",
       breadcrumb: [{ label: "Admin" }, { label: "Staff" }],
@@ -470,22 +490,46 @@ const routes = [
     component: AdminFAQ,
     meta: {
       requiresAuth: true,
-      permission: "faq.view",
+      permission: "faq.manage.view",
       layout: "app",
       titleKey: "page.faqManagement",
       breadcrumb: [{ label: "Admin" }, { label: "FAQ" }],
     },
   },
   {
-    path: "/admin/health",
-    name: "admin-health",
-    component: AdminHealth,
+    path: "/admin/schedules",
+    name: "admin-schedules",
+    component: AdminSchedules,
     meta: {
       requiresAuth: true,
-      permission: "health.view",
+      permission: "schedules.manage.view",
       layout: "app",
-      titleKey: "page.systemHealth",
-      breadcrumb: [{ label: "Admin" }, { label: "Health" }],
+      titleKey: "page.scheduleManagement",
+      breadcrumb: [{ label: "Admin" }, { label: "Schedules" }],
+    },
+  },
+  {
+    path: "/admin/tickets",
+    name: "admin-tickets",
+    component: AdminTicketManagement,
+    meta: {
+      requiresAuth: true,
+      permission: "tickets.manage.view",
+      layout: "app",
+      titleKey: "page.ticketManagement",
+      breadcrumb: [{ label: "Admin" }, { label: "Tickets" }],
+    },
+  },
+  {
+    path: "/office/services",
+    name: "office-services",
+    component: OfficeServicesPage,
+    meta: {
+      requiresAuth: true,
+      permission: "services.view",
+      layout: "app",
+      titleKey: "page.officeServices",
+      breadcrumb: [{ label: "Office" }, { label: "Services" }],
     },
   },
 

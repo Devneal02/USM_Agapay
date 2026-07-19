@@ -43,13 +43,12 @@
               <th>{{ t('office.staff.table.name') }}</th>
               <th>{{ t('office.staff.table.email') }}</th>
               <th>{{ t('office.staff.table.status') }}</th>
-              <th>{{ t('office.staff.table.otherOffices') }}</th>
               <th class="text-right">{{ t('common.actions') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="5" class="p-0">
+              <td :colspan="4" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>
             </tr>
@@ -64,7 +63,6 @@
                   {{ statusLabel(staff.status) }}
                 </span>
               </td>
-              <td class="text-xs text-muted-foreground">{{ otherOfficesLabel(staff) }}</td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button type="button" @click="close">
@@ -75,7 +73,7 @@
               </td>
             </tr>
             <tr v-if="!loading && !staffItems.length">
-              <td colspan="5">
+              <td colspan="4">
                 <EmptyState
                   variant="editorial"
                   :title="t('office.staff.empty.title')"
@@ -134,9 +132,7 @@ const officeMeta = computed(() => {
       ?? null;
 });
 
-const pageTitle = computed(() => officeMeta.value
-  ? t('office.staff.titleWithOffice', { name: officeMeta.value.name })
-  : t('office.staff.title'));
+const pageTitle = computed(() => t('office.staff.title'));
 const pageSubtitle = computed(
   () => t('office.staff.subtitle'),
 );
@@ -162,12 +158,4 @@ async function loadStaff() {
 
 
 
-function otherOfficesLabel(staff) {
-  if (! staff.offices?.length) return '—';
-  const codes = staff.offices
-    .filter((o) => o.id !== resolvedOfficeId.value)
-    .map((o) => o.code)
-    .filter(Boolean);
-  return codes.length ? codes.join(', ') : '—';
-}
 </script>

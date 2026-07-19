@@ -5,13 +5,6 @@
       :kicker="t('dashboard.office.kicker', 'Office Dashboard')"
       :title="t('dashboard.welcomeName', { name: auth.user?.first_name || auth.user?.name || 'there' })"
       :subtitle="t('dashboard.office.subtitle', 'Monitor your office performance, staff workload, and ticket activity.')"
-    >
-      <template #actions>
-        <span v-if="officeName" class="hidden items-center gap-1.5 rounded-md border border-border bg-muted px-3 py-1.5 text-sm font-medium text-foreground sm:inline-flex">
-          <Building2 :size="14" class="text-muted-foreground" />
-          {{ officeName }}
-        </span>
-      </template>
     </AppPageHeader>
 
     <!-- KPI Row -->

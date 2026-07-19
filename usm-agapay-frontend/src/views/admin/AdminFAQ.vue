@@ -7,7 +7,7 @@
     >
       <template #actions>
         <button
-          v-can="'faq.edit'"
+          v-can="'faq.create'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"

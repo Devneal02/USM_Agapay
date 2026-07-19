@@ -17,7 +17,7 @@ class RoleMiddleware
         }
 
         $allowedRoles = collect($roles)
-            ->flatMap(fn (string $role) => explode(',', $role))
+            ->flatMap(fn (string $role) => preg_split('/[,|]/', $role))
             ->map(fn (string $role) => $this->normalizeRole($role))
             ->filter()
             ->unique()

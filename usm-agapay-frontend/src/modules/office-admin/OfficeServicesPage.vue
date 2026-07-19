@@ -194,10 +194,9 @@ function artaBadgeClass(classification) {
 function priorityBadgeClass(priority) {
   const priorityConfig = {
     low: 'status-pill-blue',
-    normal: 'status-pill-gray',
-    medium: 'status-pill-blue',
+    medium: 'status-pill-gray',
     high: 'status-pill-amber',
-    urgent: 'status-pill-red',
+    critical: 'status-pill-red',
   };
 
   return `status-pill ${priorityConfig[priority] || 'status-pill-gray'}`;

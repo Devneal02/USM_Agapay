@@ -126,7 +126,9 @@
       "users": "Mga User",
       "artaSettings": "Mga Setting ng ARTA",
       "notifications": "Mga Notipikasyon",
-      "evaluationBuilder": "Evaluation Builder",
+      "evaluationTemplates": "Mga Template ng Evaluation",
+      "templateBuilder": "Tagabuo ng Template",
+      "evaluationResults": "Mga Resulta ng Evaluation",
       "profile": "Profile",
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets"

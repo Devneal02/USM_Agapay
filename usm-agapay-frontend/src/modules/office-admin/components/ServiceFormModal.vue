@@ -64,9 +64,9 @@
               class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <option value="low">Low</option>
-              <option value="normal">Normal</option>
+              <option value="medium">Medium</option>
               <option value="high">High</option>
-              <option value="urgent">Urgent</option>
+              <option value="critical">Critical</option>
             </select>
           </div>
 
@@ -133,7 +133,7 @@ const form = reactive({
   name: '',
   description: '',
   arta_classification: 'simple',
-  priority_level: 'normal',
+  priority_level: 'medium',
   active: true,
 });
 
@@ -146,7 +146,7 @@ onMounted(() => {
     form.name = props.service.name || '';
     form.description = props.service.description || '';
     form.arta_classification = props.service.arta_classification || 'simple';
-    form.priority_level = props.service.priority_level || 'normal';
+    form.priority_level = props.service.priority_level || 'medium';
     form.active = props.service.active ?? true;
   }
 });

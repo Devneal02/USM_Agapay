@@ -28,7 +28,7 @@ class ServicePolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('services.edit');
+        return $user->hasPermissionTo('services.create');
     }
 
     /**
@@ -48,7 +48,7 @@ class ServicePolicy
      */
     public function delete(User $user, Service $service): bool
     {
-        if ($user->hasPermissionTo('services.edit')) {
+        if ($user->hasPermissionTo('services.delete')) {
             return true;
         }
 

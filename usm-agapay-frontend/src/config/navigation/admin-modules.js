@@ -11,6 +11,8 @@ import {
   UserCheck,
   Activity,
   MessageSquare,
+  Calendar,
+  FileText,
 } from "lucide-vue-next";
 
 export const adminModules = [
@@ -25,19 +27,19 @@ export const adminModules = [
   },
   {
     name: "office-staff",
-    labelKey: "nav.items.officeStaff",
+    labelKey: "nav.items.staffManagement",
     to: "/admin/staff",
     icon: UserCheck,
     group: "Management",
-    permission: "staff.view",
+    permission: "staff.manage.view",
   },
   {
     name: "manage-services",
-    labelKey: "nav.items.manageServices",
+    labelKey: "nav.items.serviceManagement",
     to: "/admin/services",
     icon: Wrench,
     group: "Management",
-    permission: "services.view",
+    permission: "services.manage.view",
   },
   {
     name: "user-management",
@@ -48,44 +50,74 @@ export const adminModules = [
     permission: "users.view",
   },
   {
-    name: "roles-permissions",
-    labelKey: "nav.items.roles",
-    to: "/admin/roles",
-    icon: Shield,
+    name: "admin-faq",
+    labelKey: "nav.items.faqManagement",
+    to: "/admin/faq",
+    icon: MessageSquare,
     group: "Management",
-    permission: "permissions.edit",
+    permission: "faq.manage.view",
   },
   {
-    name: "arta-compliance",
-    labelKey: "nav.items.artaSettings",
-    to: "/admin/arta",
-    icon: AlertTriangle,
+    name: "schedule-management",
+    labelKey: "nav.items.scheduleManagement",
+    to: "/admin/schedules",
+    icon: Calendar,
     group: "Management",
-    permission: "arta.view",
+    permission: "schedules.manage.view",
+  },
+  {
+    name: "ticket-management",
+    labelKey: "nav.items.ticketManagement",
+    to: "/admin/tickets",
+    icon: FileText,
+    group: "Management",
+    permission: "tickets.manage.view",
   },
   {
     name: "evaluations-management",
     labelKey: "nav.items.evaluations",
     icon: Star,
     group: "Management",
-    permission: "evaluations.view",
+    permission: "evaluations.manage.view",
     children: [
       {
         name: "evaluation-templates",
-        labelKey: "nav.items.evaluationBuilder",
+        labelKey: "nav.items.evaluationTemplates",
         to: "/admin/evaluations",
-        permission: "evaluations.view",
+        permission: "evaluations.manage.view",
+      },
+      {
+        name: "evaluation-template-builder",
+        labelKey: "nav.items.templateBuilder",
+        to: "/admin/evaluations/create",
+        permission: "evaluations.manage.view",
       },
       {
         name: "evaluation-results",
         labelKey: "nav.items.evaluationResults",
         to: "/admin/evaluations/results",
-        permission: "evaluations.results.view",
+        permission: "evaluations.manage.results.view",
       },
     ],
   },
+  {
+    name: "roles-permissions",
+    labelKey: "nav.items.roles",
+    to: "/admin/roles",
+    icon: Shield,
+    group: "Management",
+    permission: "permissions.manage.view",
+  },
 
   // ── Reports ────────────────────────────────────────────────
+  {
+    name: "arta-compliance",
+    labelKey: "nav.items.artaSettings",
+    to: "/admin/arta",
+    icon: AlertTriangle,
+    group: "Reports",
+    permission: "arta.view",
+  },
   {
     name: "audit-logs-reports",
     labelKey: "nav.items.auditLogs",
@@ -93,27 +125,7 @@ export const adminModules = [
     icon: ShieldAlert,
     group: "Reports",
     permission: "audit.view",
-  },
-
-  // ── Support ────────────────────────────────────────────────
-  {
-    name: "admin-faq",
-    labelKey: "nav.items.faqManagement",
-    to: "/admin/faq",
-    icon: MessageSquare,
-    group: "Management",
-    permission: "faq.view",
-  },
-
-  // ── System ─────────────────────────────────────────────────
-  {
-    name: "admin-health",
-    labelKey: "nav.items.systemHealth",
-    to: "/admin/health",
-    icon: Activity,
-    group: "System",
-    permission: "health.view",
-  },
+  }
 ];
 
 export function getVisibleModules(hasPermission) {

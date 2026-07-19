@@ -453,6 +453,7 @@ const categoryLabels = {
   reports: "Reports",
   evaluations: "Evaluations",
   faq: "FAQ",
+  schedules: "Schedules",
   arta: "ARTA",
   audit: "Audit",
   notifications: "Notifications",
@@ -498,6 +499,10 @@ const groupedPermissions = computed(() => {
     ) {
       key = "pages";
       isPageAccess = true;
+    }
+
+    if (permission.slug?.startsWith("offices.schedules.")) {
+      key = "schedules";
     }
 
     if (!groups.has(key)) {

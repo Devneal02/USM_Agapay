@@ -232,7 +232,6 @@ async function handleDemoSignIn(roleKey) {
   try {
     await auth.loginWithDemo(roleKey);
     const getDest = (key) => {
-      if (key.startsWith('service_staff')) return '/tickets';
       return auth.safeHome();
     };
     const dest = getDest(roleKey);

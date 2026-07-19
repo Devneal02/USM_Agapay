@@ -53,7 +53,7 @@ class RolePermissionSeeder extends Seeder
         $groupMap = PermissionGroup::query()->pluck('id', 'key');
 
         $permissions = [
-            // ── Tickets (9) ───────────────────────────────────────────────
+            // ── Tickets (10) ──────────────────────────────────────────────
             ['slug' => 'tickets.view', 'name' => 'View Tickets', 'description' => 'View ticket queues and ticket details.', 'group' => 'tickets'],
             ['slug' => 'tickets.create', 'name' => 'Create Ticket', 'description' => 'Submit a new service ticket.', 'group' => 'tickets'],
             ['slug' => 'tickets.open', 'name' => 'Open Ticket', 'description' => 'Accept and open an unassigned or submitted ticket.', 'group' => 'tickets'],
@@ -63,6 +63,7 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'tickets.comment', 'name' => 'Comment on Tickets', 'description' => 'Read and add ticket discussion comments.', 'group' => 'tickets'],
             ['slug' => 'tickets.add.attachments', 'name' => 'Add Ticket Attachments', 'description' => 'Upload and manage ticket attachments.', 'group' => 'tickets'],
             ['slug' => 'tickets.evaluate', 'name' => 'Evaluate Ticket', 'description' => 'Access and submit ticket evaluation forms.', 'group' => 'tickets'],
+            ['slug' => 'tickets.manage.view', 'name' => 'Manage Tickets', 'description' => 'Access the ticket management page with cross-office visibility.', 'group' => 'tickets'],
 
             // ── Offices (5) ───────────────────────────────────────────────
             ['slug' => 'offices.view', 'name' => 'View Offices', 'description' => 'View office listings and profiles.', 'group' => 'offices'],
@@ -71,15 +72,19 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'offices.schedules.view', 'name' => 'View Office Schedules', 'description' => 'View office operating schedules.', 'group' => 'offices'],
             ['slug' => 'offices.schedules.edit', 'name' => 'Edit Office Schedules', 'description' => 'Configure office operating schedules.', 'group' => 'offices'],
 
-            // ── Staff (4) ─────────────────────────────────────────────────
+            // ── Staff (5) ─────────────────────────────────────────────────
             ['slug' => 'staff.view', 'name' => 'View Staff', 'description' => 'View and search staff assigned to offices.', 'group' => 'staff'],
             ['slug' => 'staff.assign', 'name' => 'Assign Staff', 'description' => 'Assign staff to offices.', 'group' => 'staff'],
             ['slug' => 'staff.add', 'name' => 'Add Staff', 'description' => 'Add new staff members to offices.', 'group' => 'staff'],
             ['slug' => 'staff.remove', 'name' => 'Remove Staff', 'description' => 'Remove staff from offices.', 'group' => 'staff'],
+            ['slug' => 'staff.manage.view', 'name' => 'Manage Staff', 'description' => 'Access the staff management page.', 'group' => 'staff'],
 
-            // ── Services (2) ──────────────────────────────────────────────
+            // ── Services (5) ──────────────────────────────────────────────
             ['slug' => 'services.view', 'name' => 'View Services', 'description' => 'View available university services.', 'group' => 'services'],
-            ['slug' => 'services.edit', 'name' => 'Edit Services', 'description' => 'Create and update services offered by offices.', 'group' => 'services'],
+            ['slug' => 'services.create', 'name' => 'Create Services', 'description' => 'Create new services offered by offices.', 'group' => 'services'],
+            ['slug' => 'services.edit', 'name' => 'Edit Services', 'description' => 'Update services offered by offices.', 'group' => 'services'],
+            ['slug' => 'services.delete', 'name' => 'Delete Services', 'description' => 'Delete services offered by offices.', 'group' => 'services'],
+            ['slug' => 'services.manage.view', 'name' => 'Manage Services', 'description' => 'Access the service management page.', 'group' => 'services'],
 
             // ── Users (5) ─────────────────────────────────────────────────
             ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View user accounts and profiles.', 'group' => 'users'],
@@ -87,13 +92,11 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'users.create', 'name' => 'Create Users', 'description' => 'Create new user accounts.', 'group' => 'users'],
             ['slug' => 'users.delete', 'name' => 'Delete Users', 'description' => 'Delete or deactivate user accounts.', 'group' => 'users'],
 
-            // ── Reports (4) ───────────────────────────────────────────────
-            ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports and snapshots.', 'group' => 'reports'],
-            ['slug' => 'reports.performance.staff', 'name' => 'View Staff Performance', 'description' => 'View staff performance reports.', 'group' => 'reports'],
-            ['slug' => 'reports.performance.office', 'name' => 'View Office Performance', 'description' => 'View office performance reports.', 'group' => 'reports'],
+            // ── Reports (2) ───────────────────────────────────────────────
+            ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports and performance dashboards.', 'group' => 'reports'],
             ['slug' => 'reports.export', 'name' => 'Export Reports', 'description' => 'Export report data.', 'group' => 'reports'],
 
-            // ── Evaluations (6) ───────────────────────────────────────────
+            // ── Evaluations (7) ───────────────────────────────────────────
             ['slug' => 'evaluations.view', 'name' => 'View Evaluations', 'description' => 'View evaluation templates and configurations.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.template.create', 'name' => 'Create Evaluation Template', 'description' => 'Create new evaluation templates.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.template.edit', 'name' => 'Edit Evaluation Template', 'description' => 'Update evaluation templates.', 'group' => 'evaluations'],
@@ -101,13 +104,17 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'evaluations.template.assign', 'name' => 'Assign Evaluation Template', 'description' => 'Assign evaluation templates to services.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.results.view', 'name' => 'View Evaluation Results', 'description' => 'View submitted evaluation results.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.submit', 'name' => 'Submit Evaluation', 'description' => 'Submit a satisfaction evaluation for a resolved ticket.', 'group' => 'evaluations'],
+            ['slug' => 'evaluations.manage.view', 'name' => 'Manage Evaluations', 'description' => 'Access the evaluation templates management page.', 'group' => 'evaluations'],
+            ['slug' => 'evaluations.manage.results.view', 'name' => 'Manage Evaluation Results', 'description' => 'Access the evaluation results management page.', 'group' => 'evaluations'],
 
-            // ── FAQ (3) ───────────────────────────────────────────────────
+            // ── FAQ (4) ───────────────────────────────────────────────────
             ['slug' => 'faq.view', 'name' => 'View FAQ', 'description' => 'View FAQ listings.', 'group' => 'faq'],
-            ['slug' => 'faq.edit', 'name' => 'Edit FAQ', 'description' => 'Create and update FAQ entries.', 'group' => 'faq'],
+            ['slug' => 'faq.create', 'name' => 'Create FAQ', 'description' => 'Create new FAQ entries.', 'group' => 'faq'],
+            ['slug' => 'faq.edit', 'name' => 'Edit FAQ', 'description' => 'Update existing FAQ entries.', 'group' => 'faq'],
             ['slug' => 'faq.delete', 'name' => 'Delete FAQ', 'description' => 'Delete FAQ entries.', 'group' => 'faq'],
+            ['slug' => 'faq.manage.view', 'name' => 'Manage FAQ', 'description' => 'Access the FAQ management page.', 'group' => 'faq'],
 
-            // ── System / Standalone (11) ──────────────────────────────────
+            // ── System / Standalone (13) ────────────────────────────────
             ['slug' => 'arta.view', 'name' => 'View ARTA Metrics', 'description' => 'View ARTA compliance metrics.', 'group' => 'system'],
             ['slug' => 'audit.view', 'name' => 'View Audit Logs', 'description' => 'Read audit log entries.', 'group' => 'system'],
             ['slug' => 'notifications.view', 'name' => 'View Notifications', 'description' => 'View system notifications.', 'group' => 'system'],
@@ -115,6 +122,8 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'settings.view', 'name' => 'View Settings', 'description' => 'Access personal settings.', 'group' => 'system'],
             ['slug' => 'help.view', 'name' => 'View Help', 'description' => 'Access help and support pages.', 'group' => 'system'],
             ['slug' => 'health.view', 'name' => 'View Health', 'description' => 'View system health checks.', 'group' => 'system'],
+            ['slug' => 'schedules.manage.view', 'name' => 'Manage Schedules', 'description' => 'Access the schedule management page.', 'group' => 'system'],
+            ['slug' => 'permissions.manage.view', 'name' => 'Manage Permissions', 'description' => 'Access the roles and permissions management page.', 'group' => 'system'],
             ['slug' => 'profile.view', 'name' => 'View Profile', 'description' => 'View own account profile.', 'group' => 'system'],
             ['slug' => 'profile.edit', 'name' => 'Edit Profile', 'description' => 'Update own profile and avatar.', 'group' => 'system'],
             ['slug' => 'permissions.edit', 'name' => 'Edit Permissions', 'description' => 'Manage roles and permission assignments.', 'group' => 'system'],
@@ -139,7 +148,7 @@ class RolePermissionSeeder extends Seeder
         //   staff.assign/add/remove → staff.view
         //   services.edit → services.view
         //   users.edit/create → users.view;  users.delete → users.edit
-        //   reports.performance.staff/office/export → reports.view
+        //   reports.export → reports.view
         //   evaluations.template.create/edit/assign → evaluations.view
         //   evaluations.template.delete → evaluations.template.edit
         //   evaluations.results.view → evaluations.view
@@ -182,11 +191,12 @@ class RolePermissionSeeder extends Seeder
                 'tickets.resolve',
                 'tickets.cancel',
                 'reports.view',
-                'reports.performance.staff',
                 'evaluations.view',
                 'evaluations.results.view',
                 'arta.view',
                 'settings.view',
+                // Staff
+                'staff.view',
             ],
             'office_admin' => [
                 // Everything service_staff has
@@ -197,6 +207,7 @@ class RolePermissionSeeder extends Seeder
                 'tickets.evaluate',
                 'evaluations.submit',
                 'faq.view',
+                'faq.create',
                 'faq.edit',
                 'dashboard.view',
                 'profile.view',
@@ -208,8 +219,6 @@ class RolePermissionSeeder extends Seeder
                 'tickets.resolve',
                 'tickets.cancel',
                 'reports.view',
-                'reports.performance.staff',
-                'reports.performance.office',
                 'reports.export',
                 'evaluations.view',
                 'evaluations.results.view',
@@ -231,9 +240,13 @@ class RolePermissionSeeder extends Seeder
                 'staff.remove',
                 // Services
                 'services.view',
+                'services.create',
                 'services.edit',
+                'services.delete',
                 // Users (view only)
                 'users.view',
+                // System-level management
+                'permissions.manage.view',
             ],
             'system_admin' => Permission::query()->pluck('name')->all(),
         ];
@@ -264,14 +277,14 @@ class RolePermissionSeeder extends Seeder
             'staff.add' => ['staff.view'],
             'staff.remove' => ['staff.view'],
 
+            'services.create' => ['services.view'],
             'services.edit' => ['services.view'],
+            'services.delete' => ['services.edit'],
 
             'users.edit' => ['users.view'],
             'users.create' => ['users.view'],
             'users.delete' => ['users.edit'],
 
-            'reports.performance.staff' => ['reports.view'],
-            'reports.performance.office' => ['reports.view'],
             'reports.export' => ['reports.view'],
 
             'evaluations.template.create' => ['evaluations.view'],
@@ -280,6 +293,7 @@ class RolePermissionSeeder extends Seeder
             'evaluations.template.assign' => ['evaluations.view'],
             'evaluations.results.view' => ['evaluations.view'],
 
+            'faq.create' => ['faq.view'],
             'faq.edit' => ['faq.view'],
             'faq.delete' => ['faq.edit'],
 

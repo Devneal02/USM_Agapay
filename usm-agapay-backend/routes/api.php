@@ -76,8 +76,6 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:tickets.resolve');
     Route::get('tickets/{ticket}/transfers', [TransferController::class, 'history'])
         ->middleware('permission:tickets.view');
-    Route::patch('tickets/{ticket}/status', [TicketController::class, 'updateStatus'])
-        ->middleware('permission:tickets.open');
     Route::post('tickets/{ticket}/cancel', [TicketController::class, 'cancel'])
         ->middleware('permission:tickets.cancel');
     Route::get('tickets/{ticket}/comments', [CommentController::class, 'index'])
@@ -105,17 +103,17 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::match(['put', 'patch'], 'offices/{office}', [OfficeController::class, 'update']);
     Route::delete('offices/{office}', [OfficeController::class, 'destroy']);
     Route::get('offices/{office}/staff', [OfficeStaffController::class, 'index'])
-        ->middleware('permission:staff.view');
+        ->middleware(['role:service_staff|office_admin', 'permission:staff.view']);
     Route::get('offices/{office}/staff/search', [OfficeStaffController::class, 'search'])
-        ->middleware('permission:staff.view');
+        ->middleware(['role:service_staff|office_admin', 'permission:staff.view']);
     Route::post('offices/{office}/staff', [OfficeStaffController::class, 'store'])
-        ->middleware('permission:staff.add');
+        ->middleware(['role:office_admin', 'permission:staff.add']);
     Route::delete('offices/{office}/staff/{user}', [OfficeStaffController::class, 'destroy'])
-        ->middleware('permission:staff.remove');
+        ->middleware(['role:office_admin', 'permission:staff.remove']);
     Route::get('offices/{office}/schedules', [OfficeScheduleController::class, 'index'])
-        ->middleware('permission:offices.schedules.view');
+        ->middleware(['role:service_staff|office_admin', 'permission:offices.schedules.view']);
     Route::put('offices/{office}/schedules', [OfficeScheduleController::class, 'update'])
-        ->middleware('permission:offices.schedules.edit');
+        ->middleware(['role:office_admin', 'permission:offices.schedules.edit']);
 
 
     // Office-admin assignment queue (permission-gated per route)
@@ -190,12 +188,13 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('evaluations', [ReportController::class, 'evaluationSummary'])->middleware('permission:reports.view');
 
         // Performance Reports
-        Route::prefix('performance')->group(function () {
-            Route::get('staff-ranking', [PerformanceReportController::class, 'staffRanking'])->middleware('permission:reports.performance.office');
-            Route::get('staff', [PerformanceReportController::class, 'staffOwn'])->middleware('permission:reports.performance.staff');
-            Route::get('staff/{staffId}', [PerformanceReportController::class, 'staffDetail'])->middleware('permission:reports.performance.office');
-            Route::get('office', [PerformanceReportController::class, 'officeOwn'])->middleware('permission:reports.performance.office');
-            Route::get('office/{officeId}', [PerformanceReportController::class, 'officeDetail'])->middleware('permission:reports.performance.office');
+        Route::prefix('performance')->middleware('role:service_staff|office_admin|system_admin')->group(function () {
+            Route::get('staff-ranking', [PerformanceReportController::class, 'staffRanking'])->middleware('permission:reports.view');
+            Route::get('staff', [PerformanceReportController::class, 'staffOwn'])->middleware('permission:reports.view');
+            Route::get('staff/{staffId}', [PerformanceReportController::class, 'staffDetail'])->middleware('permission:reports.view');
+            Route::get('office', [PerformanceReportController::class, 'officeOwn'])->middleware('permission:reports.view');
+            Route::get('office/{officeId}', [PerformanceReportController::class, 'officeDetail'])->middleware('permission:reports.view');
+            Route::get('university', [PerformanceReportController::class, 'university'])->middleware('permission:reports.view');
             Route::get('audit-logs', [PerformanceReportController::class, 'auditLogs'])->middleware('permission:audit.view');
             Route::get('ticket-analytics', [PerformanceReportController::class, 'ticketAnalytics'])->middleware('permission:reports.view');
             Route::get('export/{type}', [PerformanceReportController::class, 'export'])->middleware('permission:reports.export');

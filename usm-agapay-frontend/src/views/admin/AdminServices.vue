@@ -7,7 +7,7 @@
     >
       <template #actions>
         <button
-          v-can="'services.edit'"
+          v-can="'services.create'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -114,7 +114,7 @@
             {{ t('common.edit') }}
           </button>
           <button
-            v-can.remove="'services.edit'"
+            v-can.remove="'services.delete'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
             :disabled="services.saving"
@@ -182,7 +182,7 @@
                 <TableActionMenu v-slot="{ close }">
                   <button v-can="'services.edit'" type="button" @click="openEdit(service); close()">{{ t('common.edit') }}</button>
                   <button
-                    v-can.remove="'services.edit'"
+                    v-can.remove="'services.delete'"
                     type="button"
                     class="text-red-600"
                     :disabled="services.saving"

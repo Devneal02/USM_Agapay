@@ -106,7 +106,7 @@
       "operations": "Operations",
       "office": "Office",
       "reports": "Reports",
-      "management": "Management",
+      "management": "Administration",
       "account": "Account",
       "staff": "Staff",
       "officeAdmin": "Office Administrator",
@@ -119,8 +119,10 @@
       "createTicket": "Create Ticket",
       "myTickets": "Tickets",
       "tickets": "Tickets",
-      "evaluations": "Evaluations",
-      "evaluationBuilder": "Evaluation Builder",
+      "evaluations": "Evaluation",
+      "pendingEvaluations": "Pending Evaluation",
+      "evaluationTemplates": "Evaluation Templates",
+      "templateBuilder": "Template Builder",
       "evaluationResults": "Evaluation Results",
       "profile": "Profile",
       "staffDashboard": "Dashboard",
@@ -129,18 +131,19 @@
       "ticketWorkspace": "Ticket Workspace",
       "reports": "Reports",
       "officeOverview": "Dashboard",
-      "schedules": "Schedules",
+      "schedules": "Office Schedule",
       "manageServices": "Services",
-      "officeStaff": "Staff",
+      "officeStaff": "Office Staff",
       "officeReports": "Reports",
       "universityDashboard": "Dashboard",
       "offices": "Offices",
       "users": "Users",
+      "staffManagement": "Staff",
       "roles": "Roles & Permissions",
-      "artaSettings": "ARTA Settings",
+      "artaSettings": "ARTA Metrics",
       "notifications": "Notifications",
       "allTickets": "Tickets",
-      "staffPerformance": "My Performance",
+      "staffPerformance": "Staff Reports",
       "officePerformance": "Office Reports",
       "universityPerformance": "University Reports",
       "officeMonitor": "Office Monitor",
@@ -148,6 +151,10 @@
       "settings": "Settings",
       "systemHealth": "System Health",
       "faqManagement": "FAQ Management",
+      "serviceManagement": "Services",
+      "scheduleManagement": "Schedules",
+      "ticketManagement": "All Tickets",
+      "officeServices": "Office Services",
       "help": "Help & Support",
       "faq": "FAQ"
     },
@@ -685,18 +692,18 @@
     "ticketWorkspace": "Ticket Workspace",
     "ticketQueue": "Ticket Queue",
     "officeReports": "Office Reports",
-    "officeSchedules": "Office Schedules",
+    "officeSchedules": "Schedules",
     "officeStaff": "Office Staff",
     "staffReports": "Staff Reports",
     "universityDashboard": "University Dashboard",
     "adminOverview": "Admin Overview",
-    "manageOffices": "Manage Offices",
+    "manageOffices": "Offices",
     "manageRoles": "Manage Roles",
-    "manageUsers": "Manage Users",
-    "manageServices": "Manage Services",
-    "manageOfficeStaff": "Manage Office Staff",
+    "manageUsers": "Users",
+    "manageServices": "Services",
+    "manageOfficeStaff": "Staff",
     "auditLogs": "Audit Logs",
-    "artaCompliance": "ARTA Compliance",
+    "artaCompliance": "ARTA Metrics",
     "systemHealth": "System Health",
     "allTickets": "Tickets",
     "staffPerformance": "Performance",
@@ -705,6 +712,9 @@
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
     "faqManagement": "FAQ",
+    "scheduleManagement": "Schedules",
+    "ticketManagement": "All Tickets",
+    "officeServices": "Office Services",
     "notFound": "404 Not Found"
   },
   "status": {
@@ -995,7 +1005,7 @@
       "manageUsers": "Manage Users",
       "auditLog": "Audit Log",
       "offices": "Offices",
-      "artaCompliance": "ARTA Compliance",
+      "artaCompliance": "ARTA Metrics",
       "performance": {
         "kicker": "Performance",
         "title": "Office Performance",
@@ -1230,8 +1240,7 @@
       "table": {
         "name": "Name",
         "email": "Email",
-        "status": "Status",
-        "otherOffices": "Other Offices"
+        "status": "Status"
       },
       "remove": "Remove",
       "empty": {
@@ -1456,7 +1465,7 @@
       "title": "Tickets by Status"
     },
     "compliance": {
-      "title": "ARTA Compliance"
+      "title": "ARTA Metrics"
     },
     "ranking": {
       "kicker": "Ranking",
@@ -1839,7 +1848,7 @@
         "ticketAnalytics": "Ticket Analytics",
         "userActivity": "User Activity",
         "satisfaction": "Citizen Satisfaction",
-        "artaCompliance": "ARTA Compliance",
+        "artaCompliance": "ARTA Metrics",
         "annual": "Annual Report",
         "monthly": "Monthly Report"
       }
@@ -1904,6 +1913,18 @@
       "rankingTable": {
         "kicker": "Rankings",
         "title": "Office Performance Rankings"
+      }
+    }
+  },
+
+  "evaluations": {
+    "pending": {
+      "title": "Pending Evaluation",
+      "subtitle": "Ticket that is resolved and waiting for your feedback.",
+      "evaluate": "Evaluate",
+      "empty": {
+        "title": "All caught up!",
+        "description": "You have no pending evaluation. The resolved ticket has been evaluated."
       }
     }
   }

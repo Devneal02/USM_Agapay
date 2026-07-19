@@ -9,7 +9,7 @@ class StoreOfficeStaffRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return in_array($this->user()?->role, ['office_admin', 'system_admin'], true);
+        return true;
     }
 
     /**

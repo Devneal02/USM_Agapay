@@ -11,6 +11,8 @@ import {
   HelpCircle,
   LifeBuoy,
   UserCheck,
+  Wrench,
+  Star,
 } from "lucide-vue-next";
 
 export const coreNavigation = {
@@ -41,6 +43,15 @@ export const coreNavigation = {
       icon: FileText,
       group: "Operations",
       permission: "tickets.view",
+    },
+    // Evaluations
+    {
+      name: "pending-evaluations",
+      labelKey: "nav.items.pendingEvaluations",
+      to: "/evaluations/pending",
+      icon: Star,
+      group: "Operations",
+      permission: "tickets.evaluate",
     },
   ],
 
@@ -83,12 +94,12 @@ export const coreNavigation = {
     },
     // Reports
     {
-      name: "staff-performance",
-      labelKey: "nav.items.staffPerformance",
-      to: "/reports/performance/staff",
+      name: "reports",
+      labelKey: "nav.items.reports",
+      to: "/reports",
       icon: BarChart3,
       group: "Reports",
-      permission: "reports.performance.staff",
+      permission: "reports.view",
     },
   ],
 
@@ -137,14 +148,22 @@ export const coreNavigation = {
       group: "Office",
       permission: "staff.view",
     },
+    {
+      name: "office-services",
+      labelKey: "nav.items.officeServices",
+      to: "/office/services",
+      icon: Wrench,
+      group: "Office",
+      permission: "services.view",
+    },
     // Reports
     {
-      name: "office-performance",
-      labelKey: "nav.items.officePerformance",
-      to: "/reports/performance/office",
+      name: "reports",
+      labelKey: "nav.items.reports",
+      to: "/reports",
       icon: BarChart3,
       group: "Reports",
-      permission: "reports.performance.office",
+      permission: "reports.view",
     },
   ],
 
@@ -176,28 +195,35 @@ export const coreNavigation = {
       group: "Operations",
       permission: "tickets.view",
     },
-    // Office
-    {
-      name: "office-schedules",
-      labelKey: "nav.items.schedules",
-      to: "DYNAMIC_OFFICE_SCHEDULES",
-      icon: Calendar,
-      group: "Office",
-      permission: "offices.schedules.view",
-    },
     // Reports
     {
-      name: "office-performance",
-      labelKey: "nav.items.officePerformance",
-      to: "/reports/performance/office",
+      name: "reports",
+      labelKey: "nav.items.reports",
+      to: "/reports",
       icon: BarChart3,
       group: "Reports",
-      permission: "reports.performance.office",
+      permission: "reports.view",
     },
   ],
 };
 
 export const UNIVERSAL_ITEMS = [
+  {
+    name: "help",
+    labelKey: "nav.items.help",
+    to: "/help",
+    icon: LifeBuoy,
+    group: "Support",
+    permission: "help.view",
+  },
+  {
+    name: "faq",
+    labelKey: "nav.items.faq",
+    to: "/faq",
+    icon: HelpCircle,
+    group: "Support",
+    permission: "faq.view",
+  },
   {
     name: "notifications",
     labelKey: "nav.items.notifications",
@@ -221,22 +247,6 @@ export const UNIVERSAL_ITEMS = [
     icon: Settings,
     group: "Account",
     permission: "settings.view",
-  },
-  {
-    name: "help",
-    labelKey: "nav.items.help",
-    to: "/help",
-    icon: LifeBuoy,
-    group: "Account",
-    permission: "help.view",
-  },
-  {
-    name: "faq",
-    labelKey: "nav.items.faq",
-    to: "/faq",
-    icon: HelpCircle,
-    group: "Account",
-    permission: "faq.view",
   },
 ];
 

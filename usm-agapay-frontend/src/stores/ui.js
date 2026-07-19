@@ -6,7 +6,7 @@
  * State shape:
  *   sidebarCollapsed   — sidebar is in icon-only mode
  *   sidebarOpen        — mobile drawer visible
- *   theme              — 'light' | 'dark' (reserved for future toggle)
+ *   theme              — 'light' | 'dark' | 'system'
  *   toasts             — array of { id, type, message, duration }
  *   modals             — map of modal name → { open: bool, props: {} }
  *   activeLoadingCount — number of in-flight loading operations
@@ -31,11 +31,9 @@ export const useUiStore = defineStore("ui", () => {
   // ── State ────────────────────────────────────────────────────
   const sidebarCollapsed = ref(false);
   const sidebarOpen = ref(false); // mobile drawer
-  const isDark = ref(
-    localStorage.getItem("theme") === "dark" ||
-      (!("theme" in localStorage) &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches),
-  );
+  const theme = ref(localStorage.getItem("theme") || "system");
+  const isDark = ref(false);
+
   const toasts = ref([]);
   const modals = reactive({});
   const activeLoadingCount = ref(0);
@@ -50,22 +48,39 @@ export const useUiStore = defineStore("ui", () => {
 
   // ── Actions ──────────────────────────────────────────────────
 
-  // Theme initialization
-  if (isDark.value) {
-    document.documentElement.classList.add("dark");
-  } else {
-    document.documentElement.classList.remove("dark");
+  function applyTheme() {
+    const isSystemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const shouldBeDark = theme.value === "dark" || (theme.value === "system" && isSystemDark);
+    
+    isDark.value = shouldBeDark;
+    
+    if (shouldBeDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }
+
+  // Initialize theme
+  applyTheme();
+
+  // Listen for system theme changes
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (theme.value === "system") applyTheme();
+  });
+
+  function setTheme(newTheme) {
+    theme.value = newTheme;
+    if (newTheme === "system") {
+      localStorage.removeItem("theme");
+    } else {
+      localStorage.setItem("theme", newTheme);
+    }
+    applyTheme();
   }
 
   function toggleTheme() {
-    isDark.value = !isDark.value;
-    if (isDark.value) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
+    setTheme(isDark.value ? "light" : "dark");
   }
 
   // Sidebar
@@ -196,6 +211,8 @@ export const useUiStore = defineStore("ui", () => {
     isLoadingVisible,
     isLoading,
     // actions
+    theme,
+    setTheme,
     toggleTheme,
     // sidebar
     toggleSidebar,

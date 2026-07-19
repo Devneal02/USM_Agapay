@@ -271,6 +271,15 @@
           {{ roleLabel }}
         </span>
 
+        <!-- Office Badge -->
+        <span
+          v-if="authStore.user?.offices?.length"
+          class="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
+        >
+          <Building2 :size="12" class="text-muted-foreground" />
+          {{ authStore.user.offices.map(o => o.name).join(', ') }}
+        </span>
+
         <!-- Language Switcher (English / Tagalog / Bisaya) -->
         <LanguageSwitcher />
 

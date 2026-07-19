@@ -92,10 +92,10 @@
             v-else-if="item.type === 'attachment'" 
             class="flex flex-col gap-1"
           >
-            <!-- Large Image Preview -->
+            <!-- Image Thumbnail -->
             <div 
               v-if="isImage(item.mimeType)" 
-              class="relative rounded-xl overflow-hidden border border-border cursor-pointer max-w-[240px] sm:max-w-[280px] group shadow-sm bg-muted/20"
+              class="relative rounded-xl overflow-hidden border border-border cursor-pointer w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] group shadow-sm bg-muted/20 shrink-0"
               :class="isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm'"
               @click="loadedUrls[item.id] && (selectedImage = item)"
             >
@@ -104,17 +104,17 @@
                 :attachmentId="item.attachmentId" 
                 :mimeType="item.mimeType"
                 :alt="item.originalName"
-                class="w-full h-auto object-cover max-h-[300px]"
+                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 @load="handleImageLoad(item.id, $event)"
               />
-              <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-[1px]">
+              <div class="absolute inset-0 bg-black/40 dark:bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
                 <button
                   @click.stop="downloadAttachment(item)"
-                  class="bg-white/20 hover:bg-white/40 text-white rounded-full p-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-sm"
+                  class="bg-white hover:bg-zinc-100 text-zinc-900 rounded-full p-2.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-xl transform hover:scale-110 active:scale-95"
                   aria-label="Download image"
                   title="Download image"
                 >
-                  <Download :size="20" />
+                  <Download :size="18" />
                 </button>
               </div>
             </div>

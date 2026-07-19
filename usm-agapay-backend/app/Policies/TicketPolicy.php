@@ -5,6 +5,18 @@ namespace App\Policies;
 use App\Domain\Auth\Models\User;
 use App\Domain\Ticket\Models\Ticket;
 
+/**
+ * Ticket policy — registered via Gate::policy() but NOT used by
+ * TicketController. Ticket routes use {ticket} as a string UUID
+ * (not implicit model binding), so authorizeResource() cannot
+ * resolve this policy. Row-level visibility and mutation gating
+ * are handled by TicketService::visibleTicketsQuery() and
+ * ensureCanProcessTicket() respectively.
+ *
+ * This policy is retained for:
+ * 1. Gate::allows() checks elsewhere (e.g. Blade views).
+ * 2. Test coverage of the authorization intent.
+ */
 class TicketPolicy
 {
     /**

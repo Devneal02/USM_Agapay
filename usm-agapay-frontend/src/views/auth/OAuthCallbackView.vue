@@ -55,9 +55,7 @@ onMounted(async () => {
   try {
     const data = await store.loginWithGoogle(code);
 
-    const roleDest = {
-      service_staff: '/tickets',
-    };
+    const roleDest = {};
     const dest = roleDest[data?.user?.role] ?? store.safeHome();
     await router.replace(dest);
   } catch (err) {
