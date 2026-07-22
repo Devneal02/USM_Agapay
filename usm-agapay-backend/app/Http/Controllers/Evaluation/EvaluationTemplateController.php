@@ -75,4 +75,23 @@ class EvaluationTemplateController extends Controller
 
         return response()->noContent();
     }
+
+    public function assignServices(\Illuminate\Http\Request $request, EvaluationTemplate $evaluationTemplate): JsonResponse
+    {
+        $request->validate([
+            'service_ids' => 'required|array',
+            'service_ids.*' => 'integer|exists:services,id',
+        ]);
+
+        \App\Domain\Service\Models\Service::query()
+            ->where('evaluation_template_id', $evaluationTemplate->id)
+            ->whereNotIn('id', $request->service_ids)
+            ->update(['evaluation_template_id' => null]);
+
+        \App\Domain\Service\Models\Service::query()
+            ->whereIn('id', $request->service_ids)
+            ->update(['evaluation_template_id' => $evaluationTemplate->id]);
+
+        return response()->json(['message' => 'Service assignments updated.']);
+    }
 }

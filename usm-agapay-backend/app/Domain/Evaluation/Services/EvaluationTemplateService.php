@@ -165,6 +165,13 @@ class EvaluationTemplateService
             'id' => (string) Str::uuid(),
             'actor_id' => $actor->id,
             'action' => $action,
+            'module' => 'Evaluations',
+            'description' => match ($action) {
+                'evaluation_template.created' => "Created evaluation template: {$template->name}",
+                'evaluation_template.updated' => "Updated evaluation template: {$template->name}",
+                'evaluation_template.archived' => "Archived evaluation template: {$template->name}",
+                default => "Updated evaluation template: {$template->name}",
+            },
             'entity_type' => 'EvaluationTemplate',
             'entity_id' => (string) $template->id,
             'payload' => $payload,

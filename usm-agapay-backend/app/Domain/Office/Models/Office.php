@@ -3,11 +3,13 @@
 namespace App\Domain\Office\Models;
 
 use App\Domain\Auth\Models\User;
+use App\Domain\Flag\Models\FlagStatus;
 use App\Domain\Service\Models\Service;
 use App\Domain\Ticket\Models\Ticket;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Office extends Model
 {
@@ -52,5 +54,10 @@ class Office extends Model
     public function services(): HasMany
     {
         return $this->hasMany(Service::class);
+    }
+
+    public function flagStatus(): MorphMany
+    {
+        return $this->morphMany(FlagStatus::class, 'flaggable');
     }
 }

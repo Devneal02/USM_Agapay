@@ -127,12 +127,6 @@ export const useUiStore = defineStore("ui", () => {
   function closeModal(name) {
     if (modals[name]) modals[name].open = false;
   }
-  function isModalOpen(name) {
-    return modals[name]?.open ?? false;
-  }
-  function modalProps(name) {
-    return modals[name]?.props ?? {};
-  }
 
   // Global loading overlay — id-based counter with delayed visibility.
   // The overlay only becomes visible after SHOW_DELAY and only hides once
@@ -228,8 +222,6 @@ export const useUiStore = defineStore("ui", () => {
     // modals
     openModal,
     closeModal,
-    isModalOpen,
-    modalProps,
     // global loading
     startLoading,
     stopLoading,

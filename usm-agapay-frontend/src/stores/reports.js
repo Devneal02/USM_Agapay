@@ -8,6 +8,7 @@ export const useReportsStore = defineStore('reports', () => {
     const arta = ref(null);
     const offices = ref([]);
     const evaluations = ref(null);
+    const summary = ref(null);
     const loading = ref(false);
     const error = ref(null);
 
@@ -16,23 +17,26 @@ export const useReportsStore = defineStore('reports', () => {
         error.value = null;
 
         try {
-            const [ticketRes, artaRes, officeRes, evaluationRes] = await Promise.all([
+            const [ticketRes, artaRes, officeRes, evaluationRes, summaryRes] = await Promise.allSettled([
                 api.get('/reports/tickets', { params }),
                 api.get('/reports/arta', { params }),
                 api.get('/reports/offices', { params }),
                 api.get('/reports/evaluations', { params }),
+                api.get('/reports/admin-summary', { params }),
             ]);
 
-            tickets.value = ticketRes.data.data;
-            arta.value = artaRes.data.data;
-            offices.value = officeRes.data.data ?? [];
-            evaluations.value = evaluationRes.data.data;
+            tickets.value = ticketRes.status === 'fulfilled' ? ticketRes.value.data.data : null;
+            arta.value = artaRes.status === 'fulfilled' ? artaRes.value.data.data : null;
+            offices.value = officeRes.status === 'fulfilled' ? (officeRes.value.data.data ?? []) : [];
+            evaluations.value = evaluationRes.status === 'fulfilled' ? evaluationRes.value.data.data : null;
+            summary.value = summaryRes.status === 'fulfilled' ? summaryRes.value.data.data : null;
 
             return {
                 tickets: tickets.value,
                 arta: arta.value,
                 offices: offices.value,
                 evaluations: evaluations.value,
+                summary: summary.value,
             };
         } catch (err) {
             error.value = apiErrorMessage(err, 'Failed to load reports.');
@@ -47,8 +51,10 @@ export const useReportsStore = defineStore('reports', () => {
         arta,
         offices,
         evaluations,
+        summary,
         loading,
         error,
         fetchReports,
     };
 });
+

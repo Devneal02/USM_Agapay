@@ -17,10 +17,10 @@ class StaffSeeder extends Seeder
         $officeMap = DB::table('offices')->pluck('id', 'code')->toArray();
 
         $users = [
-            ['name' => 'QA Service Staff 1', 'email' => 'qa.staff1@usm.test', 'role' => 'service_staff', 'office_code' => 'REG'],
-            ['name' => 'QA Service Staff 2', 'email' => 'qa.staff2@usm.test', 'role' => 'service_staff', 'office_code' => 'ICT'],
-            ['name' => 'QA Office Admin 1', 'email' => 'qa.office.admin1@usm.test', 'role' => 'office_admin', 'office_code' => 'REG'],
-            ['name' => 'QA Office Admin 2', 'email' => 'qa.office.admin2@usm.test', 'role' => 'office_admin', 'office_code' => 'ICT'],
+            ['name' => 'ARO Service Staff', 'email' => 'aro.staff@email.test', 'role' => 'service_staff', 'office_code' => 'ARO'],
+            ['name' => 'ICTO Service Staff', 'email' => 'icto.staff@email.test', 'role' => 'service_staff', 'office_code' => 'ICTO'],
+            ['name' => 'ARO Office Admin', 'email' => 'aro.admin@email.test', 'role' => 'office_admin', 'office_code' => 'ARO'],
+            ['name' => 'ICTO Office Admin', 'email' => 'icto.admin@email.test', 'role' => 'office_admin', 'office_code' => 'ICTO'],
         ];
 
         foreach ($users as $user) {

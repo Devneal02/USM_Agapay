@@ -37,6 +37,28 @@
 
     <SkeletonStatsGrid v-if="loading && !staffData" :count="4" />
 
+    <!-- Cancellation Flag Banner -->
+    <div v-if="staffData && cancellationFlag" class="mb-6">
+      <div
+        :class="[
+          'flex items-center gap-3 px-4 py-3 rounded-lg border',
+          cancellationFlag.is_flagged
+            ? 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
+            : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800',
+        ]"
+      >
+        <Flag
+          :size="18"
+          :class="cancellationFlag.is_flagged ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'"
+        />
+        <div class="text-sm">
+          <span class="font-medium text-foreground">Your Cancellation Rate: {{ cancellationFlag.cancellation_rate }}%</span>
+          <span class="text-muted-foreground ml-2">({{ cancellationFlag.window_days }}-day window)</span>
+          <span v-if="cancellationFlag.is_flagged" class="ml-2 font-medium text-red-600 dark:text-red-400">— Flagged</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Analytics Charts -->
     <div v-if="staffData" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-6">
       <section class="panel">
@@ -168,7 +190,7 @@
             </RouterLink>
           </template>
           <template #status="{ row }">
-            <StatusPill :value="row.status" />
+            <StatusBadge :status="row.status" />
           </template>
         </DataTable>
       </div>
@@ -180,7 +202,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
-  AlertCircle, RefreshCcw,
+  AlertCircle, RefreshCcw, Flag,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
@@ -190,7 +212,7 @@ import LineChart from '@/components/charts/LineChart.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import DataTable from '@/components/DataTable.vue';
-import StatusPill from '@/components/StatusPill.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useAuthStore } from '@/stores/auth';
 import { useServicesStore } from '@/stores/services';
@@ -241,6 +263,8 @@ function handleFilter(filters) {
 }
 
 const d = computed(() => staffData.value || {});
+
+const cancellationFlag = computed(() => d.value.cancellation_flag || null);
 
 const metrics = computed(() => [
   { label: t('performance.staff.metrics.totalAssigned'), value: d.value.total_assigned ?? 0 },

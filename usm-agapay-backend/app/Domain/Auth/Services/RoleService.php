@@ -92,12 +92,15 @@ class RoleService
 
         $this->auditLogger->log(
             action: 'role.permissions_changed',
+            module: 'Access Control',
+            description: "Updated permissions for role: {$role->display_name}",
             entityType: 'Role',
             entityId: (string) $role->id,
             payload: [
                 'role' => $role->name,
-                'from' => $oldSlugs,
-                'to' => $newSlugs,
+                'role_display_name' => $role->display_name,
+                'old_permissions' => $oldSlugs,
+                'new_permissions' => $newSlugs,
                 'added' => array_values(array_diff($newSlugs, $oldSlugs)),
                 'removed' => array_values(array_diff($oldSlugs, $newSlugs)),
             ],

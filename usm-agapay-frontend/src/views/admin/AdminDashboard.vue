@@ -49,6 +49,7 @@
       </RouterLink>
     </nav>
 
+    <!-- ── Stat Cards ──────────────────────────────────────────── -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
       <template v-if="reports.loading">
         <div v-for="n in 4" :key="`sk-${n}`" class="stat-block">
@@ -75,7 +76,37 @@
       <span>{{ reports.error }}</span>
     </div>
 
+    <!-- ── Ticket Status Breakdown ─────────────────────────────── -->
+    <section class="panel mb-6">
+      <div class="panel-header">
+        <div>
+          <SectionLabel>Ticket Pipeline</SectionLabel>
+          <CardHeading class="mt-0.5">Status Breakdown</CardHeading>
+        </div>
+      </div>
+      <div class="panel-body">
+        <template v-if="reports.loading">
+          <SkeletonLoader type="text" :lines="3" />
+        </template>
+        <template v-else>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div
+              v-for="status in ticketStatuses"
+              :key="status.label"
+              class="rounded-lg border border-border bg-card/50 p-3 text-center"
+            >
+              <component :is="status.icon" :size="18" class="mx-auto mb-1.5 text-muted-foreground" aria-hidden="true" />
+              <p class="text-lg font-semibold font-mono-tabular text-foreground">{{ status.value }}</p>
+              <p class="text-[11px] text-muted-foreground uppercase tracking-wider mt-0.5">{{ status.label }}</p>
+            </div>
+          </div>
+        </template>
+      </div>
+    </section>
+
+    <!-- ── Two-column layout ───────────────────────────────────── -->
     <div class="split-grid">
+      <!-- Office Performance Table -->
       <section class="editorial-card overflow-hidden">
         <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border">
           <div>
@@ -171,27 +202,80 @@
         </div>
       </section>
 
-      <section class="editorial-card">
-        <header class="px-5 py-4 border-b border-border">
-          <SectionLabel>{{ t('admin.dashboard.compliance.kicker') }}</SectionLabel>
-          <CardHeading class="mt-0.5">{{ t('admin.dashboard.compliance.title') }}</CardHeading>
-        </header>
-        <div class="px-5 py-4 space-y-3">
-          <template v-if="reports.loading">
-            <SkeletonLoader type="text" :lines="4" />
-          </template>
-          <template v-else>
-            <div
-              v-for="row in complianceRows"
-              :key="row.label"
-              class="flex items-center justify-between text-sm"
-            >
-              <span class="text-muted-foreground">{{ row.label }}</span>
-              <strong :class="['font-mono-tabular', row.color]">{{ row.value }}</strong>
-            </div>
-          </template>
-        </div>
-      </section>
+      <!-- Right column: Compliance + System Info -->
+      <div class="space-y-4">
+        <!-- ARTA Compliance Snapshot -->
+        <section class="editorial-card">
+          <header class="px-5 py-4 border-b border-border">
+            <SectionLabel>{{ t('admin.dashboard.compliance.kicker') }}</SectionLabel>
+            <CardHeading class="mt-0.5">{{ t('admin.dashboard.compliance.title') }}</CardHeading>
+          </header>
+          <div class="px-5 py-4 space-y-3">
+            <template v-if="reports.loading">
+              <SkeletonLoader type="text" :lines="4" />
+            </template>
+            <template v-else>
+              <div
+                v-for="row in complianceRows"
+                :key="row.label"
+                class="flex items-center justify-between text-sm"
+              >
+                <span class="text-muted-foreground">{{ row.label }}</span>
+                <strong :class="['font-mono-tabular', row.color]">{{ row.value }}</strong>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <!-- Evaluation Summary -->
+        <section class="editorial-card">
+          <header class="px-5 py-4 border-b border-border">
+            <SectionLabel>Feedback</SectionLabel>
+            <CardHeading class="mt-0.5">Evaluation Summary</CardHeading>
+          </header>
+          <div class="px-5 py-4 space-y-3">
+            <template v-if="reports.loading">
+              <SkeletonLoader type="text" :lines="3" />
+            </template>
+            <template v-else>
+              <div
+                v-for="row in evaluationRows"
+                :key="row.label"
+                class="flex items-center justify-between text-sm"
+              >
+                <span class="text-muted-foreground">{{ row.label }}</span>
+                <strong :class="['font-mono-tabular', row.color]">{{ row.value }}</strong>
+              </div>
+            </template>
+          </div>
+        </section>
+
+        <!-- System at a Glance -->
+        <section class="editorial-card">
+          <header class="px-5 py-4 border-b border-border">
+            <SectionLabel>System</SectionLabel>
+            <CardHeading class="mt-0.5">At a Glance</CardHeading>
+          </header>
+          <div class="px-5 py-4 space-y-3">
+            <template v-if="reports.loading">
+              <SkeletonLoader type="text" :lines="4" />
+            </template>
+            <template v-else>
+              <div
+                v-for="row in systemRows"
+                :key="row.label"
+                class="flex items-center justify-between text-sm"
+              >
+                <div class="flex items-center gap-2 text-muted-foreground">
+                  <component :is="row.icon" :size="14" aria-hidden="true" />
+                  <span>{{ row.label }}</span>
+                </div>
+                <strong class="font-mono-tabular text-foreground">{{ row.value }}</strong>
+              </div>
+            </template>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
 </template>
@@ -201,15 +285,21 @@ import { computed, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
     AlertCircle,
-    ArrowRight,
     Building2,
+    CheckCircle2,
+    CircleDot,
     Clock,
     FileClock,
+    FolderOpen,
+    Loader2,
     RefreshCcw,
+    Send,
     ShieldCheck,
     Star,
     Ticket,
+    UserCheck,
     Users,
+    XCircle,
 } from 'lucide-vue-next';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
@@ -222,46 +312,73 @@ import { useI18n } from '@/composables/useI18n';
 const { t } = useI18n();
 const reports = useReportsStore();
 
+// ── Primary stat cards ────────────────────────────────────────
 const stats = computed(() => [
   {
-    key: 'total',
-    label: t('admin.dashboard.stats.totalLabel'),
+    key: 'totalTickets',
+    label: 'Total Tickets',
     value: reports.tickets?.total ?? 0,
     icon: Ticket,
     accent: 'blue',
-    caption: t('admin.dashboard.stats.totalCaption'),
+    caption: 'All-time ticket volume',
   },
   {
-    key: 'open',
-    label: t('admin.dashboard.stats.openLabel'),
-    value: reports.tickets?.open ?? 0,
-    icon: Clock,
-    accent: 'amber',
-    caption: t('admin.dashboard.stats.openCaption'),
-  },
-  {
-    key: 'compliance',
-    label: t('admin.dashboard.stats.complianceLabel'),
-    value: `${reports.arta?.compliance_rate ?? 100}%`,
-    icon: ShieldCheck,
+    key: 'closedTickets',
+    label: 'Closed Tickets',
+    value: reports.tickets?.closed ?? 0,
+    icon: CheckCircle2,
     accent: 'emerald',
-    caption: t('admin.dashboard.stats.complianceCaption'),
+    caption: 'Successfully resolved',
   },
   {
-    key: 'evaluations',
-    label: t('admin.dashboard.stats.evaluationsLabel'),
-    value: `${reports.evaluations?.completion_rate ?? 0}%`,
-    icon: Star,
+    key: 'totalUsers',
+    label: 'Total Users',
+    value: reports.summary?.total_users ?? 0,
+    icon: Users,
     accent: 'purple',
-    caption: t('admin.dashboard.stats.evaluationsCaption'),
+    caption: 'Registered accounts',
+  },
+  {
+    key: 'activeUsers',
+    label: 'Active Users',
+    value: reports.summary?.active_users ?? 0,
+    icon: UserCheck,
+    accent: 'amber',
+    caption: 'Online in the last 15 minutes',
   },
 ]);
 
+// ── Ticket status breakdown ───────────────────────────────────
+const ticketStatuses = computed(() => [
+  { label: 'Submitted', value: reports.tickets?.submitted ?? 0, icon: Send },
+  { label: 'Claimed', value: reports.tickets?.claimed ?? 0, icon: CircleDot },
+  { label: 'In Progress', value: reports.tickets?.in_progress ?? 0, icon: Loader2 },
+  { label: 'Open', value: reports.tickets?.open ?? 0, icon: FolderOpen },
+  { label: 'Resolved', value: reports.tickets?.resolved ?? 0, icon: CheckCircle2 },
+  { label: 'Rejected', value: reports.tickets?.rejected ?? 0, icon: XCircle },
+]);
+
+// ── ARTA Compliance rows ──────────────────────────────────────
 const complianceRows = computed(() => [
   { label: t('admin.dashboard.compliance.tracked'), value: reports.arta?.total_tracked ?? 0, color: 'text-foreground' },
   { label: t('admin.dashboard.compliance.onTrack'), value: reports.arta?.on_track        ?? 0, color: 'text-primary' },
   { label: t('admin.dashboard.compliance.warning'), value: reports.arta?.warning         ?? 0, color: 'text-amber-700' },
   { label: t('admin.dashboard.compliance.breached'), value: reports.arta?.breached       ?? 0, color: 'text-red-700' },
+]);
+
+// ── Evaluation summary rows ──────────────────────────────────
+const evaluationRows = computed(() => [
+  { label: 'Completion Rate', value: `${reports.evaluations?.completion_rate ?? 0}%`, color: 'text-primary' },
+  { label: 'Total Evaluations', value: reports.evaluations?.total ?? 0, color: 'text-foreground' },
+  { label: 'Average Rating', value: reports.evaluations?.average_rating ? `${reports.evaluations.average_rating} / 5` : '—', color: 'text-amber-600' },
+]);
+
+// ── System at a glance rows ──────────────────────────────────
+const systemRows = computed(() => [
+  { label: 'Total Offices', value: reports.summary?.total_offices ?? reports.offices?.length ?? 0, icon: Building2 },
+  { label: 'Total Services', value: reports.summary?.total_services ?? 0, icon: Star },
+  { label: 'ARTA Compliance', value: `${reports.arta?.compliance_rate ?? 100}%`, icon: ShieldCheck },
+  { label: 'Avg Resolution Time', value: reports.summary?.avg_resolution_time ?? '—', icon: Clock },
 ]);
 
 onMounted(load);

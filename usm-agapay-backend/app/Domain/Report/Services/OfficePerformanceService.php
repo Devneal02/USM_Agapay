@@ -3,6 +3,7 @@
 namespace App\Domain\Report\Services;
 
 use App\Domain\Auth\Models\User;
+use App\Domain\Flag\Models\FlagStatus;
 use App\Domain\Office\Models\Office;
 use App\Domain\Ticket\Models\Ticket;
 use App\Domain\Ticket\Models\TicketAssignment;
@@ -54,6 +55,10 @@ class OfficePerformanceService
         $escalations = $this->escalations($officeId, $filters);
         $reassignments = $this->reassignments($officeId, $filters);
 
+        $flag = FlagStatus::where('flaggable_type', Office::class)
+            ->where('flaggable_id', $officeId)
+            ->first();
+
         return [
             'total_tickets' => $total,
             'submitted_tickets' => $submitted,
@@ -79,6 +84,12 @@ class OfficePerformanceService
             'staff_workload_distribution' => $staffWorkloadDist,
             'ticket_escalations' => $escalations,
             'ticket_reassignments' => $reassignments,
+            'cancellation_flag' => $flag ? [
+                'cancellation_rate' => (float) $flag->cancellation_rate,
+                'is_flagged' => $flag->is_flagged,
+                'window_days' => $flag->window_days,
+                'calculated_at' => $flag->calculated_at?->toIso8601String(),
+            ] : null,
         ];
     }
 

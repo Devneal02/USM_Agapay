@@ -95,7 +95,7 @@
               </div>
               <div class="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground text-pretty">
                 <span>{{ formatNotification(notification).message }}</span>
-                <StatusPill v-if="notification.data?.status" :value="notification.data.status" class="scale-90 origin-left -my-1" />
+                <StatusBadge v-if="notification.data?.status" :status="notification.data.status" class="scale-90 origin-left -my-1" />
               </div>
               <p class="mt-1 font-mono-tabular text-xs text-muted-foreground">
                 {{ formatDateTime(notification.created_at) }}
@@ -138,7 +138,7 @@ import { useNotificationsStore } from '@/stores/notifications';
 import { useI18n } from '@/composables/useI18n';
 import { useFormat } from '@/composables/useFormat';
 import { useNotificationFormat } from '@/composables/useNotificationFormat';
-import StatusPill from '@/components/StatusPill.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 
 const notifications = useNotificationsStore();
 const { t } = useI18n();

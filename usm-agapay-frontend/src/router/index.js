@@ -36,7 +36,8 @@ const FAQView = () => import("@/views/FAQView.vue");
 
 // Evaluations
 const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
-const PendingEvaluationsView = () => import("@/views/PendingEvaluationsView.vue");
+const EvaluationsView = () => import("@/views/evaluations/EvaluationsView.vue");
+
 
 // Staff
 const EvaluationTemplateListPage = () => import("@/views/admin/evaluations/EvaluationTemplateListPage.vue");
@@ -58,7 +59,6 @@ const AdminOffices = () => import("@/views/admin/AdminOffices.vue");
 const AdminUsers = () => import("@/views/admin/AdminUsers.vue");
 const RoleManagement = () => import("@/views/admin/RoleManagement.vue");
 const AdminServices = () => import("@/views/admin/AdminServices.vue");
-const AdminStaff = () => import("@/views/admin/AdminStaff.vue");
 const AdminAudit = () => import("@/views/admin/AdminAudit.vue");
 const AdminARTA = () => import("@/views/admin/AdminARTA.vue");
 const AdminFAQ = () => import("@/views/admin/AdminFAQ.vue");
@@ -137,7 +137,7 @@ const routes = [
     props: true,
     meta: {
       requiresAuth: true,
-      permission: "tickets.view",
+      permission: "tickets.details",
       layout: "app",
       titleKey: "page.ticketDetail",
       breadcrumb: [{ label: "Tickets", to: "/tickets" }, { label: "Detail" }],
@@ -226,16 +226,18 @@ const routes = [
       breadcrumb: [{ label: "Tickets", to: "/tickets" }, { label: "Evaluate" }],
     },
   },
+
+  // ── My Evaluations (pending + completed) ───────────────────
   {
-    path: "/evaluations/pending",
-    name: "pending-evaluations",
-    component: PendingEvaluationsView,
+    path: "/evaluations",
+    name: "my-evaluations",
+    component: EvaluationsView,
     meta: {
       requiresAuth: true,
-      permission: "tickets.evaluate",
+      permission: "evaluations.submit",
       layout: "app",
-      titleKey: "evaluations.pending.title",
-      breadcrumb: [{ label: "Evaluations" }, { label: "Pending" }],
+      titleKey: "page.evaluations",
+      breadcrumb: [{ label: "Evaluations" }],
     },
   },
 
@@ -245,7 +247,7 @@ const routes = [
     component: EvaluationTemplateListPage,
     meta: {
       requiresAuth: true,
-      permission: "evaluations.manage.view",
+      permission: "evaluations.view",
       layout: "app",
       titleKey: "page.evaluationBuilder",
       breadcrumb: [{ label: "Evaluations" }],
@@ -293,7 +295,7 @@ const routes = [
     component: EvaluationResultsPage,
     meta: {
       requiresAuth: true,
-      permission: "evaluations.manage.results.view",
+      permission: "evaluations.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
       breadcrumb: [{ label: "Evaluation Results" }],
@@ -305,7 +307,7 @@ const routes = [
     component: EvaluationResultDetailPage,
     meta: {
       requiresAuth: true,
-      permission: "evaluations.manage.results.view",
+      permission: "evaluations.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
       breadcrumb: [{ label: "Evaluation Results", to: "/admin/evaluations/results" }, { label: "Detail" }],
@@ -318,7 +320,7 @@ const routes = [
     component: OfficeSchedulesView,
     meta: {
       requiresAuth: true,
-      permission: "offices.schedules.view",
+      permission: "offices.schedule.view",
       roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
@@ -332,7 +334,7 @@ const routes = [
     props: true,
     meta: {
       requiresAuth: true,
-      permission: "offices.schedules.view",
+      permission: "offices.schedule.view",
       roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
@@ -345,7 +347,7 @@ const routes = [
     component: OfficeStaffView,
     meta: {
       requiresAuth: true,
-      permission: "staff.view",
+      permission: "office.staff.view",
       roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
@@ -359,7 +361,7 @@ const routes = [
     props: true,
     meta: {
       requiresAuth: true,
-      permission: "staff.view",
+      permission: "office.staff.view",
       roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
@@ -430,7 +432,7 @@ const routes = [
     component: RoleManagement,
     meta: {
       requiresAuth: true,
-      permission: "permissions.manage.view",
+      permission: "permissions.view",
       layout: "app",
       titleKey: "page.manageRoles",
       breadcrumb: [{ label: "Admin" }, { label: "Roles" }],
@@ -442,22 +444,10 @@ const routes = [
     component: AdminServices,
     meta: {
       requiresAuth: true,
-      permission: "services.manage.view",
+      permission: "office.services.view.all",
       layout: "app",
       titleKey: "page.manageServices",
       breadcrumb: [{ label: "Admin" }, { label: "Services" }],
-    },
-  },
-  {
-    path: "/admin/staff",
-    name: "admin-staff",
-    component: AdminStaff,
-    meta: {
-      requiresAuth: true,
-      permission: "staff.manage.view",
-      layout: "app",
-      titleKey: "page.manageOfficeStaff",
-      breadcrumb: [{ label: "Admin" }, { label: "Staff" }],
     },
   },
   {
@@ -490,7 +480,7 @@ const routes = [
     component: AdminFAQ,
     meta: {
       requiresAuth: true,
-      permission: "faq.manage.view",
+      permission: "faq.view.all",
       layout: "app",
       titleKey: "page.faqManagement",
       breadcrumb: [{ label: "Admin" }, { label: "FAQ" }],
@@ -502,7 +492,7 @@ const routes = [
     component: AdminSchedules,
     meta: {
       requiresAuth: true,
-      permission: "schedules.manage.view",
+      permission: "schedules.view.all",
       layout: "app",
       titleKey: "page.scheduleManagement",
       breadcrumb: [{ label: "Admin" }, { label: "Schedules" }],
@@ -514,7 +504,7 @@ const routes = [
     component: AdminTicketManagement,
     meta: {
       requiresAuth: true,
-      permission: "tickets.manage.view",
+      permission: "tickets.view.all",
       layout: "app",
       titleKey: "page.ticketManagement",
       breadcrumb: [{ label: "Admin" }, { label: "Tickets" }],
@@ -526,7 +516,8 @@ const routes = [
     component: OfficeServicesPage,
     meta: {
       requiresAuth: true,
-      permission: "services.view",
+      permission: "office.services.view",
+      roles: ["office_admin"],
       layout: "app",
       titleKey: "page.officeServices",
       breadcrumb: [{ label: "Office" }, { label: "Services" }],
@@ -558,7 +549,12 @@ const router = createRouter({
 });
 
 // ── Global navigation guards ──────────────────────────────────
+import { useRouteProgress } from '@/composables/useRouteProgress';
+
 router.beforeEach(async (to) => {
+  const { start } = useRouteProgress();
+  start();
+
   const auth = useAuthStore();
 
   // Hydrate user on first navigation if token exists but user not loaded
@@ -607,6 +603,9 @@ router.beforeEach(async (to) => {
 // Update document.title and <html lang> after every navigation.
 // Pinia is installed before the router, so useI18nStore() is safe here.
 router.afterEach((to) => {
+  const { done } = useRouteProgress();
+  done();
+
   const i18n = useI18nStore();
   const titleKey = to.meta?.titleKey;
   const title = titleKey ? i18n.t(titleKey) : "USM Agapay";

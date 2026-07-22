@@ -103,17 +103,17 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::match(['put', 'patch'], 'offices/{office}', [OfficeController::class, 'update']);
     Route::delete('offices/{office}', [OfficeController::class, 'destroy']);
     Route::get('offices/{office}/staff', [OfficeStaffController::class, 'index'])
-        ->middleware(['role:service_staff|office_admin', 'permission:staff.view']);
+        ->middleware(['role:service_staff|office_admin', 'permission:office.staff.view']);
     Route::get('offices/{office}/staff/search', [OfficeStaffController::class, 'search'])
-        ->middleware(['role:service_staff|office_admin', 'permission:staff.view']);
+        ->middleware(['role:service_staff|office_admin', 'permission:office.staff.view']);
     Route::post('offices/{office}/staff', [OfficeStaffController::class, 'store'])
-        ->middleware(['role:office_admin', 'permission:staff.add']);
+        ->middleware(['role:office_admin', 'permission:office.staff.add']);
     Route::delete('offices/{office}/staff/{user}', [OfficeStaffController::class, 'destroy'])
-        ->middleware(['role:office_admin', 'permission:staff.remove']);
+        ->middleware(['role:office_admin', 'permission:office.staff.remove']);
     Route::get('offices/{office}/schedules', [OfficeScheduleController::class, 'index'])
-        ->middleware(['role:service_staff|office_admin', 'permission:offices.schedules.view']);
+        ->middleware(['role:service_staff|office_admin', 'permission:offices.schedule.view']);
     Route::put('offices/{office}/schedules', [OfficeScheduleController::class, 'update'])
-        ->middleware(['role:office_admin', 'permission:offices.schedules.edit']);
+        ->middleware(['role:office_admin', 'permission:offices.schedule.edit']);
 
 
     // Office-admin assignment queue (permission-gated per route)
@@ -121,9 +121,9 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('tickets', [AssignmentController::class, 'officeIndex'])
             ->middleware('permission:tickets.view');
         Route::post('tickets/{ticket}/assign', [AssignmentController::class, 'assign'])
-            ->middleware(['permission:tickets.open|staff.assign', 'office.access']);
+            ->middleware(['permission:tickets.assign', 'office.access']);
         Route::patch('tickets/{ticket}/reassign', [AssignmentController::class, 'reassign'])
-            ->middleware(['permission:tickets.open|staff.assign', 'office.access']);
+            ->middleware(['permission:tickets.assign', 'office.access']);
         Route::post('tickets/{ticket}/transfer', [TransferController::class, 'transfer'])
             ->middleware(['permission:tickets.transfer', 'office.access']);
     });
@@ -141,10 +141,10 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
     // University services (permission-gated per route)
     Route::apiResource('services', ServiceController::class)->only(['index', 'show'])
-        ->middleware('permission:services.view');
+        ->middleware('permission:office.services.view');
     Route::apiResource('services', ServiceController::class)
         ->except(['index', 'show'])
-        ->middleware('permission:services.edit');
+        ->middleware('permission:office.services.edit');
 
     // ARTA Compliance (permission-gated per route)
     Route::prefix('arta')->group(function () {
@@ -186,6 +186,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('arta', [ReportController::class, 'artaCompliance'])->middleware('permission:reports.view');
         Route::get('offices', [ReportController::class, 'officePerformance'])->middleware('permission:reports.view');
         Route::get('evaluations', [ReportController::class, 'evaluationSummary'])->middleware('permission:reports.view');
+        Route::get('admin-summary', [ReportController::class, 'adminSummary'])->middleware('permission:reports.view');
 
         // Performance Reports
         Route::prefix('performance')->middleware('role:service_staff|office_admin|system_admin')->group(function () {

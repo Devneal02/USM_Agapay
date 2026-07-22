@@ -92,7 +92,7 @@
                     <div v-for="(opt, oIdx) in q.options" :key="oIdx" class="flex items-center gap-2">
                       <div :class="['w-3.5 h-3.5 border border-border shrink-0', q.question_type === 'multi_select' ? 'rounded-sm' : 'rounded-full']"></div>
                       <input v-model="q.options[oIdx]" class="flex-1 py-1 px-2 text-sm h-8 bg-transparent border-0 border-b border-transparent hover:border-border focus:border-primary focus:outline-none" :placeholder="`Option ${oIdx + 1}`" />
-                      <button @click="removeOption(q, oIdx)" class="p-1 text-muted-foreground hover:text-red-500">
+                      <button @click="confirmRemoveOption(q, oIdx)" class="p-1 text-muted-foreground hover:text-red-500">
                         <X :size="14" />
                       </button>
                     </div>
@@ -123,7 +123,7 @@
               </div>
               <div class="flex items-center gap-1 shrink-0 mt-1">
                 <span class="text-xs text-muted-foreground mr-2">Q{{ idx + 1 }}</span>
-                <button @click.stop="deleteQuestion(q.id)" class="p-1 text-muted-foreground/40 hover:text-red-500 transition-colors">
+                <button @click.stop="confirmDeleteQuestion(q)" class="p-1 text-muted-foreground/40 hover:text-red-500 transition-colors">
                   <Trash2 :size="16" />
                 </button>
               </div>
@@ -161,6 +161,34 @@
       @confirm="onConfirmLeave"
       @cancel="onCancelLeave"
     />
+
+    <AppConfirmDialog
+      v-model:open="deleteQuestionOpen"
+      :title="t('admin.evaluations.builder.deleteQuestionTitle', 'Delete Question')"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      tone="destructive"
+      @confirm="doDeleteQuestion"
+      @cancel="deleteQuestionOpen = false"
+    >
+      <template #description>
+        Are you sure you want to delete <strong class="text-foreground">{{ deletingQuestion?.question_text || 'this question' }}</strong>?
+      </template>
+    </AppConfirmDialog>
+
+    <AppConfirmDialog
+      v-model:open="removeOptionOpen"
+      :title="t('admin.evaluations.builder.removeOptionTitle', 'Remove Option')"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      tone="destructive"
+      @confirm="doRemoveOption"
+      @cancel="removeOptionOpen = false"
+    >
+      <template #description>
+        Are you sure you want to remove the option <strong class="text-foreground">{{ deletingOptionName }}</strong>?
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -195,6 +223,17 @@ const originalFormData = ref(null);
 const originalQuestions = ref(null);
 const confirmLeaveOpen = ref(false);
 let confirmLeaveResolve = null;
+
+const deleteQuestionOpen = ref(false);
+const deletingQuestion = ref(null);
+
+const removeOptionOpen = ref(false);
+const deletingOptionQuestion = ref(null);
+const deletingOptionIndex = ref(null);
+const deletingOptionName = computed(() => {
+  if (!deletingOptionQuestion.value || deletingOptionIndex.value === null) return '';
+  return deletingOptionQuestion.value.options[deletingOptionIndex.value] || `Option ${deletingOptionIndex.value + 1}`;
+});
 
 const dirty = computed(() => {
   if (!isEdit.value) {
@@ -341,11 +380,20 @@ const setSelected = (id) => {
   selected.value = id;
 };
 
-const deleteQuestion = (id) => {
+const confirmDeleteQuestion = (q) => {
+  deletingQuestion.value = q;
+  deleteQuestionOpen.value = true;
+};
+
+const doDeleteQuestion = () => {
+  if (!deletingQuestion.value) return;
+  const id = deletingQuestion.value.id;
   questions.value = questions.value.filter(q => q.id !== id);
   if (selected.value === id) {
     selected.value = questions.value.length ? questions.value[0].id : null;
   }
+  deleteQuestionOpen.value = false;
+  deletingQuestion.value = null;
 };
 
 const addOption = (question) => {
@@ -353,8 +401,18 @@ const addOption = (question) => {
   question.options.push(`Option ${question.options.length + 1}`);
 };
 
-const removeOption = (question, index) => {
-  question.options.splice(index, 1);
+const confirmRemoveOption = (question, index) => {
+  deletingOptionQuestion.value = question;
+  deletingOptionIndex.value = index;
+  removeOptionOpen.value = true;
+};
+
+const doRemoveOption = () => {
+  if (!deletingOptionQuestion.value || deletingOptionIndex.value === null) return;
+  deletingOptionQuestion.value.options.splice(deletingOptionIndex.value, 1);
+  removeOptionOpen.value = false;
+  deletingOptionQuestion.value = null;
+  deletingOptionIndex.value = null;
 };
 
 const handleSave = async () => {

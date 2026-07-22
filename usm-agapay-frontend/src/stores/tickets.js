@@ -135,7 +135,6 @@ export const useTicketsStore = defineStore("tickets", () => {
     loading.value = true;
     error.value = null;
     try {
-      const isFormData = payload instanceof FormData;
       const response = await api.post("/tickets", payload);
       const data = response.data;
       const ticket = data.data ?? data;
@@ -238,8 +237,8 @@ export const useTicketsStore = defineStore("tickets", () => {
     return actionTicket(id, "resolve", { resolution_note: resolutionNote });
   }
 
-  async function cancelTicket(id, reason) {
-    return actionTicket(id, "cancel", { reason });
+  async function cancelTicket(id, reason, atClientRequest = false) {
+    return actionTicket(id, "cancel", { reason, at_client_request: atClientRequest });
   }
 
   async function addComment(id, body) {
@@ -392,7 +391,6 @@ export const useTicketsStore = defineStore("tickets", () => {
     addAttachments,
     downloadAttachment,
     patchTicketFromPush,
-    fetchQueue,
     setFilter,
     resetFilters,
     removeTicket,

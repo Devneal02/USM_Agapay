@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\SystemAdmin;
 
 use App\Domain\Auth\Models\PermissionDependency;
-use App\Domain\Auth\Models\PermissionGroup;
 use App\Domain\Auth\Services\RoleService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SystemAdmin\UpdateRoleRequest;

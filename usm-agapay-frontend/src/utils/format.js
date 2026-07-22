@@ -110,10 +110,6 @@ export function formatDateTime(value) {
   });
 }
 
-export function compactNumber(value) {
-  return new Intl.NumberFormat(activeLocale()).format(Number(value ?? 0));
-}
-
 export function bytes(value) {
   const size = Number(value ?? 0);
   const locale = activeLocale();

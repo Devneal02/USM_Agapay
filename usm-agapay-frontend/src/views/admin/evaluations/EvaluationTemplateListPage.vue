@@ -97,6 +97,7 @@
                 <template #default="{ close }">
                   <button
                     v-can="'evaluations.template.assign'"
+                    v-can-resource="`evaluation_template:${template.id}`"
                     type="button"
                     class="table-row-action"
                     @click="openAssignPanel(template); close()"
@@ -106,6 +107,7 @@
                   </button>
                   <router-link
                     v-can="'evaluations.template.edit'"
+                    v-can-resource="`evaluation_template:${template.id}`"
                     :to="`/admin/evaluations/${template.id}/edit`"
                     class="table-row-action"
                     @click="close"
@@ -114,7 +116,8 @@
                     Edit
                   </router-link>
                   <button
-                    v-can.remove="'evaluations.template.delete'"
+                    v-can="'evaluations.template.delete'"
+                    v-can-resource="`evaluation_template:${template.id}`"
                     type="button"
                     class="text-danger table-row-action"
                     @click="confirmDelete(template); close()"
@@ -250,11 +253,14 @@
     <AppConfirmDialog
       v-model:open="deleteModalOpen"
       title="Delete Template"
-      :description="`Are you sure you want to delete template &quot;${templateToDelete?.name}&quot;? This action cannot be undone.`"
       confirm-label="Delete"
       tone="destructive"
       @confirm="executeDelete"
-    />
+    >
+      <template #description>
+        Are you sure you want to delete template <strong class="text-foreground">{{ templateToDelete?.name }}</strong>? This action cannot be undone.
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -284,6 +290,7 @@ import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';
 import { useUiStore } from '@/stores/ui';
 import { apiErrorMessage } from '@/utils/format';
+import api from '@/services/api';
 
 const store = useEvaluationTemplatesStore();
 const servicesStore = useServicesStore();
@@ -425,24 +432,10 @@ async function saveAssignments() {
 
     isSavingAssignments.value = true;
 
-    const originalIds = originalAssignedServiceIds.value;
-    const currentIds = [...new Set(assignedServiceIds.value)];
-
-    const addedIds = currentIds.filter(id => !originalIds.includes(id));
-    const removedIds = originalIds.filter(id => !currentIds.includes(id));
-
     try {
-        const promises = [];
-
-        for (const id of addedIds) {
-            promises.push(servicesStore.updateService(id, { evaluation_template_id: selectedTemplate.value.id }));
-        }
-
-        for (const id of removedIds) {
-            promises.push(servicesStore.updateService(id, { evaluation_template_id: null }));
-        }
-
-        await Promise.all(promises);
+        await api.patch(`/evaluation-templates/${selectedTemplate.value.id}/services`, {
+            service_ids: [...new Set(assignedServiceIds.value)],
+        });
 
         ui.toastSuccess('Service assignments updated successfully.');
 

@@ -45,7 +45,12 @@
                 >
                   <option value="" disabled>Select destination service...</option>
                   <optgroup v-for="group in filteredGroups" :key="group.office.id" :label="group.office.name">
-                    <option v-for="service in group.services" :key="service.id" :value="service.id">
+                    <option 
+                      v-for="service in group.services" 
+                      :key="service.id" 
+                      :value="service.id"
+                      class="hover:bg-green-100 dark:hover:bg-green-900"
+                    >
                       {{ service.name }}
                     </option>
                   </optgroup>

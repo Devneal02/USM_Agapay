@@ -219,8 +219,8 @@ const store = useEvaluationsStore();
 const auth = useAuthStore();
 
 const ticketId = route.params.id;
-const ticketTitle = computed(() => '');
-const officeName = computed(() => store.template?.office?.name || store.template?.name || '');
+const ticketTitle = computed(() => store.template?._ticketContext?.service_name || '');
+const officeName = computed(() => store.template?._ticketContext?.office_name || store.template?.office?.name || '');
 const questions = computed(() => store.template?.questions || []);
 
 const answers = reactive({});

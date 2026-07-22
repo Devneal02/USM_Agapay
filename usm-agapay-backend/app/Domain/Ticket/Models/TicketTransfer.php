@@ -61,16 +61,6 @@ class TicketTransfer extends Model
         return $this->belongsTo(Office::class, 'destination_office_id');
     }
 
-    public function fromOffice(): BelongsTo
-    {
-        return $this->originOffice();
-    }
-
-    public function toOffice(): BelongsTo
-    {
-        return $this->destinationOffice();
-    }
-
     public function transferredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'transferred_by');

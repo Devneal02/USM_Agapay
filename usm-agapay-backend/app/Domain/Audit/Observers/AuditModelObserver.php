@@ -10,12 +10,36 @@ use Illuminate\Support\Str;
 
 class AuditModelObserver
 {
-    private function tryLog(string $action, string $entityType, string $entityId, array $payload): void
+    private const MODULE_MAP = [
+        'User' => 'User Management',
+        'Office' => 'Office Management',
+        'OfficeStaff' => 'Office Management',
+        'OfficeSchedule' => 'Office Management',
+        'OfficeStat' => 'Office Management',
+        'OfficeFlag' => 'Office Management',
+        'Service' => 'Services',
+        'Faq' => 'FAQ Management',
+        'EvaluationTemplate' => 'Evaluations',
+        'TicketEvaluation' => 'Evaluations',
+        'EvaluationQuestion' => 'Evaluations',
+        'EvaluationResponse' => 'Evaluations',
+        'ARTAMetric' => 'ARTA Compliance',
+        'TicketComment' => 'Tickets',
+        'TicketClaim' => 'Tickets',
+        'TicketAttachment' => 'Tickets',
+        'TicketAssignment' => 'Tickets',
+        'TicketActivity' => 'Tickets',
+        'TicketTransfer' => 'Tickets',
+    ];
+
+    private function tryLog(string $action, string $module, string $description, string $entityType, string $entityId, array $payload): void
     {
         try {
             app(AuditLogger::class)->log(
                 actor: auth()->user(),
                 action: $action,
+                module: $module,
+                description: $description,
                 entityType: $entityType,
                 entityId: $entityId,
                 payload: $payload,
@@ -31,9 +55,13 @@ class AuditModelObserver
             return;
         }
 
+        $entityType = class_basename($model);
+
         $this->tryLog(
             action: $this->actionName($model, 'created'),
-            entityType: class_basename($model),
+            module: self::MODULE_MAP[$entityType] ?? 'System',
+            description: "Created {$this->entityLabel($model)}",
+            entityType: $entityType,
             entityId: (string) $model->getKey(),
             payload: ['attributes' => $model->getAttributes()],
         );
@@ -45,8 +73,6 @@ class AuditModelObserver
             return;
         }
 
-        // Skip system-triggered updates (no authenticated user) — these are
-        // heartbeat timestamp touches from background processes, not human actions.
         if (! auth()->user()) {
             return;
         }
@@ -64,9 +90,13 @@ class AuditModelObserver
             $after[$key] = $newValue;
         }
 
+        $entityType = class_basename($model);
+
         $this->tryLog(
             action: $this->actionName($model, 'updated'),
-            entityType: class_basename($model),
+            module: self::MODULE_MAP[$entityType] ?? 'System',
+            description: "Updated {$this->entityLabel($model)}",
+            entityType: $entityType,
             entityId: (string) $model->getKey(),
             payload: ['before' => $before, 'after' => $after],
         );
@@ -78,9 +108,13 @@ class AuditModelObserver
             return;
         }
 
+        $entityType = class_basename($model);
+
         $this->tryLog(
             action: $this->actionName($model, 'deleted'),
-            entityType: class_basename($model),
+            module: self::MODULE_MAP[$entityType] ?? 'System',
+            description: "Deleted {$this->entityLabel($model)}",
+            entityType: $entityType,
             entityId: (string) $model->getKey(),
             payload: ['attributes' => $model->getAttributes()],
         );
@@ -92,9 +126,13 @@ class AuditModelObserver
             return;
         }
 
+        $entityType = class_basename($model);
+
         $this->tryLog(
             action: $this->actionName($model, 'restored'),
-            entityType: class_basename($model),
+            module: self::MODULE_MAP[$entityType] ?? 'System',
+            description: "Restored {$this->entityLabel($model)}",
+            entityType: $entityType,
             entityId: (string) $model->getKey(),
             payload: ['attributes' => $model->getAttributes()],
         );
@@ -106,12 +144,24 @@ class AuditModelObserver
             return;
         }
 
+        $entityType = class_basename($model);
+
         $this->tryLog(
             action: $this->actionName($model, 'force_deleted'),
-            entityType: class_basename($model),
+            module: self::MODULE_MAP[$entityType] ?? 'System',
+            description: "Permanently deleted {$this->entityLabel($model)}",
+            entityType: $entityType,
             entityId: (string) $model->getKey(),
             payload: ['attributes' => $model->getAttributes()],
         );
+    }
+
+    private function entityLabel(Model $model): string
+    {
+        $name = $model->name ?? $model->title ?? $model->email ?? $model->getKey();
+        $label = class_basename($model);
+
+        return "{$label} ({$name})";
     }
 
     private function actionName(Model $model, string $event): string

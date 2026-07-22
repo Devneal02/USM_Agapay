@@ -14,7 +14,15 @@ class OfficeFlag extends Model
         'ticket_id',
         'cancelled_by',
         'reason',
+        'cancelled_at_client_request',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'cancelled_at_client_request' => 'boolean',
+        ];
+    }
 
     public function office(): BelongsTo
     {

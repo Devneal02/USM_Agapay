@@ -11,8 +11,10 @@ class AuditLogger
 {
     public function log(
         string $action,
+        string $module,
         string $entityType,
         string $entityId,
+        ?string $description = null,
         ?array $payload = [],
         ?User $actor = null,
         ?Request $request = null,
@@ -25,6 +27,8 @@ class AuditLogger
                 'id' => (string) Str::uuid(),
                 'actor_id' => $actor?->id,
                 'action' => $action,
+                'module' => $module,
+                'description' => $description,
                 'entity_type' => $entityType,
                 'entity_id' => $entityId,
                 'payload' => $payload,

@@ -7,7 +7,7 @@
     >
       <template #actions>
         <button
-          v-can="'services.create'"
+          v-can="'office.services.create'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -58,99 +58,20 @@
       <span>{{ services.error }}</span>
     </div>
 
-    <!-- Mobile card list (under md) -->
-    <div class="md:hidden space-y-3">
-      <div v-if="services.loading" class="space-y-3" aria-busy="true" aria-live="polite">
-        <SkeletonLoader
-          v-for="n in 4"
-          :key="`service-mob-skel-${n}`"
-          type="card"
-        />
-      </div>
-
-      <article
-        v-for="service in services.items"
-        v-else
-        :key="`service-mob-${service.id}`"
-        class="rounded-lg border border-border bg-card p-4 space-y-3"
-      >
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold text-foreground truncate">{{ service.name }}</p>
-            <p class="mt-0.5 text-xs text-muted-foreground line-clamp-2">
-              {{ service.description || t('common.noDescription') }}
-            </p>
-          </div>
-          <span :class="['status-pill shrink-0', service.active ? 'status-pill-emerald' : 'status-pill-gray']">
-            {{ service.active ? t('status.active') : t('status.inactive') }}
-          </span>
-        </div>
-
-        <dl class="text-xs space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <dt class="text-muted-foreground">{{ t('admin.services.table.office') }}</dt>
-            <dd class="text-right text-foreground truncate max-w-[60%]">
-              {{ service.office?.name ?? officeName(service.office_id) }}
-              <span v-if="service.office?.code" class="ml-1 text-muted-foreground">({{ service.office.code }})</span>
-            </dd>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <dt class="text-muted-foreground">{{ t('admin.services.table.priority') }}</dt>
-            <dd><StatusPill :value="service.priority_level" type="priority" /></dd>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <dt class="text-muted-foreground">{{ t('admin.services.table.arta') }}</dt>
-            <dd><StatusPill :value="service.arta_classification" type="arta" /></dd>
-          </div>
-        </dl>
-
-        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
-          <button
-            v-can="'services.edit'"
-            type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
-            @click="openEdit(service)"
-          >
-            {{ t('common.edit') }}
-          </button>
-          <button
-            v-can.remove="'services.delete'"
-            type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
-            :disabled="services.saving"
-            @click="confirmDelete(service)"
-          >
-            {{ t('common.delete') }}
-          </button>
-        </div>
-      </article>
-
-      <EmptyState
-        v-if="!services.loading && !services.items.length"
-        variant="editorial"
-        :title="t('admin.services.empty.title')"
-        :description="t('admin.services.empty.description')"
-        :action-label="t('admin.services.newService')"
-        @action="openCreate"
-      >
-        <template #icon><Wrench :size="22" /></template>
-      </EmptyState>
-    </div>
-
-    <!-- Desktop table (md+) -->
-    <div class="table-wrap hidden md:block">
-      <table class="data-table">
+    <!-- Responsive Data Table -->
+    <div class="overflow-hidden rounded-lg border border-border bg-card">
+      <table class="w-full text-sm">
         <thead>
-          <tr>
-            <th>{{ t('admin.services.table.service') }}</th>
-            <th>{{ t('admin.services.table.office') }}</th>
-            <th>{{ t('admin.services.table.priority') }}</th>
-            <th>{{ t('admin.services.table.arta') }}</th>
-            <th>{{ t('common.status') }}</th>
-            <th class="text-right">{{ t('common.actions') }}</th>
+          <tr class="border-b border-border bg-muted/30">
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('admin.services.table.service') }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.services.table.office') }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('admin.services.table.priority') }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.services.table.arta') }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('common.status') }}</th>
+            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-border">
           <template v-if="services.loading">
             <tr>
               <td :colspan="6" class="p-0">
@@ -158,44 +79,9 @@
               </td>
             </tr>
           </template>
-
-          <template v-else>
-            <tr v-for="service in services.items" :key="service.id" class="row-hover">
-              <td>
-                <p class="font-semibold text-foreground">{{ service.name }}</p>
-                <p class="mt-0.5 max-w-[26rem] truncate text-xs text-muted-foreground">
-                  {{ service.description || t('common.noDescription') }}
-                </p>
-              </td>
-              <td>
-                <p class="font-medium text-foreground">{{ service.office?.name ?? officeName(service.office_id) }}</p>
-                <p class="text-xs text-muted-foreground">{{ service.office?.code ?? '' }}</p>
-              </td>
-              <td><StatusPill :value="service.priority_level" type="priority" /></td>
-              <td><StatusPill :value="service.arta_classification" type="arta" /></td>
-              <td>
-                <span :class="['status-pill', service.active ? 'status-pill-emerald' : 'status-pill-gray']">
-                  {{ service.active ? t('status.active') : t('status.inactive') }}
-                </span>
-              </td>
-              <td class="text-right">
-                <TableActionMenu v-slot="{ close }">
-                  <button v-can="'services.edit'" type="button" @click="openEdit(service); close()">{{ t('common.edit') }}</button>
-                  <button
-                    v-can.remove="'services.delete'"
-                    type="button"
-                    class="text-red-600"
-                    :disabled="services.saving"
-                    @click="confirmDelete(service); close()"
-                  >
-                    {{ t('common.delete') }}
-                  </button>
-                </TableActionMenu>
-              </td>
-            </tr>
-
-            <tr v-if="!services.items.length">
-              <td colspan="6">
+          <template v-else-if="services.items.length === 0">
+            <tr>
+              <td :colspan="6">
                 <EmptyState
                   variant="editorial"
                   :title="t('admin.services.empty.title')"
@@ -208,140 +94,189 @@
               </td>
             </tr>
           </template>
+          <template v-else>
+            <tr v-for="service in services.items" :key="service.id" class="transition-colors hover:bg-muted/20">
+              <td class="px-4 py-3">
+                <p class="font-medium text-foreground">{{ service.name }}</p>
+                <p class="max-w-[26rem] truncate text-xs text-muted-foreground">{{ service.description || t('common.noDescription') }}</p>
+                <!-- Mobile details -->
+                <div class="mt-1 flex flex-wrap gap-1.5 sm:hidden">
+                  <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ service.office?.name ?? officeName(service.office_id) }}</span>
+                  <span :class="['rounded px-1.5 py-0.5 text-[10px] font-medium', service.active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400']">
+                    {{ service.active ? t('status.active') : t('status.inactive') }}
+                  </span>
+                </div>
+              </td>
+              <td class="hidden px-4 py-3 sm:table-cell">
+                <p class="font-medium text-foreground">{{ service.office?.name ?? officeName(service.office_id) }}</p>
+                <p class="text-xs text-muted-foreground">{{ service.office?.code ?? '' }}</p>
+              </td>
+              <td class="hidden px-4 py-3 md:table-cell"><StatusPill :value="service.priority_level" type="priority" /></td>
+              <td class="hidden px-4 py-3 lg:table-cell"><StatusPill :value="service.arta_classification" type="arta" /></td>
+              <td class="hidden px-4 py-3 lg:table-cell">
+                <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', service.active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400']">
+                  {{ service.active ? t('status.active') : t('status.inactive') }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <TableActionMenu v-slot="{ close }">
+                  <button v-can="'office.services.edit'" type="button" @click="openEdit(service); close()">
+                    <Pencil :size="14" />
+                    {{ t('common.edit') }}
+                  </button>
+                  <button
+                    v-can.remove="'office.services.delete'"
+                    type="button"
+                    class="text-danger"
+                    :disabled="services.saving"
+                    @click="confirmDelete(service); close()"
+                  >
+                    <Trash2 :size="14" />
+                    {{ t('common.delete') }}
+                  </button>
+                </TableActionMenu>
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>
 
     <AnimatedTransition variant="scale">
-      <div v-if="modalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
-        <form class="modal-panel" @submit.prevent="save">
-          <div class="modal-header">
-          <h2 class="modal-title">{{ form.id ? t('admin.services.editTitle') : t('admin.services.newTitle') }}</h2>
-          <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="closeModal">
-            <X :size="18" aria-hidden="true" />
-          </button>
+      <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="closeModal" role="dialog" aria-modal="true">
+        <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
+          <header class="flex items-center justify-between border-b border-border px-5 py-4">
+            <div>
+              <h2 class="text-lg font-semibold text-foreground">{{ form.id ? t('admin.services.editTitle') : t('admin.services.newTitle') }}</h2>
+            </div>
+            <button type="button" class="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" :aria-label="t('common.close')" @click="closeModal">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </header>
+
+          <form class="flex min-h-0 flex-1 flex-col overflow-y-auto" @submit.prevent="save">
+            <main class="space-y-4 px-5 py-4">
+              <FeedbackInput
+                :label="t('admin.services.form.office')"
+                input-id="office-id"
+                required
+                :state="fieldErrors.office_id ? 'error' : 'idle'"
+                :error="fieldErrors.office_id"
+              >
+                <template #default="{ inputId }">
+                  <select :id="inputId" v-model.number="form.office_id" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring" required>
+                    <option value="">{{ t('admin.services.form.selectOffice') }}</option>
+                    <option v-for="office in availableOffices" :key="office.id" :value="office.id">
+                      {{ office.name }}
+                    </option>
+                  </select>
+                </template>
+              </FeedbackInput>
+
+              <FeedbackInput
+                :label="t('admin.services.form.name')"
+                input-id="service-name"
+                required
+                :state="fieldErrors.name ? 'error' : 'idle'"
+                :error="fieldErrors.name"
+              >
+                <template #default="{ inputId }">
+                  <input :id="inputId" v-model.trim="form.name" type="text" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring" required maxlength="255">
+                </template>
+              </FeedbackInput>
+
+              <FeedbackInput
+                :label="t('admin.services.form.description')"
+                input-id="service-description"
+                :hint="t('admin.services.form.descriptionHint')"
+              >
+                <template #default="{ inputId }">
+                  <textarea :id="inputId" v-model.trim="form.description" rows="3" class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none resize-none focus-visible:ring-1 focus-visible:ring-ring" />
+                </template>
+              </FeedbackInput>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FeedbackInput
+                  :label="t('admin.services.form.priority')"
+                  input-id="priority"
+                >
+                  <template #default="{ inputId }">
+                    <select :id="inputId" v-model="form.priority_level" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                      <option value="low">{{ t('priority.low') }}</option>
+                      <option value="medium">{{ t('priority.medium') }}</option>
+                      <option value="high">{{ t('priority.high') }}</option>
+                      <option value="critical">{{ t('priority.critical') }}</option>
+                    </select>
+                  </template>
+                </FeedbackInput>
+
+                <FeedbackInput
+                  :label="t('admin.services.form.arta')"
+                  input-id="arta"
+                  required
+                >
+                  <template #default="{ inputId }">
+                    <select :id="inputId" v-model="form.arta_classification" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring" required>
+                      <option value="simple">{{ t('arta.simple') }}</option>
+                      <option value="complex">{{ t('arta.complex') }}</option>
+                      <option value="highly_technical">{{ t('arta.highly_technical') }}</option>
+                    </select>
+                  </template>
+                </FeedbackInput>
+              </div>
+
+              <div class="flex items-center gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3">
+                <label for="service-active" class="flex-1 text-sm font-medium text-foreground">{{ t('admin.services.form.activeAndVisible') }}</label>
+                <button
+                  id="service-active"
+                  type="button"
+                  role="switch"
+                  :aria-checked="form.active"
+                  class="relative h-6 w-11 rounded-full transition-colors"
+                  :class="form.active ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'"
+                  @click="form.active = !form.active"
+                >
+                  <span
+                    class="block h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
+                    :class="form.active ? 'translate-x-[22px]' : 'translate-x-[2px]'"
+                  />
+                </button>
+              </div>
+
+              <div v-if="saveError" class="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                <AlertCircle :size="18" aria-hidden="true" />
+                <span>{{ saveError }}</span>
+              </div>
+            </main>
+
+            <footer class="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+              <button type="button" class="rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent" @click="closeModal">
+                {{ t('common.cancel') }}
+              </button>
+              <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" :disabled="services.saving">
+                <Loader2 v-if="services.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
+                {{ t('admin.services.form.submit') }}
+              </button>
+            </footer>
+          </form>
         </div>
-
-        <div class="modal-body space-y-4">
-          <FeedbackInput
-            :label="t('admin.services.form.office')"
-            input-id="office-id"
-            required
-            :state="fieldErrors.office_id ? 'error' : 'idle'"
-            :error="fieldErrors.office_id"
-          >
-            <template #default="{ inputId }">
-              <select :id="inputId" v-model.number="form.office_id" class="select" required>
-                <option value="">{{ t('admin.services.form.selectOffice') }}</option>
-                <option v-for="office in availableOffices" :key="office.id" :value="office.id">
-                  {{ office.name }}
-                </option>
-              </select>
-            </template>
-          </FeedbackInput>
-
-          <FeedbackInput
-            :label="t('admin.services.form.name')"
-            input-id="service-name"
-            required
-            :state="fieldErrors.name ? 'error' : 'idle'"
-            :error="fieldErrors.name"
-          >
-            <template #default="{ inputId }">
-              <input :id="inputId" v-model.trim="form.name" type="text" class="input" required maxlength="255">
-            </template>
-          </FeedbackInput>
-
-          <FeedbackInput
-            :label="t('admin.services.form.description')"
-            input-id="service-description"
-            :hint="t('admin.services.form.descriptionHint')"
-          >
-            <template #default="{ inputId }">
-              <textarea :id="inputId" v-model.trim="form.description" class="textarea" />
-            </template>
-          </FeedbackInput>
-
-          <div class="two-col-grid">
-            <FeedbackInput
-              :label="t('admin.services.form.priority')"
-              input-id="priority"
-            >
-              <template #default="{ inputId }">
-                <select :id="inputId" v-model="form.priority_level" class="select">
-                  <option value="low">{{ t('priority.low') }}</option>
-                  <option value="medium">{{ t('priority.medium') }}</option>
-                  <option value="high">{{ t('priority.high') }}</option>
-                  <option value="critical">{{ t('priority.critical') }}</option>
-                </select>
-              </template>
-            </FeedbackInput>
-
-            <FeedbackInput
-              :label="t('admin.services.form.arta')"
-              input-id="arta"
-              required
-            >
-              <template #default="{ inputId }">
-                <select :id="inputId" v-model="form.arta_classification" class="select" required>
-                  <option value="simple">{{ t('arta.simple') }}</option>
-                  <option value="complex">{{ t('arta.complex') }}</option>
-                  <option value="highly_technical">{{ t('arta.highly_technical') }}</option>
-                </select>
-              </template>
-            </FeedbackInput>
-          </div>
-
-
-
-
-
-          <label class="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-            <input v-model="form.active" type="checkbox">
-            {{ t('admin.services.form.activeAndVisible') }}
-          </label>
-
-          <div v-if="saveError" class="error-strip" role="alert">
-            <AlertCircle :size="18" aria-hidden="true" />
-            <span>{{ saveError }}</span>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" @click="closeModal">{{ t('common.cancel') }}</button>
-          <button type="submit" class="btn btn-primary" :disabled="services.saving">
-            <Loader2 v-if="services.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
-            {{ t('admin.services.form.submit') }}
-          </button>
-        </div>
-        </form>
       </div>
     </AnimatedTransition>
 
     <!-- Delete confirmation modal -->
-    <AnimatedTransition variant="scale">
-      <div v-if="deleteModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-panel modal-panel--sm">
-          <div class="modal-header">
-            <h2 class="modal-title">{{ t('admin.services.deleteTitle', 'Delete Service') }}</h2>
-            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="deleteModalOpen = false">
-              <X :size="18" aria-hidden="true" />
-            </button>
-          </div>
-          <div class="modal-body">
-            <p class="text-sm text-muted-foreground">{{ t('admin.services.deleteConfirm', 'Are you sure you want to delete this service? This action cannot be undone.') }}</p>
-            <p class="mt-2 font-medium text-foreground">{{ deletingItem?.name }}</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" @click="deleteModalOpen = false">{{ t('common.cancel') }}</button>
-            <button type="button" class="btn btn-danger" :disabled="services.saving" @click="doDelete">
-              <Loader2 v-if="services.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
-              {{ t('common.delete') }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </AnimatedTransition>
+    <AppConfirmDialog
+      v-model:open="deleteModalOpen"
+      :title="t('admin.services.deleteTitle', 'Delete Service')"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      tone="destructive"
+      @confirm="doDelete"
+      @cancel="deleteModalOpen = false"
+    >
+      <template #description>
+        Are you sure you want to delete <strong class="text-foreground">{{ deletingItem?.name }}</strong>? This action cannot be undone.
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -355,6 +290,8 @@ import {
     Search,
     Wrench,
     X,
+    Pencil,
+    Trash2,
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -363,9 +300,11 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
+import { useUiStore } from '@/stores/ui';
 
 import { useI18n } from '@/composables/useI18n';
 import { apiErrorMessage } from '@/utils/format';
@@ -374,6 +313,7 @@ const { t } = useI18n();
 const auth = useAuthStore();
 const offices = useOfficesStore();
 const services = useServicesStore();
+const ui = useUiStore();
 
 
 const search = ref('');

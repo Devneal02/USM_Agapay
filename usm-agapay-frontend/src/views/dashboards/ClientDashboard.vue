@@ -9,9 +9,9 @@
       <template #actions>
         <RouterLink
           to="/tickets/new"
-          class="group inline-flex items-center gap-2 px-4 py-2.5 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 motion-reduce:transition-none"
+          class="btn btn-primary"
         >
-          <Plus :size="16" class="transition-transform group-hover:rotate-90 motion-reduce:transition-none" />
+          <Plus :size="16" aria-hidden="true" />
           {{ t('dashboard.client.newRequest') }}
         </RouterLink>
       </template>

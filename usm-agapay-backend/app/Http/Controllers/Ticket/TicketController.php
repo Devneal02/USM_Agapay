@@ -99,6 +99,7 @@ class TicketController extends Controller
             $request->user(),
             $ticket,
             $request->validated('reason'),
+            $request->boolean('at_client_request'),
         )))->response();
     }
 

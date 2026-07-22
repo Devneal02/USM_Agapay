@@ -75,6 +75,8 @@ class AuditController extends Controller
         return [
             'id' => $log->id,
             'action' => $log->action,
+            'module' => $log->module,
+            'description' => $log->description,
             'entity_type' => $log->entity_type,
             'entity_id' => $log->entity_id,
             'payload' => $log->payload,

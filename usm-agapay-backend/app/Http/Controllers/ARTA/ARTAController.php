@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\ARTA;
 
 use App\Domain\ARTA\Models\ARTAMetric;
-use App\Domain\Ticket\Models\Ticket;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,34 +33,6 @@ class ARTAController extends Controller
         return response()->json($metrics);
     }
 
-    public function store(Request $request): JsonResponse
-    {
-        $request->validate([
-            'ticket_id' => ['required', 'string', 'exists:tickets,id'],
-        ]);
-
-        $ticket = Ticket::query()->with('service')->findOrFail($request->ticket_id);
-
-        if ($ticket->artaMetric) {
-            return response()->json(['message' => 'ARTA metric already exists for this ticket.'], 409);
-        }
-
-        $artaCalculator = app(\App\Domain\ARTA\Services\ARTADateCalculator::class);
-        $startDate = now();
-
-        $dates = $artaCalculator->calculate($ticket->office_id, $startDate, $ticket->service->arta_classification);
-
-        $metric = ARTAMetric::create([
-            'ticket_id' => $ticket->id,
-            'start_date' => $startDate,
-            'due_date' => $dates->due_date,
-            'remaining_time' => $artaCalculator->getRemainingWorkingHours($ticket->office_id, $startDate, $dates->due_date),
-            'breached' => false,
-        ]);
-
-        return response()->json($metric, 201);
-    }
-
     public function show(Request $request, string $id): JsonResponse
     {
         $user = $request->user();
@@ -77,29 +48,6 @@ class ARTAController extends Controller
         }
 
         $metric = $query->firstOrFail();
-
-        return response()->json($metric);
-    }
-
-    public function update(Request $request, string $id): JsonResponse
-    {
-        $request->validate([
-            'remaining_time' => ['sometimes', 'numeric', 'min:0'],
-            'breached' => ['sometimes', 'boolean'],
-            'warning_sent_at' => ['sometimes', 'nullable', 'date'],
-            'breach_sent_at' => ['sometimes', 'nullable', 'date'],
-        ]);
-
-        $user = $request->user();
-        $metric = ARTAMetric::query()
-            ->whereKey($id)
-            ->when(! $user->hasRole('system_admin'), function ($query) use ($user) {
-                $officeIds = $user->offices()->pluck('offices.id');
-                $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
-            })
-            ->firstOrFail();
-
-        $metric->update($request->only(['remaining_time', 'breached', 'warning_sent_at', 'breach_sent_at']));
 
         return response()->json($metric);
     }

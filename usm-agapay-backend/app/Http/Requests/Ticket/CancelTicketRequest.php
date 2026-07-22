@@ -18,6 +18,7 @@ class CancelTicketRequest extends FormRequest
     {
         return [
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
+            'at_client_request' => ['nullable', 'boolean'],
         ];
     }
 }

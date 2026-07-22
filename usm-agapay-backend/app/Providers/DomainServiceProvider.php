@@ -18,42 +18,11 @@ use Illuminate\Support\ServiceProvider;
  */
 class DomainServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        // Auth domain
-        // $this->app->bind(...);
-
-        // Ticket domain
-        // $this->app->bind(...);
-
-        // Office domain
-        // $this->app->bind(...);
-
-        // Service domain
-        // $this->app->bind(...);
-
-        // ARTA domain
-        // $this->app->bind(...);
-
-        // Evaluation domain
-        // $this->app->bind(...);
-
-        // Notification domain
-        // $this->app->bind(...);
-
-        // Report domain
-        // $this->app->bind(...);
-
-        // Audit domain
-        // $this->app->bind(...);
+        //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         //

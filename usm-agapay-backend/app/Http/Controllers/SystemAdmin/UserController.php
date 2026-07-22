@@ -105,6 +105,8 @@ class UserController extends Controller
             'id' => (string) Str::uuid(),
             'actor_id' => $request->user()->id,
             'action' => 'user.created',
+            'module' => 'User Management',
+            'description' => "Created user: {$user->name}",
             'entity_type' => 'User',
             'entity_id' => (string) $user->id,
             'payload' => [
@@ -130,6 +132,8 @@ class UserController extends Controller
             'id' => (string) Str::uuid(),
             'actor_id' => $request->user()->id,
             'action' => 'user.deleted',
+            'module' => 'User Management',
+            'description' => "Deleted user: {$user->name}",
             'entity_type' => 'User',
             'entity_id' => (string) $user->id,
             'payload' => [
@@ -174,6 +178,8 @@ class UserController extends Controller
             'id' => (string) Str::uuid(),
             'actor_id' => $request->user()->id,
             'action' => 'user.status_changed',
+            'module' => 'User Management',
+            'description' => "Changed {$user->name}'s status from {$previousStatus} to {$newStatus}",
             'entity_type' => 'User',
             'entity_id' => (string) $user->id,
             'payload' => [
@@ -209,6 +215,8 @@ class UserController extends Controller
             'id' => (string) Str::uuid(),
             'actor_id' => $request->user()->id,
             'action' => 'user.role_changed',
+            'module' => 'User Management',
+            'description' => "Changed {$user->name}'s role from {$previousRole} to {$newRoleSlug}",
             'entity_type' => 'User',
             'entity_id' => (string) $user->id,
             'payload' => [
@@ -269,6 +277,8 @@ class UserController extends Controller
                 'id' => (string) Str::uuid(),
                 'actor_id' => $actor->id,
                 'action' => 'user.role_changed',
+                'module' => 'User Management',
+                'description' => "Changed {$user->name}'s role from {$previousRole} to {$roleSlug}",
                 'entity_type' => 'User',
                 'entity_id' => (string) $user->id,
                 'payload' => [

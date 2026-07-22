@@ -31,6 +31,10 @@ class UserResource extends JsonResource
                 'code' => $office->code,
                 'active' => $office->active,
             ])->values()),
+            'has_active_ticket' => $this->when(
+                isset($this->has_active_ticket),
+                fn () => $this->has_active_ticket,
+            ),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

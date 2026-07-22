@@ -23,8 +23,8 @@
             <h2 :id="titleId" class="text-xl font-semibold text-foreground">
               {{ title }}
             </h2>
-            <p v-if="description" :id="descriptionId" class="text-sm text-muted-foreground mt-2 text-pretty">
-              {{ description }}
+            <p v-if="description || $slots.description" :id="descriptionId" class="text-sm text-muted-foreground mt-2 text-pretty">
+              <slot name="description">{{ description }}</slot>
             </p>
           </div>
           <div class="px-6 pb-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">

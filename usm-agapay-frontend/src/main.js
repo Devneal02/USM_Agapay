@@ -17,7 +17,7 @@ import './services/echo';
 import PrimeVue from 'primevue/config';
 import Aura from '@primevue/themes/aura';
 
-import { canDirective, roleDirective } from './directives/can';
+import { canDirective, canResourceDirective, roleDirective } from './directives/can';
 
 const app = createApp(App);
 
@@ -34,6 +34,7 @@ app.use(PrimeVue, {
 
 // Register permission/role directives
 app.directive('can', canDirective);
+app.directive('can-resource', canResourceDirective);
 app.directive('role', roleDirective);
 
 app.mount('#app');

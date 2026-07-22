@@ -60,47 +60,61 @@ class DemoAuthService
 
     public function userFor(string $role): User
     {
-        return DB::transaction(function () use ($role): User {
+        $maxRetries = 3;
 
-            $registrar = $this->ensureRegistrarCatalog();
-            $ict = $this->ensureIctCatalog();
+        for ($attempt = 1; $attempt <= $maxRetries; $attempt++) {
+            try {
+                return DB::transaction(function () use ($role): User {
+                    $registrar = $this->ensureRegistrarCatalog();
+                    $ict = $this->ensureIctCatalog();
 
-            $definition = self::USERS[$role] ?? null;
-            if (! $definition) {
-                throw new \InvalidArgumentException("Invalid demo account key: {$role}");
-            }
+                    $definition = self::USERS[$role] ?? null;
+                    if (! $definition) {
+                        throw new \InvalidArgumentException("Invalid demo account key: {$role}");
+                    }
 
-            $actualRole = $definition['role'];
+                    $actualRole = $definition['role'];
 
-            $user = User::query()->updateOrCreate(
-                ['email' => $definition['email']],
-                [
-                    'name' => $definition['name'],
-                    'email_verified_at' => now(),
+                    $user = User::query()->updateOrCreate(
+                        ['email' => $definition['email']],
+                        [
+                            'name' => $definition['name'],
+                            'email_verified_at' => now(),
 
-                    'role' => $actualRole,
-                    'status' => 'active',
-                    'password' => Hash::make(self::PASSWORD),
-                ],
-            );
+                            'role' => $actualRole,
+                            'status' => 'active',
+                            'password' => Hash::make(self::PASSWORD),
+                        ],
+                    );
 
-            if (in_array($actualRole, ['service_staff', 'office_admin'], true)) {
-                if (str_ends_with($role, '_1')) {
-                    $user->offices()->sync([$registrar->id]);
-                } elseif (str_ends_with($role, '_2')) {
-                    $user->offices()->sync([$ict->id]);
-                } else {
-                    $allOfficeIds = Office::query()->pluck('id')->toArray();
-                    $user->offices()->sync($allOfficeIds);
+                    if (in_array($actualRole, ['service_staff', 'office_admin'], true)) {
+                        if (str_ends_with($role, '_1')) {
+                            $user->offices()->sync([$registrar->id]);
+                        } elseif (str_ends_with($role, '_2')) {
+                            $user->offices()->sync([$ict->id]);
+                        } else {
+                            $allOfficeIds = Office::query()->pluck('id')->toArray();
+                            $user->offices()->sync($allOfficeIds);
+                        }
+                    }
+
+                    $roleModel = Role::where('name', $actualRole)->first();
+                    if ($roleModel) {
+                        $this->roleSyncService->syncRole($user, $actualRole);
+                    }
+
+                    return $user->load('offices');
+                });
+            } catch (\PDOException $e) {
+                if ($e->getCode() === '40001' && $attempt < $maxRetries) {
+                    usleep(100000 * $attempt);
+                    continue;
                 }
+                throw $e;
             }
+        }
 
-            if (Role::where('name', $actualRole)->exists()) {
-                $this->roleSyncService->syncRole($user, $actualRole);
-            }
-
-            return $user->load('offices');
-        });
+        throw new \RuntimeException('Demo login failed after retries due to database deadlock.');
     }
 
     private function ensureRegistrarCatalog(): Office

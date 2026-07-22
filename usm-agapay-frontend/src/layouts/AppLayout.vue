@@ -416,7 +416,7 @@
 
 <script setup>
 import { computed, onMounted, watch, ref } from "vue";
-import { useRoute, RouterLink, RouterView } from "vue-router";
+import { useRoute, useRouter, RouterLink, RouterView } from "vue-router";
 import {
   BarChart3,
   Bell,
@@ -473,6 +473,7 @@ const notifications = useNotifications();
 const { t } = useI18n();
 const realtime = useRealtime();
 const route = useRoute();
+const router = useRouter();
 
 const profileOpen = ref(false);
 const openMenus = ref({});
@@ -590,7 +591,7 @@ const navItems = computed(() => {
 
     let badge = item.badge;
     if (item.name === "notifications") {
-      badge = notifications.unreadCount || null;
+      badge = null;
     }
 
     return {
@@ -644,6 +645,7 @@ async function handleLogout() {
   realtime.teardown();
   await logout();
   isLoggingOut.value = false;
+  router.push({ name: 'login' });
 }
 
 onMounted(() => {

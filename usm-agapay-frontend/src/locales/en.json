@@ -75,6 +75,7 @@
     "reset": "Reset",
     "clear": "Clear",
     "delete": "Delete",
+    "remove": "Remove",
     "edit": "Edit",
     "all": "All",
     "view": "View",
@@ -121,9 +122,9 @@
       "tickets": "Tickets",
       "evaluations": "Evaluation",
       "pendingEvaluations": "Pending Evaluation",
-      "evaluationTemplates": "Evaluation Templates",
+      "evaluationTemplates": "Templates",
       "templateBuilder": "Template Builder",
-      "evaluationResults": "Evaluation Results",
+      "evaluationResults": "Results",
       "profile": "Profile",
       "staffDashboard": "Dashboard",
       "myAssignedTickets": "Tickets",
@@ -688,7 +689,8 @@
     "evaluationRequired": "Evaluation Required",
     "serviceEvaluation": "Service Evaluation",
     "evaluationBuilder": "Evaluation Builder",
-    "evaluationResults": "Evaluation Results",
+    "evaluationResults": "Results",
+    "evaluations": "My Evaluations",
     "ticketWorkspace": "Ticket Workspace",
     "ticketQueue": "Ticket Queue",
     "officeReports": "Office Reports",
@@ -1026,14 +1028,14 @@
         "breached": "Breached"
       },
       "stats": {
-        "totalLabel": "Total Tickets",
-        "totalCaption": "Visible ticket volume",
-        "openLabel": "Open Tickets",
-        "openCaption": "Needs office action",
-        "complianceLabel": "Compliance",
-        "complianceCaption": "ARTA non-breach rate",
-        "evaluationsLabel": "Evaluations",
-        "evaluationsCaption": "Resolved-ticket feedback"
+        "totalTicketsLabel": "Total Tickets",
+        "totalTicketsCaption": "All-time ticket volume",
+        "closedTicketsLabel": "Closed Tickets",
+        "closedTicketsCaption": "Successfully resolved",
+        "totalUsersLabel": "Total Users",
+        "totalUsersCaption": "Registered accounts",
+        "activeUsersLabel": "Active Users",
+        "activeUsersCaption": "Accounts with active status"
       }
     },
     "faq": {
@@ -1221,8 +1223,18 @@
       "kicker": "Office operations",
       "title": "Staff",
       "titleWithOffice": "{name} — Staff",
-      "subtitle": "The service staff roster that can claim and resolve tickets for this office.",
+      "subtitle": "The service staff that resolves tickets for this office.",
       "missingOfficeWarning": "Office context is missing. Open this page from the office dashboard.",
+      "addStaff": "Add Staff",
+      "addStaffTitle": "Add Staff Member",
+      "addStaffSubtitle": "Search for an active service staff user to add to this office.",
+      "searchPlaceholder": "Search by name or email...",
+      "searchHint": "Type to search for staff members not yet assigned to this office.",
+      "noResults": "No matching staff members found.",
+      "addButton": "Add",
+      "removeTitle": "Remove Staff Member",
+      "removeConfirm": "Are you sure you want to remove",
+      "removeConfirmEnd": "from this office?",
       "addSection": {
         "title": "Add Service Staff",
         "subtitle": "Search by name, email, or employee ID",
@@ -1919,13 +1931,35 @@
 
   "evaluations": {
     "pending": {
-      "title": "Pending Evaluation",
-      "subtitle": "Ticket that is resolved and waiting for your feedback.",
+      "title": "Evaluate Ticket",
+      "subtitle": "Awaiting evaluation",
       "evaluate": "Evaluate",
       "empty": {
         "title": "All caught up!",
-        "description": "You have no pending evaluation. The resolved ticket has been evaluated."
+        "description": "You have no pending evaluations. Complete your current ticket before creating a new one."
       }
+    },
+    "completed": {
+      "title": "Completed",
+      "subtitle": "Your submitted evaluations.",
+      "empty": {
+        "title": "No evaluations yet",
+        "description": "You haven't submitted any evaluations yet."
+      },
+      "rating": "Avg. Rating",
+      "responses": "{count} responses"
+    },
+    "page": {
+      "kicker": "Service Quality",
+      "title": "Evaluations",
+      "subtitle": "Submit feedback for your resolved ticket. You may only have one active ticket at a time."
+    },
+    "pendingCard": {
+      "service": "Service",
+      "office": "Office",
+      "questions": "{count} questions",
+      "resolvedOn": "Resolved {date}",
+      "noTemplate": "No template available"
     }
   }
 }

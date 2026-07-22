@@ -18,6 +18,8 @@ class AuditLog extends Model
         'id',
         'actor_id',
         'action',
+        'module',
+        'description',
         'entity_type',
         'entity_id',
         'payload',

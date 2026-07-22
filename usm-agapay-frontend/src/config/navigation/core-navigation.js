@@ -13,6 +13,7 @@ import {
   UserCheck,
   Wrench,
   Star,
+  ClipboardCheck,
 } from "lucide-vue-next";
 
 export const coreNavigation = {
@@ -44,14 +45,13 @@ export const coreNavigation = {
       group: "Operations",
       permission: "tickets.view",
     },
-    // Evaluations
     {
-      name: "pending-evaluations",
-      labelKey: "nav.items.pendingEvaluations",
-      to: "/evaluations/pending",
-      icon: Star,
+      name: "evaluations",
+      labelKey: "nav.items.evaluations",
+      to: "/evaluations",
+      icon: ClipboardCheck,
       group: "Operations",
-      permission: "tickets.evaluate",
+      permission: "evaluations.submit",
     },
   ],
 
@@ -90,7 +90,7 @@ export const coreNavigation = {
       to: "DYNAMIC_OFFICE_SCHEDULES",
       icon: Calendar,
       group: "Office",
-      permission: "offices.schedules.view",
+      permission: "offices.schedule.view",
     },
     // Reports
     {
@@ -138,7 +138,7 @@ export const coreNavigation = {
       to: "DYNAMIC_OFFICE_SCHEDULES",
       icon: Calendar,
       group: "Office",
-      permission: "offices.schedules.view",
+      permission: "offices.schedule.view",
     },
     {
       name: "office-staff",
@@ -146,7 +146,7 @@ export const coreNavigation = {
       to: "/office/staff",
       icon: UserCheck,
       group: "Office",
-      permission: "staff.view",
+      permission: "office.staff.view",
     },
     {
       name: "office-services",
@@ -154,7 +154,7 @@ export const coreNavigation = {
       to: "/office/services",
       icon: Wrench,
       group: "Office",
-      permission: "services.view",
+      permission: "office.services.view",
     },
     // Reports
     {

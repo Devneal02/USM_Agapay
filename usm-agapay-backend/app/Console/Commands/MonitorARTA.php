@@ -106,6 +106,12 @@ class MonitorARTA extends Command
             'id' => (string) Str::uuid(),
             'actor_id' => null,
             'action' => $action,
+            'module' => 'ARTA Compliance',
+            'description' => match ($action) {
+                'ticket.arta_warning' => 'ARTA deadline warning triggered',
+                'ticket.arta_breached' => 'ARTA deadline breached',
+                default => 'ARTA compliance event',
+            },
             'entity_type' => 'Ticket',
             'entity_id' => $ticket->id,
             'payload' => $payload,

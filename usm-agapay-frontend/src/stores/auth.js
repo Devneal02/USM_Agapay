@@ -218,9 +218,99 @@ export const useAuthStore = defineStore('auth', () => {
         localStorage.removeItem('agapay_token');
     }
 
+    /**
+     * Check if user has a permission (local check, no API call).
+     * @param {string} permissionName
+     * @returns {boolean}
+     */
     function hasPermission(permissionName) {
         if (!permissionName) return true;
         return permissions.value.includes(permissionName);
+    }
+
+    /**
+     * Check if user can perform an action on a resource.
+     * Combines local permission check with backend business logic.
+     *
+     * @param {string} permission - The permission slug (e.g., 'tickets.assign')
+     * @param {string|null} resourceType - The resource type (e.g., 'ticket')
+     * @param {string|null} resourceId - The resource ID
+     * @returns {Promise<{allowed: boolean, reason: string|null, context: object}>}
+     */
+    async function can(permission, resourceType = null, resourceId = null) {
+        // System admin bypasses all checks
+        if (isSystemAdmin.value) {
+            return { allowed: true, reason: null, context: { bypass: 'system_admin' } };
+        }
+
+        // Local permission check first (fast path)
+        if (!hasPermission(permission)) {
+            return { allowed: false, reason: 'permission_denied', context: {} };
+        }
+
+        // If no resource, permission check is sufficient
+        if (!resourceType || !resourceId) {
+            return { allowed: true, reason: null, context: {} };
+        }
+
+        // Call backend for resource-specific business logic check
+        try {
+            const { data } = await api.post('/authorize', {
+                permission,
+                resource_type: resourceType,
+                resource_id: resourceId,
+            });
+            return data;
+        } catch (err) {
+            // If API fails, fall back to permission-only check
+            console.warn('Authorization API failed, falling back to permission check:', err);
+            return { allowed: true, reason: null, context: { fallback: true } };
+        }
+    }
+
+    /**
+     * Check multiple permissions at once for a resource.
+     *
+     * @param {string[]} permissions - Permission slugs to check
+     * @param {string|null} resourceType - The resource type (e.g., 'ticket')
+     * @param {string|null} resourceId - The resource ID
+     * @returns {Promise<Record<string, {allowed: boolean, reason: string|null, context: object}>>}
+     */
+    async function canAny(permissionsList, resourceType = null, resourceId = null) {
+        // System admin bypasses all checks
+        if (isSystemAdmin.value) {
+            const result = {};
+            for (const perm of permissionsList) {
+                result[perm] = { allowed: true, reason: null, context: { bypass: 'system_admin' } };
+            }
+            return result;
+        }
+
+        // If no resource, check permissions locally
+        if (!resourceType || !resourceId) {
+            const result = {};
+            for (const perm of permissionsList) {
+                result[perm] = { allowed: hasPermission(perm), reason: hasPermission(perm) ? null : 'permission_denied', context: {} };
+            }
+            return result;
+        }
+
+        // Call backend for batch check
+        try {
+            const { data } = await api.post('/authorize/batch', {
+                permissions: permissionsList,
+                resource_type: resourceType,
+                resource_id: resourceId,
+            });
+            return data;
+        } catch (err) {
+            console.warn('Authorization batch API failed, falling back to permission check:', err);
+            const result = {};
+            for (const perm of permissionsList) {
+                result[perm] = { allowed: hasPermission(perm), reason: hasPermission(perm) ? null : 'permission_denied', context: { fallback: true } };
+            }
+            return result;
+        }
     }
 
     function safeHome() {
@@ -235,6 +325,6 @@ export const useAuthStore = defineStore('auth', () => {
         // actions
         loginWithEmail, loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
         // helpers
-        hasPermission, safeHome,
+        hasPermission, can, canAny, safeHome,
     };
 });

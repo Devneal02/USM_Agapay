@@ -37,38 +37,28 @@
 
     <SkeletonStatsGrid v-if="loading && !officeData" :count="4" />
 
-    <!-- Staff Performance Analytics -->
-    <section v-if="officeData" class="panel mb-6">
-      <div class="panel-header">
-        <div>
-          <p class="panel-kicker">{{ t('performance.office.staffAnalytics.kicker') }}</p>
-          <h2 class="panel-title">{{ t('performance.office.staffAnalytics.title') }}</h2>
-        </div>
-      </div>
-      <div class="panel-body">
-        <div class="flex flex-wrap gap-2 mb-4">
-          <button
-            v-for="s in sortOptions"
-            :key="s.key"
-            @click="currentSort = s.key"
-            :class="[
-              'text-xs px-3 py-1.5 rounded-full border transition-colors',
-              currentSort === s.key
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'bg-card text-muted-foreground border-border hover:border-primary/50'
-            ]"
-          >
-            {{ s.label }}
-          </button>
-        </div>
-        <StaffRankingTable
-          :rows="sortedStaff"
-          :loading="loading"
-          :page-size="15"
-          :show-office="false"
+    <!-- Cancellation Flag Banner -->
+    <div v-if="officeData && cancellationFlag" class="mb-6">
+      <div
+        :class="[
+          'flex items-center gap-3 px-4 py-3 rounded-lg border',
+          cancellationFlag.is_flagged
+            ? 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
+            : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800',
+        ]"
+      >
+        <Flag
+          :size="18"
+          :class="cancellationFlag.is_flagged ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'"
         />
+        <div class="text-sm">
+          <span class="font-medium text-foreground">Cancellation Rate: {{ cancellationFlag.cancellation_rate }}%</span>
+          <span class="text-muted-foreground ml-2">({{ cancellationFlag.window_days }}-day window)</span>
+          <span v-if="cancellationFlag.is_flagged" class="ml-2 font-medium text-red-600 dark:text-red-400">— Flagged</span>
+        </div>
       </div>
-    </section>
+    </div>
+
 
     <!-- Analytics Charts -->
     <div v-if="officeData" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-6">
@@ -122,80 +112,23 @@
       </section>
     </div>
 
-    <!-- Performance Ranking -->
-    <section v-if="officeData && staffRankings" class="panel mb-6">
-      <div class="panel-header">
-        <div>
-          <p class="panel-kicker">{{ t('performance.office.rankings.kicker') }}</p>
-          <h2 class="panel-title">{{ t('performance.office.rankings.title') }}</h2>
-        </div>
-      </div>
-      <div class="panel-body">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div v-for="(rankGroup, gIdx) in rankingGroups" :key="gIdx" class="border border-border rounded-lg p-4">
-            <h3 class="text-sm font-semibold text-foreground mb-3">{{ rankGroup.label }}</h3>
-            <ol class="space-y-1.5">
-              <li v-for="(staff, sIdx) in rankGroup.list.slice(0, 5)" :key="sIdx" class="flex items-center justify-between text-sm py-1.5 px-2 rounded-md hover:bg-muted/40 transition-colors">
-                <div class="flex items-center gap-2">
-                  <span v-if="sIdx < 3" :class="['w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white', sIdx === 0 ? 'bg-yellow-400' : sIdx === 1 ? 'bg-gray-400' : 'bg-amber-700']">{{ sIdx + 1 }}</span>
-                  <span v-else class="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-medium text-muted-foreground">{{ sIdx + 1 }}</span>
-                  <span class="text-foreground">{{ staff.staff_name }}</span>
-                </div>
-                <span class="font-mono-tabular text-xs font-medium text-muted-foreground">{{ rankGroup.value(staff) }}</span>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Staff Reports Table -->
-    <section v-if="officeData" class="panel">
-      <div class="panel-header">
-        <div>
-          <p class="panel-kicker">{{ t('performance.office.table.kicker') }}</p>
-          <h2 class="panel-title">{{ t('performance.office.table.title') }}</h2>
-        </div>
-      </div>
-      <div class="p-4 md:p-5">
-        <DataTable
-          :columns="tableColumns"
-          :rows="staffAnalytics"
-          :row-key="(r) => r.staff_id"
-          :loading="loading"
-          :empty-message="t('performance.empty.staffData')"
-          :page-size="15"
-          search
-          use-mobile-cards
-        >
-          <template #completion_rate="{ value }">
-            <div class="flex items-center gap-2">
-              <div class="flex-1 h-1.5 rounded-full bg-muted overflow-hidden max-w-[4rem]">
-                <div class="h-full rounded-full bg-primary" :style="{ width: `${Math.min(value ?? 0, 100)}%` }" />
-              </div>
-              <span class="font-mono-tabular text-xs">{{ value ?? 0 }}%</span>
-            </div>
-          </template>
-        </DataTable>
-      </div>
-    </section>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import {
-  AlertCircle, RefreshCcw,
+  AlertCircle, RefreshCcw, Flag,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
 import ReportFilters from '@/components/reports/ReportFilters.vue';
 import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue';
-import StaffRankingTable from '@/components/reports/StaffRankingTable.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
-import DataTable from '@/components/DataTable.vue';
+
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useAuthStore } from '@/stores/auth';
 import { useServicesStore } from '@/stores/services';
@@ -210,10 +143,7 @@ const { t } = useI18n();
 const loading = ref(false);
 const error = ref(null);
 const officeData = ref(null);
-const staffRankings = ref(null);
 const activeFilters = ref({});
-const currentSort = ref('productivity');
-
 const statusOptions = [
   { value: 'open', label: t('status.open') },
   { value: 'in_progress', label: t('status.in_progress') },
@@ -223,14 +153,6 @@ const statusOptions = [
 const categoryOptions = computed(() =>
   servicesStore.items.map((s) => ({ value: s.name, label: s.name }))
 );
-
-const sortOptions = computed(() => [
-  { key: 'productivity', label: t('performance.office.sorting.highestProductivity') },
-  { key: 'resolution_speed', label: t('performance.office.sorting.fastestResolution') },
-  { key: 'completed', label: t('performance.office.sorting.mostCompleted') },
-  { key: 'satisfaction', label: t('performance.office.sorting.highestSatisfaction') },
-  { key: 'submitted', label: t('performance.office.sorting.lowestSubmitted') },
-]);
 
 let _unmounted = false;
 onMounted(async () => {
@@ -247,9 +169,6 @@ async function loadData() {
     const data = await reports.fetchOfficeMetrics(activeFilters.value);
     if (_unmounted) return;
     officeData.value = data;
-    const rankings = await reports.fetchStaffRankings(activeFilters.value);
-    if (_unmounted) return;
-    staffRankings.value = rankings;
   } catch (err) {
     if (_unmounted) return;
     error.value = 'Failed to load office performance data. Please try again.';
@@ -265,28 +184,7 @@ function handleFilter(filters) {
 
 const d = computed(() => officeData.value || {});
 
-const staffAnalytics = computed(() => d.value.staff_analytics || []);
-
-const sortedStaff = computed(() => {
-  const list = [...staffAnalytics.value];
-  switch (currentSort.value) {
-    case 'resolution_speed': return list.sort((a, b) => a.average_resolution_time_hours - b.average_resolution_time_hours);
-    case 'completed': return list.sort((a, b) => b.tickets_completed - a.tickets_completed);
-    case 'satisfaction': return list.sort((a, b) => b.satisfaction_rating - a.satisfaction_rating);
-    case 'submitted': return list.sort((a, b) => a.submitted - b.submitted);
-    default: return list.sort((a, b) => b.completion_rate - a.completion_rate);
-  }
-});
-
-const rankingGroups = computed(() => {
-  if (!staffRankings.value) return [];
-  return [
-    { label: t('performance.office.rankings.byProductivity'), list: staffRankings.value.by_productivity, value: (s) => `${s.completion_rate ?? 0}%` },
-    { label: t('performance.office.rankings.byResolutionSpeed'), list: staffRankings.value.by_resolution_speed, value: (s) => `${s.average_resolution_time_hours ?? 0}h` },
-    { label: t('performance.office.rankings.byCompleted'), list: staffRankings.value.by_tickets_completed, value: (s) => s.tickets_completed ?? 0 },
-    { label: t('performance.office.rankings.bySatisfaction'), list: staffRankings.value.by_satisfaction, value: (s) => `${s.satisfaction_rating ?? 0}/5` },
-  ];
-});
+const cancellationFlag = computed(() => d.value.cancellation_flag || null);
 
 const monthlyLabels = computed(() => (d.value.monthly_ticket_volume || []).map(r => r.month));
 const monthlyDataset = computed(() => [{
@@ -297,11 +195,6 @@ const categoryLabels = computed(() => (d.value.ticket_categories || []).map(r =>
 const categoryDataset = computed(() => [{
   data: (d.value.ticket_categories || []).map(r => r.count),
   backgroundColor: ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626'],
-}]);
-
-const staffProductivityLabels = computed(() => staffAnalytics.value.slice(0, 10).map(s => s.staff_name));
-const staffProductivityDataset = computed(() => [{
-  label: t('performance.office.charts.staffProductivity'), data: staffAnalytics.value.slice(0, 10).map(s => s.completion_rate ?? 0), backgroundColor: '#1B5E20',
 }]);
 
 const staffWorkloadLabels = computed(() => (d.value.staff_workload_distribution || []).map(s => s.staff_name));
@@ -323,13 +216,5 @@ const statusDistDataset = computed(() => [{
   backgroundColor: ['#2563eb', '#059669', '#d97706'],
 }]);
 
-const tableColumns = computed(() => [
-  { key: 'staff_name', header: 'Staff Name', sortable: true },
-  { key: 'tickets_completed', header: 'Completed', sortable: true, align: 'right' },
-  { key: 'submitted', header: 'Submitted', sortable: true, align: 'right' },
-  { key: 'average_resolution_time_hours', header: 'Avg Res. (h)', sortable: true, align: 'right' },
-  { key: 'average_response_time_hours', header: 'Avg Resp. (h)', sortable: true, align: 'right' },
-  { key: 'completion_rate', header: 'Rate', sortable: true },
-  { key: 'satisfaction_rating', header: 'Sat.', sortable: true, align: 'right' },
-]);
+
 </script>

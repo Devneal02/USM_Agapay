@@ -3,6 +3,7 @@
 namespace App\Domain\Report\Services;
 
 use App\Domain\Auth\Models\User;
+use App\Domain\Flag\Models\FlagStatus;
 use App\Domain\Ticket\Models\Ticket;
 use App\Domain\Ticket\Models\TicketAssignment;
 use App\Domain\Evaluation\Models\TicketEvaluation;
@@ -65,6 +66,10 @@ class StaffPerformanceService
             'status' => $t->status,
         ])->values()->toArray();
 
+        $flag = FlagStatus::where('flaggable_type', User::class)
+            ->where('flaggable_id', $staffId)
+            ->first();
+
         return [
             'total_assigned' => $totalAssigned,
             'total_open' => $totalOpen,
@@ -85,6 +90,12 @@ class StaffPerformanceService
             'daily_productivity' => $dailyProductivity,
             'weekly_trend' => $weeklyTrend,
             'recent_tickets' => $recentTickets,
+            'cancellation_flag' => $flag ? [
+                'cancellation_rate' => (float) $flag->cancellation_rate,
+                'is_flagged' => $flag->is_flagged,
+                'window_days' => $flag->window_days,
+                'calculated_at' => $flag->calculated_at?->toIso8601String(),
+            ] : null,
         ];
     }
 

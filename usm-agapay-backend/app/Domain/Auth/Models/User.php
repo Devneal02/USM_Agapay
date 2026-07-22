@@ -3,12 +3,14 @@
 namespace App\Domain\Auth\Models;
 
 use App\Domain\Auth\Observers\UserObserver;
+use App\Domain\Flag\Models\FlagStatus;
 use App\Domain\Office\Models\Office;
-use App\Domain\Office\Models\OfficeStaff;
+use App\Domain\Ticket\Models\TicketAssignment;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -23,11 +25,7 @@ class User extends Authenticatable
 
     public const ROLE_CLIENT = 'client';
 
-    public const ROLE_SERVICE_STAFF = 'service_staff';
-
     public const ROLE_OFFICE_ADMIN = 'office_admin';
-
-    public const ROLE_SYSTEM_ADMIN = 'system_admin';
 
     /**
      * The attributes that are mass-assignable.
@@ -96,16 +94,14 @@ class User extends Authenticatable
         )->withTimestamps();
     }
 
-    /**
-     * Convenience accessor — primary office for staff users.
-     * Returns the first assigned office or null for clients.
-     */
-    public function primaryOffice(): HasOne
+    public function assignments(): HasMany
     {
-        return $this->hasOne(
-            OfficeStaff::class,
-            'user_id',
-        );
+        return $this->hasMany(TicketAssignment::class, 'staff_id');
+    }
+
+    public function flagStatus(): MorphMany
+    {
+        return $this->morphMany(FlagStatus::class, 'flaggable');
     }
 
     // ── Status helpers ────────────────────────────────────────────
@@ -135,19 +131,9 @@ class User extends Authenticatable
         return $this->role === self::ROLE_CLIENT;
     }
 
-    public function isServiceStaff(): bool
-    {
-        return $this->role === self::ROLE_SERVICE_STAFF;
-    }
-
     public function isOfficeAdmin(): bool
     {
         return $this->role === self::ROLE_OFFICE_ADMIN;
-    }
-
-    public function isSystemAdmin(): bool
-    {
-        return $this->role === self::ROLE_SYSTEM_ADMIN;
     }
 
     public function canManageOffice(Office|int|string $office): bool

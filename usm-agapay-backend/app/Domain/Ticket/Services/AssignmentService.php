@@ -309,6 +309,13 @@ class AssignmentService
             'id' => (string) Str::uuid(),
             'actor_id' => $actor->id,
             'action' => $action,
+            'module' => 'Tickets',
+            'description' => match ($action) {
+                'ticket.assigned' => 'Assigned ticket to staff',
+                'ticket.reassigned' => 'Reassigned ticket to another staff',
+                'ticket.unassigned' => 'Unassigned ticket from staff',
+                default => 'Updated ticket assignment',
+            },
             'entity_type' => 'Ticket',
             'entity_id' => $ticket->id,
             'payload' => $payload,

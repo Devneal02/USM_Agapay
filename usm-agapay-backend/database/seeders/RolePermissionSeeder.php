@@ -53,80 +53,78 @@ class RolePermissionSeeder extends Seeder
         $groupMap = PermissionGroup::query()->pluck('id', 'key');
 
         $permissions = [
-            // ── Tickets (10) ──────────────────────────────────────────────
-            ['slug' => 'tickets.view', 'name' => 'View Tickets', 'description' => 'View ticket queues and ticket details.', 'group' => 'tickets'],
+            // ── Tickets (12) ──────────────────────────────────────────────
+            ['slug' => 'tickets.view', 'name' => 'View Tickets', 'description' => 'View user\'s tickets.', 'group' => 'tickets'],
+            ['slug' => 'tickets.details', 'name' => 'View Ticket Details', 'description' => 'View full ticket details, discussion, and attachments.', 'group' => 'tickets'],
             ['slug' => 'tickets.create', 'name' => 'Create Ticket', 'description' => 'Submit a new service ticket.', 'group' => 'tickets'],
             ['slug' => 'tickets.open', 'name' => 'Open Ticket', 'description' => 'Accept and open an unassigned or submitted ticket.', 'group' => 'tickets'],
             ['slug' => 'tickets.transfer', 'name' => 'Transfer Ticket', 'description' => 'Transfer a ticket to another service or office.', 'group' => 'tickets'],
-            ['slug' => 'tickets.resolve', 'name' => 'Resolve Ticket', 'description' => 'Mark a ticket as resolved.', 'group' => 'tickets'],
+            ['slug' => 'tickets.resolve', 'name' => 'Resolve Ticket', 'description' => 'Resolve a ticket.', 'group' => 'tickets'],
             ['slug' => 'tickets.cancel', 'name' => 'Cancel Ticket', 'description' => 'Cancel a ticket.', 'group' => 'tickets'],
             ['slug' => 'tickets.comment', 'name' => 'Comment on Tickets', 'description' => 'Read and add ticket discussion comments.', 'group' => 'tickets'],
             ['slug' => 'tickets.add.attachments', 'name' => 'Add Ticket Attachments', 'description' => 'Upload and manage ticket attachments.', 'group' => 'tickets'],
-            ['slug' => 'tickets.evaluate', 'name' => 'Evaluate Ticket', 'description' => 'Access and submit ticket evaluation forms.', 'group' => 'tickets'],
-            ['slug' => 'tickets.manage.view', 'name' => 'Manage Tickets', 'description' => 'Access the ticket management page with cross-office visibility.', 'group' => 'tickets'],
+            ['slug' => 'tickets.evaluate', 'name' => 'Evaluate Ticket', 'description' => 'Submit ticket evaluation forms.', 'group' => 'tickets'],
+            ['slug' => 'tickets.assign', 'name' => 'Assign Ticket', 'description' => 'Assign staff to tickets.', 'group' => 'tickets'],
+            ['slug' => 'tickets.view.all', 'name' => 'View All Tickets', 'description' => 'View all tickets across offices.', 'group' => 'tickets'],
 
-            // ── Offices (5) ───────────────────────────────────────────────
-            ['slug' => 'offices.view', 'name' => 'View Offices', 'description' => 'View office listings and profiles.', 'group' => 'offices'],
-            ['slug' => 'offices.edit', 'name' => 'Edit Offices', 'description' => 'Create and update office details.', 'group' => 'offices'],
-            ['slug' => 'offices.delete', 'name' => 'Delete Offices', 'description' => 'Deactivate or delete an office.', 'group' => 'offices'],
-            ['slug' => 'offices.schedules.view', 'name' => 'View Office Schedules', 'description' => 'View office operating schedules.', 'group' => 'offices'],
-            ['slug' => 'offices.schedules.edit', 'name' => 'Edit Office Schedules', 'description' => 'Configure office operating schedules.', 'group' => 'offices'],
+            // ── Offices (6) ───────────────────────────────────────────────
+            ['slug' => 'offices.view', 'name' => 'View Offices', 'description' => 'View all offices.', 'group' => 'offices'],
+            ['slug' => 'offices.create', 'name' => 'Create Offices', 'description' => 'Create new office.', 'group' => 'offices'],
+            ['slug' => 'offices.edit', 'name' => 'Edit Offices', 'description' => 'Edit office details.', 'group' => 'offices'],
+            ['slug' => 'offices.delete', 'name' => 'Delete Offices', 'description' => 'Delete an office.', 'group' => 'offices'],
+            ['slug' => 'offices.schedule.view', 'name' => 'View Office Schedules', 'description' => 'View office operating schedules.', 'group' => 'offices'],
+            ['slug' => 'offices.schedule.edit', 'name' => 'Edit Office Schedules', 'description' => 'Configure office operating schedules.', 'group' => 'offices'],
 
-            // ── Staff (5) ─────────────────────────────────────────────────
-            ['slug' => 'staff.view', 'name' => 'View Staff', 'description' => 'View and search staff assigned to offices.', 'group' => 'staff'],
-            ['slug' => 'staff.assign', 'name' => 'Assign Staff', 'description' => 'Assign staff to offices.', 'group' => 'staff'],
-            ['slug' => 'staff.add', 'name' => 'Add Staff', 'description' => 'Add new staff members to offices.', 'group' => 'staff'],
-            ['slug' => 'staff.remove', 'name' => 'Remove Staff', 'description' => 'Remove staff from offices.', 'group' => 'staff'],
-            ['slug' => 'staff.manage.view', 'name' => 'Manage Staff', 'description' => 'Access the staff management page.', 'group' => 'staff'],
-
+            // ── Staff (3) ─────────────────────────────────────────────────
+            ['slug' => 'office.staff.view', 'name' => 'View all Staff', 'description' => 'View all staff.', 'group' => 'staff'],
+            ['slug' => 'office.staff.add', 'name' => 'Add Staff', 'description' => 'Add staff to offices.', 'group' => 'staff'],
+            ['slug' => 'office.staff.remove', 'name' => 'Remove Staff', 'description' => 'Remove staff from offices.', 'group' => 'staff'],
+            
             // ── Services (5) ──────────────────────────────────────────────
-            ['slug' => 'services.view', 'name' => 'View Services', 'description' => 'View available university services.', 'group' => 'services'],
-            ['slug' => 'services.create', 'name' => 'Create Services', 'description' => 'Create new services offered by offices.', 'group' => 'services'],
-            ['slug' => 'services.edit', 'name' => 'Edit Services', 'description' => 'Update services offered by offices.', 'group' => 'services'],
-            ['slug' => 'services.delete', 'name' => 'Delete Services', 'description' => 'Delete services offered by offices.', 'group' => 'services'],
-            ['slug' => 'services.manage.view', 'name' => 'Manage Services', 'description' => 'Access the service management page.', 'group' => 'services'],
+            ['slug' => 'office.services.view', 'name' => 'View Office Services', 'description' => 'View office services.', 'group' => 'services'],
+            ['slug' => 'office.services.create', 'name' => 'Create Services', 'description' => 'Create new service.', 'group' => 'services'],
+            ['slug' => 'office.services.edit', 'name' => 'Edit Services', 'description' => 'Edit a service.', 'group' => 'services'],
+            ['slug' => 'office.services.delete', 'name' => 'Delete Services', 'description' => 'Delete a service.', 'group' => 'services'],
+            ['slug' => 'office.services.view.all', 'name' => 'View All Services', 'description' => 'View all services across offices.', 'group' => 'services'],
 
-            // ── Users (5) ─────────────────────────────────────────────────
-            ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View user accounts and profiles.', 'group' => 'users'],
-            ['slug' => 'users.edit', 'name' => 'Edit Users', 'description' => 'Update and manage user accounts.', 'group' => 'users'],
-            ['slug' => 'users.create', 'name' => 'Create Users', 'description' => 'Create new user accounts.', 'group' => 'users'],
-            ['slug' => 'users.delete', 'name' => 'Delete Users', 'description' => 'Delete or deactivate user accounts.', 'group' => 'users'],
+            // ── Users (3) ─────────────────────────────────────────────────
+            ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View all users.', 'group' => 'users'],
+            ['slug' => 'users.edit', 'name' => 'Edit Users', 'description' => 'Edit a user.', 'group' => 'users'],
+            ['slug' => 'users.delete', 'name' => 'Delete Users', 'description' => 'Delete a user.', 'group' => 'users'],
 
             // ── Reports (2) ───────────────────────────────────────────────
-            ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports and performance dashboards.', 'group' => 'reports'],
+            ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports.', 'group' => 'reports'],
             ['slug' => 'reports.export', 'name' => 'Export Reports', 'description' => 'Export report data.', 'group' => 'reports'],
 
             // ── Evaluations (7) ───────────────────────────────────────────
-            ['slug' => 'evaluations.view', 'name' => 'View Evaluations', 'description' => 'View evaluation templates and configurations.', 'group' => 'evaluations'],
-            ['slug' => 'evaluations.template.create', 'name' => 'Create Evaluation Template', 'description' => 'Create new evaluation templates.', 'group' => 'evaluations'],
-            ['slug' => 'evaluations.template.edit', 'name' => 'Edit Evaluation Template', 'description' => 'Update evaluation templates.', 'group' => 'evaluations'],
-            ['slug' => 'evaluations.template.delete', 'name' => 'Delete Evaluation Template', 'description' => 'Delete or archive evaluation templates.', 'group' => 'evaluations'],
+            ['slug' => 'evaluations.view', 'name' => 'View Evaluations', 'description' => 'View evaluation templates.', 'group' => 'evaluations'],
+            ['slug' => 'evaluations.template.create', 'name' => 'Create Evaluation Template', 'description' => 'Create new evaluation template.', 'group' => 'evaluations'],
+            ['slug' => 'evaluations.template.edit', 'name' => 'Edit Evaluation Template', 'description' => 'Edit evaluation template.', 'group' => 'evaluations'],
+            ['slug' => 'evaluations.template.delete', 'name' => 'Delete Evaluation Template', 'description' => 'Delete evaluation templates.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.template.assign', 'name' => 'Assign Evaluation Template', 'description' => 'Assign evaluation templates to services.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.results.view', 'name' => 'View Evaluation Results', 'description' => 'View submitted evaluation results.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.submit', 'name' => 'Submit Evaluation', 'description' => 'Submit a satisfaction evaluation for a resolved ticket.', 'group' => 'evaluations'],
-            ['slug' => 'evaluations.manage.view', 'name' => 'Manage Evaluations', 'description' => 'Access the evaluation templates management page.', 'group' => 'evaluations'],
-            ['slug' => 'evaluations.manage.results.view', 'name' => 'Manage Evaluation Results', 'description' => 'Access the evaluation results management page.', 'group' => 'evaluations'],
 
-            // ── FAQ (4) ───────────────────────────────────────────────────
+            // ── FAQ (5) ───────────────────────────────────────────────────
             ['slug' => 'faq.view', 'name' => 'View FAQ', 'description' => 'View FAQ listings.', 'group' => 'faq'],
             ['slug' => 'faq.create', 'name' => 'Create FAQ', 'description' => 'Create new FAQ entries.', 'group' => 'faq'],
-            ['slug' => 'faq.edit', 'name' => 'Edit FAQ', 'description' => 'Update existing FAQ entries.', 'group' => 'faq'],
+            ['slug' => 'faq.edit', 'name' => 'Edit FAQ', 'description' => 'Edit existing FAQ entries.', 'group' => 'faq'],
             ['slug' => 'faq.delete', 'name' => 'Delete FAQ', 'description' => 'Delete FAQ entries.', 'group' => 'faq'],
-            ['slug' => 'faq.manage.view', 'name' => 'Manage FAQ', 'description' => 'Access the FAQ management page.', 'group' => 'faq'],
+            ['slug' => 'faq.view.all', 'name' => 'View All FAQs', 'description' => 'View all FAQ entries.', 'group' => 'faq'],
 
-            // ── System / Standalone (13) ────────────────────────────────
-            ['slug' => 'arta.view', 'name' => 'View ARTA Metrics', 'description' => 'View ARTA compliance metrics.', 'group' => 'system'],
+            // ── System / Standalone (12) ────────────────────────────────
+            ['slug' => 'arta.view', 'name' => 'View ARTA Metrics', 'description' => 'View ARTA metrics.', 'group' => 'system'],
             ['slug' => 'audit.view', 'name' => 'View Audit Logs', 'description' => 'Read audit log entries.', 'group' => 'system'],
             ['slug' => 'notifications.view', 'name' => 'View Notifications', 'description' => 'View system notifications.', 'group' => 'system'],
             ['slug' => 'dashboard.view', 'name' => 'View Dashboard', 'description' => 'Access role-specific dashboard pages.', 'group' => 'system'],
             ['slug' => 'settings.view', 'name' => 'View Settings', 'description' => 'Access personal settings.', 'group' => 'system'],
             ['slug' => 'help.view', 'name' => 'View Help', 'description' => 'Access help and support pages.', 'group' => 'system'],
             ['slug' => 'health.view', 'name' => 'View Health', 'description' => 'View system health checks.', 'group' => 'system'],
-            ['slug' => 'schedules.manage.view', 'name' => 'Manage Schedules', 'description' => 'Access the schedule management page.', 'group' => 'system'],
-            ['slug' => 'permissions.manage.view', 'name' => 'Manage Permissions', 'description' => 'Access the roles and permissions management page.', 'group' => 'system'],
+            ['slug' => 'schedules.view.all', 'name' => 'View All Schedules', 'description' => 'View all office schedules.', 'group' => 'system'],
+            ['slug' => 'permissions.view', 'name' => 'View Permissions', 'description' => 'View roles and permissions.', 'group' => 'system'],
             ['slug' => 'profile.view', 'name' => 'View Profile', 'description' => 'View own account profile.', 'group' => 'system'],
             ['slug' => 'profile.edit', 'name' => 'Edit Profile', 'description' => 'Update own profile and avatar.', 'group' => 'system'],
-            ['slug' => 'permissions.edit', 'name' => 'Edit Permissions', 'description' => 'Manage roles and permission assignments.', 'group' => 'system'],
+            ['slug' => 'permissions.edit', 'name' => 'Edit Permissions', 'description' => 'Edit permission assignments.', 'group' => 'system'],
         ];
 
         foreach ($permissions as $permission) {
@@ -142,73 +140,61 @@ class RolePermissionSeeder extends Seeder
         // ── Role Permission Assignments ──────────────────────────────────
         //
         // Hierarchy (from the permission catalog):
-        //   tickets.open/transfer/resolve/cancel/comment/add.attachments/evaluate → tickets.view
-        //   offices.edit → offices.view;  offices.delete → offices.edit
-        //   offices.schedules.edit → offices.schedules.view → offices.view
-        //   staff.assign/add/remove → staff.view
-        //   services.edit → services.view
+        //   tickets.details → tickets.view
+        //   tickets.open/transfer/resolve/cancel/comment/add.attachments/evaluate/assign → tickets.view
+        //   offices.create/edit → offices.view;  offices.delete → offices.edit
+        //   offices.schedule.edit → offices.schedule.view
+        //   office.staff.add/remove → office.staff.view
+        //   office.services.edit/create → office.services.view;  office.services.delete → office.services.edit
         //   users.edit/create → users.view;  users.delete → users.edit
         //   reports.export → reports.view
         //   evaluations.template.create/edit/assign → evaluations.view
         //   evaluations.template.delete → evaluations.template.edit
         //   evaluations.results.view → evaluations.view
-        //   faq.edit → faq.view;  faq.delete → faq.edit
+        //   faq.create/edit → faq.view;  faq.delete → faq.edit
         //   profile.edit → profile.view
 
         $rolePermissions = [
             'client' => [
                 'tickets.view',
+                'tickets.details',
                 'tickets.create',
                 'tickets.comment',
                 'tickets.add.attachments',
                 'tickets.evaluate',
                 'evaluations.submit',
-                'services.view',
                 'faq.view',
                 'dashboard.view',
                 'profile.view',
                 'profile.edit',
                 'notifications.view',
+                'settings.view',
                 'help.view',
             ],
             'service_staff' => [
-                // Everything client has
                 'tickets.view',
-                'tickets.create',
+                'tickets.details',
                 'tickets.comment',
                 'tickets.add.attachments',
-                'tickets.evaluate',
-                'evaluations.submit',
                 'faq.view',
                 'dashboard.view',
                 'profile.view',
                 'profile.edit',
                 'notifications.view',
                 'help.view',
-                // Additional
-                'tickets.open',
-                'tickets.transfer',
                 'tickets.resolve',
                 'tickets.cancel',
                 'reports.view',
-                'evaluations.view',
-                'evaluations.results.view',
-                'arta.view',
                 'settings.view',
-                // Staff
-                'staff.view',
+                'offices.schedule.view',
+                'offices.schedule.edit',
             ],
             'office_admin' => [
-                // Everything service_staff has
                 'tickets.view',
-                'tickets.create',
+                'tickets.details',
                 'tickets.comment',
                 'tickets.add.attachments',
-                'tickets.evaluate',
-                'evaluations.submit',
                 'faq.view',
-                'faq.create',
-                'faq.edit',
                 'dashboard.view',
                 'profile.view',
                 'profile.edit',
@@ -216,37 +202,21 @@ class RolePermissionSeeder extends Seeder
                 'help.view',
                 'tickets.open',
                 'tickets.transfer',
-                'tickets.resolve',
+                'tickets.assign',
                 'tickets.cancel',
                 'reports.view',
                 'reports.export',
-                'evaluations.view',
-                'evaluations.results.view',
-                'evaluations.template.create',
-                'evaluations.template.edit',
-                'evaluations.template.assign',
                 'arta.view',
                 'settings.view',
-                'audit.view',
-                // Office management
-                'offices.view',
-                'offices.edit',
-                'offices.schedules.view',
-                'offices.schedules.edit',
-                // Staff management
-                'staff.view',
-                'staff.assign',
-                'staff.add',
-                'staff.remove',
-                // Services
-                'services.view',
-                'services.create',
-                'services.edit',
-                'services.delete',
-                // Users (view only)
-                'users.view',
-                // System-level management
-                'permissions.manage.view',
+                'offices.schedule.view',
+                'offices.schedule.edit',
+                'office.staff.view',
+                'office.staff.add',
+                'office.staff.remove',
+                'office.services.view',
+                'office.services.create',
+                'office.services.edit',
+                'office.services.delete',
             ],
             'system_admin' => Permission::query()->pluck('name')->all(),
         ];
@@ -260,29 +230,30 @@ class RolePermissionSeeder extends Seeder
         // ── Permission Dependencies ──────────────────────────────────────
         // Maps permission slug => array of required prerequisite slugs.
         $dependencies = [
-            'tickets.open' => ['tickets.view'],
-            'tickets.transfer' => ['tickets.view'],
-            'tickets.resolve' => ['tickets.view'],
-            'tickets.cancel' => ['tickets.view'],
-            'tickets.comment' => ['tickets.view'],
-            'tickets.add.attachments' => ['tickets.view'],
-            'tickets.evaluate' => ['tickets.view'],
+            'tickets.details' => [],
+            'tickets.open' => ['tickets.details'],
+            'tickets.transfer' => ['tickets.details'],
+            'tickets.resolve' => ['tickets.details'],
+            'tickets.cancel' => ['tickets.details'],
+            'tickets.comment' => ['tickets.details'],
+            'tickets.add.attachments' => ['tickets.details'],
+            'tickets.evaluate' => ['tickets.details'],
+            'tickets.assign' => ['tickets.details'],
 
+            'offices.create' => ['offices.view'],
             'offices.edit' => ['offices.view'],
-            'offices.delete' => ['offices.edit'],
-            'offices.schedules.view' => ['offices.view'],
-            'offices.schedules.edit' => ['offices.schedules.view'],
+            'offices.delete' => ['offices.view'],
+            'offices.schedule.view' => [],
+            'offices.schedule.edit' => ['offices.schedule.view'],
 
-            'staff.assign' => ['staff.view'],
-            'staff.add' => ['staff.view'],
-            'staff.remove' => ['staff.view'],
+            'office.staff.add' => ['office.staff.view'],
+            'office.staff.remove' => ['office.staff.view'],
 
-            'services.create' => ['services.view'],
-            'services.edit' => ['services.view'],
-            'services.delete' => ['services.edit'],
+            'office.services.create' => ['office.services.view'],
+            'office.services.edit' => ['office.services.view'],
+            'office.services.delete' => ['office.services.edit'],
 
             'users.edit' => ['users.view'],
-            'users.create' => ['users.view'],
             'users.delete' => ['users.edit'],
 
             'reports.export' => ['reports.view'],
@@ -321,5 +292,15 @@ class RolePermissionSeeder extends Seeder
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        // ── Default System Settings ──────────────────────────────────────
+        \App\Domain\Settings\Models\SystemSetting::updateOrCreate(
+            ['key' => 'cancellation_flag_rate_threshold'],
+            ['value' => '20'],
+        );
+        \App\Domain\Settings\Models\SystemSetting::updateOrCreate(
+            ['key' => 'cancellation_flag_window_days'],
+            ['value' => '30'],
+        );
     }
 }

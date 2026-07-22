@@ -138,22 +138,6 @@ class TicketResource extends JsonResource
         ];
     }
 
-    private function claimPayload(): ?array
-    {
-        if (! $this->claim) {
-            return null;
-        }
-
-        return [
-            'claimed_at' => $this->claim->claimed_at?->toISOString(),
-            'claimed_by' => $this->claim->relationLoaded('claimedBy') ? [
-                'id' => $this->claim->claimedBy->id,
-                'name' => $this->claim->claimedBy->name,
-                'email' => $this->claim->claimedBy->email,
-            ] : null,
-        ];
-    }
-
     private function assignmentPayload(): ?array
     {
         if (! $this->assignment) {

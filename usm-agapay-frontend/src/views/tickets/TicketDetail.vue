@@ -6,25 +6,47 @@
     >
       <template #subtitle>
         <div class="flex flex-col gap-3 mt-3">
-          <p v-if="ticket?.description" class="text-base text-foreground/90 whitespace-pre-wrap">
+          <p
+            v-if="ticket?.description"
+            class="text-base text-foreground/90 whitespace-pre-wrap"
+          >
             {{ ticket.description }}
           </p>
-          <div class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-            <span class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md">
+          <div
+            class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"
+          >
+            <span
+              class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md"
+            >
               <Hash :size="14" />
               {{ id }}
             </span>
-            <span v-if="ticket?.service" class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md">
+            <span
+              v-if="ticket?.service"
+              class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md"
+            >
               <Layers :size="14" />
               {{ ticket.service.name }}
             </span>
-            <span v-if="ticket?.current_office" class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md">
+            <span
+              v-if="ticket?.current_office"
+              class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md"
+            >
               <Building2 :size="14" />
               {{ ticket.current_office.name }}
             </span>
-            <span v-if="ticket?.assignment?.staff" class="inline-flex items-center gap-1 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-md">
+            <span
+              v-if="ticket?.assignment?.staff"
+              class="inline-flex items-center gap-1 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-md"
+            >
               <UserCheck :size="14" />
-              {{ t('ticket.detail.assignedTo', 'Assigned to:') }} {{ maskName(ticket.assignment.staff.name, ticket.assignment.staff.role) }}
+              {{ t("ticket.detail.assignedTo", "Assigned to:") }}
+              {{
+                maskName(
+                  ticket.assignment.staff.name,
+                  ticket.assignment.staff.role,
+                )
+              }}
             </span>
           </div>
         </div>
@@ -37,6 +59,7 @@
           <button
             v-if="canOpen"
             v-can="'tickets.open'"
+            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -47,7 +70,8 @@
           </button>
           <button
             v-if="canAssign"
-            v-can="['tickets.open', 'staff.assign']"
+            v-can="'tickets.open'"
+            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -58,7 +82,8 @@
           </button>
           <button
             v-if="canReassign"
-            v-can="['tickets.open', 'staff.assign']"
+            v-can="'tickets.open'"
+            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-ghost border border-input"
             :disabled="tickets.loading"
@@ -70,8 +95,9 @@
           <button
             v-if="canTransfer"
             v-can="'tickets.transfer'"
+            v-can-resource="`ticket:${id}`"
             type="button"
-            class="btn bg-orange-500 hover:bg-orange-600 text-white border-none"
+            class="btn bg-orange-500 hover:bg-orange-600 border-none text-white hover:text-white"
             :disabled="tickets.loading"
             @click="transferDialogOpen = true"
           >
@@ -81,6 +107,7 @@
           <button
             v-if="canResolve"
             v-can="'tickets.resolve'"
+            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -91,10 +118,11 @@
           </button>
           <button
             v-if="
-              (canProcess || canClientCancel) &&
+              (auth.hasPermission('tickets.cancel') || canClientCancel) &&
               !['resolved', 'waiting_for_evaluation'].includes(ticket?.status)
             "
             v-can="'tickets.cancel'"
+            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-danger"
             :disabled="tickets.loading"
@@ -107,9 +135,14 @@
       </template>
     </AppPageHeader>
 
-    <div v-if="renderError" class="m-4 p-4 bg-red-100 text-red-900 border border-red-500 rounded-lg">
+    <div
+      v-if="renderError"
+      class="m-4 p-4 bg-red-100 text-red-900 border border-red-500 rounded-lg"
+    >
       <h3 class="font-bold">Vue Rendering Error:</h3>
-      <pre class="mt-2 whitespace-pre-wrap">{{ renderError.message || renderError }}</pre>
+      <pre class="mt-2 whitespace-pre-wrap">{{
+        renderError.message || renderError
+      }}</pre>
       <pre class="mt-2 text-sm text-red-700/80">{{ renderError.stack }}</pre>
     </div>
 
@@ -119,11 +152,19 @@
     >
       {{ t("ticket.detail.loading") }}
     </div>
-    <div v-else-if="!ticket && actionError" class="m-4 p-4 bg-red-100 text-red-900 border border-red-500 rounded-lg">
-      <h3 class="font-bold">{{ t("ticket.detail.errors.loadFailed", "Failed to load ticket") }}</h3>
+    <div
+      v-else-if="!ticket && actionError"
+      class="m-4 p-4 bg-red-100 text-red-900 border border-red-500 rounded-lg"
+    >
+      <h3 class="font-bold">
+        {{ t("ticket.detail.errors.loadFailed", "Failed to load ticket") }}
+      </h3>
       <p class="mt-2 text-sm">{{ actionError }}</p>
     </div>
-    <div v-else-if="!ticket" class="panel panel-body text-sm text-muted-foreground">
+    <div
+      v-else-if="!ticket"
+      class="panel panel-body text-sm text-muted-foreground"
+    >
       {{ t("ticket.detail.notFound", "Ticket not found.") }}
     </div>
     <div v-else-if="ticket" class="grid min-w-0 gap-4 xl:grid-cols-12">
@@ -245,7 +286,11 @@
                   <span
                     class="flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground"
                   >
-                    <Activity :size="14" aria-hidden="true" />
+                    <component
+                      :is="timelineIcon(activity.action)"
+                      :size="14"
+                      aria-hidden="true"
+                    />
                   </span>
                   <span
                     v-if="index < timeline.length - 1"
@@ -285,24 +330,24 @@
 
         <section
           v-if="showEvaluation"
-          class="panel bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30"
+          class="panel bg-violet-50 dark:bg-violet-500/10 border-violet-200 dark:border-violet-500/30"
         >
           <div
             class="panel-body flex flex-col sm:flex-row sm:items-center justify-between gap-4"
           >
             <div>
               <h2
-                class="text-base font-semibold text-amber-900 dark:text-amber-100"
+                class="text-base font-semibold text-violet-900 dark:text-violet-100"
               >
                 {{ t("ticket.detail.evaluation.title") }}
               </h2>
-              <p class="mt-1 text-sm text-amber-800 dark:text-amber-200/80">
+              <p class="mt-1 text-sm text-violet-800 dark:text-violet-200/80">
                 You must complete your evaluation before filing a new ticket.
                 Please submit your feedback to proceed.
               </p>
             </div>
             <button
-              class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 shrink-0"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 shrink-0"
               @click="
                 $router.push({
                   name: 'ticket-evaluate',
@@ -369,7 +414,7 @@
           <h2 class="panel-title text-lg font-semibold">
             {{ t("ticket.detail.discussion") }}
           </h2>
-          <StatusPill :value="ticket.status" />
+          <StatusBadge :status="ticket.status" />
         </div>
 
         <div
@@ -429,11 +474,32 @@
                 v-model.trim="cancelReason"
                 class="textarea"
               />
+              <label
+                v-if="!auth.isClient"
+                class="flex items-center gap-2 mt-3 text-sm text-muted-foreground cursor-pointer"
+              >
+                <input
+                  v-model="cancelAtClientRequest"
+                  type="checkbox"
+                  class="rounded border-border"
+                />
+                {{
+                  t(
+                    "ticket.detail.modal.atClientRequest",
+                    "This cancellation was requested by the client",
+                  )
+                }}
+              </label>
             </div>
 
             <div v-else-if="modal === 'open'" class="form-field">
               <p class="text-sm text-foreground">
-                {{ t("ticket.detail.modal.openConfirm", "Are you sure you want to open this ticket? It will become available for staff assignment.") }}
+                {{
+                  t(
+                    "ticket.detail.modal.openConfirm",
+                    "Are you sure you want to open this ticket? It will become available for staff assignment.",
+                  )
+                }}
               </p>
             </div>
           </div>
@@ -462,13 +528,24 @@
       v-model:open="transferDialogOpen"
       :ticket-id="props.id"
       :current-service-id="ticket?.service?.id ?? null"
-      :current-office-id="ticket?.current_office?.id ?? ticket?.current_office_id ?? ticket?.office_id ?? null"
+      :current-office-id="
+        ticket?.current_office?.id ??
+        ticket?.current_office_id ??
+        ticket?.office_id ??
+        null
+      "
       @transferred="onTransferred"
     />
 
     <AssignModal
       :is-open="isAssignModalOpen"
       :ticket-id="props.id"
+      :office-id="
+        ticket?.current_office?.id ??
+        ticket?.current_office_id ??
+        ticket?.office_id ??
+        null
+      "
       :mode="assignMode"
       @close="isAssignModalOpen = false"
       @success="onAssigned"
@@ -477,7 +554,15 @@
 </template>
 
 <script setup>
-import { computed, h, onMounted, reactive, ref, watch, onErrorCaptured } from "vue";
+import {
+  computed,
+  h,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+  onErrorCaptured,
+} from "vue";
 import { RouterLink, useRouter } from "vue-router";
 import {
   Activity,
@@ -487,9 +572,12 @@ import {
   ArrowRightLeft,
   CheckCircle2,
   Download,
+  Edit2,
   MessageSquare,
   Paperclip,
   Play,
+  PlusCircle,
+  RefreshCw,
   Send,
   ShieldAlert,
   Star,
@@ -500,7 +588,7 @@ import {
   Layers,
   Building2,
 } from "lucide-vue-next";
-import StatusPill from "@/components/StatusPill.vue";
+import StatusBadge from "@/components/StatusBadge.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import TicketDiscussion from "@/components/TicketDiscussion.vue";
 import TicketTransferDialog from "@/components/TicketTransferDialog.vue";
@@ -533,10 +621,12 @@ const tickets = useTicketsStore();
 
 const maskName = (name, role) => {
   if (!auth.isClient || !name) return name;
-  if (role === 'system_admin') return 'System Admin';
-  const officeName = tickets.current?.current_office?.name || '';
-  if (role === 'office_admin') return officeName ? `${officeName} Administrator` : 'Office Administrator';
-  if (role === 'service_staff') return officeName ? `${officeName} Staff` : 'Staff';
+  if (role === "system_admin") return "System Admin";
+  const officeName = tickets.current?.current_office?.name || "";
+  if (role === "office_admin")
+    return officeName ? `${officeName} Administrator` : "Office Administrator";
+  if (role === "service_staff")
+    return officeName ? `${officeName} Staff` : "Staff";
   return name;
 };
 
@@ -555,6 +645,7 @@ const isAssignModalOpen = ref(false);
 const assignMode = ref("assign");
 const resolutionNote = ref("");
 const cancelReason = ref("");
+const cancelAtClientRequest = ref(false);
 const evaluationError = ref(null);
 const evaluationAnswers = reactive({});
 
@@ -588,7 +679,25 @@ const timelineLabel = (action) => {
       "Attachments added",
     ),
   };
-  return map[action] || t("common.unknown");
+  return map[action] || action;
+};
+
+const timelineIcon = (action) => {
+  const map = {
+    "ticket.created": PlusCircle,
+    "ticket.updated": Edit2,
+    "ticket.status_changed": RefreshCw,
+    "ticket.assigned": UserCheck,
+    "ticket.transferred": ArrowRightLeft,
+    "ticket.evaluation_submitted": Star,
+    "ticket.accepted": CheckCircle2,
+    "ticket.cancelled": XCircle,
+    "ticket.opened": Play,
+    "ticket.resolved": CheckCircle2,
+    "ticket.commented": MessageSquare,
+    "ticket.attachments_added": Paperclip,
+  };
+  return map[action] || Activity;
 };
 
 const tabs = computed(() => [
@@ -627,21 +736,16 @@ const discussionClosedMessage = computed(() => {
 });
 
 const isDiscussionClosed = computed(() => !!discussionClosedMessage.value);
-const canProcess = computed(
-  () => ticket.value && !isClosed.value,
-);
-const canResolve = computed(() =>
-  canProcess.value &&
-  ticket.value?.status === "in_progress" &&
-  ticket.value?.assignment?.staff?.id === auth.user?.id,
-);
-const canOpen = computed(
-  () => ticket.value?.status === "submitted",
-);
-const canAssign = computed(
+const canProcess = computed(() => ticket.value && !isClosed.value);
+const canResolve = computed(
   () =>
-    ticket.value?.status === "open" &&
-    !ticket.value?.assignment?.staff?.id,
+    canProcess.value &&
+    ticket.value?.status === "in_progress" &&
+    ticket.value?.assignment?.staff?.id === auth.user?.id,
+);
+const canOpen = computed(() => ticket.value?.status === "submitted");
+const canAssign = computed(
+  () => ticket.value?.status === "open" && !ticket.value?.assignment?.staff?.id,
 );
 const canReassign = computed(
   () =>
@@ -649,13 +753,9 @@ const canReassign = computed(
     !!ticket.value?.assignment?.staff?.id,
 );
 const canTransfer = computed(
-  () =>
-    canProcess.value &&
-    ticket.value?.status === "submitted",
+  () => canProcess.value && ticket.value?.status === "submitted",
 );
-const canClientCancel = computed(
-  () => ticket.value && !isClosed.value,
-);
+const canClientCancel = computed(() => ticket.value && !isClosed.value);
 const showEvaluation = computed(
   () => auth.isClient && ticket.value?.status === "waiting_for_evaluation",
 );
@@ -667,7 +767,8 @@ const timeline = computed(() => ticket.value?.activities ?? []);
 const modalTitle = computed(() => {
   if (modal.value === "resolve") return t("ticket.detail.modal.resolveTitle");
   if (modal.value === "cancel") return t("ticket.detail.modal.cancelTitle");
-  if (modal.value === "open") return t("ticket.detail.modal.openTitle", "Open Ticket");
+  if (modal.value === "open")
+    return t("ticket.detail.modal.openTitle", "Open Ticket");
   return t("ticket.detail.modal.confirmAction");
 });
 
@@ -760,6 +861,8 @@ async function run(action) {
     await action();
     await loadTicket();
     modal.value = null;
+    cancelReason.value = "";
+    cancelAtClientRequest.value = false;
   } catch (err) {
     actionError.value = apiErrorMessage(
       err,
@@ -790,7 +893,13 @@ function confirmModal() {
   if (modal.value === "resolve") {
     run(() => tickets.resolveTicket(props.id, resolutionNote.value));
   } else if (modal.value === "cancel") {
-    run(() => tickets.cancelTicket(props.id, cancelReason.value));
+    run(() =>
+      tickets.cancelTicket(
+        props.id,
+        cancelReason.value,
+        cancelAtClientRequest.value,
+      ),
+    );
   } else if (modal.value === "open") {
     run(() => tickets.openTicket(props.id));
   }
@@ -801,7 +910,7 @@ async function onTransferred() {
   ui.toastSuccess(
     t("ticket.detail.success.transfer", "Ticket transferred successfully"),
   );
-  router.push({ name: 'tickets' });
+  router.push({ name: "tickets" });
 }
 
 function openAssignModal(mode) {

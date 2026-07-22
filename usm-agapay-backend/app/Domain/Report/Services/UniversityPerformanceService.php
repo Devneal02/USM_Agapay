@@ -3,6 +3,7 @@
 namespace App\Domain\Report\Services;
 
 use App\Domain\Auth\Models\User;
+use App\Domain\Flag\Models\FlagStatus;
 use App\Domain\Office\Models\Office;
 use App\Domain\Ticket\Models\Ticket;
 use App\Domain\Ticket\Models\TicketAssignment;
@@ -117,7 +118,14 @@ class UniversityPerformanceService
         $offices = isset($filters['office_id'])
             ? Office::where('id', $filters['office_id'])->get()
             : Office::all();
-        return $offices->map(function ($office) use ($filters) {
+
+        $officeIds = $offices->pluck('id')->toArray();
+        $flagStatuses = FlagStatus::where('flaggable_type', Office::class)
+            ->whereIn('flaggable_id', $officeIds)
+            ->get()
+            ->keyBy('flaggable_id');
+
+        return $offices->map(function ($office) use ($filters, $flagStatuses) {
             $tickets = Ticket::where('current_office_id', $office->id)
                 ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
                 ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '<', Carbon::parse($v)->addDay()))
@@ -146,6 +154,8 @@ class UniversityPerformanceService
 
             $pending = $tickets->whereIn('status', ['open'])->count();
 
+            $flag = $flagStatuses->get($office->id);
+
             return [
                 'office_id' => $office->id,
                 'office_name' => $office->name,
@@ -157,6 +167,12 @@ class UniversityPerformanceService
                 'pending_tickets' => $pending,
                 'satisfaction_rating' => 0,
                 'productivity_score' => $completionRate,
+                'cancellation_flag' => $flag ? [
+                    'cancellation_rate' => (float) $flag->cancellation_rate,
+                    'is_flagged' => $flag->is_flagged,
+                    'window_days' => $flag->window_days,
+                    'calculated_at' => $flag->calculated_at?->toIso8601String(),
+                ] : null,
             ];
         })->toArray();
     }
@@ -177,7 +193,13 @@ class UniversityPerformanceService
     private function rankAllStaff(array $filters): array
     {
         $staff = User::where('role', 'service_staff')->get();
-        return $staff->map(function ($user) use ($filters) {
+        $staffIds = $staff->pluck('id')->toArray();
+        $staffFlags = FlagStatus::where('flaggable_type', User::class)
+            ->whereIn('flaggable_id', $staffIds)
+            ->get()
+            ->keyBy('flaggable_id');
+
+        return $staff->map(function ($user) use ($filters, $staffFlags) {
             $ticketIds = TicketAssignment::where('staff_id', $user->id)->pluck('ticket_id');
             $tickets = Ticket::whereIn('id', $ticketIds)
                 ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
@@ -212,6 +234,8 @@ class UniversityPerformanceService
             }
             $sat = $count > 0 ? round($totalScore / $count, 2) : 0;
 
+            $flag = $staffFlags->get($user->id);
+
             return [
                 'staff_id' => $user->id,
                 'staff_name' => $user->name,
@@ -221,6 +245,10 @@ class UniversityPerformanceService
                 'average_response_time_hours' => $avgRespTime,
                 'satisfaction_rating' => $sat,
                 'productivity_score' => $tickets->count() > 0 ? round(($completed / $tickets->count()) * 100, 2) : 0,
+                'cancellation_flag' => $flag ? [
+                    'cancellation_rate' => (float) $flag->cancellation_rate,
+                    'is_flagged' => $flag->is_flagged,
+                ] : null,
             ];
         })->toArray();
     }

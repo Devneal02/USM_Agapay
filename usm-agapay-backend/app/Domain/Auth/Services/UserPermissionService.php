@@ -124,6 +124,10 @@ class UserPermissionService
     {
         $this->auditLogger->log(
             action: $action,
+            module: 'Access Control',
+            description: $action === 'user.permission_granted'
+                ? "Granted permission ({$permissionSlug}) to {$user->name}"
+                : "Revoked permission ({$permissionSlug}) from {$user->name}",
             entityType: 'User',
             entityId: (string) $user->id,
             payload: [

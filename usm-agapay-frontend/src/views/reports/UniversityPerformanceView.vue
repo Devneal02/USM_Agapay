@@ -47,33 +47,6 @@
       </div>
     </div>
 
-    <!-- Office Performance Rankings -->
-    <section v-if="data" class="panel mb-6">
-      <div class="panel-header">
-        <div>
-          <p class="panel-kicker">{{ t('performance.university.rankings.kicker') }}</p>
-          <h2 class="panel-title">{{ t('performance.university.rankings.title') }}</h2>
-        </div>
-      </div>
-      <div class="panel-body">
-        <div v-if="officeRankings.length" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div v-for="(rankGroup, gIdx) in rankingGroups" :key="gIdx" class="border border-border rounded-lg p-4">
-            <h3 class="text-sm font-semibold text-foreground mb-3">{{ rankGroup.label }}</h3>
-            <ol class="space-y-1.5">
-              <li v-for="(office, sIdx) in rankGroup.list.slice(0, 5)" :key="sIdx" class="flex items-center justify-between text-sm py-1.5 px-2 rounded-md hover:bg-muted/40 transition-colors">
-                <div class="flex items-center gap-2">
-                  <span v-if="sIdx < 3" :class="['w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white', sIdx === 0 ? 'bg-yellow-400' : sIdx === 1 ? 'bg-gray-400' : 'bg-amber-700']">{{ sIdx + 1 }}</span>
-                  <span v-else class="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] font-medium text-muted-foreground">{{ sIdx + 1 }}</span>
-                  <span class="text-foreground">{{ office.office_name }}</span>
-                </div>
-                <span class="font-mono-tabular text-xs font-medium text-muted-foreground">{{ rankGroup.value(office) }}</span>
-              </li>
-            </ol>
-          </div>
-        </div>
-        <p v-else class="text-sm text-muted-foreground">{{ t('performance.empty.officeRankings') }}</p>
-      </div>
-    </section>
 
     <!-- Charts Row 1 -->
     <div v-if="data" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-6">
@@ -127,27 +100,7 @@
       </section>
     </div>
 
-    <!-- Staff Rankings -->
-    <section v-if="data && staffRankingsList.length" class="panel mb-6">
-      <div class="panel-header">
-        <div>
-          <p class="panel-kicker">{{ t('performance.university.staffRankings.kicker') }}</p>
-          <h2 class="panel-title">{{ t('performance.university.staffRankings.title') }}</h2>
-        </div>
-      </div>
-      <div class="panel-body">
-        <DataTable
-          :columns="staffColumns"
-          :rows="staffRankingsList"
-          :row-key="(r) => r.staff_id"
-          :loading="loading"
-          :empty-message="t('performance.empty.staffRankings')"
-          :page-size="15"
-          search
-          use-mobile-cards
-        />
-      </div>
-    </section>
+
   </div>
 </template>
 
@@ -161,7 +114,7 @@ import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue'
 import BarChart from '@/components/charts/BarChart.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
-import DataTable from '@/components/DataTable.vue';
+
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
@@ -223,26 +176,7 @@ const kpiCards = computed(() => [
   { key: 'satisfaction', value: d.value.overall_satisfaction_rating != null ? `${d.value.overall_satisfaction_rating.toFixed(1)}/5` : 'N/A', label: t('performance.university.cards.satisfaction') },
 ]);
 
-const officeRankings = computed(() => d.value.office_rankings || []);
 
-const rankingGroups = computed(() => {
-  const r = officeRankings.value;
-  if (!r.length) return [];
-  return [
-    { label: t('performance.university.rankings.title'), list: r, value: (o) => o.score != null ? `${o.score.toFixed(1)}` : 'N/A' },
-  ];
-});
-
-const staffRankingsList = computed(() => d.value.staff_rankings || []);
-
-const staffColumns = computed(() => [
-  { key: 'staff_name', header: 'Staff', sortable: true },
-  { key: 'office_name', header: 'Office', sortable: true },
-  { key: 'tickets_completed', header: 'Completed', sortable: true, align: 'right' },
-  { key: 'completion_rate', header: 'Rate', sortable: true },
-  { key: 'average_resolution_time_hours', header: 'Avg Res (h)', sortable: true, align: 'right' },
-  { key: 'satisfaction_rating', header: 'Sat', sortable: true, align: 'right' },
-]);
 
 const monthlyLabels = computed(() => (d.value.monthly_trends || []).map(r => r.month));
 const monthlyDatasets = computed(() => [

@@ -134,7 +134,7 @@
               <button
                 class="btn btn-primary rounded-full px-5 h-9 shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
                 :disabled="rolesStore.loading || !hasChanges"
-                @click="save"
+                @click="openSaveConfirm"
               >
                 <Save :size="15" class="mr-1.5" /> Save Changes
               </button>
@@ -362,6 +362,38 @@
       @confirm="confirmLeave"
       @cancel="cancelLeave"
     />
+    <AppConfirmDialog
+      v-model:open="saveModalOpen"
+      title="Confirm Changes"
+      confirm-label="Save Changes"
+      cancel-label="Cancel"
+      @confirm="save"
+      @cancel="saveModalOpen = false"
+    >
+      <template #description>
+        <div class="space-y-4">
+          <p>Please review your changes before saving.</p>
+
+          <div v-if="permissionsToAdd.length > 0">
+            <h4 class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Added Permissions ({{ permissionsToAdd.length }})</h4>
+            <ul class="list-disc pl-5 text-sm text-foreground space-y-0.5">
+              <li v-for="slug in permissionsToAdd" :key="slug">
+                {{ getPermissionName(slug) }}
+              </li>
+            </ul>
+          </div>
+
+          <div v-if="permissionsToRemove.length > 0">
+            <h4 class="text-sm font-semibold text-red-600 dark:text-red-400 mb-1">Removed Permissions ({{ permissionsToRemove.length }})</h4>
+            <ul class="list-disc pl-5 text-sm text-foreground space-y-0.5">
+              <li v-for="slug in permissionsToRemove" :key="slug">
+                {{ getPermissionName(slug) }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -422,6 +454,10 @@ const expandedGroups = reactive({});
 
 const showUnsavedChangesModal = ref(false);
 const pendingAction = ref(null);
+
+const saveModalOpen = ref(false);
+const permissionsToAdd = ref([]);
+const permissionsToRemove = ref([]);
 
 const form = reactive({
   id: null,
@@ -501,8 +537,12 @@ const groupedPermissions = computed(() => {
       isPageAccess = true;
     }
 
-    if (permission.slug?.startsWith("offices.schedules.")) {
+    if (permission.slug?.startsWith("offices.schedule.")) {
       key = "schedules";
+    } else if (permission.slug?.startsWith("office.staff.")) {
+      key = "staff";
+    } else if (permission.slug?.startsWith("office.services.")) {
+      key = "services";
     }
 
     if (!groups.has(key)) {
@@ -733,7 +773,14 @@ function toggleGroupSelect(group) {
   }
 }
 
+function openSaveConfirm() {
+  permissionsToAdd.value = form.permissions.filter(p => !initialPermissions.value.includes(p));
+  permissionsToRemove.value = initialPermissions.value.filter(p => !form.permissions.includes(p));
+  saveModalOpen.value = true;
+}
+
 async function save() {
+  saveModalOpen.value = false;
   saveError.value = null;
   try {
     await rolesStore.updateRole(form.id, {

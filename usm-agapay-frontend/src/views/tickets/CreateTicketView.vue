@@ -79,59 +79,65 @@
             </div>
 
             <div v-else-if="services.items.length">
-              <!-- Office filter chips — click to narrow the list, click "All" to clear -->
-              <div v-if="availableOffices.length > 1" class="flex flex-wrap gap-1">
-                <button
-                  type="button"
-                  :class="[
-                    'rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors',
-                    selectedOffice === null
-                      ? 'border-emerald-500 bg-emerald-500 text-white'
-                      : 'border-border bg-card text-foreground hover:border-emerald-400 hover:bg-muted',
-                  ]"
-                  @click="selectedOffice = null"
-                >
-                  {{ t('ticket.create.fields.allOffices', { count: services.items.length }) }}
-                </button>
+              <!-- Office filter chips -->
+              <div v-if="availableOffices.length > 1" class="flex flex-wrap gap-1.5 mb-3">
                 <button
                   v-for="office in availableOffices"
                   :key="office.id ?? office.name"
                   type="button"
                   :class="[
-                    'rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors',
+                    'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-all duration-150',
                     selectedOffice === office.name
-                      ? 'border-emerald-500 bg-emerald-500 text-white'
-                      : 'border-border bg-card text-foreground hover:border-emerald-400 hover:bg-muted',
+                      ? 'border-primary bg-primary/10 text-primary shadow-sm'
+                      : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
                   ]"
-                  @click="selectedOffice = office.name"
+                  @click="selectedOffice = selectedOffice === office.name ? null : office.name"
                 >
+                  <Building2 :size="12" aria-hidden="true" />
                   {{ office.name }}
                 </button>
               </div>
 
-              <p v-if="!searchActive" class="text-[11px] text-muted-foreground">
+              <p v-if="!searchActive" class="text-[11px] text-muted-foreground mb-2">
                 {{ t('ticket.create.fields.showingOf', { shown: displayedServices.length, total: filteredServices.length }) }}<span v-if="filteredServices.length > displayedServices.length">{{ t('ticket.create.fields.typeToFilter') }}</span>
               </p>
 
-              <div class="grid gap-1.5">
+              <div class="space-y-2">
                 <button
                   v-for="service in displayedServices"
                   :key="service.id"
                   type="button"
                   :class="[
-                    'w-full rounded-lg border p-2.5 text-left transition-colors',
+                    'w-full flex items-start gap-3 rounded-lg border p-3 text-left transition-all duration-150',
                     selectedService?.id === service.id
-                      ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10'
-                      : 'border-border bg-card hover:border-emerald-400 hover:bg-muted',
+                      ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                      : 'border-border bg-card hover:border-primary/30 hover:bg-muted/40',
                   ]"
                   @click="selectedService = service"
                 >
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-semibold text-sm text-foreground">{{ service.name }}</span>
+                  <span
+                    :class="[
+                      'mt-0.5 shrink-0 w-8 h-8 rounded-md flex items-center justify-center transition-colors',
+                      selectedService?.id === service.id
+                        ? 'bg-primary/15 text-primary'
+                        : 'bg-muted text-muted-foreground',
+                    ]"
+                  >
+                    <Ticket :size="14" />
+                  </span>
+                  <div class="flex-1 min-w-0">
+                    <span class="block font-semibold text-sm text-foreground leading-tight">{{ service.name }}</span>
+                    <span class="block mt-0.5 text-xs text-muted-foreground line-clamp-2 text-pretty">
+                      {{ service.description || t('ticket.create.fields.noDescription') }}
+                    </span>
+                    <span v-if="service.office?.name && !selectedOffice" class="mt-1 inline-flex items-center gap-1 text-[10px] text-muted-foreground/70">
+                      <Building2 :size="10" aria-hidden="true" />
+                      {{ service.office.name }}
+                    </span>
                   </div>
-                  <p class="mt-0.5 text-xs text-muted-foreground line-clamp-2 text-pretty">
-                    {{ service.description || t('ticket.create.fields.noDescription') }}
-                  </p>
+                  <span v-if="selectedService?.id === service.id" class="mt-1 shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                    <Check :size="12" class="text-primary-foreground" />
+                  </span>
                 </button>
 
                 <EmptyState

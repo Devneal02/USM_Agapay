@@ -96,7 +96,7 @@
               <span class="text-sm text-muted-foreground">{{ ticket.service?.name || '—' }}</span>
             </td>
             <td class="px-4 py-3 text-center">
-              <span :class="statusPillClass(ticket.status)">{{ formatStatus(ticket.status) }}</span>
+              <StatusBadge :status="ticket.status" size="sm" />
             </td>
             <td class="hidden px-4 py-3 lg:table-cell">
               <span class="text-xs text-muted-foreground">{{ ticket.arta_due ? formatDate(ticket.arta_due) : '—' }}</span>
@@ -145,6 +145,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { FileText, Loader2, RefreshCcw, Search } from 'lucide-vue-next';
+import StatusBadge from '@/components/StatusBadge.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useTicketsStore } from '@/stores/tickets';
 import { useOfficesStore } from '@/stores/offices';
@@ -194,20 +195,6 @@ function goPage(page) {
   loadTickets();
 }
 
-function formatStatus(status) {
-  return (status || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-}
-
-function statusPillClass(status) {
-  const map = {
-    submitted: 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400',
-    open: 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400',
-    in_progress: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400',
-    resolved: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400',
-    closed: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400',
-  };
-  return `inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${map[status] || 'bg-slate-100 text-slate-600'}`;
-}
 
 function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });

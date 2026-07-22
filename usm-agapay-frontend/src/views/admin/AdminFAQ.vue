@@ -7,7 +7,7 @@
     >
       <template #actions>
         <button
-          v-can="'faq.create'"
+          v-can="'faq.edit'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -137,14 +137,18 @@
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button v-can="'faq.edit'" type="button" @click="openEdit(item); close()">{{ t('common.edit') }}</button>
+                  <button v-can="'faq.edit'" type="button" @click="openEdit(item); close()">
+                    <Pencil :size="14" />
+                    {{ t('common.edit') }}
+                  </button>
                   <button
                     v-can.remove="'faq.delete'"
                     type="button"
-                    class="text-red-600"
+                    class="text-danger"
                     :disabled="faq.saving"
                     @click="confirmDelete(item); close()"
                   >
+                    <Trash2 :size="14" />
                     {{ t('common.delete') }}
                   </button>
                 </TableActionMenu>
@@ -248,29 +252,19 @@
     </AnimatedTransition>
 
     <!-- Delete confirmation modal -->
-    <AnimatedTransition variant="scale">
-      <div v-if="deleteModalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
-        <div class="modal-panel modal-panel--sm">
-          <div class="modal-header">
-            <h2 class="modal-title">{{ t('admin.faq.deleteTitle') }}</h2>
-            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="deleteModalOpen = false">
-              <X :size="18" aria-hidden="true" />
-            </button>
-          </div>
-          <div class="modal-body">
-            <p class="text-sm text-muted-foreground">{{ t('admin.faq.deleteConfirm') }}</p>
-            <p class="mt-2 font-medium text-foreground">{{ deletingItem?.question }}</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" @click="deleteModalOpen = false">{{ t('common.cancel') }}</button>
-            <button type="button" class="btn btn-danger" :disabled="faq.saving" @click="doDelete">
-              <Loader2 v-if="faq.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
-              {{ t('common.delete') }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </AnimatedTransition>
+    <AppConfirmDialog
+      v-model:open="deleteModalOpen"
+      :title="t('admin.faq.deleteTitle')"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      tone="destructive"
+      @confirm="doDelete"
+      @cancel="deleteModalOpen = false"
+    >
+      <template #description>
+        Are you sure you want to delete <strong class="text-foreground">{{ deletingItem?.question }}</strong>?
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -284,6 +278,8 @@ import {
     RefreshCcw,
     Search,
     X,
+    Pencil,
+    Trash2,
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -291,12 +287,15 @@ import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useFaqStore } from '@/stores/faq';
+import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
 import { apiErrorMessage } from '@/utils/format';
 
 const { t } = useI18n();
 const faq = useFaqStore();
+const ui = useUiStore();
 
 const search = ref('');
 const categoryFilter = ref('');
@@ -422,8 +421,8 @@ async function doDelete() {
         deleteModalOpen.value = false;
         deletingItem.value = null;
         await loadFaqs();
-    } catch {
-        // Store error shown above
+    } catch (err) {
+        ui.toastError(apiErrorMessage(err, t('admin.faq.errors.delete')));
     }
 }
 </script>

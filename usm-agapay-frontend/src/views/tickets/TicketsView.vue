@@ -132,7 +132,7 @@
       >
         <div class="p-5 flex-1 flex flex-col">
           <div class="flex justify-between items-center mb-4">
-            <StatusPill :value="ticket.status" />
+            <StatusBadge :status="ticket.status" />
             <span class="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/80">{{ formatDateTimeShort(ticket.updated_at) }}</span>
           </div>
           
@@ -218,7 +218,7 @@
       >
         <div class="flex items-center justify-between gap-2">
           <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ ticket.id }}</span>
-          <StatusPill :value="ticket.status" />
+          <StatusBadge :status="ticket.status" />
         </div>
         <p class="mt-2 font-semibold text-foreground">{{ ticket.title }}</p>
         <p class="mt-1 text-sm text-muted-foreground">{{ ticket.service?.name ?? '—' }}</p>
@@ -293,7 +293,7 @@ import {
 } from 'lucide-vue-next';
 import EmptyState from '@/components/EmptyState.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
-import StatusPill from '@/components/StatusPill.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import { useAuthStore } from '@/stores/auth';

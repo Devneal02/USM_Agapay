@@ -115,6 +115,8 @@ class UserController extends Controller
                 'id' => (string) Str::uuid(),
                 'actor_id' => $request->user()->id,
                 'action' => 'user.updated',
+                'module' => 'User Management',
+                'description' => "Updated user profile: {$user->name}",
                 'entity_type' => 'User',
                 'entity_id' => (string) $user->id,
                 'payload' => [

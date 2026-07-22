@@ -15,7 +15,8 @@ export const useEvaluationsStore = defineStore('evaluations', () => {
 
         try {
             const { data } = await api.get(`/tickets/${ticketId}/evaluation-template`);
-            template.value = data.data ?? data;
+            const payload = data.data ?? data;
+            template.value = { ...payload, _ticketContext: data.ticket_context ?? null };
             return template.value;
         } catch (err) {
             error.value = apiErrorMessage(err, 'Failed to load evaluation form.');
@@ -87,6 +88,21 @@ export const useEvaluationsStore = defineStore('evaluations', () => {
         }
     }
 
+    async function fetchMyEvaluations() {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data } = await api.get('/evaluations/my');
+            return data.data ?? data;
+        } catch (err) {
+            error.value = apiErrorMessage(err, 'Failed to load evaluations.');
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
         template,
         loading,
@@ -97,5 +113,6 @@ export const useEvaluationsStore = defineStore('evaluations', () => {
         submitEvaluation,
         fetchEvaluations,
         deleteEvaluation,
+        fetchMyEvaluations,
     };
 });

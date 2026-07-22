@@ -13,7 +13,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
-use Illuminate\Http\Resources\Json\JsonResource;
 
 class PerformanceReportController extends Controller
 {
@@ -150,47 +149,6 @@ class PerformanceReportController extends Controller
         ]));
 
         return response()->json(['data' => $metrics]);
-    }
-
-    /**
-     * GET /api/reports/performance/offices/ranking
-     * Office and system admin — all offices ranked (sysadmin) or own office (office_admin).
-     */
-    public function officeRanking(Request $request): JsonResponse
-    {
-        if (!$request->user()->hasRole('system_admin')) {
-            $officeId = $request->user()->offices()->first()?->id;
-            if (!$officeId) {
-                return response()->json(['message' => 'No office found.'], 404);
-            }
-            $metrics = $this->officeService->metricsForOffice((int) $officeId, $request->only([
-                'date_from', 'date_to', 'status', 'category', 'priority',
-            ]));
-            $comparison = [
-                'office_id' => $officeId,
-                'office_name' => $request->user()->offices()->first()?->name ?? 'Office',
-                'total_tickets' => $metrics['total_tickets'],
-                'completion_rate' => round(($metrics['resolved_tickets'] / max($metrics['total_tickets'], 1)) * 100, 2),
-                'average_resolution_time_hours' => $metrics['average_resolution_time_hours'],
-                'average_response_time_hours' => $metrics['average_response_time_hours'],
-                'pending_tickets' => $metrics['submitted_tickets'],
-                'satisfaction_rating' => $metrics['satisfaction_rating'],
-                'productivity_score' => round(($metrics['resolved_tickets'] / max($metrics['total_tickets'], 1)) * 100, 2),
-            ];
-            return response()->json(['data' => [
-                'office_rankings' => ['by_productivity' => [$comparison]],
-                'office_comparisons' => [$comparison],
-            ]]);
-        }
-
-        $universityMetrics = $this->universityService->universityMetrics($request->only([
-            'date_from', 'date_to', 'office_id', 'status', 'category', 'priority',
-        ]));
-
-        return response()->json(['data' => [
-            'office_rankings' => $universityMetrics['office_rankings'],
-            'office_comparisons' => $universityMetrics['office_comparisons'],
-        ]]);
     }
 
     /**
@@ -349,7 +307,7 @@ class PerformanceReportController extends Controller
             return;
         }
         
-        if ($user->hasPermissionTo('offices.view')) {
+        if ($user->hasPermissionTo('office.staff.view') || $user->hasRole('office_admin')) {
             $staffBelongsToOffice = $user->offices()->whereHas('staff', fn($q) => $q->where('user_id', $staffId))->exists();
             if (!$staffBelongsToOffice) {
                 abort(403, 'Forbidden.');
@@ -364,7 +322,7 @@ class PerformanceReportController extends Controller
 
     private function authorizeOfficeAccess($user): void
     {
-        if (!$user->hasPermissionTo('offices.view') && !$user->hasPermissionTo('offices.edit')) {
+        if (!$user->hasRole(['system_admin', 'office_admin'])) {
             abort(403, 'Forbidden.');
         }
     }

@@ -73,14 +73,6 @@ function getFormatter(kind, locale, options) {
   return cached;
 }
 
-/**
- * Clear the formatter cache. Exposed for tests or hot-reload scenarios;
- * not needed in normal app use because the cache is bounded.
- */
-export function clearFormatCache() {
-  formatterCache.clear();
-}
-
 export function useFormat() {
   const { locale } = useI18n();
 

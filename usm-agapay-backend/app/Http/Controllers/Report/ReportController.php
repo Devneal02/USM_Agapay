@@ -190,4 +190,24 @@ class ReportController extends Controller
             ->map(fn (mixed $id) => (int) $id)
             ->all();
     }
+
+    public function adminSummary(Request $request): JsonResponse
+    {
+        $activeUsers = \App\Domain\User\Models\User::whereHas('tokens', function ($query) {
+            $query->where('last_used_at', '>=', now()->subMinutes(15));
+        })->count();
+
+        $totalUsers = \App\Domain\User\Models\User::count();
+        $pendingTickets = \App\Domain\Ticket\Models\Ticket::where('status', 'open')->count();
+        $activeOffices = \App\Domain\Office\Models\Office::where('is_active', true)->count();
+
+        return response()->json([
+            'data' => [
+                'active_users' => $activeUsers,
+                'total_users' => $totalUsers,
+                'pending_tickets' => $pendingTickets,
+                'active_offices' => $activeOffices,
+            ],
+        ]);
+    }
 }

@@ -25,21 +25,14 @@ export const adminModules = [
     group: "Management",
     permission: "offices.view",
   },
-  {
-    name: "office-staff",
-    labelKey: "nav.items.staffManagement",
-    to: "/admin/staff",
-    icon: UserCheck,
-    group: "Management",
-    permission: "staff.manage.view",
-  },
+
   {
     name: "manage-services",
     labelKey: "nav.items.serviceManagement",
     to: "/admin/services",
     icon: Wrench,
     group: "Management",
-    permission: "services.manage.view",
+    permission: "office.services.view.all",
   },
   {
     name: "user-management",
@@ -55,7 +48,7 @@ export const adminModules = [
     to: "/admin/faq",
     icon: MessageSquare,
     group: "Management",
-    permission: "faq.manage.view",
+    permission: "faq.view.all",
   },
   {
     name: "schedule-management",
@@ -63,7 +56,7 @@ export const adminModules = [
     to: "/admin/schedules",
     icon: Calendar,
     group: "Management",
-    permission: "schedules.manage.view",
+    permission: "schedules.view.all",
   },
   {
     name: "ticket-management",
@@ -71,32 +64,32 @@ export const adminModules = [
     to: "/admin/tickets",
     icon: FileText,
     group: "Management",
-    permission: "tickets.manage.view",
+    permission: "tickets.view.all",
   },
   {
     name: "evaluations-management",
     labelKey: "nav.items.evaluations",
     icon: Star,
     group: "Management",
-    permission: "evaluations.manage.view",
+    permission: "evaluations.view",
     children: [
       {
         name: "evaluation-templates",
         labelKey: "nav.items.evaluationTemplates",
         to: "/admin/evaluations",
-        permission: "evaluations.manage.view",
+        permission: "evaluations.view",
       },
       {
         name: "evaluation-template-builder",
         labelKey: "nav.items.templateBuilder",
         to: "/admin/evaluations/create",
-        permission: "evaluations.manage.view",
+        permission: "evaluations.view",
       },
       {
         name: "evaluation-results",
         labelKey: "nav.items.evaluationResults",
         to: "/admin/evaluations/results",
-        permission: "evaluations.manage.results.view",
+        permission: "evaluations.results.view",
       },
     ],
   },
@@ -106,7 +99,7 @@ export const adminModules = [
     to: "/admin/roles",
     icon: Shield,
     group: "Management",
-    permission: "permissions.manage.view",
+    permission: "permissions.view",
   },
 
   // ── Reports ────────────────────────────────────────────────

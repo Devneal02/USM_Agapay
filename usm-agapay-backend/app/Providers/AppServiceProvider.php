@@ -130,6 +130,8 @@ class AppServiceProvider extends ServiceProvider
             app(AuditLogger::class)->log(
                 actor: $event->user,
                 action: 'auth.login',
+                module: 'Authentication',
+                description: 'User logged in',
                 entityType: 'User',
                 entityId: (string) $event->user->id,
                 payload: ['guard' => $event->guard],
@@ -143,6 +145,8 @@ class AppServiceProvider extends ServiceProvider
             app(AuditLogger::class)->log(
                 actor: $event->user,
                 action: 'auth.logout',
+                module: 'Authentication',
+                description: 'User logged out',
                 entityType: 'User',
                 entityId: (string) $event->user->id,
                 payload: ['guard' => $event->guard],
@@ -158,6 +162,8 @@ class AppServiceProvider extends ServiceProvider
             }
             app(AuditLogger::class)->log(
                 action: 'auth.login_failed',
+                module: 'Authentication',
+                description: 'Failed login attempt',
                 entityType: 'User',
                 entityId: $event->user?->id ?? 'unknown',
                 payload: $payload,
@@ -168,6 +174,8 @@ class AppServiceProvider extends ServiceProvider
             app(AuditLogger::class)->log(
                 actor: $event->user,
                 action: 'auth.registered',
+                module: 'Authentication',
+                description: 'New user registered',
                 entityType: 'User',
                 entityId: (string) $event->user->id,
                 payload: ['email' => $event->user->email],
@@ -178,9 +186,24 @@ class AppServiceProvider extends ServiceProvider
             app(AuditLogger::class)->log(
                 actor: $event->user,
                 action: 'auth.password_reset',
+                module: 'Authentication',
+                description: 'Password reset',
                 entityType: 'User',
                 entityId: (string) $event->user->id,
             );
+        });
+
+        // ── Cancellation flag recalculation ──────────────────────────────
+        Event::listen(\App\Events\TicketCancelled::class, function (\App\Events\TicketCancelled $event): void {
+            if (! $event->atClientRequest && $event->ticket->current_office_id) {
+                app(\App\Domain\Flag\Services\CancellationFlagService::class)
+                    ->calculateForOffice($event->ticket->current_office_id);
+
+                if ($event->actor && ! $event->actor->hasRole('client')) {
+                    app(\App\Domain\Flag\Services\CancellationFlagService::class)
+                        ->calculateForStaff($event->actor->id);
+                }
+            }
         });
 
         // ── Named rate limiters ───────────────────────────────────────────

@@ -104,6 +104,8 @@ class TransferService
                 'id' => (string) Str::uuid(),
                 'actor_id' => $transferredBy->id,
                 'action' => 'ticket.transferred',
+                'module' => 'Tickets',
+                'description' => 'Transferred ticket to another office',
                 'entity_type' => 'Ticket',
                 'entity_id' => $ticket->id,
                 'payload' => $activityPayload,

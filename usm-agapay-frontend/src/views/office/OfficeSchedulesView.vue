@@ -16,7 +16,8 @@
           {{ t('common.refresh') }}
         </button>
         <button
-          v-can="'offices.schedules.edit'"
+          v-can="'offices.schedule.edit'"
+          v-can-resource="`office:${resolvedOfficeId}`"
           type="button"
           class="btn btn-primary"
           :disabled="saving || loading"
@@ -319,7 +320,12 @@ const officeMeta = computed(() => {
       ?? null;
 });
 
-const pageTitle = computed(() => t('office.schedules.title'));
+const pageTitle = computed(() => {
+  if (officeMeta.value?.name) {
+    return t('office.schedules.titleWithOffice', { name: officeMeta.value.name });
+  }
+  return t('office.schedules.title');
+});
 const pageSubtitle = computed(
   () => t('office.schedules.subtitle'),
 );

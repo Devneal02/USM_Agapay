@@ -12,7 +12,7 @@ class ServicePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $user->hasPermissionTo('services.view') || $user->hasPermissionTo('tickets.create');
+        return $user->hasPermissionTo('office.services.view') || $user->hasPermissionTo('tickets.create');
     }
 
     /**
@@ -20,7 +20,7 @@ class ServicePolicy
      */
     public function view(User $user, Service $service): bool
     {
-        return $user->hasPermissionTo('services.view') || $user->hasPermissionTo('tickets.create');
+        return $user->hasPermissionTo('office.services.view') || $user->hasPermissionTo('tickets.create');
     }
 
     /**
@@ -28,7 +28,7 @@ class ServicePolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('services.create');
+        return $user->hasPermissionTo('office.services.create');
     }
 
     /**
@@ -36,7 +36,7 @@ class ServicePolicy
      */
     public function update(User $user, Service $service): bool
     {
-        if ($user->hasPermissionTo('services.edit')) {
+        if ($user->hasPermissionTo('office.services.edit')) {
             return true;
         }
 
@@ -48,7 +48,7 @@ class ServicePolicy
      */
     public function delete(User $user, Service $service): bool
     {
-        if ($user->hasPermissionTo('services.delete')) {
+        if ($user->hasPermissionTo('office.services.delete')) {
             return true;
         }
 

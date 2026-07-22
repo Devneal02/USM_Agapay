@@ -261,9 +261,9 @@ class TicketService
         });
     }
 
-    public function cancel(User $actor, string $ticketId, string $reason): Ticket
+    public function cancel(User $actor, string $ticketId, string $reason, bool $atClientRequest = false): Ticket
     {
-        return DB::transaction(function () use ($actor, $ticketId, $reason): Ticket {
+        return DB::transaction(function () use ($actor, $ticketId, $reason, $atClientRequest): Ticket {
             $ticket = $this->visibleTicketsQuery($actor)
                 ->lockForUpdate()
                 ->findOrFail($ticketId);
@@ -286,6 +286,8 @@ class TicketService
                 'status' => $newStatus,
                 'cancellation_reason' => $reason,
                 'closed_at' => now(),
+                'cancelled_by_user_id' => $actor->id,
+                'cancelled_at_client_request' => $isStaff && $atClientRequest,
             ]);
 
             if ($isStaff) {
@@ -294,6 +296,7 @@ class TicketService
                     'ticket_id' => $ticket->id,
                     'cancelled_by' => $actor->id,
                     'reason' => $reason,
+                    'cancelled_at_client_request' => $atClientRequest,
                 ]);
 
                 $ticket->office()->increment('flag_count');
@@ -303,7 +306,10 @@ class TicketService
                 'old_status' => $previousStatus,
                 'new_status' => $newStatus,
                 'reason' => $reason,
+                'at_client_request' => $isStaff && $atClientRequest,
             ]);
+
+            event(new \App\Events\TicketCancelled($ticket, $actor, $isStaff && $atClientRequest));
 
             return $this->loadTicket($ticket->refresh());
         });
@@ -501,6 +507,8 @@ class TicketService
                 'id' => (string) Str::uuid(),
                 'actor_id' => request()->user()->id,
                 'action' => 'ticket.deleted',
+                'module' => 'Tickets',
+                'description' => 'Deleted ticket',
                 'entity_type' => 'Ticket',
                 'entity_id' => $ticketId,
                 'ip_address' => request()->ip(),
@@ -530,7 +538,7 @@ class TicketService
             return $query;
         }
 
-        if ($user->hasPermissionTo('tickets.transfer')) {
+        if ($user->hasAnyPermission(['tickets.transfer', 'tickets.open', 'tickets.resolve'])) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
                   ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'))
@@ -561,7 +569,8 @@ class TicketService
             return;
         }
 
-        if ($actor->hasPermissionTo('tickets.open') && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
+        if (($actor->hasPermissionTo('tickets.open') || $actor->hasPermissionTo('tickets.resolve'))
+            && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
             return;
         }
 
@@ -642,6 +651,8 @@ class TicketService
             'id' => (string) Str::uuid(),
             'actor_id' => $actor->id,
             'action' => $action,
+            'module' => 'Tickets',
+            'description' => $this->describeTicketAction($action, $payload),
             'entity_type' => 'Ticket',
             'entity_id' => $ticket->id,
             'ip_address' => request()->ip(),
@@ -706,5 +717,20 @@ class TicketService
 
                 event(new NotificationSent($notification));
             });
+    }
+
+    private function describeTicketAction(string $action, array $payload): string
+    {
+        return match ($action) {
+            'ticket.status_changed' => 'Changed status to ' . ($payload['new_status'] ?? 'unknown'),
+            'ticket.opened' => 'Opened ticket',
+            'ticket.claimed' => 'Claimed ticket',
+            'ticket.resolved' => 'Resolved ticket',
+            'ticket.cancelled' => 'Cancelled ticket',
+            'ticket.reopened' => 'Reopened ticket',
+            'ticket.waiting_for_evaluation' => 'Marked as waiting for evaluation',
+            'ticket.evaluation_submitted' => 'Evaluation submitted',
+            default => 'Updated ticket',
+        };
     }
 }

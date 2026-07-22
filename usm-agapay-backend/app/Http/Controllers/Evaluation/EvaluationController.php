@@ -12,10 +12,7 @@ use Illuminate\Http\JsonResponse;
 
 class EvaluationController extends Controller
 {
-    public function __construct(private readonly EvaluationService $evaluations)
-    {
-        $this->authorizeResource(TicketEvaluation::class, 'id');
-    }
+    public function __construct(private readonly EvaluationService $evaluations) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -55,10 +52,25 @@ class EvaluationController extends Controller
 
     public function templateForTicket(Request $request, string $ticket): JsonResponse
     {
-        return (new EvaluationTemplateResource($this->evaluations->templateForTicket(
+        $template = $this->evaluations->templateForTicket(
             $request->user(),
             $ticket,
-        )))->response();
+        );
+
+        $ticketModel = \App\Domain\Ticket\Models\Ticket::query()
+            ->with(['service', 'currentOffice'])
+            ->where('client_id', $request->user()->id)
+            ->whereKey($ticket)
+            ->firstOrFail();
+
+        return (new EvaluationTemplateResource($template))
+            ->additional([
+                'ticket_context' => [
+                    'service_name' => $ticketModel->service?->name,
+                    'office_name' => $ticketModel->currentOffice?->name,
+                ],
+            ])
+            ->response();
     }
 
     public function store(StoreEvaluationRequest $request): JsonResponse
@@ -104,5 +116,50 @@ class EvaluationController extends Controller
             ->findOrFail($id);
 
         return (new \App\Http\Resources\TicketEvaluationResource($evaluation))->response();
+    }
+
+    public function myEvaluations(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $pendingTickets = \App\Domain\Ticket\Models\Ticket::query()
+            ->with(['service', 'currentOffice'])
+            ->where('client_id', $user->id)
+            ->where('status', 'waiting_for_evaluation')
+            ->whereDoesntHave('evaluation')
+            ->orderByDesc('resolved_at')
+            ->get()
+            ->map(function ($ticket) {
+                $template = null;
+                if ($ticket->service?->evaluation_template_id) {
+                    $template = \App\Domain\Evaluation\Models\EvaluationTemplate::query()
+                        ->with('questions')
+                        ->whereKey($ticket->service->evaluation_template_id)
+                        ->where('active', true)
+                        ->first();
+                }
+                $template ??= \App\Domain\Evaluation\Models\EvaluationTemplate::query()
+                    ->with('questions')
+                    ->where('office_id', $ticket->current_office_id)
+                    ->where('active', true)
+                    ->oldest('id')
+                    ->first();
+
+                return [
+                    'ticket_id' => $ticket->id,
+                    'ticket_title' => $ticket->title,
+                    'service_name' => $ticket->service?->name,
+                    'office_name' => $ticket->currentOffice?->name,
+                    'resolved_at' => $ticket->resolved_at?->toIso8601String(),
+                    'question_count' => $template?->questions?->count() ?? 0,
+                    'has_template' => $template !== null,
+                ];
+            });
+
+        return response()->json([
+            'data' => [
+                'pending' => $pendingTickets,
+            ],
+        ]);
     }
 }

@@ -95,7 +95,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'warning' => $payload['warning'] ?? false,
-            'user' => $this->formatUser($user),
+            'user' => $this->formatUser($user->load('offices')),
         ]);
     }
 
@@ -143,7 +143,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'warning' => $user->isWarning(),
-            'user' => $this->formatUser($user),
+            'user' => $this->formatUser($user->load('offices')),
         ]);
     }
 
@@ -177,7 +177,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $this->authService->issueToken($user),
             'warning' => false,
-            'user' => $this->formatUser($user),
+            'user' => $this->formatUser($user->load('offices')),
             'credentials' => [
                 'email' => $user->email,
                 'password' => DemoAuthService::PASSWORD,

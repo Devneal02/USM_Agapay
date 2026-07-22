@@ -26,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property \Illuminate\Support\Carbon|null $resolved_at
  * @property \Illuminate\Support\Carbon|null $closed_at
  * @property string|null $cancellation_reason
+ * @property int|null $cancelled_by_user_id
+ * @property bool $cancelled_at_client_request
  * @property string|null $resolution_note
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
@@ -57,6 +59,8 @@ class Ticket extends Model
         'resolved_at',
         'closed_at',
         'cancellation_reason',
+        'cancelled_by_user_id',
+        'cancelled_at_client_request',
         'resolution_note',
     ];
 
@@ -66,6 +70,7 @@ class Ticket extends Model
             'transfer_count' => 'integer',
             'resolved_at' => 'datetime',
             'closed_at' => 'datetime',
+            'cancelled_at_client_request' => 'boolean',
         ];
     }
 
@@ -132,5 +137,10 @@ class Ticket extends Model
     public function transfers(): HasMany
     {
         return $this->hasMany(TicketTransfer::class);
+    }
+
+    public function cancelledBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'cancelled_by_user_id');
     }
 }

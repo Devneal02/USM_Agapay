@@ -1,4 +1,5 @@
 <template>
+  <RouteProgressBar />
   <AppLayout v-if="currentLayout === 'app'">
     <RouterView />
   </AppLayout>
@@ -23,6 +24,7 @@ import StaffLayout from '@/layouts/StaffLayout.vue';
 import ToastContainer from '@/components/ToastContainer.vue';
 import LoadingOverlay from '@/components/LoadingOverlay.vue';
 import CommandPalette from '@/components/CommandPalette.vue';
+import RouteProgressBar from '@/components/RouteProgressBar.vue';
 
 const route = useRoute();
 const currentLayout = ref(null);
@@ -31,3 +33,4 @@ watch(() => route.meta?.layout, (layout) => {
   currentLayout.value = layout ?? null;
 }, { immediate: true });
 </script>
+

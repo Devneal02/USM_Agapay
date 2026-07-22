@@ -60,7 +60,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
 
             'single.active.ticket' => \App\Http\Middleware\SingleActiveTicket::class,
-            'evaluation.completed' => \App\Http\Middleware\EvaluationCompleted::class,
             'ticket.owner' => \App\Http\Middleware\TicketOwner::class,
             'secure.upload' => \App\Http\Middleware\SecureUpload::class,
             'arta' => \App\Http\Middleware\ARTA::class,

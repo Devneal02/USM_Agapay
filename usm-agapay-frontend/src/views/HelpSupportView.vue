@@ -7,8 +7,8 @@
     />
 
     <div class="w-full">
-      <section class="editorial-card flex flex-col h-full motion-reduce:animate-none animate-slide-up" style="animation-delay: 0ms;">
-        <header class="px-5 py-4 border-b border-border flex items-center gap-2">
+      <section class="flex flex-col h-full overflow-hidden rounded-lg border border-border bg-card motion-reduce:animate-none animate-slide-up" style="animation-delay: 0ms;">
+        <header class="px-5 py-4 border-b border-border bg-muted/30 flex items-center gap-2">
           <LifeBuoy :size="16" class="text-muted-foreground" />
           <div>
             <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('help.contactLabel') }}</p>
@@ -25,7 +25,7 @@
           </p>
           <a
             href="mailto:support@usm.edu.ph"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
+            class="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors"
           >
             {{ t('help.emailSupport') }}
           </a>

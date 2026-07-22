@@ -139,11 +139,14 @@
     <AppConfirmDialog
       v-model:open="deleteModalOpen"
       title="Delete Evaluation Result"
-      :description="`Are you sure you want to delete this evaluation result for ticket #${evaluationToDelete?.ticket_id?.split('-')[0]}? This action cannot be undone.`"
       confirm-label="Delete"
       tone="destructive"
       @confirm="executeDelete"
-    />
+    >
+      <template #description>
+        Are you sure you want to delete this evaluation result for ticket <strong class="text-foreground">#{{ evaluationToDelete?.ticket_id?.split('-')[0] }}</strong>? This action cannot be undone.
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 

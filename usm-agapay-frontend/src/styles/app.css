@@ -53,8 +53,8 @@
     --color-sidebar-foreground: #475569;
     --color-sidebar-primary: #1B5E20;
     --color-sidebar-primary-foreground: #ffffff;
-    --color-sidebar-accent: #e8f5e9;
-    --color-sidebar-accent-foreground: #1B5E20;
+    --color-sidebar-accent: #d1fae5;
+    --color-sidebar-accent-foreground: #047857;
     --color-sidebar-border: #e2e8f0;
     --color-sidebar-ring: #1B5E20;
 
@@ -99,8 +99,8 @@
         --color-sidebar: #020617;
         --color-sidebar-foreground: #cbd5e1;
         --color-sidebar-border: #1e293b;
-        --color-sidebar-accent: #1e293b;
-        --color-sidebar-accent-foreground: #f8fafc;
+        --color-sidebar-accent: rgba(16, 185, 129, 0.15);
+        --color-sidebar-accent-foreground: #34d399;
 
         /* Override utility base colors for dark mode */
         --color-white: #0f172a;

@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('arta:check')->everyMinute();
+Schedule::command('cancellation-flags:recalculate')->daily()->at('03:00');

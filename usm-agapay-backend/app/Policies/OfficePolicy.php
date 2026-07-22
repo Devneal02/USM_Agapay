@@ -28,7 +28,7 @@ class OfficePolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('offices.edit');
+        return $user->hasPermissionTo('offices.create');
     }
 
     /**

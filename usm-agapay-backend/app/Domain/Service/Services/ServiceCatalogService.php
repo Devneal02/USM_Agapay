@@ -79,7 +79,7 @@ class ServiceCatalogService
             return;
         }
 
-        if ($isManagementView && $actor->hasPermissionTo('services.edit')) {
+        if ($isManagementView && $actor->hasPermissionTo('office.services.edit')) {
             $officeIds = $actor->offices()->pluck('offices.id');
 
             if ($officeIds->isEmpty()) {

@@ -90,6 +90,8 @@ class EvaluationService
                 'id' => (string) Str::uuid(),
                 'actor_id' => $client->id,
                 'action' => 'ticket.evaluation_submitted',
+                'module' => 'Evaluations',
+                'description' => 'Submitted evaluation for ticket',
                 'entity_type' => 'Ticket',
                 'entity_id' => $ticket->id,
                 'payload' => [

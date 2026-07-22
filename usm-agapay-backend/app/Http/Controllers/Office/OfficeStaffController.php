@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Office;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use App\Domain\Ticket\Models\Ticket;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Office\StoreOfficeStaffRequest;
 use App\Http\Resources\UserResource;
@@ -17,91 +18,101 @@ use Illuminate\Support\Str;
 
 class OfficeStaffController extends Controller
 {
-    public function index(Office $office): JsonResponse
+    public function index(Request $request, Office $office): JsonResponse
     {
+        $query = $office->staff()
+            ->where('role', 'service_staff')
+            ->with('offices')
+            ->orderBy('name');
+
+        if ($request->input('context') === 'assign') {
+            $query->withCount([
+                'assignments as active_ticket_count' => function (Builder $q) {
+                    $q->whereHas('ticket', fn (Builder $t) => $t->where('status', 'in_progress'));
+                },
+            ]);
+        }
+
+        $staff = $query->get();
+
+        if ($request->input('context') === 'assign') {
+            $staff->each(function ($user) {
+                $user->has_active_ticket = ($user->active_ticket_count ?? 0) > 0;
+                unset($user->active_ticket_count);
+            });
+        }
+
+        return response()->json([
+            'data' => UserResource::collection($staff)->resolve(request()),
+        ]);
+    }
+
+    public function search(Request $request, Office $office): JsonResponse
+    {
+        $query = User::query()
+            ->where('role', 'service_staff')
+            ->where('status', 'active')
+            ->whereDoesntHave('offices', fn ($q) => $q->where('offices.id', $office->id))
+            ->orderBy('name');
+
+        if ($request->filled('q')) {
+            $search = $request->input('q');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        return response()->json([
+            'data' => UserResource::collection($query->limit(20)->get())->resolve(request()),
+        ]);
+    }
+
+    public function store(StoreOfficeStaffRequest $request, Office $office): JsonResponse
+    {
+        $user = User::findOrFail($request->validated('user_id'));
+        $user->offices()->attach($office->id);
+
+        AuditLog::create([
+            'id' => (string) Str::uuid(),
+            'actor_id' => $request->user()->id,
+            'action' => 'staff.added',
+            'module' => 'Office Management',
+            'description' => "Added {$user->name} to {$office->name}",
+            'entity_type' => 'Office',
+            'entity_id' => (string) $office->id,
+            'payload' => ['user_id' => $user->id, 'user_name' => $user->name],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => now(),
+        ]);
+
         return response()->json([
             'data' => UserResource::collection($office->staff()
                 ->where('role', 'service_staff')
                 ->with('offices')
                 ->orderBy('name')
                 ->get())->resolve(request()),
+        ], 201);
+    }
+
+    public function destroy(Request $request, Office $office, User $user): Response
+    {
+        $office->staff()->detach($user->id);
+
+        AuditLog::create([
+            'id' => (string) Str::uuid(),
+            'actor_id' => $request->user()->id,
+            'action' => 'staff.removed',
+            'module' => 'Office Management',
+            'description' => "Removed {$user->name} from {$office->name}",
+            'entity_type' => 'Office',
+            'entity_id' => (string) $office->id,
+            'payload' => ['user_id' => $user->id, 'user_name' => $user->name],
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'created_at' => now(),
         ]);
-    }
-
-    /**
-     * Search the service-staff directory for users that can be assigned to
-     * this office. Returns active service_staff users that aren't already
-     * on the office's roster, matching the optional `q` filter.
-     */
-    public function search(Request $request, Office $office): JsonResponse
-    {
-        $query = User::query()
-            ->where('role', 'service_staff')
-            ->where('status', 'active')
-            ->whereDoesntHave('offices', fn (Builder $builder) => $builder->whereKey($office->id))
-            ->with('offices')
-            ->orderBy('name');
-
-        if ($request->filled('q')) {
-            $search = addcslashes(trim((string) $request->input('q')), '%_\\');
-            $query->where(function (Builder $builder) use ($search): void {
-                $builder->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%")
-                    ->orWhere('employee_id', 'like', "%{$search}%");
-            });
-        }
-
-        $results = $query->limit(20)->get();
-
-        return response()->json([
-            'data' => UserResource::collection($results)->resolve($request),
-        ]);
-    }
-
-    public function store(StoreOfficeStaffRequest $request, Office $office): JsonResponse
-    {
-        $staff = User::query()->where('role', 'service_staff')->findOrFail($request->validated('user_id'));
-
-        return DB::transaction(function () use ($request, $office, $staff): JsonResponse {
-            $office->staff()->syncWithoutDetaching([$staff->id]);
-
-            AuditLog::create([
-                'id' => (string) Str::uuid(),
-                'actor_id' => $request->user()->id,
-                'action' => 'office.staff_added',
-                'entity_type' => 'Office',
-                'entity_id' => (string) $office->id,
-                'payload' => [
-                    'staff_user_id' => $staff->id,
-                ],
-                'created_at' => now(),
-            ]);
-
-            return (new UserResource($staff->load('offices')))
-                ->response()
-                ->setStatusCode(201);
-        });
-    }
-
-    public function destroy(Office $office, User $user): Response
-    {
-        $actor = request()->user();
-
-        DB::transaction(function () use ($actor, $office, $user): void {
-            $office->staff()->detach($user->id);
-
-            AuditLog::create([
-                'id' => (string) Str::uuid(),
-                'actor_id' => $actor->id,
-                'action' => 'office.staff_removed',
-                'entity_type' => 'Office',
-                'entity_id' => (string) $office->id,
-                'payload' => [
-                    'staff_user_id' => $user->id,
-                ],
-                'created_at' => now(),
-            ]);
-        });
 
         return response()->noContent();
     }

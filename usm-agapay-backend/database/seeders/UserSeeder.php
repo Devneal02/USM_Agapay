@@ -29,8 +29,8 @@ class UserSeeder extends Seeder
 
         $qaUsers = [
             [
-                'name' => 'QA System Admin',
-                'email' => 'qa.system.admin@usm.test',
+                'name' => 'System Admin',
+                'email' => 'system.admin@email.test',
                 'email_verified_at' => $now,
                 'password' => Hash::make('password'),
                 'role' => 'system_admin',
@@ -39,8 +39,8 @@ class UserSeeder extends Seeder
                 'updated_at' => $now,
             ],
             [
-                'name' => 'QA Client One',
-                'email' => 'qa.client1@usm.test',
+                'name' => 'Client 1',
+                'email' => 'client1@email.test',
                 'email_verified_at' => $now,
                 'password' => Hash::make('password'),
                 'role' => 'client',
@@ -49,8 +49,8 @@ class UserSeeder extends Seeder
                 'updated_at' => $now,
             ],
             [
-                'name' => 'QA Client Two',
-                'email' => 'qa.client2@usm.test',
+                'name' => 'Client 2',
+                'email' => 'client2@email.test',
                 'email_verified_at' => $now,
                 'password' => Hash::make('password'),
                 'role' => 'client',
