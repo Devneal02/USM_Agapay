@@ -384,7 +384,7 @@
         <slot />
         
         <!-- Footer -->
-        <footer class="mt-8 text-right text-[11px] text-muted-foreground">
+        <footer class="mt-8 text-left text-[11px] text-muted-foreground">
           &copy; 2026 University of Southern Mindanao
         </footer>
       </main>

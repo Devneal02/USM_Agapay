@@ -276,6 +276,7 @@ class AuthController extends Controller
             'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
             'direct_permissions' => $directPermissions,
             'role_permissions' => $rolePermissions,
+            'created_at' => $user->created_at?->toISOString(),
         ];
 
         // Include office info for staff users

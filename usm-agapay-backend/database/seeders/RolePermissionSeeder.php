@@ -186,6 +186,7 @@ class RolePermissionSeeder extends Seeder
                 'tickets.cancel',
                 'reports.view',
                 'settings.view',
+
             ],
             'office_admin' => [
                 'tickets.view',

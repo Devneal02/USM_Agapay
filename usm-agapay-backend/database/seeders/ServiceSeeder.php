@@ -10,6 +10,89 @@ class ServiceSeeder extends Seeder
 {
     public function run(): void
     {
-        // Services are created via the admin UI, not seeded.
+        $now = Carbon::now();
+
+        $officeIds = DB::table('offices')->pluck('id', 'code');
+
+        $services = [
+            // ── ARO (4) ──────────────────────────────────────────────
+            [
+                'office_code'           => 'ARO',
+                'name'                  => 'Transcript of Records (TOR) Request',
+                'description'           => 'Official transcript for employment, further studies, or other purposes.',
+                'arta_classification'   => 'complex',
+                'priority_level'        => 'medium',
+            ],
+            [
+                'office_code'           => 'ARO',
+                'name'                  => 'Certificate of Enrollment',
+                'description'           => 'Confirms current enrollment status for scholarship or loan applications.',
+                'arta_classification'   => 'simple',
+                'priority_level'        => 'low',
+            ],
+            [
+                'office_code'           => 'ARO',
+                'name'                  => 'Graduation Clearance',
+                'description'           => 'Required clearance for graduating clients to be included in the commencement ceremony.',
+                'arta_classification'   => 'complex',
+                'priority_level'        => 'high',
+            ],
+            [
+                'office_code'           => 'ARO',
+                'name'                  => 'True Copy of Grades',
+                'description'           => 'Certified copy of academic grades for official use.',
+                'arta_classification'   => 'simple',
+                'priority_level'        => 'medium',
+            ],
+
+            // ── ICTO (4) ────────────────────────────────────────────
+            [
+                'office_code'           => 'ICTO',
+                'name'                  => 'Account & Password Reset',
+                'description'           => 'Reset or recover institutional email, portal, or learning management system accounts.',
+                'arta_classification'   => 'simple',
+                'priority_level'        => 'medium',
+            ],
+            [
+                'office_code'           => 'ICTO',
+                'name'                  => 'Network / Wi-Fi Access Request',
+                'description'           => 'Request Wi-Fi credentials or report network connectivity problems.',
+                'arta_classification'   => 'simple',
+                'priority_level'        => 'medium',
+            ],
+            [
+                'office_code'           => 'ICTO',
+                'name'                  => 'Software License Request',
+                'description'           => 'Request institutional software licenses for academic use.',
+                'arta_classification'   => 'complex',
+                'priority_level'        => 'low',
+            ],
+            [
+                'office_code'           => 'ICTO',
+                'name'                  => 'Equipment / Hardware Support',
+                'description'           => 'Request repair, replacement, or setup of university-owned equipment.',
+                'arta_classification'   => 'complex',
+                'priority_level'        => 'high',
+            ],
+        ];
+
+        foreach ($services as $service) {
+            $officeId = $officeIds[$service['office_code']] ?? null;
+            if (! $officeId) {
+                continue;
+            }
+
+            DB::table('services')->updateOrInsert(
+                ['office_id' => $officeId, 'name' => $service['name']],
+                [
+                    'description'          => $service['description'],
+                    'arta_classification'  => $service['arta_classification'],
+                    'priority_level'       => $service['priority_level'],
+                    'active'               => true,
+                    'created_at'           => $now,
+                    'updated_at'           => $now,
+                ],
+            );
+        }
     }
 }
