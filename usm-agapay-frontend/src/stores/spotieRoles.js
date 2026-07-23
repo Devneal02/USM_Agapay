@@ -61,11 +61,13 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
 
     /**
      * Returns the slugs that `permissionSlug` depends on (direct prerequisites).
+     * For AND dependencies (type='required'): always returns all prerequisites.
+     * For OR dependencies (type='any', shared group_key): returns all options
+     *   in the group, annotated with `satisfied` if any are already selected.
      */
     getDirectDependencies(permissionSlug) {
-      return this.dependencies
-        .filter((d) => d.permission === permissionSlug)
-        .map((d) => d.depends_on);
+      const deps = this.dependencies.filter((d) => d.permission === permissionSlug);
+      return deps.map((d) => d.depends_on);
     },
 
     /**
@@ -79,6 +81,7 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
 
     /**
      * Recursively collect all transitive prerequisites for a permission slug.
+     * OR groups: if any member of the group is already resolved, skip the rest.
      */
     getAllDependencies(permissionSlug, visited = new Set()) {
       if (visited.has(permissionSlug)) return [];
@@ -103,6 +106,62 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
         all.push(...this.getAllDependents(dep, visited));
       }
       return [...new Set(all)];
+    },
+
+    /**
+     * Returns all dependencies for a permission, each annotated with:
+     *   - type: 'required' | 'any'
+     *   - group_key: string | null
+     *   - options: array of all slugs in this dependency edge's OR group (if any)
+     */
+    getDependencyDetails(permissionSlug) {
+      return this.dependencies
+        .filter((d) => d.permission === permissionSlug)
+        .map((d) => ({
+          depends_on: d.depends_on,
+          type: d.type || 'required',
+          group_key: d.group_key || null,
+        }));
+    },
+
+    /**
+     * For an OR group (shared group_key), return all option slugs.
+     * Returns null if the permission has no OR-group dependency.
+     */
+    getOrGroupOptions(permissionSlug, groupKey) {
+      return this.dependencies
+        .filter(
+          (d) =>
+            d.permission === permissionSlug &&
+            d.type === 'any' &&
+            d.group_key === groupKey,
+        )
+        .map((d) => d.depends_on);
+    },
+
+    /**
+     * Check if a permission's OR-group dependencies are satisfied.
+     * Returns { satisfied: boolean, groupKey: string, options: string[] }[]
+     */
+    getOrGroupStatus(permissionSlug, selectedPermissions) {
+      const details = this.getDependencyDetails(permissionSlug);
+      const orGroups = {};
+
+      for (const dep of details) {
+        if (dep.type === 'any' && dep.group_key) {
+          if (!orGroups[dep.group_key]) {
+            orGroups[dep.group_key] = { groupKey: dep.group_key, options: [] };
+          }
+          orGroups[dep.group_key].options.push(dep.depends_on);
+        }
+      }
+
+      return Object.values(orGroups).map((group) => ({
+        ...group,
+        satisfied: group.options.some((opt) =>
+          selectedPermissions.includes(opt),
+        ),
+      }));
     },
 
     async updateRole(roleId, data) {

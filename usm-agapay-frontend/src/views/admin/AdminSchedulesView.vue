@@ -23,6 +23,7 @@
             <p class="text-xs text-muted-foreground mt-0.5">{{ office.code }}</p>
           </div>
           <router-link
+            v-can="'offices.schedule.edit'"
             :to="`/office/${office.id}/schedules`"
             class="inline-flex items-center gap-1.5 rounded-md border border-input px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >

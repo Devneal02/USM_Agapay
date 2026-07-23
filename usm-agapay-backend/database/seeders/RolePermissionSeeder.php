@@ -68,7 +68,7 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'tickets.view.all', 'name' => 'View All Tickets', 'description' => 'View all tickets across offices.', 'group' => 'tickets'],
 
             // ── Offices (6) ───────────────────────────────────────────────
-            ['slug' => 'offices.view', 'name' => 'View Offices', 'description' => 'View all offices.', 'group' => 'offices'],
+            ['slug' => 'offices.view', 'name' => 'View All Offices', 'description' => 'View all offices.', 'group' => 'offices'],
             ['slug' => 'offices.create', 'name' => 'Create Offices', 'description' => 'Create new office.', 'group' => 'offices'],
             ['slug' => 'offices.edit', 'name' => 'Edit Offices', 'description' => 'Edit office details.', 'group' => 'offices'],
             ['slug' => 'offices.delete', 'name' => 'Delete Offices', 'description' => 'Delete an office.', 'group' => 'offices'],
@@ -76,7 +76,7 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'offices.schedule.edit', 'name' => 'Edit Office Schedules', 'description' => 'Configure office operating schedules.', 'group' => 'offices'],
 
             // ── Staff (3) ─────────────────────────────────────────────────
-            ['slug' => 'office.staff.view', 'name' => 'View all Staff', 'description' => 'View all staff.', 'group' => 'staff'],
+            ['slug' => 'office.staff.view', 'name' => 'View Office Staff', 'description' => 'View staff assigned to an office.', 'group' => 'staff'],
             ['slug' => 'office.staff.add', 'name' => 'Add Staff', 'description' => 'Add staff to offices.', 'group' => 'staff'],
             ['slug' => 'office.staff.remove', 'name' => 'Remove Staff', 'description' => 'Remove staff from offices.', 'group' => 'staff'],
             
@@ -145,13 +145,12 @@ class RolePermissionSeeder extends Seeder
         //   offices.create/edit → offices.view;  offices.delete → offices.edit
         //   offices.schedule.edit → offices.schedule.view
         //   office.staff.add/remove → office.staff.view
-        //   office.services.edit/create → office.services.view;  office.services.delete → office.services.edit
-        //   users.edit/create → users.view;  users.delete → users.edit
+        //   office.services.create/edit/delete → office.services.view
+        //   users.edit/delete → users.view
         //   reports.export → reports.view
-        //   evaluations.template.create/edit/assign → evaluations.view
-        //   evaluations.template.delete → evaluations.template.edit
+        //   evaluations.template.create/edit/delete/assign → evaluations.view
         //   evaluations.results.view → evaluations.view
-        //   faq.create/edit → faq.view;  faq.delete → faq.edit
+        //   faq.create/edit/delete → faq.view
         //   profile.edit → profile.view
 
         $rolePermissions = [
@@ -229,67 +228,102 @@ class RolePermissionSeeder extends Seeder
         }
 
         // ── Permission Dependencies ──────────────────────────────────────
-        // Maps permission slug => array of required prerequisite slugs.
+        //
+        // Types:
+        //   'required' — must have ALL listed prerequisites (AND, default)
+        //   'any'      — must have AT LEAST ONE from the group (OR)
+        //                 All entries sharing the same group_key form one OR group.
+        //
+        // Scope model:
+        //   An action permission (create/edit/delete/assign/etc.) derives its
+        //   scope from the corresponding view permission.  Where both a scoped
+        //   `.view` and a global `.view.all` exist, the action requires EITHER
+        //   one — modelled as a group_key = 'any' dependency.
+        //
+        // Tickets, services, FAQ, and schedules have both .view and .view.all,
+        // so their action permissions use OR groups.  All other domains use
+        // simple AND dependencies.
+
         $dependencies = [
-            'tickets.details' => [],
-            'tickets.open' => ['tickets.details'],
-            'tickets.transfer' => ['tickets.details'],
-            'tickets.resolve' => ['tickets.details'],
-            'tickets.cancel' => ['tickets.details'],
-            'tickets.comment' => ['tickets.details'],
-            'tickets.add.attachments' => ['tickets.details'],
-            'tickets.evaluate' => ['tickets.details'],
-            'tickets.assign' => ['tickets.details'],
+            // ── Tickets ─────────────────────────────────────────────────
+            // details requires tickets.view OR tickets.view.all
+            ['permission' => 'tickets.details', 'depends_on' => 'tickets.view',      'type' => 'any', 'group_key' => 'tickets.view_scope'],
+            ['permission' => 'tickets.details', 'depends_on' => 'tickets.view.all',  'type' => 'any', 'group_key' => 'tickets.view_scope'],
+            // all remaining ticket actions require tickets.details (AND)
+            ['permission' => 'tickets.open',              'depends_on' => 'tickets.details'],
+            ['permission' => 'tickets.transfer',          'depends_on' => 'tickets.details'],
+            ['permission' => 'tickets.resolve',           'depends_on' => 'tickets.details'],
+            ['permission' => 'tickets.cancel',            'depends_on' => 'tickets.details'],
+            ['permission' => 'tickets.comment',           'depends_on' => 'tickets.details'],
+            ['permission' => 'tickets.add.attachments',   'depends_on' => 'tickets.details'],
+            ['permission' => 'tickets.evaluate',          'depends_on' => 'tickets.details'],
+            ['permission' => 'tickets.assign',            'depends_on' => 'tickets.details'],
 
-            'offices.create' => ['offices.view'],
-            'offices.edit' => ['offices.view'],
-            'offices.delete' => ['offices.view'],
-            'offices.schedule.view' => [],
-            'offices.schedule.edit' => ['offices.schedule.view'],
+            // ── Offices ─────────────────────────────────────────────────
+            ['permission' => 'offices.create',    'depends_on' => 'offices.view'],
+            ['permission' => 'offices.edit',      'depends_on' => 'offices.view'],
+            ['permission' => 'offices.delete',    'depends_on' => 'offices.view'],
+            // schedule.edit requires offices.schedule.view OR schedules.view.all
+            ['permission' => 'offices.schedule.edit', 'depends_on' => 'offices.schedule.view', 'type' => 'any', 'group_key' => 'schedules.view_scope'],
+            ['permission' => 'offices.schedule.edit', 'depends_on' => 'schedules.view.all',    'type' => 'any', 'group_key' => 'schedules.view_scope'],
 
-            'office.staff.add' => ['office.staff.view'],
-            'office.staff.remove' => ['office.staff.view'],
+            // ── Office Staff ────────────────────────────────────────────
+            ['permission' => 'office.staff.add',    'depends_on' => 'office.staff.view'],
+            ['permission' => 'office.staff.remove', 'depends_on' => 'office.staff.view'],
 
-            'office.services.create' => ['office.services.view'],
-            'office.services.edit' => ['office.services.view'],
-            'office.services.delete' => ['office.services.edit'],
+            // ── Office Services ─────────────────────────────────────────
+            // create/edit/delete require office.services.view OR view.all
+            ['permission' => 'office.services.create', 'depends_on' => 'office.services.view',     'type' => 'any', 'group_key' => 'services.view_scope'],
+            ['permission' => 'office.services.create', 'depends_on' => 'office.services.view.all', 'type' => 'any', 'group_key' => 'services.view_scope'],
+            ['permission' => 'office.services.edit',   'depends_on' => 'office.services.view',     'type' => 'any', 'group_key' => 'services.view_scope'],
+            ['permission' => 'office.services.edit',   'depends_on' => 'office.services.view.all', 'type' => 'any', 'group_key' => 'services.view_scope'],
+            ['permission' => 'office.services.delete', 'depends_on' => 'office.services.view',     'type' => 'any', 'group_key' => 'services.view_scope'],
+            ['permission' => 'office.services.delete', 'depends_on' => 'office.services.view.all', 'type' => 'any', 'group_key' => 'services.view_scope'],
 
-            'users.edit' => ['users.view'],
-            'users.delete' => ['users.edit'],
+            // ── Users ───────────────────────────────────────────────────
+            ['permission' => 'users.edit',   'depends_on' => 'users.view'],
+            ['permission' => 'users.delete', 'depends_on' => 'users.view'],
 
-            'reports.export' => ['reports.view'],
+            // ── Reports ─────────────────────────────────────────────────
+            ['permission' => 'reports.export', 'depends_on' => 'reports.view'],
 
-            'evaluations.template.create' => ['evaluations.view'],
-            'evaluations.template.edit' => ['evaluations.view'],
-            'evaluations.template.delete' => ['evaluations.template.edit'],
-            'evaluations.template.assign' => ['evaluations.view'],
-            'evaluations.results.view' => ['evaluations.view'],
+            // ── Evaluations ─────────────────────────────────────────────
+            ['permission' => 'evaluations.template.create', 'depends_on' => 'evaluations.view'],
+            ['permission' => 'evaluations.template.edit',   'depends_on' => 'evaluations.view'],
+            ['permission' => 'evaluations.template.delete', 'depends_on' => 'evaluations.view'],
+            ['permission' => 'evaluations.template.assign', 'depends_on' => 'evaluations.view'],
+            ['permission' => 'evaluations.results.view',    'depends_on' => 'evaluations.view'],
 
-            'faq.create' => ['faq.view'],
-            'faq.edit' => ['faq.view'],
-            'faq.delete' => ['faq.edit'],
+            // ── FAQ ─────────────────────────────────────────────────────
+            // create/edit/delete require faq.view OR faq.view.all
+            ['permission' => 'faq.create', 'depends_on' => 'faq.view',     'type' => 'any', 'group_key' => 'faq.view_scope'],
+            ['permission' => 'faq.create', 'depends_on' => 'faq.view.all', 'type' => 'any', 'group_key' => 'faq.view_scope'],
+            ['permission' => 'faq.edit',   'depends_on' => 'faq.view',     'type' => 'any', 'group_key' => 'faq.view_scope'],
+            ['permission' => 'faq.edit',   'depends_on' => 'faq.view.all', 'type' => 'any', 'group_key' => 'faq.view_scope'],
+            ['permission' => 'faq.delete', 'depends_on' => 'faq.view',     'type' => 'any', 'group_key' => 'faq.view_scope'],
+            ['permission' => 'faq.delete', 'depends_on' => 'faq.view.all', 'type' => 'any', 'group_key' => 'faq.view_scope'],
 
-            'profile.edit' => ['profile.view'],
+            // ── Profile ─────────────────────────────────────────────────
+            ['permission' => 'profile.edit', 'depends_on' => 'profile.view'],
         ];
 
         PermissionDependency::query()->delete();
 
-        foreach ($dependencies as $permSlug => $requiredSlugs) {
-            $permission = Permission::where('name', $permSlug)->where('guard_name', 'web')->first();
+        foreach ($dependencies as $dep) {
+            $permission = Permission::where('name', $dep['permission'])->where('guard_name', 'web')->first();
             if (! $permission) {
                 continue;
             }
 
-            foreach ($requiredSlugs as $requiredSlug) {
-                $required = Permission::where('name', $requiredSlug)->where('guard_name', 'web')->first();
-                if (! $required) {
-                    continue;
-                }
-
-                PermissionDependency::updateOrCreate(
-                    ['permission_id' => $permission->id, 'depends_on_id' => $required->id],
-                );
+            $required = Permission::where('name', $dep['depends_on'])->where('guard_name', 'web')->first();
+            if (! $required) {
+                continue;
             }
+
+            PermissionDependency::updateOrCreate(
+                ['permission_id' => $permission->id, 'depends_on_id' => $required->id],
+                ['type' => $dep['type'] ?? 'required', 'group_key' => $dep['group_key'] ?? null],
+            );
         }
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

@@ -69,6 +69,8 @@ class RoleController extends Controller
             ->map(fn (PermissionDependency $dep) => [
                 'permission' => $dep->permission->name,
                 'depends_on' => $dep->dependsOn->name,
+                'type' => $dep->type,
+                'group_key' => $dep->group_key,
             ])
             ->values();
 

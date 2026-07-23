@@ -61,6 +61,11 @@ function checkPermissionLocal(el, binding) {
     return;
   }
 
+  if (authStore.isSystemAdmin) {
+    el.style.display = '';
+    return;
+  }
+
   const perms = Array.isArray(value) ? value : [value];
   const requireAll = modifiers.all || false;
   const negate = modifiers.not || false;

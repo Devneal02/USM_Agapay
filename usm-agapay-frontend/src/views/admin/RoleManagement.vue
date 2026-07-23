@@ -291,21 +291,37 @@
                       <!-- Dependency Details -->
                       <div
                         v-if="
-                          getDependencyInfo(item.slug).directDeps.length > 0 &&
-                          form.permissions.includes(item.slug)
+                          form.permissions.includes(item.slug) &&
+                          (getDependencyInfo(item.slug).directDeps.length > 0 ||
+                           getDependencyInfo(item.slug).orGroups.length > 0)
                         "
                         class="mt-1.5 flex flex-wrap gap-1"
                       >
-                        <span class="text-[10px] text-muted-foreground"
-                          >Requires:</span
-                        >
-                        <span
-                          v-for="dep in getDependencyInfo(item.slug).directDeps"
-                          :key="dep"
-                          class="text-[10px] font-medium text-amber-600/80 dark:text-amber-400/80"
-                        >
-                          {{ getPermissionName(dep) }}
-                        </span>
+                        <!-- AND dependencies -->
+                        <template v-for="dep in getDependencyInfo(item.slug).directDeps.filter(d => !getDependencyInfo(item.slug).orGroups.some(g => g.options.includes(d)))" :key="'and-' + dep">
+                          <span class="text-[10px] text-muted-foreground">Requires:</span>
+                          <span class="text-[10px] font-medium text-amber-600/80 dark:text-amber-400/80">
+                            {{ getPermissionName(dep) }}
+                          </span>
+                        </template>
+                        <!-- OR group dependencies -->
+                        <template v-for="(orGroup, gi) in getDependencyInfo(item.slug).orGroups" :key="'or-' + orGroup.groupKey">
+                          <span class="text-[10px] text-muted-foreground">{{ gi === 0 && getDependencyInfo(item.slug).directDeps.filter(d => !orGroup.options.includes(d)).length === 0 ? 'Requires:' : '' }}</span>
+                          <template v-for="(opt, oi) in orGroup.options" :key="opt">
+                            <span
+                              class="text-[10px] font-medium"
+                              :class="form.permissions.includes(opt)
+                                ? 'text-emerald-600/80 dark:text-emerald-400/80'
+                                : 'text-amber-600/80 dark:text-amber-400/80'"
+                            >
+                              {{ getPermissionName(opt) }}
+                            </span>
+                            <span
+                              v-if="oi < orGroup.options.length - 1"
+                              class="text-[10px] text-muted-foreground/60 italic"
+                            >or</span>
+                          </template>
+                        </template>
                       </div>
                     </div>
                   </label>
@@ -695,36 +711,180 @@ onBeforeRouteLeave((to, from, next) => {
 
 function togglePermission(slug) {
   if (form.permissions.includes(slug)) {
-    // Deselecting: also deselect all dependents (permissions that require this one)
-    const dependents = rolesStore.getAllDependents(slug);
-    const toRemove = new Set([slug, ...dependents]);
+    // ── Deselecting ─────────────────────────────────────────────
+    // Remove the permission and cascade-deselect dependents whose
+    // own dependencies are no longer satisfied.
+    const toRemove = new Set([slug]);
+    const queue = [slug];
+
+    while (queue.length > 0) {
+      const current = queue.shift();
+      const dependents = rolesStore.getDirectDependents(current);
+
+      for (const dep of dependents) {
+        if (toRemove.has(dep) || !form.permissions.includes(dep)) continue;
+
+        // Check if dep still has all its non-removed dependencies satisfied
+        const directDeps = rolesStore.getDependencyDetails(dep);
+        const stillSatisfied = directDeps.every((d) => {
+          if (d.type === 'any' && d.group_key) {
+            // OR group: at least one other member still selected?
+            const otherMembers = directDeps
+              .filter((x) => x.type === 'any' && x.group_key === d.group_key)
+              .map((x) => x.depends_on)
+              .filter((s) => s !== current && !toRemove.has(s));
+            return otherMembers.some((s) => form.permissions.includes(s));
+          }
+          // AND dependency: must still be selected
+          return !toRemove.has(d.depends_on) && form.permissions.includes(d.depends_on);
+        });
+
+        if (!stillSatisfied) {
+          toRemove.add(dep);
+          queue.push(dep);
+        }
+      }
+    }
+
     form.permissions = form.permissions.filter((p) => !toRemove.has(p));
   } else {
-    // Selecting: also select all required dependencies
-    const deps = rolesStore.getAllDependencies(slug);
-    const toAdd = [slug, ...deps].filter((s) => !form.permissions.includes(s));
-    form.permissions.push(...toAdd);
+    // ── Selecting ───────────────────────────────────────────────
+    // Auto-add AND dependencies (all required).
+    // For OR groups: add the first unsatisfied option only.
+    const resolved = new Set(form.permissions);
+    const queue = [slug];
+
+    resolved.add(slug);
+
+    while (queue.length > 0) {
+      const current = queue.shift();
+      const details = rolesStore.getDependencyDetails(current);
+
+      // Group by (type, group_key)
+      const andDeps = [];
+      const orGroupMap = {};
+
+      for (const d of details) {
+        if (d.type === 'any' && d.group_key) {
+          if (!orGroupMap[d.group_key]) orGroupMap[d.group_key] = [];
+          orGroupMap[d.group_key].push(d.depends_on);
+        } else {
+          andDeps.push(d.depends_on);
+        }
+      }
+
+      // Add all AND deps
+      for (const dep of andDeps) {
+        if (!resolved.has(dep)) {
+          resolved.add(dep);
+          queue.push(dep);
+        }
+      }
+
+      // For each OR group: if none selected, add first option
+      for (const options of Object.values(orGroupMap)) {
+        const satisfied = options.some((opt) => resolved.has(opt));
+        if (!satisfied && options.length > 0) {
+          const toAdd = options[0];
+          if (!resolved.has(toAdd)) {
+            resolved.add(toAdd);
+            queue.push(toAdd);
+          }
+        }
+      }
+    }
+
+    for (const perm of resolved) {
+      if (!form.permissions.includes(perm)) {
+        form.permissions.push(perm);
+      }
+    }
   }
 }
 
 function getDependencyInfo(slug) {
   const directDeps = rolesStore.getDirectDependencies(slug);
   const directDependents = rolesStore.getDirectDependents(slug);
-  return { directDeps, directDependents };
+
+  // OR groups for this permission
+  const details = rolesStore.getDependencyDetails(slug);
+  const orGroupMap = {};
+  for (const d of details) {
+    if (d.type === 'any' && d.group_key) {
+      if (!orGroupMap[d.group_key]) orGroupMap[d.group_key] = [];
+      orGroupMap[d.group_key].push(d.depends_on);
+    }
+  }
+  const orGroups = Object.entries(orGroupMap).map(([groupKey, options]) => ({
+    groupKey,
+    options,
+    satisfied: options.some((opt) => form.permissions.includes(opt)),
+  }));
+
+  return { directDeps, directDependents, orGroups };
 }
 
 function isLockedByDependent(slug) {
-  // A permission is locked if it's required by any currently selected permission
   if (!form.permissions.includes(slug)) return false;
+
+  // Check all permissions that depend on this slug
   const dependents = rolesStore.getDirectDependents(slug);
-  return dependents.some((dep) => form.permissions.includes(dep));
+  for (const dep of dependents) {
+    if (!form.permissions.includes(dep)) continue;
+
+    const details = rolesStore.getDependencyDetails(dep);
+
+    // Check if this slug is the ONLY satisfied dependency of any dependent
+    for (const d of details) {
+      if (d.type === 'any' && d.group_key) {
+        // OR group: locked if this is the only satisfied option
+        const groupOptions = details
+          .filter((x) => x.type === 'any' && x.group_key === d.group_key)
+          .map((x) => x.depends_on);
+        const otherSatisfied = groupOptions.filter(
+          (opt) => opt !== slug && form.permissions.includes(opt),
+        );
+        if (otherSatisfied.length === 0) return true;
+      } else {
+        // AND dependency: always locked
+        if (d.depends_on === slug) return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 function isAutoAddedDep(slug) {
-  // Check if this permission was auto-added as a dependency
   if (initialPermissions.value.includes(slug)) return false;
-  const deps = rolesStore.getDirectDependencies(slug);
-  return deps.some((dep) => form.permissions.includes(dep));
+  if (!form.permissions.includes(slug)) return false;
+
+  // This permission was auto-added if it satisfies at least one dependency
+  // of a currently selected permission.
+  const dependents = rolesStore.getDirectDependents(slug);
+  for (const dep of dependents) {
+    if (!form.permissions.includes(dep)) continue;
+    const details = rolesStore.getDependencyDetails(dep);
+    for (const d of details) {
+      if (d.depends_on === slug) {
+        if (d.type === 'any' && d.group_key) {
+          // OR group: auto-added if no other member was already selected
+          // at the time this was added (i.e., not in initial permissions)
+          const groupOptions = details
+            .filter((x) => x.type === 'any' && x.group_key === d.group_key)
+            .map((x) => x.depends_on);
+          const othersOriginallySelected = groupOptions.filter(
+            (opt) => opt !== slug && initialPermissions.value.includes(opt),
+          );
+          if (othersOriginallySelected.length === 0) return true;
+        } else {
+          // AND dependency: always auto-added
+          return true;
+        }
+      }
+    }
+  }
+  return false;
 }
 
 function toggleGroupExpand(key) {
@@ -753,23 +913,87 @@ function toggleGroupSelect(group) {
   const slugs = group.items.map((item) => item.slug);
 
   if (allSelected) {
-    // Deselecting group: also deselect all dependents of these permissions
-    const allDependents = new Set();
-    for (const slug of slugs) {
-      allDependents.add(slug);
-      rolesStore.getAllDependents(slug).forEach((d) => allDependents.add(d));
+    // Deselecting group: cascade-deselect dependents
+    const toRemove = new Set(slugs);
+    const queue = [...slugs];
+
+    while (queue.length > 0) {
+      const current = queue.shift();
+      const dependents = rolesStore.getDirectDependents(current);
+
+      for (const dep of dependents) {
+        if (toRemove.has(dep) || !form.permissions.includes(dep)) continue;
+
+        const details = rolesStore.getDependencyDetails(dep);
+        const stillSatisfied = details.every((d) => {
+          if (d.type === 'any' && d.group_key) {
+            const otherMembers = details
+              .filter((x) => x.type === 'any' && x.group_key === d.group_key)
+              .map((x) => x.depends_on)
+              .filter((s) => s !== current && !toRemove.has(s));
+            return otherMembers.some((s) => form.permissions.includes(s));
+          }
+          return !toRemove.has(d.depends_on) && form.permissions.includes(d.depends_on);
+        });
+
+        if (!stillSatisfied) {
+          toRemove.add(dep);
+          queue.push(dep);
+        }
+      }
     }
-    form.permissions = form.permissions.filter((p) => !allDependents.has(p));
+
+    form.permissions = form.permissions.filter((p) => !toRemove.has(p));
   } else {
-    // Selecting group: also select all required dependencies
-    const toAdd = new Set();
+    // Selecting group: add each permission with OR-aware resolution
+    const resolved = new Set(form.permissions);
+
     for (const slug of slugs) {
-      if (!form.permissions.includes(slug)) toAdd.add(slug);
-      rolesStore.getAllDependencies(slug).forEach((d) => {
-        if (!form.permissions.includes(d)) toAdd.add(d);
-      });
+      if (resolved.has(slug)) continue;
+      resolved.add(slug);
+
+      const queue = [slug];
+      while (queue.length > 0) {
+        const current = queue.shift();
+        const details = rolesStore.getDependencyDetails(current);
+
+        const andDeps = [];
+        const orGroupMap = {};
+
+        for (const d of details) {
+          if (d.type === 'any' && d.group_key) {
+            if (!orGroupMap[d.group_key]) orGroupMap[d.group_key] = [];
+            orGroupMap[d.group_key].push(d.depends_on);
+          } else {
+            andDeps.push(d.depends_on);
+          }
+        }
+
+        for (const dep of andDeps) {
+          if (!resolved.has(dep)) {
+            resolved.add(dep);
+            queue.push(dep);
+          }
+        }
+
+        for (const options of Object.values(orGroupMap)) {
+          const satisfied = options.some((opt) => resolved.has(opt));
+          if (!satisfied && options.length > 0) {
+            const toAdd = options[0];
+            if (!resolved.has(toAdd)) {
+              resolved.add(toAdd);
+              queue.push(toAdd);
+            }
+          }
+        }
+      }
     }
-    form.permissions.push(...toAdd);
+
+    for (const perm of resolved) {
+      if (!form.permissions.includes(perm)) {
+        form.permissions.push(perm);
+      }
+    }
   }
 }
 

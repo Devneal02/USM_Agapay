@@ -13,6 +13,13 @@ class PermissionDependency extends Model
     protected $fillable = [
         'permission_id',
         'depends_on_id',
+        'type',
+        'group_key',
+    ];
+
+    protected $casts = [
+        'type' => 'string',
+        'group_key' => 'string',
     ];
 
     protected static function booted(): void

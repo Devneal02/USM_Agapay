@@ -16,6 +16,10 @@ class RoleMiddleware
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
+        if ($user->hasRole('system_admin')) {
+            return $next($request);
+        }
+
         $allowedRoles = collect($roles)
             ->flatMap(fn (string $role) => preg_split('/[,|]/', $role))
             ->map(fn (string $role) => $this->normalizeRole($role))
