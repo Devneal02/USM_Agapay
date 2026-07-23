@@ -432,16 +432,19 @@ async function save() {
     clearErrors();
 
     try {
-        if (form.id) {
+        const isUpdate = !!form.id;
+        if (isUpdate) {
             await services.updateService(form.id, payload());
         } else {
             await services.createService(payload());
         }
 
         closeModal();
+        ui.toastSuccess(t(isUpdate ? 'admin.services.toast.updated' : 'admin.services.toast.created', isUpdate ? 'Service updated successfully' : 'Service created successfully'));
         await loadServices();
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.services.errors.save'));
+        ui.toastError(saveError.value);
         Object.entries(err.response?.data?.errors ?? {}).forEach(([field, messages]) => {
             fieldErrors[field] = Array.isArray(messages) ? messages[0] : String(messages);
         });
@@ -458,10 +461,13 @@ async function doDelete() {
     try {
         await services.deleteService(deletingItem.value.id);
         deleteModalOpen.value = false;
+        ui.toastSuccess(t('admin.services.toast.deleted', 'Service deleted successfully'));
         deletingItem.value = null;
         await loadServices();
     } catch (err) {
-        saveError.value = apiErrorMessage(err, t('admin.services.errors.delete', 'Failed to delete service.'));
+        const errMessage = apiErrorMessage(err, t('admin.services.errors.delete', 'Failed to delete service.'));
+        saveError.value = errMessage;
+        ui.toastError(errMessage);
     }
 }
 </script>

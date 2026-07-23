@@ -802,6 +802,7 @@ async function save() {
     }
   } catch (err) {
     saveError.value = rolesStore.error || "Failed to save role";
+    ui.toastError(saveError.value);
   }
 }
 </script>

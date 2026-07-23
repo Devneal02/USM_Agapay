@@ -392,16 +392,19 @@ async function save() {
     clearErrors();
 
     try {
-        if (form.id) {
+        const isUpdate = !!form.id;
+        if (isUpdate) {
             await faq.updateFaq(form.id, payload());
         } else {
             await faq.createFaq(payload());
         }
 
         closeModal();
+        ui.toastSuccess(t(isUpdate ? 'admin.faq.toast.updated' : 'admin.faq.toast.created', isUpdate ? 'FAQ updated successfully' : 'FAQ created successfully'));
         await loadFaqs();
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.faq.errors.save'));
+        ui.toastError(saveError.value);
         Object.entries(err.response?.data?.errors ?? {}).forEach(([field, messages]) => {
             fieldErrors[field] = Array.isArray(messages) ? messages[0] : String(messages);
         });
@@ -419,6 +422,7 @@ async function doDelete() {
     try {
         await faq.deleteFaq(deletingItem.value.id);
         deleteModalOpen.value = false;
+        ui.toastSuccess(t('admin.faq.toast.deleted', 'FAQ deleted successfully'));
         deletingItem.value = null;
         await loadFaqs();
     } catch (err) {

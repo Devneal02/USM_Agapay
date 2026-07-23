@@ -348,10 +348,12 @@ async function save() {
             office_ids: ['service_staff', 'office_admin'].includes(form.role) ? form.office_ids : [],
         });
         modalOpen.value = false;
+        ui.toastSuccess(t('admin.users.toast.saved', 'User updated successfully'));
         await loadUsers();
         await auth.fetchMe();
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.users.errors.save'));
+        ui.toastError(saveError.value);
     }
 }
 

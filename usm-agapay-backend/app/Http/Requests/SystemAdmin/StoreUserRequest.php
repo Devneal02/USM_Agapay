@@ -8,7 +8,7 @@ class StoreUserRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasPermissionTo('users.create') ?? false;
+        return $this->user()?->hasPermissionTo('users.edit') ?? false;
     }
 
     /**

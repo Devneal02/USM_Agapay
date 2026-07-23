@@ -124,7 +124,7 @@
             <td class="px-4 py-3 text-right">
               <TableActionMenu v-slot="{ close }">
                 <button
-                  v-can="'staff.remove'"
+                  v-can="'office.staff.remove'"
                   v-can-resource="`office:${resolvedOfficeId}`"
                   type="button"
                   class="text-danger"
@@ -251,6 +251,7 @@ import TableActionMenu from "@/components/TableActionMenu.vue";
 import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
 import { useOfficesStore } from "@/stores/offices";
+import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
 import { apiErrorMessage, statusLabel } from "@/utils/format";
 
@@ -261,6 +262,7 @@ const props = defineProps({
 const route = useRoute();
 const auth = useAuthStore();
 const offices = useOfficesStore();
+const ui = useUiStore();
 const { t } = useI18n();
 
 const staffItems = ref([]);
@@ -361,12 +363,15 @@ async function addStaff(user) {
       user_id: user.id,
     });
     searchResults.value = searchResults.value.filter((u) => u.id !== user.id);
+    ui.toastSuccess(t('office.staff.toast.added', 'Staff member added successfully'));
     await loadStaff();
   } catch (err) {
-    error.value = apiErrorMessage(
+    const errMessage = apiErrorMessage(
       err,
       t("office.staff.errors.addFailed", "Failed to add staff member."),
     );
+    error.value = errMessage;
+    ui.toastError(errMessage);
   } finally {
     addingUserId.value = null;
   }
@@ -382,13 +387,16 @@ async function doRemove() {
   try {
     await api.delete(`/offices/${resolvedOfficeId.value}/staff/${removingItem.value.id}`);
     removeModalOpen.value = false;
+    ui.toastSuccess(t('office.staff.toast.removed', 'Staff member removed successfully'));
     removingItem.value = null;
     await loadStaff();
   } catch (err) {
-    error.value = apiErrorMessage(
+    const errMessage = apiErrorMessage(
       err,
       t("office.staff.errors.removeFailed", "Failed to remove staff member."),
     );
+    error.value = errMessage;
+    ui.toastError(errMessage);
   }
 }
 </script>

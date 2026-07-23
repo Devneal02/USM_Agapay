@@ -27,7 +27,7 @@ class UserPolicy
      */
     public function create(User $user): bool
     {
-        return $user->hasPermissionTo('users.create');
+        return $user->hasPermissionTo('users.edit');
     }
 
     /**

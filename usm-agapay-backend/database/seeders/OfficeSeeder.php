@@ -12,22 +12,21 @@ class OfficeSeeder extends Seeder
     {
         $now = Carbon::now();
 
-        // ── Offices ──────────────────────────────────────────────────────────
         $offices = [
             [
-                'name'              => 'Registrar\'s Office',
-                'code'              => 'REG',
+                'name'              => 'Admission and Records Office',
+                'code'              => 'ARO',
                 'description'       => 'Handles client enrollment, academic records, official transcripts, and graduation clearances.',
                 'active'            => true,
-                'performance_score' => 95,
-                'flag_count'        => 1,
+                'performance_score' => 100,
+                'flag_count'        => 0,
             ],
             [
-                'name'              => 'Information and Communications Technology',
-                'code'              => 'ICT',
+                'name'              => 'Information and Communications Technology Office',
+                'code'              => 'ICTO',
                 'description'       => 'Provides IT support, network access, system accounts, and software licenses.',
                 'active'            => true,
-                'performance_score' => 97,
+                'performance_score' => 100,
                 'flag_count'        => 0,
             ],
         ];
@@ -42,7 +41,6 @@ class OfficeSeeder extends Seeder
             );
         }
 
-        // ── Office Schedules (Mon–Sat open, Sun closed) ──────────────────────
         $officeIds = DB::table('offices')->pluck('id');
 
         $scheduleRows = [];

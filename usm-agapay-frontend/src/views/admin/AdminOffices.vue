@@ -237,11 +237,13 @@ import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useOfficesStore } from '@/stores/offices';
+import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
 import { apiErrorMessage } from '@/utils/format';
 
 const { t } = useI18n();
 const offices = useOfficesStore();
+const ui = useUiStore();
 const search = ref('');
 const modalOpen = ref(false);
 const saving = ref(false);
@@ -311,15 +313,18 @@ async function save() {
             description: form.description || null,
             active: form.active,
         };
-        if (form.id) {
+        const isUpdate = !!form.id;
+        if (isUpdate) {
             await offices.updateOffice(form.id, payload);
         } else {
             await offices.createOffice(payload);
         }
         modalOpen.value = false;
+        ui.toastSuccess(t(isUpdate ? 'admin.offices.toast.updated' : 'admin.offices.toast.created', isUpdate ? 'Office updated successfully' : 'Office created successfully'));
         await load();
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.offices.errors.save'));
+        ui.toastError(saveError.value);
     } finally {
         saving.value = false;
     }
@@ -336,10 +341,12 @@ async function doDelete() {
     try {
         await offices.deleteOffice(deletingItem.value.id);
         deleteModalOpen.value = false;
+        ui.toastSuccess(t('admin.offices.toast.deleted', 'Office deleted successfully'));
         deletingItem.value = null;
         await load();
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.offices.errors.delete', 'Failed to delete office.'));
+        ui.toastError(saveError.value);
     } finally {
         saving.value = false;
     }

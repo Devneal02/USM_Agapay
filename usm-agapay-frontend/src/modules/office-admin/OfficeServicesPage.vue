@@ -180,6 +180,23 @@
       @close="isFormOpen = false"
       @saved="onSaved"
     />
+
+    <!-- Delete Confirmation -->
+    <AppConfirmDialog
+      v-model:open="deleteModalOpen"
+      title="Delete Service"
+      confirm-label="Delete"
+      cancel-label="Cancel"
+      tone="destructive"
+      @confirm="doDelete"
+      @cancel="deleteModalOpen = false"
+    >
+      <template #description>
+        Are you sure you want to delete
+        <strong class="text-foreground">{{ serviceToDelete?.name }}</strong>?
+        This action cannot be undone.
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -195,11 +212,15 @@ import {
 } from "lucide-vue-next";
 import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
+import { useUiStore } from "@/stores/ui";
 import ServiceFormModal from "./components/ServiceFormModal.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
+import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
+import { apiErrorMessage } from "@/utils/format";
 
 const auth = useAuthStore();
+const ui = useUiStore();
 
 const services = ref([]);
 const isLoading = ref(false);
@@ -208,6 +229,9 @@ const toggling = ref(null);
 
 const isFormOpen = ref(false);
 const editingService = ref(null);
+
+const deleteModalOpen = ref(false);
+const serviceToDelete = ref(null);
 
 const officeId = computed(() => auth.user?.offices?.[0]?.id || null);
 
@@ -240,8 +264,29 @@ function openForm(svc) {
   isFormOpen.value = true;
 }
 
+function confirmDelete(svc) {
+  serviceToDelete.value = svc;
+  deleteModalOpen.value = true;
+}
+
+async function doDelete() {
+  if (!serviceToDelete.value) return;
+  try {
+    await api.delete(`/services/${serviceToDelete.value.id}`);
+    deleteModalOpen.value = false;
+    ui.toastSuccess("Service deleted successfully");
+    serviceToDelete.value = null;
+    fetchServices();
+  } catch (err) {
+    const msg = apiErrorMessage(err, "Failed to delete service.");
+    errorMessage.value = msg;
+    ui.toastError(msg);
+  }
+}
+
 function onSaved() {
   isFormOpen.value = false;
+  ui.toastSuccess("Service saved successfully");
   fetchServices();
 }
 
@@ -250,9 +295,11 @@ async function toggleActive(svc) {
   try {
     await api.patch(`/services/${svc.id}`, { active: !svc.active });
     svc.active = !svc.active;
+    ui.toastSuccess(`Service ${svc.active ? 'activated' : 'deactivated'} successfully`);
   } catch (error) {
-    errorMessage.value =
-      error.response?.data?.message || "Failed to toggle service status.";
+    const msg = apiErrorMessage(error, "Failed to toggle service status.");
+    errorMessage.value = msg;
+    ui.toastError(msg);
   } finally {
     toggling.value = null;
   }

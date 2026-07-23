@@ -379,6 +379,7 @@ async function handleGoogleSignIn() {
     window.location.href = data.redirect_url;
   } catch {
     localError.value = t("login.errors.googleStartFailed");
+    ui.toastError(localError.value);
     isLoading.value = false;
   }
 }
@@ -389,6 +390,7 @@ async function handleDemoSignIn(roleKey) {
   localError.value = null;
   try {
     await auth.loginWithDemo(roleKey);
+    ui.toastSuccess(t("login.toast.success", "Logged in successfully"));
     const getDest = (key) => {
       return auth.safeHome();
     };
@@ -396,6 +398,7 @@ async function handleDemoSignIn(roleKey) {
     await router.push(route.query.redirect?.toString() || dest);
   } catch {
     localError.value = auth.error ?? t("login.errors.signInFailed");
+    ui.toastError(localError.value);
   } finally {
     isLoading.value = false;
   }

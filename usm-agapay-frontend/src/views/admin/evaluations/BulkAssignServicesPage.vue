@@ -98,12 +98,14 @@ import { Loader2, AlertCircle, Search, ArrowRight, ArrowLeft } from 'lucide-vue-
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';
+import { useUiStore } from '@/stores/ui';
 import { apiErrorMessage } from '@/utils/format';
 
 const route = useRoute();
 const router = useRouter();
 const templatesStore = useEvaluationTemplatesStore();
 const servicesStore = useServicesStore();
+const ui = useUiStore();
 
 const templateId = computed(() => route.params.id);
 const template = ref(null);
@@ -193,9 +195,12 @@ const handleSave = async () => {
 
         await Promise.all(promises);
         
+        ui.toastSuccess("Services assigned successfully");
         router.push('/admin/evaluations');
     } catch (err) {
-        errorMessage.value = apiErrorMessage(err, 'Failed to save assignments.');
+        const msg = apiErrorMessage(err, 'Failed to save assignments.');
+        errorMessage.value = msg;
+        ui.toastError(msg);
     } finally {
         saving.value = false;
     }

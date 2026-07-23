@@ -70,7 +70,7 @@
           </button>
           <button
             v-if="canAssign"
-            v-can="'tickets.open'"
+            v-can="'tickets.assign'"
             v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
@@ -82,7 +82,7 @@
           </button>
           <button
             v-if="canReassign"
-            v-can="'tickets.open'"
+            v-can="'tickets.assign'"
             v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-ghost border border-input"
@@ -854,20 +854,22 @@ async function loadEvaluationTemplate() {
   }
 }
 
-async function run(action) {
+async function run(action, successMessage) {
   actionError.value = null;
 
   try {
     await action();
+    if (successMessage) {
+      ui.toastSuccess(successMessage);
+    }
     await loadTicket();
     modal.value = null;
     cancelReason.value = "";
     cancelAtClientRequest.value = false;
   } catch (err) {
-    actionError.value = apiErrorMessage(
-      err,
-      t("ticket.detail.errors.actionFailed"),
-    );
+    const msg = apiErrorMessage(err, t("ticket.detail.errors.actionFailed"));
+    actionError.value = msg;
+    ui.toastError(msg);
   }
 }
 
@@ -881,17 +883,17 @@ function openResolveModal() {
 
 async function sendComment(body) {
   if (!body) return;
-  await run(() => tickets.addComment(props.id, body));
+  await run(() => tickets.addComment(props.id, body), t("ticket.detail.success.comment", "Comment added successfully"));
 }
 
 async function sendAttachment(files) {
   if (!files || files.length === 0) return;
-  await run(() => tickets.addAttachments(props.id, files));
+  await run(() => tickets.addAttachments(props.id, files), t("ticket.detail.success.attachment", "Attachment added successfully"));
 }
 
 function confirmModal() {
   if (modal.value === "resolve") {
-    run(() => tickets.resolveTicket(props.id, resolutionNote.value));
+    run(() => tickets.resolveTicket(props.id, resolutionNote.value), t("ticket.detail.success.resolve", "Ticket resolved successfully"));
   } else if (modal.value === "cancel") {
     run(() =>
       tickets.cancelTicket(
@@ -899,9 +901,10 @@ function confirmModal() {
         cancelReason.value,
         cancelAtClientRequest.value,
       ),
+      t("ticket.detail.success.cancel", "Ticket cancelled successfully")
     );
   } else if (modal.value === "open") {
-    run(() => tickets.openTicket(props.id));
+    run(() => tickets.openTicket(props.id), t("ticket.detail.success.open", "Ticket opened successfully"));
   }
 }
 
@@ -920,6 +923,9 @@ function openAssignModal(mode) {
 
 async function onAssigned() {
   isAssignModalOpen.value = false;
+  ui.toastSuccess(
+    t("ticket.detail.success.assign", "Ticket assigned successfully"),
+  );
   await loadTicket();
 }
 

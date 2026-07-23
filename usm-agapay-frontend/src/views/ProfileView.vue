@@ -5,9 +5,11 @@ import AppPageHeader from '@/components/AppPageHeader.vue'
 import { useI18n } from '@/composables/useI18n'
 
 import { useAuthStore } from '@/stores/auth'
+import { useUiStore } from '@/stores/ui'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
+const ui = useUiStore()
 
 const isSaving = ref(false)
 const isSaved = ref(false)
@@ -37,11 +39,13 @@ const handleAvatarChange = async () => {
   try {
     await authStore.updateAvatar(fileInput.value.files[0])
     isAvatarUploaded.value = true
+    ui.toastSuccess(t('profile.avatar.updated', 'Avatar updated successfully'))
     setTimeout(() => {
       isAvatarUploaded.value = false
     }, 2000)
   } catch (error) {
     console.error('Failed to upload avatar', error)
+    ui.toastError(t('profile.avatar.failed', 'Failed to upload avatar'))
   } finally {
     isUploadingAvatar.value = false
   }
@@ -59,11 +63,13 @@ const handleSave = async () => {
       college_program: formData.value.college_program
     })
     isSaved.value = true
+    ui.toastSuccess(t('profile.save.success', 'Profile updated successfully'))
     setTimeout(() => {
       isSaved.value = false
     }, 2000)
   } catch (error) {
     saveError.value = error.response?.data?.message || 'Failed to update profile'
+    ui.toastError(saveError.value)
   } finally {
     isSaving.value = false
   }

@@ -645,6 +645,7 @@ async function handleLogout() {
   realtime.teardown();
   await logout();
   isLoggingOut.value = false;
+  ui.toastSuccess(t("login.toast.logoutSuccess", "Logged out successfully"));
   router.push({ name: 'login' });
 }
 

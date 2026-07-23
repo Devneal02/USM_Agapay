@@ -210,8 +210,14 @@ function dismissSwiped(id) {
     }
 }
 
-function handleMarkAllRead() {
+import { useUiStore } from '@/stores/ui';
+import { apiErrorMessage } from '@/utils/format';
+const ui = useUiStore();
+
+async function handleMarkAllRead() {
     const unread = notifications.items.filter((n) => !n.read_at);
+    if (!unread.length) return;
+    
     // Stagger fade-out class on each unread item
     unread.forEach((n, index) => {
         setTimeout(() => {
@@ -219,7 +225,12 @@ function handleMarkAllRead() {
             setTimeout(() => fadingIds.value.delete(n.id), 350);
         }, index * 60);
     });
-    notifications.markAllAsRead();
+    try {
+        await notifications.markAllAsRead();
+        ui.toastSuccess(t("notifications.page.toastMarkAll", "All notifications marked as read"));
+    } catch (err) {
+        ui.toastError(apiErrorMessage(err, "Failed to mark all as read"));
+    }
 }
 
 function handleItemClick(notification) {

@@ -254,18 +254,25 @@ watch(locale, () => {
 function onLanguageChange(code) {
   if (code !== locale.value) {
     setLocale(code);
+    ui.toastSuccess("Language preference saved");
   }
 }
 
 async function saveFlagSettings() {
-  await settingsStore.updateSettings({
-    cancellation_flag_rate_threshold: flagThreshold.value,
-    cancellation_flag_window_days: flagWindow.value,
-  });
-  settingsSavedAt.value = Date.now();
-  if (settingsSaveTimer) clearTimeout(settingsSaveTimer);
-  settingsSaveTimer = setTimeout(() => {
-    settingsSavedAt.value = 0;
-  }, 1800);
+  try {
+    await settingsStore.updateSettings({
+      cancellation_flag_rate_threshold: flagThreshold.value,
+      cancellation_flag_window_days: flagWindow.value,
+    });
+    settingsSavedAt.value = Date.now();
+    ui.toastSuccess("Settings saved successfully");
+    if (settingsSaveTimer) clearTimeout(settingsSaveTimer);
+    settingsSaveTimer = setTimeout(() => {
+      settingsSavedAt.value = 0;
+    }, 1800);
+  } catch (error) {
+    console.error("Failed to save settings", error);
+    ui.toastError("Failed to save settings");
+  }
 }
 </script>

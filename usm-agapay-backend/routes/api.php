@@ -226,7 +226,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         // this namespace is focused on status governance and audit.
         Route::get('users', [AdminUserController::class, 'index'])->middleware('permission:users.view');
         Route::get('users/{user}', [AdminUserController::class, 'show'])->middleware('permission:users.view');
-        Route::post('users', [AdminUserController::class, 'store'])->middleware('permission:users.create');
+        Route::post('users', [AdminUserController::class, 'store'])->middleware('permission:users.edit');
         Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->middleware('permission:users.delete');
         Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->middleware('permission:users.edit');
         Route::put('users/{user}/role', [AdminUserController::class, 'updateRole'])

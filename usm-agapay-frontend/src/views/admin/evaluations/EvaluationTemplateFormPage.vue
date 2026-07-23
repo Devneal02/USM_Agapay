@@ -204,6 +204,7 @@ import TemplatePreviewModal from './TemplatePreviewModal.vue';
 import { useI18n } from '@/composables/useI18n';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useAuthStore } from '@/stores/auth';
+import { useUiStore } from '@/stores/ui';
 import { apiErrorMessage } from '@/utils/format';
 
 const { t } = useI18n();
@@ -211,6 +212,7 @@ const route = useRoute();
 const router = useRouter();
 const store = useEvaluationTemplatesStore();
 const auth = useAuthStore();
+const ui = useUiStore();
 
 const templateId = computed(() => route.params.id);
 const isEdit = computed(() => !!templateId.value);
@@ -452,13 +454,17 @@ const handleSave = async () => {
   try {
     if (isEdit.value) {
       await store.updateTemplate(templateId.value, payload);
+      ui.toastSuccess("Evaluation template updated successfully");
     } else {
       await store.createTemplate(payload);
+      ui.toastSuccess("Evaluation template created successfully");
     }
     saved.value = true;
     router.push('/admin/evaluations');
   } catch (err) {
-    errorMessage.value = apiErrorMessage(err, 'Failed to save template.');
+    const msg = apiErrorMessage(err, 'Failed to save template.');
+    errorMessage.value = msg;
+    ui.toastError(msg);
   } finally {
     saving.value = false;
   }

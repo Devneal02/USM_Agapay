@@ -15,64 +15,87 @@ class UserSeeder extends Seeder
     {
         $now = Carbon::now();
 
-        $normalizeUser = function (array $user) use ($now): array {
-            return array_merge([
-                'google_id' => null,
-                'email_verified_at' => null,
-                'password' => null,
-                'role' => 'client',
-                'status' => 'active',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ], $user);
-        };
-
-        $qaUsers = [
+        $users = [
             [
-                'name' => 'System Admin',
-                'email' => 'system.admin@email.test',
-                'email_verified_at' => $now,
-                'password' => Hash::make('password'),
-                'role' => 'system_admin',
-                'status' => 'active',
-                'created_at' => $now,
-                'updated_at' => $now,
+                'name'     => 'Client 1',
+                'email'    => 'client1@email.test',
+                'role'     => 'client',
+                'office'   => null,
             ],
             [
-                'name' => 'Client 1',
-                'email' => 'client1@email.test',
-                'email_verified_at' => $now,
-                'password' => Hash::make('password'),
-                'role' => 'client',
-                'status' => 'active',
-                'created_at' => $now->copy()->subDays(10),
-                'updated_at' => $now,
+                'name'     => 'Client 2',
+                'email'    => 'client2@email.test',
+                'role'     => 'client',
+                'office'   => null,
             ],
             [
-                'name' => 'Client 2',
-                'email' => 'client2@email.test',
-                'email_verified_at' => $now,
-                'password' => Hash::make('password'),
-                'role' => 'client',
-                'status' => 'active',
-                'created_at' => $now->copy()->subDays(5),
-                'updated_at' => $now,
+                'name'     => 'ARO Staff',
+                'email'    => 'aro.staff@email.test',
+                'role'     => 'service_staff',
+                'office'   => 'ARO',
+            ],
+            [
+                'name'     => 'ICTO Staff',
+                'email'    => 'icto.staff@email.test',
+                'role'     => 'service_staff',
+                'office'   => 'ICTO',
+            ],
+            [
+                'name'     => 'ARO Office Admin',
+                'email'    => 'aro.admin@email.test',
+                'role'     => 'office_admin',
+                'office'   => 'ARO',
+            ],
+            [
+                'name'     => 'ICTO Office Admin',
+                'email'    => 'icto.admin@email.test',
+                'role'     => 'office_admin',
+                'office'   => 'ICTO',
+            ],
+            [
+                'name'     => 'System Admin',
+                'email'    => 'system.admin@email.test',
+                'role'     => 'system_admin',
+                'office'   => null,
             ],
         ];
 
-        foreach (array_map($normalizeUser, $qaUsers) as $user) {
+        foreach ($users as $user) {
             DB::table('users')->updateOrInsert(
                 ['email' => $user['email']],
-                $user,
+                [
+                    'name'              => $user['name'],
+                    'email'             => $user['email'],
+                    'email_verified_at' => $now,
+                    'password'          => Hash::make('password'),
+                    'role'              => $user['role'],
+                    'status'            => 'active',
+                    'created_at'        => $now,
+                    'updated_at'        => $now,
+                ],
             );
         }
 
+        $officeMap = DB::table('offices')->pluck('id', 'code')->toArray();
+
         User::query()
-            ->whereIn('email', array_column($qaUsers, 'email'))
+            ->whereIn('email', array_column($users, 'email'))
             ->get()
-            ->each(function (User $user): void {
+            ->each(function (User $user) use ($users, $officeMap): void {
                 if (Role::where('name', $user->role)->exists()) {
                     $user->syncRoles([$user->role]);
+                }
+
+                $definition = collect($users)->firstWhere('email', $user->email);
+                $officeId = $definition && $definition['office']
+                    ? ($officeMap[$definition['office']] ?? null)
+                    : null;
+
+                if ($officeId) {
+                    DB::table('office_staff')->updateOrInsert(
+                        ['user_id' => $user->id, 'office_id' => $officeId],
+                        ['user_id' => $user->id, 'office_id' => $officeId],
+                    );
                 }
             });
     }
