@@ -115,16 +115,7 @@
                   ]"
                   @click="selectedService = service"
                 >
-                  <span
-                    :class="[
-                      'mt-0.5 shrink-0 w-8 h-8 rounded-md flex items-center justify-center transition-colors',
-                      selectedService?.id === service.id
-                        ? 'bg-primary/15 text-primary'
-                        : 'bg-muted text-muted-foreground',
-                    ]"
-                  >
-                    <Ticket :size="14" />
-                  </span>
+
                   <div class="flex-1 min-w-0">
                     <span class="block font-semibold text-sm text-foreground leading-tight">{{ service.name }}</span>
                     <span class="block mt-0.5 text-xs text-muted-foreground line-clamp-2 text-pretty">
@@ -135,9 +126,7 @@
                       {{ service.office.name }}
                     </span>
                   </div>
-                  <span v-if="selectedService?.id === service.id" class="mt-1 shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                    <Check :size="12" class="text-primary-foreground" />
-                  </span>
+
                 </button>
 
                 <EmptyState

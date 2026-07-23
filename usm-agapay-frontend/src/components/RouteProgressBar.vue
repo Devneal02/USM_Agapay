@@ -19,31 +19,28 @@ const { isLoading } = useRouteProgress();
   z-index: 9999;
   height: 3px;
   background: var(--color-primary);
-  animation: progress-indeterminate 1.4s ease-in-out infinite;
   transform-origin: left;
   pointer-events: none;
-}
-
-@keyframes progress-indeterminate {
-  0%   { transform: scaleX(0);   opacity: 1; }
-  40%  { transform: scaleX(0.6); opacity: 1; }
-  100% { transform: scaleX(1);   opacity: 0.2; }
+  /* Default state when visible is 90% */
+  transform: scaleX(0.9);
 }
 
 /* Entrance */
 .progress-enter-active {
-  transition: opacity 0.15s ease;
+  /* Slowly transition to 90% over 10 seconds */
+  transition: transform 10s cubic-bezier(0.05, 0.5, 0, 1), opacity 0.15s ease;
 }
 .progress-enter-from {
+  transform: scaleX(0);
   opacity: 0;
 }
 
-/* Exit — quick fade + scale to full width */
+/* Exit — quick complete to 100% then fade */
 .progress-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: transform 0.3s ease, opacity 0.3s ease 0.15s !important;
 }
 .progress-leave-to {
-  opacity: 0;
   transform: scaleX(1);
+  opacity: 0;
 }
 </style>

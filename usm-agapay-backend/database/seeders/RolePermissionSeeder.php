@@ -186,8 +186,6 @@ class RolePermissionSeeder extends Seeder
                 'tickets.cancel',
                 'reports.view',
                 'settings.view',
-                'offices.schedule.view',
-                'offices.schedule.edit',
             ],
             'office_admin' => [
                 'tickets.view',
@@ -218,7 +216,9 @@ class RolePermissionSeeder extends Seeder
                 'office.services.edit',
                 'office.services.delete',
             ],
-            'system_admin' => Permission::query()->pluck('name')->all(),
+            'system_admin' => Permission::query()->pluck('name')->reject(
+                fn (string $name) => in_array($name, ['tickets.create', 'tickets.view'], true),
+            )->values()->all(),
         ];
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();

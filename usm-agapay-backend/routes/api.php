@@ -155,6 +155,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
     // Evaluations / Satisfaction Ratings
     Route::prefix('evaluations')->group(function () {
+        Route::get('my', [EvaluationController::class, 'myEvaluations'])->middleware('permission:evaluations.submit');
         Route::get('/', [EvaluationController::class, 'index'])->middleware('permission:evaluations.results.view');
         Route::post('/', [EvaluationController::class, 'store'])->middleware('permission:evaluations.submit');
         Route::get('{id}', [EvaluationController::class, 'show'])->middleware('permission:evaluations.results.view');

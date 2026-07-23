@@ -382,7 +382,13 @@
         class="flex-1 overflow-y-auto bg-background px-4 py-3 sm:px-5 md:px-5 md:py-4"
       >
         <slot />
+        
+        <!-- Footer -->
+        <footer class="mt-8 text-right text-[11px] text-muted-foreground">
+          &copy; 2026 University of Southern Mindanao
+        </footer>
       </main>
+
       <AppConfirmDialog
         v-model:open="confirmLeaveOpen"
         title="Unsaved Changes"

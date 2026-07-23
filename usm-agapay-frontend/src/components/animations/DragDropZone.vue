@@ -73,7 +73,7 @@
             >
                 <!-- Header -->
                 <div class="flex items-center gap-3 px-3 py-2 bg-muted/40 border-b border-border">
-                    <div class="shrink-0 w-8 h-8 rounded bg-blue-500 text-white flex items-center justify-center shadow-sm">
+                    <div class="shrink-0 w-8 h-8 rounded bg-green-600 text-white flex items-center justify-center shadow-sm">
                         <FileText :size="16" />
                     </div>
                     <div class="flex-1 min-w-0 pr-1">
