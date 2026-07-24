@@ -223,8 +223,6 @@ class RolePermissionSeeder extends Seeder
                 'office.services.create',
                 'office.services.edit',
                 'office.services.delete',
-                'legal.view',
-                'legal.history',
             ],
             'system_admin' => Permission::query()->pluck('name')->reject(
                 fn (string $name) => in_array($name, ['tickets.create', 'tickets.view'], true),

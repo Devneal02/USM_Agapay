@@ -97,7 +97,7 @@
             v-can="'tickets.transfer'"
             v-can-resource="`ticket:${id}`"
             type="button"
-            class="btn bg-orange-500 hover:bg-orange-600 border-none text-white hover:text-white"
+            class="btn bg-orange-500 hover:bg-orange-600 border-none !text-white hover:!text-white"
             :disabled="tickets.loading"
             @click="transferDialogOpen = true"
           >
@@ -913,7 +913,7 @@ async function onTransferred() {
   ui.toastSuccess(
     t("ticket.detail.success.transfer", "Ticket transferred successfully"),
   );
-  router.push({ name: "tickets" });
+  router.push({ name: "dashboard" });
 }
 
 function openAssignModal(mode) {

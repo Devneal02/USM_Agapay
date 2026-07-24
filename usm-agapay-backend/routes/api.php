@@ -189,6 +189,8 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:evaluations.template.delete');
     Route::patch('evaluation-templates/{evaluation_template}/archive', [EvaluationTemplateController::class, 'archive'])
         ->middleware('permission:evaluations.template.edit');
+    Route::patch('evaluation-templates/{evaluation_template}/services', [EvaluationTemplateController::class, 'assignServices'])
+        ->middleware('permission:evaluations.template.edit');
 
     // Notifications
     Route::prefix('notifications')->group(function () {

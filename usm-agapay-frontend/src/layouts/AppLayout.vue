@@ -253,7 +253,17 @@
 
 
         <!-- Title / Breadcrumbs -->
-        <div class="flex-1 md:flex-none min-w-0"></div>
+        <div class="flex-1 md:flex-none min-w-0 flex items-center">
+          <button 
+            v-if="router.options.history.state.back && route.path !== '/' && route.path !== '/client' && route.path !== '/staff' && route.path !== '/office'" 
+            type="button" 
+            class="flex shrink-0 items-center justify-center rounded-md p-1.5 -ml-1.5 mr-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+            @click="router.back()"
+            aria-label="Go back"
+          >
+            <ChevronLeft :size="20" />
+          </button>
+        </div>
 
         <div class="hidden md:block flex-1" />
 
