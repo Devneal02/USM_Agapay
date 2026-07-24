@@ -21,6 +21,7 @@ use App\Http\Controllers\Service\ServiceController;
 use App\Http\Controllers\SystemAdmin\UserController as AdminUserController;
 use App\Http\Controllers\Ticket\CommentController;
 use App\Http\Controllers\Ticket\TicketController;
+use App\Http\Controllers\Settings\SystemSettingController;
 use App\Http\Controllers\Transfer\TransferController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Middleware\CheckAccountStatus;
@@ -284,5 +285,11 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('legal/{legal_document}/preview', [AdminLegalController::class, 'preview'])
             ->middleware('permission:legal.view')
             ->whereNumber('legal_document');
+
+        // System settings
+        Route::get('settings', [SystemSettingController::class, 'index'])
+            ->middleware('role:system_admin');
+        Route::put('settings', [SystemSettingController::class, 'update'])
+            ->middleware('role:system_admin');
     });
 });
