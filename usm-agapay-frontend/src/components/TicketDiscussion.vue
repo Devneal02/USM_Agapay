@@ -107,16 +107,6 @@
                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 @load="handleImageLoad(item.id, $event)"
               />
-              <div class="absolute inset-0 bg-black/40 dark:bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                <button
-                  @click.stop="downloadAttachment(item)"
-                  class="bg-white hover:bg-zinc-100 text-zinc-900 rounded-full p-2.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-xl transform hover:scale-110 active:scale-95"
-                  aria-label="Download image"
-                  title="Download image"
-                >
-                  <Download :size="18" />
-                </button>
-              </div>
             </div>
             
             <!-- Non-Image Attachment (PDF, DOCX, etc.) -->
@@ -236,77 +226,101 @@
     <!-- Staged File Preview Removed -->
 
     <!-- Lightbox Modal -->
+    <Teleport to="body">
     <Transition name="fade">
       <div 
         v-if="selectedImage" 
-        class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex flex-col items-center justify-center p-4"
+        class="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md"
         @click="selectedImage = null"
       >
         <!-- Close Button -->
         <button
-          class="absolute top-4 right-4 bg-white/10 hover:bg-white/20 text-white rounded-full p-2.5 transition-colors duration-150 active:scale-90 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          :aria-label="'Close'"
-          @click.stop="selectedImage = null"
+          class="absolute top-4 right-4 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
+          aria-label="Close"
+          @click="selectedImage = null"
         >
-          <X :size="24" />
+          <X :size="22" />
         </button>
 
-        <!-- Preview Container -->
-        <div class="w-full max-w-5xl h-[85vh] flex flex-col items-center justify-center bg-white/5 rounded-lg overflow-hidden relative" @click.stop>
-          
-          <img 
-            v-if="!selectedImage.mimeType || selectedImage.mimeType.startsWith('image/')"
-            :src="loadedUrls[selectedImage.id]" 
-            :alt="selectedImage.originalName"
-            class="max-w-full max-h-full object-contain shadow-2xl select-none rounded-lg"
-          />
-          
-          <!-- Selected PDF View (Full Size) -->
-          <object 
-            v-else-if="selectedImage.mimeType === 'application/pdf'"
-            :data="loadedUrls[selectedImage.id]"
-            type="application/pdf"
-            class="w-full h-full border-0 bg-white rounded-lg shadow-2xl"
-          >
-            <div class="flex items-center justify-center h-full text-white flex-col gap-2">
-              <p>Unable to display PDF file.</p>
-              <button @click="downloadAttachment(selectedImage)" class="btn btn-secondary btn-sm">
-                Download PDF
-              </button>
-            </div>
-          </object>
-          
-          <div 
-            v-else-if="selectedImage.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'"
-            class="w-full h-full bg-white overflow-auto rounded-lg shadow-2xl"
-          >
-            <div :ref="el => { if (el && selectedImage) renderDocxLightbox(el, loadedUrls[selectedImage.id]) }" class="w-full min-h-full p-4"></div>
-          </div>
-          
+        <!-- Download Button -->
+        <button
+          class="absolute top-4 right-16 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
+          aria-label="Download"
+          @click.stop="downloadAttachment(selectedImage)"
+        >
+          <Download :size="20" />
+        </button>
+
+        <!-- Prev Button -->
+        <button
+          v-if="hasPrev"
+          class="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
+          aria-label="Previous"
+          @click.stop="prevImage"
+        >
+          <ChevronLeft :size="26" />
+        </button>
+
+        <!-- Next Button -->
+        <button
+          v-if="hasNext"
+          class="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
+          aria-label="Next"
+          @click.stop="nextImage"
+        >
+          <ChevronRight :size="26" />
+        </button>
+
+        <!-- Counter -->
+        <div
+          v-if="previewItems.length > 1"
+          class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 bg-black/60 text-white text-sm font-medium px-3 py-1.5 rounded-full"
+        >
+          {{ currentIndex + 1 }} / {{ previewItems.length }}
         </div>
 
-        <!-- Info Footer -->
-        <div class="mt-4 text-center text-white" @click.stop>
-          <h3 class="font-semibold text-sm">{{ selectedImage.originalName }}</h3>
-          <p class="text-xs text-zinc-400 mt-1">
-            {{ 'Uploaded by ' + selectedImage.author }} • {{ bytes(selectedImage.sizeBytes) }}
-          </p>
-          <button
-            @click="downloadAttachment(selectedImage)"
-            class="mt-3 inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-lg transition-all duration-150 hover:scale-105 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <Download :size="14" />
-            Download
-          </button>
+        <!-- Image -->
+        <img 
+          v-if="!selectedImage.mimeType || selectedImage.mimeType.startsWith('image/')"
+          :src="loadedUrls[selectedImage.id]" 
+          :alt="selectedImage.originalName"
+          class="max-w-[90vw] max-h-[90vh] object-contain select-none"
+          @click.stop
+        />
+
+        <!-- PDF -->
+        <object 
+          v-else-if="selectedImage.mimeType === 'application/pdf'"
+          :data="loadedUrls[selectedImage.id]"
+          type="application/pdf"
+          class="w-[80vw] h-[85vh] border-0 bg-white rounded-lg"
+          @click.stop
+        >
+          <div class="flex items-center justify-center h-full text-white flex-col gap-2">
+            <p>Unable to display PDF file.</p>
+            <button @click="downloadAttachment(selectedImage)" class="btn btn-secondary btn-sm">Download PDF</button>
+          </div>
+        </object>
+
+        <!-- DOCX -->
+        <div 
+          v-else-if="selectedImage.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'"
+          class="w-[80vw] h-[85vh] bg-white overflow-auto rounded-lg"
+          @click.stop
+        >
+          <div :ref="el => { if (el && selectedImage) renderDocxLightbox(el, loadedUrls[selectedImage.id]) }" class="w-full min-h-full p-6"></div>
         </div>
       </div>
     </Transition>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted, nextTick } from 'vue';
 import { 
+  ChevronLeft,
+  ChevronRight,
   Paperclip, 
   Send, 
   MessageSquareDashed, 
@@ -363,6 +377,22 @@ const selectedImage = ref(null);
 const dragActive = ref(false);
 const loadedUrls = ref({});
 const stagedFiles = ref([]);
+
+const previewItems = computed(() =>
+  mixedFeed.value.filter(item => item.type === 'attachment' && isPreviewable(item.mimeType))
+);
+const currentIndex = computed(() => {
+  if (!selectedImage.value) return -1;
+  return previewItems.value.findIndex(item => item.id === selectedImage.value.id);
+});
+const hasPrev = computed(() => currentIndex.value > 0);
+const hasNext = computed(() => currentIndex.value < previewItems.value.length - 1);
+function prevImage() {
+  if (hasPrev.value) selectedImage.value = previewItems.value[currentIndex.value - 1];
+}
+function nextImage() {
+  if (hasNext.value) selectedImage.value = previewItems.value[currentIndex.value + 1];
+}
 
 const authStore = useAuthStore();
 const { downloadAttachment: _storeDownload } = useAttachmentDownload();
