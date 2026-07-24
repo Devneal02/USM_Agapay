@@ -1,7 +1,9 @@
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useOfficesStore } from '@/stores/offices'
 
-export function useARTACountdown(getArtaMetric, getOfficeId) {
+const ACTIVE_STATUSES = new Set(['open', 'in_progress', 'submitted'])
+
+export function useARTACountdown(getArtaMetric, getOfficeId, getStatus) {
   const remaining = ref(0)
   const offices = useOfficesStore()
   let timer = null
@@ -14,6 +16,10 @@ export function useARTACountdown(getArtaMetric, getOfficeId) {
 
   function tick() {
     if (remaining.value <= 0) return
+    if (getStatus) {
+      const status = typeof getStatus === 'function' ? getStatus() : (getStatus?.value ?? getStatus)
+      if (!ACTIVE_STATUSES.has(status)) return
+    }
     const officeId = typeof getOfficeId === 'function' ? getOfficeId() : (getOfficeId?.value ?? getOfficeId)
     if (!officeId) { remaining.value = Math.max(0, remaining.value - 1 / 3600); return }
     const office = offices.items.find(o => o.id === officeId)

@@ -161,7 +161,7 @@
                <span class="font-mono text-xs truncate bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
            </div>
            <div v-if="!auth.isClient" class="flex items-center justify-end w-1/2 text-right">
-              <p v-if="ticket.arta_metric?.due_date" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1">
+              <p v-if="ticket.arta_metric?.due_date && ['open', 'in_progress', 'submitted'].includes(ticket.status)" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1">
                 <Clock :size="12" />
                 {{ t('ticket.list.due') }}
                 {{ formatDate(ticket.arta_metric.due_date) }}
@@ -379,6 +379,7 @@ onMounted(async () => {
         const minutes = ph.getHours() * 60 + ph.getMinutes()
         for (const t of tickets.items) {
             if (t.arta_metric?.remaining_time == null || t.arta_metric.remaining_time <= 0) continue
+            if (!['open', 'in_progress', 'submitted'].includes(t.status)) continue
             const offId = t.current_office_id ?? t.office_id
             if (!offId) { t.arta_metric.remaining_time = Math.max(0, t.arta_metric.remaining_time - 1 / 3600); continue }
             const office = offices.items.find(o => o.id === offId)

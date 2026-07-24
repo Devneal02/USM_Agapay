@@ -72,7 +72,7 @@
                 </div>
 
                 <div
-                  v-if="ticket.arta_metric?.due_date"
+                  v-if="ticket.arta_metric?.due_date && ['open', 'in_progress', 'submitted'].includes(ticket.status)"
                   class="kanban-card-meta-item"
                   :class="artaTextClass(ticket)"
                   title="ARTA Due Date"
