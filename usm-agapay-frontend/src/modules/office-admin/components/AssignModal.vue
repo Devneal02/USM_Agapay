@@ -4,7 +4,6 @@
       <header class="flex items-center justify-between border-b border-border px-5 py-4">
         <div>
           <h2 class="text-lg font-semibold text-foreground">
-          <h2 class="text-lg font-semibold text-foreground">
             {{ isConfirming ? 'Confirm Assignment' : (mode === 'reassign' ? 'Reassign Ticket' : 'Assign Ticket') }}
           </h2>
           <p class="mt-1 text-sm text-muted-foreground">
