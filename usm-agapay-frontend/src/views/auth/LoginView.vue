@@ -270,11 +270,18 @@
         </div>
       </div>
 
-      <p
-        class="text-muted-foreground absolute bottom-6 tabular-nums text-[11px]"
-      >
-        {{ t("login.copyright", { year: new Date().getFullYear() }) }}
-      </p>
+      <div class="absolute bottom-6 flex flex-col items-center gap-2">
+        <div class="flex items-center gap-3 text-[11px] text-muted-foreground">
+          <a href="/terms" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Terms</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="/privacy" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Privacy</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="/cookies" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Cookie Policy</a>
+        </div>
+        <p class="text-muted-foreground tabular-nums text-[11px]">
+          {{ t("login.copyright", { year: new Date().getFullYear() }) }}
+        </p>
+      </div>
     </main>
   </div>
 </template>

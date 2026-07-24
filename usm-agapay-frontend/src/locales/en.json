@@ -157,7 +157,8 @@
       "ticketManagement": "All Tickets",
       "officeServices": "Office Services",
       "help": "Help & Support",
-      "faq": "FAQ"
+      "faq": "FAQ",
+      "legalDocuments": "Legal"
     },
     "mobile": {
       "home": "Home",
@@ -196,7 +197,7 @@
       "greetingEvening": "Good evening",
       "greetingSuffix": ".",
       "fallbackName": "there",
-      "subtitle": "Track what's open, what's moving, and what still needs your attention.",
+      "subtitle": "Manage your requests and track the progress of your active tickets.",
       "newRequest": "New ticket",
       "activity": "Activity",
       "recentTickets": "Recent tickets",
@@ -377,7 +378,7 @@
       "fields": {
         "searchServices": "Search services",
         "serviceHint": "The assigned office is set automatically from the service.",
-        "serviceSearchPlaceholder": "Transcript, certification, ID, clearance...",
+        "serviceSearchPlaceholder": "Search for service name or office...",
         "title": "Title",
         "titlePlaceholder": "Briefly describe the request",
         "description": "Description",
@@ -703,6 +704,11 @@
     "manageRoles": "Manage Roles",
     "manageUsers": "Users",
     "manageServices": "Services",
+    "legalDocuments": "Legal",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "consent": "Consent",
     "manageOfficeStaff": "Staff",
     "auditLogs": "Audit Logs",
     "artaCompliance": "ARTA Metrics",

@@ -23,6 +23,10 @@ const LoginView = () => import("@/views/auth/LoginView.vue");
 const OAuthCallbackView = () => import("@/views/auth/OAuthCallbackView.vue");
 const AccountErrorView = () => import("@/views/auth/AccountErrorView.vue");
 
+// Legal
+const LegalDocumentView = () => import("@/views/legal/LegalDocumentView.vue");
+const ConsentPage = () => import("@/views/legal/ConsentPage.vue");
+
 // Shared / client
 const DashboardView = () => import("@/views/DashboardView.vue");
 const TicketsView = () => import("@/views/tickets/TicketsView.vue");
@@ -64,6 +68,7 @@ const AdminARTA = () => import("@/views/admin/AdminARTA.vue");
 const AdminFAQ = () => import("@/views/admin/AdminFAQ.vue");
 const AdminSchedules = () => import("@/views/admin/AdminSchedulesView.vue");
 const AdminTicketManagement = () => import("@/views/admin/AdminTicketManagement.vue");
+const AdminLegalDocuments = () => import("@/views/admin/AdminLegalDocuments.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -71,6 +76,25 @@ const NotFound = () => import("@/views/NotFound.vue");
 // ── Route definitions ─────────────────────────────────────────
 const routes = [
   // ── Public / auth ─────────────────────────────────────────
+  // Legal (public, no auth)
+  {
+    path: "/terms",
+    name: "terms",
+    component: LegalDocumentView,
+    meta: { layout: "none", titleKey: "page.terms", public: true },
+  },
+  {
+    path: "/privacy",
+    name: "privacy",
+    component: LegalDocumentView,
+    meta: { layout: "none", titleKey: "page.privacy", public: true },
+  },
+  {
+    path: "/cookies",
+    name: "cookies",
+    component: LegalDocumentView,
+    meta: { layout: "none", titleKey: "page.cookies", public: true },
+  },
   {
     path: "/login",
     name: "login",
@@ -90,6 +114,13 @@ const routes = [
     name: "auth-error",
     component: AccountErrorView,
     meta: { layout: "none", titleKey: "page.accountError" },
+  },
+  // Consent (authenticated, no permission required)
+  {
+    path: "/consent",
+    name: "consent",
+    component: ConsentPage,
+    meta: { requiresAuth: true, layout: "none", titleKey: "page.consent", skipConsent: true },
   },
   // ── Shared authenticated routes ────────────────────────────
   {
@@ -523,6 +554,18 @@ const routes = [
       breadcrumb: [{ label: "Office" }, { label: "Services" }],
     },
   },
+  {
+    path: "/admin/legal",
+    name: "admin-legal",
+    component: AdminLegalDocuments,
+    meta: {
+      requiresAuth: true,
+      permission: "legal.view",
+      layout: "app",
+      titleKey: "page.legalDocuments",
+      breadcrumb: [{ label: "Admin" }, { label: "Legal Documents" }],
+    },
+  },
 
   // ── Catch-all ──────────────────────────────────────────────
   {
@@ -550,6 +593,12 @@ const router = createRouter({
 
 // ── Global navigation guards ──────────────────────────────────
 import { useRouteProgress } from '@/composables/useRouteProgress';
+import api from '@/services/api';
+
+// Cache for consent status to avoid API calls on every navigation.
+// Reset on logout or after consent acceptance.
+let consentCache = { result: null, timestamp: 0 };
+const CONSENT_CACHE_TTL = 30_000; // 30 seconds
 
 router.beforeEach(async (to) => {
   const { start } = useRouteProgress();
@@ -597,6 +646,27 @@ router.beforeEach(async (to) => {
     return auth.safeHome();
   }
 
+  // Consent gate — redirect to /consent if user hasn't accepted latest legal docs.
+  // Skip routes that opt out (skipConsent) or public legal pages.
+  if (!to.meta?.skipConsent && !to.meta?.public) {
+    const now = Date.now();
+    const cacheExpired = now - consentCache.timestamp > CONSENT_CACHE_TTL;
+
+    if (cacheExpired) {
+      try {
+        const { data } = await api.get('/legal/consent/status');
+        consentCache = { result: data?.data ?? data, timestamp: now };
+      } catch {
+        // If consent check fails, don't block navigation
+        consentCache = { result: { requires_consent: false }, timestamp: now };
+      }
+    }
+
+    if (consentCache.result?.requires_consent) {
+      return { name: 'consent' };
+    }
+  }
+
   return true;
 });
 
@@ -618,5 +688,14 @@ router.afterEach((to) => {
     document.documentElement.lang = tag;
   }
 });
+
+// Reset consent cache on logout so next login re-checks.
+// Exposed via resetConsentCache() so the consent page can force-refresh.
+function resetConsentCache() {
+  consentCache = { result: null, timestamp: 0 };
+}
+
+// Expose for use by consent page and auth store logout
+router.resetConsentCache = resetConsentCache;
 
 export default router;

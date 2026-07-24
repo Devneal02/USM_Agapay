@@ -10,6 +10,7 @@ use App\Domain\Evaluation\Models\EvaluationResponse;
 use App\Domain\Evaluation\Models\EvaluationTemplate;
 use App\Domain\Evaluation\Models\TicketEvaluation;
 use App\Domain\Faq\Models\Faq;
+use App\Domain\Legal\Models\LegalDocument;
 use App\Domain\Notification\Models\Notification;
 use App\Domain\Office\Models\Office;
 use App\Domain\Office\Models\OfficeFlag;
@@ -27,6 +28,7 @@ use App\Domain\Ticket\Models\TicketTransfer;
 use App\Domain\ARTA\Models\ARTAMetric;
 use App\Policies\EvaluationPolicy;
 use App\Policies\EvaluationTemplatePolicy;
+use App\Policies\LegalDocumentPolicy;
 use App\Policies\NotificationPolicy;
 use App\Policies\OfficePolicy;
 use App\Policies\RolePolicy;
@@ -96,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(EvaluationTemplate::class, EvaluationTemplatePolicy::class);
         Gate::policy(Notification::class, NotificationPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
+        Gate::policy(LegalDocument::class, LegalDocumentPolicy::class);
 
         // ── Auto-audit all model CRUD ─────────────────────────────────────
         $auditableModels = [
@@ -114,6 +117,7 @@ class AppServiceProvider extends ServiceProvider
             OfficeFlag::class,
             Service::class,
             Faq::class,
+            LegalDocument::class,
             EvaluationTemplate::class,
             TicketEvaluation::class,
             EvaluationQuestion::class,

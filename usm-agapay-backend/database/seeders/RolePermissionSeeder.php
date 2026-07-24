@@ -125,6 +125,13 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'profile.view', 'name' => 'View Profile', 'description' => 'View own account profile.', 'group' => 'system'],
             ['slug' => 'profile.edit', 'name' => 'Edit Profile', 'description' => 'Update own profile and avatar.', 'group' => 'system'],
             ['slug' => 'permissions.edit', 'name' => 'Edit Permissions', 'description' => 'Edit permission assignments.', 'group' => 'system'],
+
+            // ── Legal & Consent (5) ────────────────────────────────
+            ['slug' => 'legal.view', 'name' => 'View Legal Documents', 'description' => 'View legal documents and versions.', 'group' => 'system'],
+            ['slug' => 'legal.create', 'name' => 'Create Legal Documents', 'description' => 'Create new legal document drafts.', 'group' => 'system'],
+            ['slug' => 'legal.edit', 'name' => 'Edit Legal Documents', 'description' => 'Edit legal document drafts.', 'group' => 'system'],
+            ['slug' => 'legal.publish', 'name' => 'Publish Legal Documents', 'description' => 'Publish legal documents.', 'group' => 'system'],
+            ['slug' => 'legal.history', 'name' => 'View Legal History', 'description' => 'View legal document version history.', 'group' => 'system'],
         ];
 
         foreach ($permissions as $permission) {
@@ -160,6 +167,7 @@ class RolePermissionSeeder extends Seeder
                 'tickets.create',
                 'tickets.comment',
                 'tickets.add.attachments',
+                'tickets.cancel',
                 'tickets.evaluate',
                 'evaluations.submit',
                 'faq.view',
@@ -215,6 +223,8 @@ class RolePermissionSeeder extends Seeder
                 'office.services.create',
                 'office.services.edit',
                 'office.services.delete',
+                'legal.view',
+                'legal.history',
             ],
             'system_admin' => Permission::query()->pluck('name')->reject(
                 fn (string $name) => in_array($name, ['tickets.create', 'tickets.view'], true),
@@ -305,6 +315,12 @@ class RolePermissionSeeder extends Seeder
 
             // ── Profile ─────────────────────────────────────────────────
             ['permission' => 'profile.edit', 'depends_on' => 'profile.view'],
+
+            // ── Legal & Consent ─────────────────────────────────────────
+            ['permission' => 'legal.create',  'depends_on' => 'legal.view'],
+            ['permission' => 'legal.edit',    'depends_on' => 'legal.view'],
+            ['permission' => 'legal.publish', 'depends_on' => 'legal.view'],
+            ['permission' => 'legal.history', 'depends_on' => 'legal.view'],
         ];
 
         PermissionDependency::query()->delete();

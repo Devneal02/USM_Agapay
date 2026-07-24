@@ -34,6 +34,37 @@ class ServiceController extends Controller
         return $this->paginatedResponse($paginator, ServiceResource::class);
     }
 
+    public function available(Request $request): JsonResponse
+    {
+        $query = Service::query()
+            ->with('office')
+            ->where('active', true)
+            ->whereHas('office', fn ($q) => $q->where('active', true))
+            ->orderBy('name');
+
+        $search = trim((string) $request->query('q', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('office', function ($q) use ($search) {
+                        $q->where('name', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $services = $query->paginate((int) $request->integer('per_page', 50))->withQueryString();
+
+        return response()->json([
+            'data' => ServiceResource::collection($services->items()),
+            'current_page' => $services->currentPage(),
+            'last_page' => $services->lastPage(),
+            'per_page' => $services->perPage(),
+            'total' => $services->total(),
+        ]);
+    }
+
     public function store(StoreServiceRequest $request): JsonResponse
     {
         return (new ServiceResource($this->services->create($request->user(), $request->validated())))

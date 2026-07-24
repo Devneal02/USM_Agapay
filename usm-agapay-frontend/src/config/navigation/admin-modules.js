@@ -13,6 +13,7 @@ import {
   MessageSquare,
   Calendar,
   FileText,
+  Scale,
 } from "lucide-vue-next";
 
 export const adminModules = [
@@ -65,6 +66,14 @@ export const adminModules = [
     icon: FileText,
     group: "Management",
     permission: "tickets.view.all",
+  },
+  {
+    name: "legal-management",
+    labelKey: "nav.items.legalDocuments",
+    to: "/admin/legal",
+    icon: Scale,
+    group: "Management",
+    permission: "legal.view",
   },
   {
     name: "evaluations-management",

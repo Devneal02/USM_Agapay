@@ -45,6 +45,33 @@ export const useServicesStore = defineStore('services', () => {
         }
     }
 
+    async function fetchAvailableServices(params = {}) {
+        const seq = ++fetchSeq;
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const { data } = await api.get('/services/available', { params });
+            if (seq !== fetchSeq) return items.value;
+            items.value = data.data ?? data;
+            Object.assign(pagination, {
+                current_page: data.current_page ?? 1,
+                last_page: data.last_page ?? 1,
+                per_page: data.per_page ?? items.value.length,
+                total: data.total ?? items.value.length,
+            });
+
+            return items.value;
+        } catch (err) {
+            if (seq !== fetchSeq) throw err;
+            error.value = apiErrorMessage(err, 'Failed to load services.');
+            console.error('fetchAvailableServices error:', err);
+            throw err;
+        } finally {
+            if (seq === fetchSeq) loading.value = false;
+        }
+    }
+
     async function fetchService(id) {
         loading.value = true;
         error.value = null;
@@ -120,6 +147,7 @@ export const useServicesStore = defineStore('services', () => {
         error,
         pagination,
         fetchServices,
+        fetchAvailableServices,
         fetchService,
         createService,
         updateService,

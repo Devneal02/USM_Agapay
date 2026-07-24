@@ -8,6 +8,9 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Evaluation\EvaluationController;
 use App\Http\Controllers\Evaluation\EvaluationTemplateController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Legal\AdminLegalController;
+use App\Http\Controllers\Legal\ConsentController;
+use App\Http\Controllers\Legal\PublicLegalController;
 use App\Http\Controllers\Notification\NotificationController;
 use App\Http\Controllers\Office\OfficeController;
 use App\Http\Controllers\Office\OfficeScheduleController;
@@ -53,6 +56,12 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
 // The response is always 200; per-dependency status is in `checks`.
 Route::get('health/detailed', [HealthController::class, 'detailed']);
 
+// ── Public legal document routes ────────────────────────────────────────
+Route::prefix('legal')->group(function () {
+    Route::get('{type}', [PublicLegalController::class, 'show'])
+        ->whereIn('type', ['terms', 'privacy', 'cookie']);
+});
+
 // ── Protected routes (requires valid Sanctum token) ──────────────────────
 Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-general'])->group(function () {
 
@@ -65,6 +74,12 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
             ->middleware('permission:profile.edit');
         Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
             ->middleware('permission:profile.edit');
+    });
+
+    // Consent
+    Route::prefix('legal')->group(function () {
+        Route::get('consent/status', [ConsentController::class, 'status']);
+        Route::post('consent/accept', [ConsentController::class, 'accept']);
     });
 
     // Tickets
@@ -139,7 +154,8 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::match(['put', 'patch'], 'users/{user}', [UserController::class, 'update'])
         ->middleware('permission:users.edit');
 
-    // University services (permission-gated per route)
+    // University services
+    Route::get('services/available', [ServiceController::class, 'available']);
     Route::apiResource('services', ServiceController::class)->only(['index', 'show'])
         ->middleware('permission:office.services.view');
     Route::apiResource('services', ServiceController::class)
@@ -251,5 +267,20 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::apiResource('roles', \App\Http\Controllers\SystemAdmin\RoleController::class)
             ->only(['index', 'show', 'update'])
             ->middleware('permission:permissions.edit');
+
+        // Legal document management
+        Route::apiResource('legal', AdminLegalController::class)
+            ->only(['index', 'store', 'show', 'update'])
+            ->middleware('permission:legal.view');
+        Route::post('legal/{legal_document}/publish', [AdminLegalController::class, 'publish'])
+            ->middleware('permission:legal.publish');
+        Route::post('legal/{legal_document}/archive', [AdminLegalController::class, 'archive'])
+            ->middleware('permission:legal.publish');
+        Route::get('legal/{type}/history', [AdminLegalController::class, 'history'])
+            ->middleware('permission:legal.history')
+            ->whereIn('type', ['terms', 'privacy', 'cookie']);
+        Route::get('legal/{legal_document}/preview', [AdminLegalController::class, 'preview'])
+            ->middleware('permission:legal.view')
+            ->whereNumber('legal_document');
     });
 });

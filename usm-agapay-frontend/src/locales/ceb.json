@@ -131,7 +131,8 @@
       "evaluationResults": "Mga Resulta sa Evaluation",
       "profile": "Profile",
       "myAssignedTickets": "Tickets",
-      "allTickets": "Tickets"
+      "allTickets": "Tickets",
+      "legalDocuments": "Legal"
     },
     "mobile": {
       "home": "Home",
@@ -349,7 +350,7 @@
       "fields": {
         "searchServices": "Pangitaa ang mga serbisyo",
         "serviceHint": "Ang naka-assign nga opisina gitakda nga awtomatiko gikan sa serbisyo.",
-        "serviceSearchPlaceholder": "Transcript, certification, ID, clearance...",
+        "serviceSearchPlaceholder": "Search for service name or office...",
         "title": "Titulo",
         "titlePlaceholder": "Mubo nga paghulagway sa hangyo",
         "description": "Deskripsiyon",
@@ -670,7 +671,12 @@
     "manageOffices": "Dumaloa ang mga Opisina",
     "manageRoles": "Dumaloa ang mga Role",
     "manageUsers": "Dumaloa ang mga User",
-    "manageServices": "Dumaloa ang mga Serbisyo",
+    "manageServices": "Mga Serbisyo",
+    "legalDocuments": "Legal",
+    "terms": "Mga Termino",
+    "privacy": "Polisiya sa Pribasiya",
+    "cookies": "Polisiya sa Cookie",
+    "consent": "Pagtugot",
     "manageOfficeStaff": "Dumaloa ang Staff sa Opisina",
     "auditLogs": "Mga Audit Log",
     "artaCompliance": "Pagsunod sa ARTA",

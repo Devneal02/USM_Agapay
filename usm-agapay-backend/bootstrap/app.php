@@ -65,6 +65,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'arta' => \App\Http\Middleware\ARTA::class,
             'audit.log' => \App\Http\Middleware\AuditLog::class,
             'activity.monitor' => \App\Http\Middleware\ActivityMonitor::class,
+            'consent' => \App\Http\Middleware\EnsureConsentAccepted::class,
         ]);
 
         // API-only app: there is no `login` named route. Without this,
