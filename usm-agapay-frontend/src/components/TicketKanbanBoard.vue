@@ -45,7 +45,7 @@
                   class="kanban-card-priority"
                   :class="priorityClass(ticket.priority)"
                 >
-                  {{ ticket.priority || 'normal' }}
+                  {{ priorityLabel(ticket.priority) }}
                 </span>
               </div>
 
@@ -72,7 +72,7 @@
                 </div>
 
                 <div
-                  v-if="ticket.arta_metric?.due_date"
+                  v-if="ticket.arta_metric?.due_date && ['open', 'in_progress', 'submitted'].includes(ticket.status)"
                   class="kanban-card-meta-item"
                   :class="artaTextClass(ticket)"
                   title="ARTA Due Date"
@@ -113,7 +113,7 @@
 import { computed } from 'vue';
 import { Layers, Clock, ArrowRight, Calendar, UserCircle2, User, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive } from 'lucide-vue-next';
 import { useI18n } from '@/composables/useI18n';
-import { formatDate } from '@/utils/format';
+import { formatDate, priorityLabel } from '@/utils/format';
 import { formatHours } from '@/composables/useARTACountdown';
 
 const props = defineProps({

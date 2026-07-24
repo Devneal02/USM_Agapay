@@ -47,7 +47,8 @@ export function useNotificationFormat() {
     // 3. Extract variables for interpolation
     const titleVar = notification.data?.title || 'Unknown Ticket';
     const serviceVar = notification.data?.payload?.service || 'Service';
-    const priorityVar = notification.data?.payload?.priority || 'Normal';
+    const priorityRaw = notification.data?.payload?.priority;
+    const priorityVar = priorityRaw ? priorityRaw.charAt(0).toUpperCase() + priorityRaw.slice(1) : 'Normal';
     const reasonVar = notification.data?.payload?.reason || 'No reason provided';
     
     let title = '';

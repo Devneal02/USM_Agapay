@@ -63,10 +63,10 @@
               v-model="form.priority_level"
               class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
+              <option value="low">{{ t('priority.low') }}</option>
+              <option value="medium">{{ t('priority.medium') }}</option>
+              <option value="high">{{ t('priority.high') }}</option>
+              <option value="critical">{{ t('priority.critical') }}</option>
             </select>
           </div>
 
@@ -119,6 +119,9 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Loader2, X } from 'lucide-vue-next';
 import api from '@/services/api';
+import { useI18n } from '@/composables/useI18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
   service: { type: Object, default: null },

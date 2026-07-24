@@ -170,7 +170,7 @@
     <div v-else-if="ticket" class="grid min-w-0 gap-4 xl:grid-cols-12">
       <div class="space-y-4 order-1 xl:order-2 xl:col-span-4">
         <section
-          v-if="ticket.arta_metric && !auth.isClient"
+          v-if="ticket.arta_metric && !auth.isClient && ['open', 'in_progress', 'submitted'].includes(ticket.status)"
           :class="[
             'relative overflow-hidden rounded-xl border px-5 py-4 flex items-start gap-3',
             ticket.arta_metric.breached
@@ -713,6 +713,7 @@ const isClosed = computed(() =>
 const { remaining: artaRemaining } = useARTACountdown(
   computed(() => ticket.value?.arta_metric ?? null),
   computed(() => ticket.value?.current_office?.id ?? ticket.value?.office?.id),
+  computed(() => ticket.value?.status),
 );
 
 const discussionClosedMessage = computed(() => {
