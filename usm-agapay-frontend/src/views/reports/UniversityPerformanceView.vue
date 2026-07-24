@@ -118,6 +118,7 @@ import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
+import { priorityLabel } from '@/utils/format';
 
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
@@ -201,7 +202,7 @@ const categoryDataset = computed(() => [{
   backgroundColor: ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626'],
 }]);
 
-const priorityLabels = computed(() => (d.value.priority_distribution || []).map(r => r.priority));
+const priorityLabels = computed(() => (d.value.priority_distribution || []).map(r => priorityLabel(r.priority)));
 const priorityDataset = computed(() => [{
   data: (d.value.priority_distribution || []).map(r => r.count),
   backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626'],

@@ -81,7 +81,7 @@ export function artaLabel(value) {
 export function priorityLabel(value) {
   const key = value ?? "medium";
 
-  return translate(`priority.${key}`, translate("common.unknown", key));
+  return translate(`priority.${key}`, titleCase(key));
 }
 
 /**

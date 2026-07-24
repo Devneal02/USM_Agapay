@@ -88,7 +88,7 @@
                   artaLabel(svc.arta_classification)
                 }}</span>
                 <span :class="priorityBadgeClass(svc.priority_level)">{{
-                  svc.priority_level
+                  priorityLabel(svc.priority_level)
                 }}</span>
               </div>
             </td>
@@ -99,7 +99,7 @@
             </td>
             <td class="hidden px-4 py-3 sm:table-cell">
               <span :class="priorityBadgeClass(svc.priority_level)">{{
-                svc.priority_level
+                priorityLabel(svc.priority_level)
               }}</span>
             </td>
             <td class="px-4 py-3 text-center">
@@ -217,7 +217,7 @@ import ServiceFormModal from "./components/ServiceFormModal.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
-import { apiErrorMessage } from "@/utils/format";
+import { apiErrorMessage, priorityLabel } from "@/utils/format";
 
 const auth = useAuthStore();
 const ui = useUiStore();
