@@ -175,7 +175,7 @@
             <div v-else-if="searchResults.length === 0" class="flex flex-col items-center justify-center py-12 w-full text-center px-4">
               <UserX :size="24" class="text-muted-foreground" />
               <p class="mt-2 text-sm text-muted-foreground">
-                {{ searchQuery ? t('office.staff.noResults') : t('office.staff.searchHint') }}
+                {{ t('office.staff.noResults', 'No available staff members found.') }}
               </p>
             </div>
             <ul v-else class="divide-y divide-border w-full">
@@ -311,10 +311,6 @@ let searchTimer = null;
 
 watch(searchQuery, () => {
   window.clearTimeout(searchTimer);
-  if (!searchQuery.value) {
-    searchResults.value = [];
-    return;
-  }
   searchTimer = window.setTimeout(searchStaff, 300);
 });
 
@@ -344,6 +340,7 @@ function openAddStaff() {
   searchQuery.value = "";
   searchResults.value = [];
   addModalOpen.value = true;
+  searchStaff();
 }
 
 function closeAddModal() {
@@ -353,7 +350,7 @@ function closeAddModal() {
 }
 
 async function searchStaff() {
-  if (!resolvedOfficeId.value || !searchQuery.value) return;
+  if (!resolvedOfficeId.value) return;
   searching.value = true;
   try {
     const { data } = await api.get(`/offices/${resolvedOfficeId.value}/staff/search`, {

@@ -49,6 +49,7 @@
       "conflict": "A conflict was detected with your account. Please contact support.",
       "oauthFailed": "Google sign-in failed. Please try again.",
       "oauthState": "Sign-in verification failed. Please start the Google sign-in flow again.",
+      "noAccount": "No account is associated with this Google account. Please sign up first.",
       "generic": "An unexpected error occurred.",
       "googleStartFailed": "Unable to start Google sign-in. Check your backend OAuth configuration.",
       "signInFailed": "Sign-in failed. Please try again."

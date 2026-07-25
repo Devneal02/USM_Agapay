@@ -38,6 +38,7 @@
       "conflict": "May natukoy na conflict sa iyong account. Mangyaring makipag-ugnayan sa support.",
       "oauthFailed": "Nabigo ang Google sign-in. Subukang muli.",
       "oauthState": "Nabigo ang pag-verify ng sign-in. Mangyaring simulan muli ang Google sign-in.",
+      "noAccount": "Walang account na naka-link sa Google account na ito. Mangyaring mag-sign up muna.",
       "generic": "May hindi inaasahang error na nangyari.",
       "googleStartFailed": "Hindi masimulan ang Google sign-in. Suriin ang iyong backend OAuth configuration.",
       "signInFailed": "Nabigo ang sign-in. Subukang muli."

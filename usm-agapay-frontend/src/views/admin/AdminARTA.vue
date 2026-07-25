@@ -310,119 +310,108 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Summary Cards -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4">
+    <section class="panel p-6 rounded-2xl bg-card border-border shadow-sm flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border">
       <div
         v-for="(status, idx) in statusKeys"
         :key="status"
-        :class="[
-          'stat-block',
-          STATUS_CONFIG[status].bg,
-          STATUS_CONFIG[status].border,
-        ]"
-        :style="{
-          animationDelay: idx * 80 + 'ms',
-          '--accent-color': STATUS_CONFIG[status].barVar,
-        }"
+        class="flex-1 flex flex-col justify-between py-4 md:py-0 md:px-6 first:pt-0 first:md:pl-0 last:pb-0 last:md:pr-0 group"
       >
-        <div class="flex items-center justify-between">
-          <div :class="['flex items-center gap-2', STATUS_CONFIG[status].text]">
-            <CheckCircle2 v-if="status === 'compliant'" :size="14" />
-            <AlertTriangle v-else-if="status === 'warning'" :size="14" />
-            <XCircle v-else :size="14" />
-            <p class="text-[11px] tracking-[0.14em] uppercase font-medium">
-              {{ STATUS_CONFIG[status].label }}
-            </p>
+        <div class="flex items-center gap-2 mb-4">
+          <div :class="['w-8 h-8 rounded-full flex items-center justify-center', STATUS_CONFIG[status].bg, STATUS_CONFIG[status].text]">
+            <CheckCircle2 v-if="status === 'compliant'" :size="16" />
+            <AlertTriangle v-else-if="status === 'warning'" :size="16" />
+            <XCircle v-else :size="16" />
           </div>
-          <div
-            v-if="loading"
-            class="w-12 h-8 rounded bg-muted/50 animate-pulse"
-          />
-          <span
-            v-else
-            :class="[
-              'font-mono-tabular text-3xl md:text-4xl font-medium',
-              STATUS_CONFIG[status].text,
-            ]"
-            >{{ counts[status] }}</span
-          >
+          <p class="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+            {{ STATUS_CONFIG[status].label }}
+          </p>
         </div>
-        <div class="w-full h-1.5 bg-card/60 dark:bg-card/40 rounded-full mt-4">
+        
+        <div class="flex items-baseline gap-3 mb-4">
+          <div v-if="loading" class="w-16 h-10 rounded bg-muted/50 animate-pulse" />
+          <span v-else :class="['text-4xl md:text-5xl font-bold tracking-tight', STATUS_CONFIG[status].text]">
+            {{ counts[status] }}
+          </span>
+          <span class="text-sm text-muted-foreground font-medium">
+            <template v-if="!loading">{{ statusPct(status) }}%</template>
+          </span>
+        </div>
+
+        <div class="w-full h-2 bg-muted rounded-full overflow-hidden">
           <div
             v-if="!loading"
-            :class="['h-full rounded-full', STATUS_CONFIG[status].bar]"
+            :class="['h-full rounded-full transition-all duration-1000 ease-out', STATUS_CONFIG[status].bar]"
             :style="{ width: statusPct(status) + '%' }"
           />
         </div>
-        <p :class="['text-xs mt-2', STATUS_CONFIG[status].text]">
-          <template v-if="loading">&nbsp;</template>
-          <template v-else
-            >{{ statusPct(status) }}% of all tracked tickets</template
-          >
-        </p>
       </div>
     </section>
 
     <!-- Monthly Trend Chart -->
-    <section class="editorial-card p-5">
-      <header class="mb-4">
-        <SectionLabel>Trend</SectionLabel>
-        <CardHeading tag="h3" size="lg" class="mt-0.5 flex items-center gap-2">
-          <TrendingUp :size="16" class="text-primary" /> Monthly ARTA Compliance
-          Trend (%)
-        </CardHeading>
+    <section class="editorial-card p-6 rounded-2xl shadow-sm border border-border bg-card">
+      <header class="mb-6 flex items-center justify-between">
+        <div>
+          <SectionLabel>Trend</SectionLabel>
+          <CardHeading tag="h3" size="lg" class="mt-1 flex items-center gap-2">
+            <TrendingUp :size="18" class="text-primary" /> Monthly Compliance Trend
+          </CardHeading>
+        </div>
+        <div v-if="monthlyTrend.length > 0" class="flex items-center gap-4 text-xs font-medium bg-muted/30 px-3 py-1.5 rounded-full border border-border">
+          <div class="flex items-center gap-1.5 text-muted-foreground">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm" /> Compliant
+          </div>
+          <div class="flex items-center gap-1.5 text-muted-foreground">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-sm" /> Warning
+          </div>
+          <div class="flex items-center gap-1.5 text-muted-foreground">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm" /> Breach
+          </div>
+        </div>
       </header>
-      <div v-if="loading" class="h-[200px] flex items-center justify-center">
-        <p class="text-sm text-muted-foreground">Loading chart data...</p>
+      
+      <div v-if="loading" class="h-[240px] flex items-center justify-center">
+        <p class="text-sm text-muted-foreground animate-pulse">Loading chart data...</p>
       </div>
-      <div
-        v-else-if="monthlyTrend.length === 0"
-        class="h-[200px] flex items-center justify-center"
-      >
+      <div v-else-if="monthlyTrend.length === 0" class="h-[240px] flex items-center justify-center border-2 border-dashed border-border rounded-xl">
         <p class="text-sm text-muted-foreground">No data available yet.</p>
       </div>
-      <div v-else class="flex items-end gap-4 h-[200px]">
+      <div v-else class="flex items-end gap-2 md:gap-4 h-[240px] pt-4">
         <div
           v-for="item in monthlyTrend"
           :key="item.month"
-          class="flex-1 flex flex-col items-center justify-end h-full gap-0.5"
+          class="flex-1 flex flex-col items-center justify-end h-full gap-2 group cursor-pointer"
         >
-          <div class="flex items-end gap-[3px] h-full">
-            <div
-              class="w-3.5 bg-emerald-500 rounded-t-sm"
-              :style="{ height: (item.compliant / 100) * 100 + '%' }"
-              :title="'Compliant: ' + item.compliant + '%'"
-            />
-            <div
-              class="w-3.5 bg-amber-500 rounded-t-sm"
-              :style="{ height: (item.warning / 100) * 100 + '%' }"
-              :title="'Warning: ' + item.warning + '%'"
-            />
-            <div
-              class="w-3.5 bg-red-500 rounded-t-sm"
-              :style="{ height: (item.breach / 100) * 100 + '%' }"
-              :title="'Breach: ' + item.breach + '%'"
-            />
+          <div class="flex items-end justify-center w-full max-w-[40px] h-full bg-muted/20 rounded-lg group-hover:bg-muted/40 transition-colors p-1 pb-0 relative overflow-hidden">
+            <!-- Tooltip -->
+            <div class="absolute bottom-full mb-2 bg-popover text-popover-foreground text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md border border-border pointer-events-none z-10">
+              <p class="font-bold mb-1">{{ item.month }}</p>
+              <div class="flex items-center gap-2 justify-between"><span class="text-emerald-500 font-medium">Compliant</span><span>{{item.compliant}}%</span></div>
+              <div class="flex items-center gap-2 justify-between"><span class="text-amber-500 font-medium">Warning</span><span>{{item.warning}}%</span></div>
+              <div class="flex items-center gap-2 justify-between"><span class="text-red-500 font-medium">Breach</span><span>{{item.breach}}%</span></div>
+            </div>
+            
+            <div class="w-full flex flex-col justify-end h-full gap-[1px]">
+              <div
+                v-if="item.breach > 0"
+                class="w-full bg-red-500 rounded-t-sm"
+                :class="{'rounded-b-sm': item.warning === 0 && item.compliant === 0}"
+                :style="{ height: (item.breach / 100) * 100 + '%' }"
+              />
+              <div
+                v-if="item.warning > 0"
+                class="w-full bg-amber-500"
+                :class="{'rounded-t-sm': item.breach === 0, 'rounded-b-sm': item.compliant === 0}"
+                :style="{ height: (item.warning / 100) * 100 + '%' }"
+              />
+              <div
+                v-if="item.compliant > 0"
+                class="w-full bg-emerald-500 rounded-b-sm"
+                :class="{'rounded-t-sm': item.breach === 0 && item.warning === 0}"
+                :style="{ height: (item.compliant / 100) * 100 + '%' }"
+              />
+            </div>
           </div>
-          <span class="text-xs text-muted-foreground mt-1">{{
-            item.month
-          }}</span>
-        </div>
-      </div>
-      <div
-        v-if="monthlyTrend.length > 0"
-        class="flex items-center gap-4 mt-3 justify-center"
-      >
-        <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-500" />
-          Compliant %
-        </div>
-        <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-500" />
-          Warning %
-        </div>
-        <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-red-500" /> Breach
-          %
+          <span class="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{{ item.month }}</span>
         </div>
       </div>
     </section>
@@ -430,34 +419,31 @@ onBeforeUnmount(() => {
     <!-- Filters & Active Tickets Table -->
     <section class="editorial-card overflow-hidden">
       <div
-        class="px-5 py-4 border-b border-border flex flex-wrap items-center justify-between gap-3"
+        class="px-6 py-5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
         <div>
           <SectionLabel>Active</SectionLabel>
-          <CardHeading tag="h3" size="lg" class="mt-0.5"
-            >Active Tickets &mdash; Compliance Status</CardHeading
-          >
+          <CardHeading tag="h3" size="lg" class="mt-1">Active Tickets &mdash; Compliance Status</CardHeading>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <select
-            v-model="statusFilter"
-            class="text-xs border border-border rounded-md px-2 py-1.5 bg-card text-foreground focus:outline-none"
-            @change="applyFilters"
-          >
-            <option value="">All Statuses</option>
-            <option value="on_track">On Track</option>
-            <option value="warning">Warning</option>
-            <option value="breach">Breach</option>
-          </select>
-          <button
-            v-if="statusFilter"
-            class="text-xs px-2 py-1.5 rounded-md border border-border text-muted-foreground hover:bg-muted"
-            @click="clearFilters"
-          >
-            Clear
-          </button>
-          <span class="text-xs text-muted-foreground whitespace-nowrap">
-            {{ pagination.total }} total
+          <div class="flex p-1 bg-muted/50 border border-border rounded-lg">
+            <button
+              v-for="opt in [
+                { value: '', label: 'All Statuses' },
+                { value: 'on_track', label: 'On Track' },
+                { value: 'warning', label: 'Warning' },
+                { value: 'breach', label: 'Breach' }
+              ]"
+              :key="opt.value"
+              @click="statusFilter = opt.value; applyFilters()"
+              class="px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200"
+              :class="statusFilter === opt.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+          <span class="text-xs font-semibold px-2 py-1 rounded-md bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
+            {{ pagination.total }} Total
           </span>
         </div>
       </div>

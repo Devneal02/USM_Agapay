@@ -6,30 +6,49 @@
       :subtitle="t('help.faq.subtitle')"
     />
 
-    <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+    <!-- Toolbar with Search and Pills -->
+    <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between mb-6">
+      <div class="relative w-full max-w-md group">
         <Search
           :size="16"
-          class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary"
           aria-hidden="true"
         />
         <input
           v-model.trim="search"
           type="search"
-          class="input pl-9"
+          class="input pl-9 w-full"
           :placeholder="t('help.faq.searchPlaceholder')"
           :aria-label="t('help.faq.searchPlaceholder')"
         >
       </div>
-      <select v-model="categoryFilter" class="select max-w-[180px]" :aria-label="t('help.faq.filterCategory')">
-        <option value="">{{ t('help.faq.allCategories') }}</option>
-        <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
-      </select>
+      
+      <div class="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 gap-2 w-full sm:w-auto scrollbar-hide">
+        <button
+          type="button"
+          class="shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+          :class="categoryFilter === '' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'"
+          @click="categoryFilter = ''"
+        >
+          {{ t('help.faq.allCategories', 'All') }}
+        </button>
+        <button
+          v-for="cat in categories"
+          :key="cat"
+          type="button"
+          class="shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+          :class="categoryFilter === cat ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'"
+          @click="categoryFilter = cat"
+        >
+          {{ cat }}
+        </button>
+      </div>
     </div>
 
-    <div v-if="faq.loading" class="space-y-3" aria-busy="true" aria-live="polite">
-      <div v-for="n in 4" :key="`faq-skel-${n}`" class="panel animate-pulse">
-        <div class="panel-body flex items-center justify-between">
+    <!-- Skeletons -->
+    <div v-if="faq.loading" class="space-y-4" aria-busy="true" aria-live="polite">
+      <div v-for="n in 4" :key="`faq-skel-${n}`" class="panel animate-pulse p-4">
+        <div class="flex items-center justify-between">
           <div class="space-y-2 flex-1">
             <div class="h-4 bg-muted rounded w-3/4"></div>
             <div class="h-3 bg-muted rounded w-1/4"></div>
@@ -39,48 +58,56 @@
       </div>
     </div>
 
-    <div v-else-if="!filteredItems.length" class="panel">
-      <div class="panel-body">
-        <EmptyState
-          variant="editorial"
-          :title="t('help.faq.empty.title')"
-          :description="t('help.faq.empty.description')"
-        >
-          <template #icon><HelpCircle :size="22" /></template>
-        </EmptyState>
-      </div>
+    <!-- Empty State -->
+    <div v-else-if="!filteredItems.length" class="panel p-8 text-center border-dashed">
+      <EmptyState
+        variant="editorial"
+        :title="t('help.faq.empty.title')"
+        :description="t('help.faq.empty.description')"
+      >
+        <template #icon><HelpCircle :size="32" class="text-muted-foreground/40" /></template>
+      </EmptyState>
     </div>
 
-    <div v-else class="space-y-2">
+    <!-- FAQ Cards -->
+    <div v-else class="space-y-6">
       <div
         v-for="(items, cat) in groupedItems"
         :key="cat"
       >
-        <h3 v-if="cat" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 pl-1">
+        <h3 v-if="cat" class="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3 pl-1">
           {{ cat }}
         </h3>
-        <div
-          v-for="item in items"
-          :key="item.id"
-          class="panel overflow-hidden"
-        >
-          <button
-            type="button"
-            class="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-muted/40 transition-colors"
-            @click="toggle(item.id)"
-          >
-            <span class="font-medium text-foreground">{{ item.question }}</span>
-            <ChevronDown
-              :size="18"
-              class="shrink-0 text-muted-foreground transition-transform duration-200"
-              :class="{ 'rotate-180': openIds.has(item.id) }"
-            />
-          </button>
+        
+        <div class="panel overflow-hidden divide-y divide-border/60">
           <div
-            v-show="openIds.has(item.id)"
-            class="px-5 pb-4 text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap border-t border-border/60 pt-3"
+            v-for="item in items"
+            :key="item.id"
+            class="group"
           >
-            {{ item.answer }}
+            <button
+              type="button"
+              class="w-full flex items-center justify-between gap-3 px-5 py-4 text-left transition-colors hover:bg-muted/40 focus:outline-none"
+              @click="toggle(item.id)"
+              :aria-expanded="openIds.has(item.id)"
+            >
+              <span class="font-medium text-foreground">{{ item.question }}</span>
+              <ChevronDown
+                :size="18"
+                class="shrink-0 text-muted-foreground transition-transform duration-200"
+                :class="{ 'rotate-180 text-primary': openIds.has(item.id) }"
+              />
+            </button>
+            <div
+              class="grid transition-all duration-300 ease-in-out"
+              :class="openIds.has(item.id) ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+            >
+              <div class="overflow-hidden">
+                <div class="px-5 pb-4 pt-1 text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                  {{ item.answer }}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

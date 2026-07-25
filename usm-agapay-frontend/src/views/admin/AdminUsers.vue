@@ -166,17 +166,17 @@
                 v-show="['service_staff', 'office_admin'].includes(form.role)"
                 :label="t('admin.users.editModal.officeAssignments')"
                 input-id="user-offices"
-                :hint="form.role === 'office_admin' ? t('admin.users.editModal.officeAdminSingleHint', 'Office admins can only be assigned to one office.') : t('admin.users.editModal.officeAssignmentsHint')"
+                :hint="t('admin.users.editModal.officeAdminSingleHint', 'Users in this role can only be assigned to one office.')"
               >
                 <template #default>
                   <div class="grid max-h-48 gap-2 overflow-y-auto rounded-lg border border-border p-3">
                     <label v-for="office in offices.items" :key="office.id" class="flex items-center gap-2 text-sm text-muted-foreground">
                       <input
-                        :type="form.role === 'office_admin' ? 'radio' : 'checkbox'"
-                        :name="form.role === 'office_admin' ? 'office_select' : undefined"
+                        type="radio"
+                        name="office_select"
                         :checked="form.office_ids.includes(office.id)"
                         class="rounded border-input text-primary focus:ring-primary"
-                        @change="form.role === 'office_admin' ? selectOffice(office.id) : toggleOffice(office.id)"
+                        @change="selectOffice(office.id)"
                       >
                       {{ office.name }}
                     </label>
@@ -327,7 +327,7 @@ function toggleOffice(id) {
 }
 
 watch(() => form.role, (newRole) => {
-    if (newRole === 'office_admin' && form.office_ids.length > 1) {
+    if (['office_admin', 'service_staff'].includes(newRole) && form.office_ids.length > 1) {
         form.office_ids = [form.office_ids[0]];
     }
     if (!['service_staff', 'office_admin'].includes(newRole)) {

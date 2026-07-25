@@ -1,7 +1,7 @@
 <template>
   <AuthLayout mobileBg="/images/admin.png">
     <template #slideshow>
-      <div class="hidden lg:flex relative w-[60%] h-screen overflow-hidden bg-foreground flex-col">
+      <div class="hidden lg:flex relative w-[60%] h-screen overflow-hidden bg-zinc-950 flex-col">
         <img
           src="/images/admin.png"
           alt=""
@@ -11,12 +11,12 @@
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
 
         <div class="relative z-10 flex items-center gap-4 px-12 xl:px-16 pt-10 xl:pt-14">
-          <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center overflow-hidden shadow-sm">
+          <div class="w-12 h-12 rounded-lg bg-[#ffffff] flex items-center justify-center overflow-hidden shadow-sm">
             <img src="/logo.png" alt="" class="w-full h-full object-contain p-1" />
           </div>
           <div>
-            <p class="text-lg font-semibold text-white/90 tracking-tight">{{ t('brand.name') }}</p>
-            <p class="text-xs uppercase tracking-[0.14em] text-white/45 mt-0.5 font-medium">{{ t('brand.tagline') }}</p>
+            <p class="text-lg font-semibold text-[#ffffff]/90 tracking-tight">{{ t('brand.name') }}</p>
+            <p class="text-xs uppercase tracking-[0.14em] text-[#ffffff]/45 mt-0.5 font-medium">{{ t('brand.tagline') }}</p>
           </div>
         </div>
 
@@ -24,10 +24,10 @@
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-primary-300 mb-4">
             {{ t('login.slides.0.kicker') }}
           </p>
-          <h2 class="text-[2rem] xl:text-[2.5rem] font-bold text-white leading-[1.08] tracking-[-0.02em] max-w-xl">
+          <h2 class="text-[2rem] xl:text-[2.5rem] font-bold text-[#ffffff] leading-[1.08] tracking-[-0.02em] max-w-xl">
             {{ t('login.slides.0.heading') }}
           </h2>
-          <p class="mt-5 text-sm xl:text-base text-white/65 leading-relaxed max-w-lg">
+          <p class="mt-5 text-sm xl:text-base text-[#ffffff]/65 leading-relaxed max-w-lg">
             {{ t('login.slides.0.description') }}
           </p>
         </div>
@@ -207,6 +207,7 @@ const errorMessage = computed(() => {
     conflict: "login.errors.conflict",
     oauth_failed: "login.errors.oauthFailed",
     oauth_state: "login.errors.oauthState",
+    no_account: "login.errors.noAccount",
   }[reason];
   if (reasonKey) return t(reasonKey);
   return route.query.message ?? t("login.errors.generic");
@@ -217,7 +218,8 @@ async function handleGoogleSignIn() {
   isLoading.value = true;
   localError.value = null;
   try {
-    const { data } = await api.get("/auth/google/redirect");
+    const mode = activeTab.value === 'signup' ? 'signup' : 'login';
+    const { data } = await api.get(`/auth/google/redirect?mode=${mode}`);
     window.location.href = data.redirect_url;
   } catch {
     localError.value = t("login.errors.googleStartFailed");

@@ -4,16 +4,16 @@ namespace App\Domain\Auth\Services;
 
 use App\Domain\Auth\DTOs\GoogleUserDTO;
 use App\Domain\Auth\Models\User;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * GoogleAuthService
  *
- * Handles the "find or create" logic that runs after a successful Google
+ * Handles the "find" and "register" logic that runs after a successful Google
  * OAuth callback.
  *
  * Rules implemented:
- *  - First login  → create user with role = 'client', mark email as verified.
+ *  - Login mode   → find existing user by google_id or email; reject unknown users.
+ *  - Register mode → create user with role = 'client' if not found; reject duplicates.
  *  - Re-login     → find by google_id first, then fall back to email.
  *                   If matched by email but google_id was null, back-fill it.
  */
@@ -22,16 +22,18 @@ class GoogleAuthService
     public function __construct(
         private readonly RoleSyncService $roleSyncService,
     ) {}
+
     /**
-     * Find an existing user or create a new one from the Google payload.
+     * Find an existing user from the Google payload.
      *
+     * Returns null if no matching user is found.
      */
-    public function findOrCreate(GoogleUserDTO $dto): User
+    public function find(GoogleUserDTO $dto): ?User
     {
-        // 1️⃣  Try to find by google_id (most reliable — handles email changes)
+        // 1  Try to find by google_id (most reliable — handles email changes)
         $user = User::where('google_id', $dto->googleId)->first();
 
-        // 2️⃣  Fall back to email lookup (account merge for pre-existing accounts)
+        // 2  Fall back to email lookup (account merge for pre-existing accounts)
         if (! $user) {
             $user = User::where('email', $dto->email)->first();
 
@@ -49,25 +51,37 @@ class GoogleAuthService
             }
         }
 
-        // 3️⃣  First login — create a new account
-        if (! $user) {
-
-            $user = User::create([
-                'google_id'          => $dto->googleId,
-                'name'               => $dto->name,
-                'email'              => $dto->email,
-                'email_verified_at'  => now(),  // Google-verified email
-                'google_avatar_url'  => $dto->avatar,
-                'role'               => 'client',   // default; admin upgrades manually
-                'status'             => 'active',
-            ]);
-            $user->assignRole('client');
-        } else {
-            // Ensure existing users have their Spatie role synced with the role column
-            if (! $user->hasRole($user->role)) {
-                $this->roleSyncService->syncRole($user, $user->role);
-            }
+        if ($user && ! $user->hasRole($user->role)) {
+            $this->roleSyncService->syncRole($user, $user->role);
         }
+
+        return $user;
+    }
+
+    /**
+     * Register a new user from the Google payload.
+     *
+     * Creates a client account.  Throws if the email is already taken.
+     */
+    public function register(GoogleUserDTO $dto): User
+    {
+        // Block if email already in use
+        if (User::where('email', $dto->email)->exists()) {
+            throw new \RuntimeException(
+                'An account with this email already exists. Please sign in instead.'
+            );
+        }
+
+        $user = User::create([
+            'google_id'          => $dto->googleId,
+            'name'               => $dto->name,
+            'email'              => $dto->email,
+            'email_verified_at'  => now(),
+            'google_avatar_url'  => $dto->avatar,
+            'role'               => 'client',
+            'status'             => 'active',
+        ]);
+        $user->assignRole('client');
 
         return $user;
     }

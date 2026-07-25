@@ -52,7 +52,7 @@ class OfficeStaffController extends Controller
         $query = User::query()
             ->where('role', 'service_staff')
             ->where('status', 'active')
-            ->whereDoesntHave('offices', fn ($q) => $q->where('offices.id', $office->id))
+            ->doesntHave('offices')
             ->with('offices')
             ->orderBy('name');
 

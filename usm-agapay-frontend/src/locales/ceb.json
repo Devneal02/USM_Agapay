@@ -38,6 +38,7 @@
       "conflict": "Adunay nakit-an nga conflict sa imong account. Palihog kontaka ang support.",
       "oauthFailed": "Napakyas ang Google sign-in. Palihog sulayi pag-usab.",
       "oauthState": "Napakyas ang pag-verify sa sign-in. Palihog sugati pag-usab ang Google sign-in.",
+      "noAccount": "Walay account nga naka-link niini nga Google account. Palihog mag-sign up una.",
       "generic": "May wala damha nga sayop nga nahitabo.",
       "googleStartFailed": "Dili masugdan ang Google sign-in. Susiha ang imong backend OAuth configuration.",
       "signInFailed": "Napakyas ang sign-in. Palihog sulayi pag-usab."

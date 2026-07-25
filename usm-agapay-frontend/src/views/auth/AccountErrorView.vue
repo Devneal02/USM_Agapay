@@ -100,6 +100,14 @@ const configs = {
     icon:        'icon-error',
     color:       'red',
   },
+  no_account: {
+    heading:     'No Account Found',
+    body:        'No account is associated with this Google account. Please sign up first to create your account.',
+    showContact: false,
+    contactHref: null,
+    icon:        'icon-error',
+    color:       'amber',
+  },
 };
 
 const config = computed(() => configs[reason.value] ?? {

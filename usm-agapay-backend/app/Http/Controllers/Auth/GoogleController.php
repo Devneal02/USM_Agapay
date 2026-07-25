@@ -38,11 +38,19 @@ class GoogleController extends Controller
      *
      * Returns the Google OAuth redirect URL as JSON so the Vue SPA can
      * navigate to it (window.location.href = data.redirect_url).
+     *
+     * Accepts an optional `mode` query param: "login" (default) or "signup".
+     * The mode is stored alongside the OAuth state so the callback knows
+     * whether to find an existing user or register a new one.
      */
-    public function redirect(): JsonResponse
+    public function redirect(Request $request): JsonResponse
     {
+        $mode = in_array($request->input('mode', 'login'), ['login', 'signup'], true)
+            ? $request->input('mode', 'login')
+            : 'login';
+
         $state = Str::random(64);
-        Cache::put("oauth_state:{$state}", true, now()->addMinutes(10));
+        Cache::put("oauth_state:{$state}", ['mode' => $mode], now()->addMinutes(10));
 
         /** @var string $url */
         $url = Socialite::driver('google')
@@ -67,9 +75,17 @@ class GoogleController extends Controller
 
         $state = (string) $request->query('state', '');
 
-        if (! preg_match('/\A[A-Za-z0-9]{64}\z/', $state) || ! Cache::pull("oauth_state:{$state}")) {
+        if (! preg_match('/\A[A-Za-z0-9]{64}\z/', $state)) {
             return redirect("{$spaBase}/auth/error?reason=oauth_state");
         }
+
+        $stateData = Cache::pull("oauth_state:{$state}");
+
+        if (! $stateData) {
+            return redirect("{$spaBase}/auth/error?reason=oauth_state");
+        }
+
+        $mode = $stateData['mode'] ?? 'login';
 
         // ── 1. Exchange Google code for user data ────────────────────────
         try {
@@ -79,11 +95,19 @@ class GoogleController extends Controller
             return redirect("{$spaBase}/auth/error?reason=oauth_failed");
         }
 
-        // ── 2. Find or create local user ─────────────────────────────────
+        // ── 2. Find or register local user based on mode ─────────────────
         $dto = GoogleUserDTO::fromSocialite($socialiteUser);
 
         try {
-            $user = $this->authService->findOrCreate($dto);
+            if ($mode === 'signup') {
+                $user = $this->authService->register($dto);
+            } else {
+                $user = $this->authService->find($dto);
+
+                if (! $user) {
+                    return redirect("{$spaBase}/auth/error?reason=no_account");
+                }
+            }
         } catch (\RuntimeException $e) {
             $message = urlencode($e->getMessage());
 

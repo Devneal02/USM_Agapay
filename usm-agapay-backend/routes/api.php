@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ARTA\ARTAController;
 use App\Http\Controllers\Assignment\AssignmentController;
 use App\Http\Controllers\Audit\AuditController;
@@ -25,7 +26,6 @@ use App\Http\Controllers\Settings\SystemSettingController;
 use App\Http\Controllers\Transfer\TransferController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Middleware\CheckAccountStatus;
-use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
