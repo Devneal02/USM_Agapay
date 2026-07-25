@@ -1,289 +1,145 @@
 <template>
-  <div class="min-h-screen bg-background flex font-sans">
-    <!-- ── Left editorial panel ────────────────────────────────────── -->
-    <aside
-      class="hidden lg:flex flex-col justify-between relative overflow-hidden grain w-[52%] xl:w-[55%] px-12 xl:px-20 py-12"
-      style="background: var(--color-background)"
-    >
-      <!-- Subtle emerald orb -->
-      <div
-        class="absolute -top-40 -right-40 w-[32rem] h-[32rem] rounded-full pointer-events-none motion-safe:animate-fade-orb"
-        style="
-          background: radial-gradient(
-            circle,
-            color-mix(in srgb, var(--color-primary) 12%, transparent),
-            transparent 70%
-          );
-        "
-        aria-hidden="true"
-      />
-      <div
-        class="absolute -bottom-32 -left-24 w-[24rem] h-[24rem] rounded-full pointer-events-none motion-safe:animate-fade-orb-slow"
-        style="
-          background: radial-gradient(
-            circle,
-            color-mix(in srgb, var(--color-primary) 6%, transparent),
-            transparent 70%
-          );
-        "
-        aria-hidden="true"
-      />
+  <AuthLayout mobileBg="/images/admin.png">
+    <template #slideshow>
+      <div class="hidden lg:flex relative w-[60%] h-screen overflow-hidden bg-foreground flex-col">
+        <img
+          src="/images/admin.png"
+          alt=""
+          class="absolute inset-0 w-full h-full object-cover"
+        />
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/40 via-primary/15 to-black/75" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
 
-      <!-- Top: brand mark -->
-      <div
-        class="relative z-10 motion-safe:animate-rise"
-        style="animation-delay: 60ms"
-      >
-        <div class="flex items-center gap-2.5">
-          <div
-            class="w-9 h-9 rounded-md bg-white flex items-center justify-center motion-safe:transition-transform motion-safe:duration-300 overflow-hidden"
-            style="
-              box-shadow: 0 4px 14px -4px
-                color-mix(in srgb, var(--color-primary) 45%, transparent);
-            "
-          >
-            <img
-              src="/logo.png"
-              alt="USM Agapay Logo"
-              class="w-full h-full object-contain p-0.5"
-            />
+        <div class="relative z-10 flex items-center gap-3 px-12 xl:px-16 pt-10 xl:pt-14">
+          <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center overflow-hidden shadow-sm">
+            <img src="/logo.png" alt="" class="w-full h-full object-contain p-0.5" />
           </div>
           <div>
-            <p class="text-base font-medium text-foreground leading-none">
-              {{ t("brand.name") }}
-            </p>
-            <p
-              class="font-sans text-[10px] tracking-[0.14em] uppercase text-muted-foreground mt-1"
-            >
-              {{ t("brand.tagline") }}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Middle: editorial hero -->
-      <div class="relative z-10 max-w-xl">
-        <p
-          class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium motion-safe:animate-rise"
-          style="animation-delay: 160ms"
-        >
-          {{ t("login.editorial.kicker") }}
-        </p>
-
-        <h1
-          class="mt-5 text-foreground motion-safe:animate-rise text-balance font-semibold"
-          style="
-            font-size: clamp(2.75rem, 4.4vw, 4.5rem);
-            line-height: 1.02;
-            letter-spacing: -0.025em;
-          "
-        >
-          {{ t("login.editorial.headline") }}<br />
-          <span style="color: var(--color-primary)">{{
-            t("login.editorial.headlineAccent")
-          }}</span>
-        </h1>
-
-        <p
-          class="mt-6 max-w-md text-base leading-relaxed text-muted-foreground text-pretty motion-safe:animate-rise"
-          style="animation-delay: 360ms"
-        >
-          {{ t("login.editorial.description") }}
-        </p>
-      </div>
-
-      <!-- Bottom: university attribution -->
-      <div
-        class="relative z-10 flex items-center gap-2 text-muted-foreground motion-safe:animate-rise"
-        style="animation-delay: 660ms"
-      >
-        <Building2 :size="12" aria-hidden="true" />
-        <p class="text-[11px] tracking-[0.14em]">
-          {{ t("login.editorial.attribution") }}
-        </p>
-      </div>
-    </aside>
-
-    <!-- ── Right form panel ───────────────────────────────────────── -->
-    <main
-      class="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 relative"
-      style="background: var(--color-card)"
-    >
-      <!-- Top controls (Theme & Language) -->
-      <div
-        class="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2 z-10 motion-safe:animate-rise"
-        style="animation-delay: 100ms"
-      >
-        <LanguageSwitcher />
-        <button
-          @click="ui.toggleTheme()"
-          class="p-2 rounded-md hover:bg-muted text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          :aria-label="t('nav.header.toggleTheme')"
-          :title="t('nav.header.toggleTheme')"
-        >
-          <Moon v-if="ui.isDark" size="16" />
-          <Sun v-else size="16" />
-        </button>
-      </div>
-
-      <div
-        class="w-full max-w-[360px] motion-safe:animate-rise"
-        style="animation-delay: 240ms"
-      >
-        <!-- Mobile brand mark -->
-        <div class="flex items-center gap-3 mb-10 lg:hidden">
-          <div
-            class="w-10 h-10 rounded-md bg-white flex items-center justify-center overflow-hidden shadow-sm"
-          >
-            <img
-              src="/logo.png"
-              alt="USM Agapay Logo"
-              class="w-full h-full object-contain p-0.5"
-            />
-          </div>
-          <div>
-            <p class="text-base font-medium text-foreground leading-none">
-              {{ t("brand.name") }}
-            </p>
-            <p
-              class="text-[10px] tracking-[0.14em] uppercase text-muted-foreground mt-1"
-            >
-              {{ t("brand.tagline") }}
-            </p>
+            <p class="text-sm font-semibold text-white/90">{{ t('brand.name') }}</p>
+            <p class="text-[10px] uppercase tracking-[0.14em] text-white/45">{{ t('brand.tagline') }}</p>
           </div>
         </div>
 
-        <!-- Heading -->
-        <div class="mb-7">
-          <p
-            class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium"
-          >
-            {{ t("login.signInLabel") }}
+        <div class="relative z-10 mt-auto px-12 xl:px-16 pb-20 xl:pb-24">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-primary-300 mb-4">
+            {{ t('login.slides.0.kicker') }}
           </p>
-          <h2
-            class="mt-2 text-foreground text-balance font-semibold"
-            style="font-size: 28px; line-height: 1.15; letter-spacing: -0.015em"
-          >
-            {{ t("login.title") }}.
+          <h2 class="text-[2rem] xl:text-[2.5rem] font-bold text-white leading-[1.08] tracking-[-0.02em] max-w-xl">
+            {{ t('login.slides.0.heading') }}
           </h2>
-          <p class="mt-2 text-sm text-muted-foreground text-pretty">
-            {{ t("login.subtitle") }}
+          <p class="mt-5 text-sm xl:text-base text-white/65 leading-relaxed max-w-lg">
+            {{ t('login.slides.0.description') }}
           </p>
         </div>
+      </div>
+    </template>
 
-        <!-- Error alert -->
-        <div
-          v-if="errorMessage"
-          class="mb-4 flex items-start gap-2 p-3 rounded-md bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm motion-safe:animate-slide-down"
-          role="alert"
-        >
-          <AlertCircle :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>{{ errorMessage }}</span>
-        </div>
+    <template #controls>
+      <LanguageSwitcher />
+      <button
+        @click="ui.toggleTheme()"
+        class="p-2 rounded-md hover:bg-muted text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        :aria-label="t('nav.header.toggleTheme')"
+        :title="t('nav.header.toggleTheme')"
+      >
+        <Moon v-if="ui.isDark" size="16" />
+        <Sun v-else size="16" />
+      </button>
+    </template>
 
-        <!-- Google SSO -->
-        <button
-          @click="handleGoogleSignIn"
-          :disabled="isLoading"
-          class="w-full flex items-center justify-center gap-2.5 bg-card border-2 border-border rounded-lg px-4 py-3 hover:border-primary/50 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-safe:active:scale-[0.99] motion-reduce:transform-none shadow-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <svg
-            v-if="!isLoading"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              fill="#4285F4"
-              d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
-            />
-            <path
-              fill="#34A853"
-              d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
-            />
-            <path
-              fill="#EA4335"
-              d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-            />
-          </svg>
-          <span
-            v-else
-            class="w-4 h-4 border-2 border-primary border-t-transparent rounded-full motion-safe:animate-spin"
-            aria-hidden="true"
+    <template #card>
+      <AuthCard>
+        <template #brand>
+          <h1 class="text-xl font-bold text-foreground tracking-tight">{{ t('brand.name') }}</h1>
+          <p class="text-[11px] text-muted-foreground uppercase tracking-[0.12em] mt-0.5 font-medium">{{ t('brand.tagline') }}</p>
+        </template>
+
+        <template #tabs>
+          <AuthTabs
+            :activeTab="activeTab"
+            :tabs="tabs"
+            @update:activeTab="activeTab = $event"
           />
-          <span class="text-sm text-foreground">{{
-            isLoading ? t("login.redirecting") : t("login.continueWithGoogle")
-          }}</span>
-        </button>
+        </template>
 
-        <!-- Editorial rule — demo access divider -->
-        <div v-if="showDemoLogin">
-          <button
-            @click="isDemoVisible = !isDemoVisible"
-            type="button"
-            class="editorial-rule w-full text-center hover:text-foreground transition-colors cursor-pointer"
-          >
-            {{ t("login.demoLogin") }}
-          </button>
-
-          <!-- Demo access — cleaner, 2x2 grid -->
-          <div
-            v-if="isDemoVisible"
-            class="grid grid-cols-2 gap-2 mt-4 motion-safe:animate-slide-down"
-          >
-            <button
-              v-for="role in ROLES"
-              :key="role.key"
-              @click="handleDemoSignIn(role.key)"
-              :disabled="isLoading"
-              :class="[
-                'group flex items-center gap-2.5 px-3 py-2.5 rounded-md border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-reduce:transform-none disabled:opacity-50 disabled:cursor-not-allowed',
-                'border-border bg-card hover:border-primary/40 hover:bg-muted',
-                role.key === 'system_admin' ? 'col-span-2 justify-center' : ''
-              ]"
-            >
-              <span
-                class="shrink-0 w-7 h-7 rounded flex items-center justify-center bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary"
-                aria-hidden="true"
-              >
-                <component :is="role.icon" :size="14" />
-              </span>
-              <span :class="[role.key === 'system_admin' ? 'flex-none' : 'flex-1', 'min-w-0']">
-                <span
-                  class="block text-foreground text-sm font-semibold leading-tight"
-                  >{{
-                    role.label || t(`login.demoRoles.${role.key}.label`)
-                  }}</span
-                >
-                <span
-                  class="block text-muted-foreground text-[10px] tracking-[0.14em] uppercase mt-0.5"
-                  >{{ role.tag || t(`login.demoRoles.${role.key}.tag`) }}</span
-                >
-              </span>
-            </button>
+        <template #heading>
+          <div class="text-center">
+            <h2 class="text-[26px] font-bold text-foreground leading-tight tracking-[-0.02em]">
+              {{ activeTab === 'login' ? t('login.welcomeBack') : t('login.createAccount') }}
+            </h2>
+            <p class="mt-2.5 text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">
+              {{ activeTab === 'login' ? t('login.signInToContinue') : t('login.signUpToStart') }}
+            </p>
           </div>
-        </div>
-      </div>
+        </template>
 
-      <div class="absolute bottom-6 flex flex-col items-center gap-2">
-        <div class="flex items-center gap-3 text-[11px] text-muted-foreground">
-          <a href="/terms" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Terms</a>
-          <span aria-hidden="true">&middot;</span>
-          <a href="/privacy" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Privacy</a>
-          <span aria-hidden="true">&middot;</span>
-          <a href="/cookies" target="_blank" rel="noopener noreferrer" class="hover:text-foreground transition-colors">Cookie Policy</a>
-        </div>
-        <p class="text-muted-foreground tabular-nums text-[11px]">
-          {{ t("login.copyright", { year: new Date().getFullYear() }) }}
-        </p>
-      </div>
-    </main>
-  </div>
+        <template #actions>
+          <div v-if="errorMessage" class="mb-5 flex items-start gap-2.5 p-3.5 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm motion-safe:animate-slide-down" role="alert">
+            <AlertCircle :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>{{ errorMessage }}</span>
+          </div>
+
+          <GoogleAuthButton
+            :loading="isLoading"
+            :disabled="isLoading"
+            :label="activeTab === 'login' ? t('login.continueWithGoogle') : t('login.signUpWithGoogle')"
+            @click="handleGoogleSignIn"
+          />
+
+          <div v-if="showDemoLogin" class="mt-6">
+            <button
+              @click="isDemoVisible = !isDemoVisible"
+              type="button"
+              class="w-full text-center text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground transition-colors cursor-pointer font-medium relative before:absolute before:right-[calc(50%+4rem)] before:top-1/2 before:-translate-y-1/2 before:w-[18%] before:h-px before:bg-border after:absolute after:left-[calc(50%+4rem)] after:top-1/2 after:-translate-y-1/2 after:w-[18%] after:h-px after:bg-border"
+            >
+              {{ t("login.demoLogin") }}
+            </button>
+
+            <div v-if="isDemoVisible" class="grid grid-cols-2 gap-2.5 mt-4 motion-safe:animate-slide-down">
+              <button
+                v-for="role in ROLES"
+                :key="role.key"
+                @click="handleDemoSignIn(role.key)"
+                :disabled="isLoading"
+                :class="[
+                  'group flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-reduce:transform-none disabled:opacity-50 disabled:cursor-not-allowed',
+                  'border-border bg-card hover:border-primary/40 hover:bg-muted',
+                  role.key === 'system_admin' ? 'col-span-2 justify-center' : ''
+                ]"
+              >
+                <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary" aria-hidden="true">
+                  <component :is="role.icon" :size="14" />
+                </span>
+                <span :class="[role.key === 'system_admin' ? 'flex-none' : 'flex-1', 'min-w-0']">
+                  <span class="block text-foreground text-sm font-semibold leading-tight">{{ role.label || t(`login.demoRoles.${role.key}.label`) }}</span>
+                  <span class="block text-muted-foreground text-[10px] tracking-[0.14em] uppercase mt-0.5">{{ role.tag || t(`login.demoRoles.${role.key}.tag`) }}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+        <template #extra>
+          <div class="flex flex-col items-center gap-3">
+            <p class="text-[11px] text-muted-foreground/70 leading-relaxed text-center">
+              {{ t('login.terms') }}
+            </p>
+            <div class="flex items-center gap-3">
+              <a href="/terms" target="_blank" rel="noopener noreferrer" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.termsOfService') }}</a>
+              <span class="w-1 h-1 rounded-full bg-muted-foreground/20" aria-hidden="true" />
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.privacyPolicy') }}</a>
+            </div>
+          </div>
+        </template>
+      </AuthCard>
+    </template>
+
+    <template #footer>
+      <p class="text-[11px] text-muted-foreground/50 tabular-nums">
+        {{ t("login.copyright", { year: new Date().getFullYear() }) }}
+      </p>
+    </template>
+  </AuthLayout>
 </template>
 
 <script setup>
@@ -305,14 +161,17 @@ import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 
+import AuthLayout from "@/components/auth/AuthLayout.vue";
+import AuthCard from "@/components/auth/AuthCard.vue";
+import AuthTabs from "@/components/auth/AuthTabs.vue";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton.vue";
+
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t } = useI18n();
 
-// Vite sets import.meta.env.PROD = true when building for production.
-// Hide demo buttons in production builds unless explicitly enabled via env or query.
 const showDemoLogin = computed(() => {
   return (
     !import.meta.env.PROD ||
@@ -323,42 +182,22 @@ const showDemoLogin = computed(() => {
 
 const isLoading = ref(false);
 const localError = ref(null);
+const isDemoVisible = ref(false);
+const activeTab = ref('login');
 
-const isDemoVisible = ref(true);
+const tabs = computed(() => [
+  { label: t('login.tabLogin'), value: 'login' },
+  { label: t('login.tabSignUp'), value: 'signup' }
+]);
 
 const ROLES = [
   { key: "client_1", icon: Ticket, label: "Client 1", tag: "Client" },
   { key: "client_2", icon: Ticket, label: "Client 2", tag: "Client" },
-  {
-    key: "service_staff_1",
-    icon: Clock,
-    label: "ARO Staff",
-    tag: "Service Staff",
-  },
-  {
-    key: "service_staff_2",
-    icon: Clock,
-    label: "ICTO Staff",
-    tag: "Service Staff",
-  },
-  {
-    key: "office_admin_1",
-    icon: Building2,
-    label: "ARO Office Admin",
-    tag: "Office Administrator",
-  },
-  {
-    key: "office_admin_2",
-    icon: Building2,
-    label: "ICTO Office Admin",
-    tag: "Office Administrator",
-  },
-  {
-    key: "system_admin",
-    icon: Shield,
-    label: " System Admin",
-    tag: "System Administrator",
-  },
+  { key: "service_staff_1", icon: Clock, label: "ARO Staff", tag: "Service Staff" },
+  { key: "service_staff_2", icon: Clock, label: "ICTO Staff", tag: "Service Staff" },
+  { key: "office_admin_1", icon: Building2, label: "ARO Office Admin", tag: "Office Administrator" },
+  { key: "office_admin_2", icon: Building2, label: "ICTO Office Admin", tag: "Office Administrator" },
+  { key: "system_admin", icon: Shield, label: " System Admin", tag: "System Administrator" },
 ];
 
 const errorMessage = computed(() => {
@@ -398,10 +237,7 @@ async function handleDemoSignIn(roleKey) {
   try {
     await auth.loginWithDemo(roleKey);
     ui.toastSuccess(t("login.toast.success", "Logged in successfully"));
-    const getDest = (key) => {
-      return auth.safeHome();
-    };
-    const dest = getDest(roleKey);
+    const dest = auth.safeHome();
     await router.push(route.query.redirect?.toString() || dest);
   } catch {
     localError.value = auth.error ?? t("login.errors.signInFailed");
@@ -412,44 +248,4 @@ async function handleDemoSignIn(roleKey) {
 }
 </script>
 
-<style scoped>
-/* ── Editorial entrance: subtle rise + fade ─────────────────────── */
-@keyframes editorial-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes editorial-orb {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-rise {
-  animation: editorial-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.animate-fade-orb {
-  animation: editorial-orb 1200ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
-}
-.animate-fade-orb-slow {
-  animation: editorial-orb 1500ms cubic-bezier(0.16, 1, 0.3, 1) 400ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-rise,
-  .animate-fade-orb,
-  .animate-fade-orb-slow {
-    animation: none !important;
-  }
-}
-</style>
+<style scoped></style>

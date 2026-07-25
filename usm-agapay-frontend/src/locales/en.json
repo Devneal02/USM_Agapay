@@ -12,6 +12,17 @@
     "forgotPassword": "Forgot password?",
     "demoLogin": "Demo accounts",
     "continueWithGoogle": "Continue with Google",
+    "signUpWithGoogle": "Sign Up with Google",
+    "welcomeBack": "Welcome Back",
+    "createAccount": "Create Account",
+    "signInToContinue": "Sign in to continue using USM Agapay.",
+    "signUpToStart": "Join USM Agapay to get started.",
+    "tabLogin": "Login",
+    "tabSignUp": "Sign Up",
+    "authToggleLabel": "Toggle authentication mode",
+    "slideshowLabel": "USM Agapay feature slideshow",
+    "slideshowRole": "slideshow",
+    "paused": "Paused",
     "orContinueWith": "Or continue with",
     "redirecting": "Redirecting…",
     "demoRoles": {
@@ -53,7 +64,29 @@
       "description": "A unified ticketing platform for the University of Southern Mindanao — built for transparency, accountability, and the everyday work of students, faculty, and offices.",
       "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
-    "copyright": "© {year} University of Southern Mindanao"
+    "copyright": "© {year} University of Southern Mindanao",
+    "slides": {
+      "0": {
+        "kicker": "Est. 1952 · Kabacan, Cotabato",
+        "heading": "Welcome to USM Agapay",
+        "description": "A centralized platform for faster, more transparent, and efficient university services."
+      },
+      "1": {
+        "kicker": "Integration",
+        "heading": "One Platform. Every Office.",
+        "description": "Connecting students, staff, and university offices through a unified service management system."
+      },
+      "2": {
+        "kicker": "Convenience",
+        "heading": "Submit Requests Anytime",
+        "description": "Access university offices digitally without waiting in long queues."
+      },
+      "3": {
+        "kicker": "Accountability",
+        "heading": "Transparent Public Service",
+        "description": "Track every request from submission to resolution."
+      }
+    }
   },
   "brand": {
     "name": "USM Agapay",
