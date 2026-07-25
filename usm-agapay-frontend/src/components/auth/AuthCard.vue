@@ -5,18 +5,6 @@
            motion-safe:animate-scale-in"
     style="animation-delay: 150ms"
   >
-    <div class="flex flex-col items-center text-center mb-10">
-      <div
-        class="w-14 h-14 rounded-xl bg-white flex items-center justify-center overflow-hidden shadow-sm border border-border mb-4"
-      >
-        <img
-          src="/logo.png"
-          alt="USM Agapay"
-          class="w-full h-full object-contain p-1.5"
-        />
-      </div>
-      <slot name="brand" />
-    </div>
     <div class="motion-safe:animate-slide-up" style="animation-delay: 250ms">
       <slot name="tabs" />
     </div>

@@ -646,26 +646,6 @@ router.beforeEach(async (to) => {
     return auth.safeHome();
   }
 
-  // Consent gate — redirect to /consent if user hasn't accepted latest legal docs.
-  // Skip routes that opt out (skipConsent) or public legal pages.
-  if (!to.meta?.skipConsent && !to.meta?.public) {
-    const now = Date.now();
-    const cacheExpired = now - consentCache.timestamp > CONSENT_CACHE_TTL;
-
-    if (cacheExpired) {
-      try {
-        const { data } = await api.get('/legal/consent/status');
-        consentCache = { result: data?.data ?? data, timestamp: now };
-      } catch {
-        // If consent check fails, don't block navigation
-        consentCache = { result: { requires_consent: false }, timestamp: now };
-      }
-    }
-
-    if (consentCache.result?.requires_consent) {
-      return { name: 'consent' };
-    }
-  }
 
   return true;
 });

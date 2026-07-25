@@ -4,20 +4,16 @@
       <Loader2 :size="18" class="animate-spin text-muted-foreground" />
     </div>
 
-    <canvas
-      v-if="rendered === 'pdf'"
-      ref="pdfCanvas"
+    <img
+      v-if="thumbUrl"
+      :src="thumbUrl"
       class="w-full h-full object-contain"
+      alt=""
+      @error="thumbUrl = ''"
     />
 
     <div
-      v-else-if="rendered === 'docx'"
-      ref="docxContainer"
-      class="absolute top-0 left-0 origin-top-left pointer-events-none"
-    />
-
-    <div
-      v-else
+      v-if="!thumbUrl && !rendering"
       class="flex flex-col items-center justify-center w-full h-full gap-1.5"
       :class="fallbackBg"
     >
@@ -30,7 +26,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { Loader2, FileText } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -42,16 +38,15 @@ const props = defineProps({
   height: { type: Number, default: 160 },
 });
 
-const pdfCanvas = ref(null);
-const docxContainer = ref(null);
 const rendering = ref(false);
-const rendered = ref('fallback');
+const thumbUrl = ref('');
 
-let blobUrl = null;
+let internalBlobUrl = null;
+let cancelled = false;
 
 const ext = computed(() => (props.fileName || '').split('.').pop()?.toUpperCase() || '');
 
-const isPdf = computed(() => props.mimeType === 'application/pdf');
+const isPdf = computed(() => props.mimeType === 'application/pdf' || props.fileName?.endsWith('.pdf'));
 const isDocx = computed(() =>
   props.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
   props.fileName?.endsWith('.docx') ||
@@ -82,75 +77,102 @@ const fallbackLabel = computed(() => {
   return 'text-muted-foreground';
 });
 
-function getBlobUrl() {
-  if (blobUrl) return blobUrl;
-  if (props.src) {
-    blobUrl = props.src;
-    return blobUrl;
-  }
+function getSourceUrl() {
+  if (props.src) return props.src;
   if (props.file) {
-    blobUrl = URL.createObjectURL(props.file);
-    return blobUrl;
+    if (!internalBlobUrl) {
+      internalBlobUrl = URL.createObjectURL(props.file);
+    }
+    return internalBlobUrl;
   }
   return null;
 }
 
 function cleanup() {
-  if (blobUrl && blobUrl.startsWith('blob:') && props.file) {
-    URL.revokeObjectURL(blobUrl);
-    blobUrl = null;
+  if (internalBlobUrl) {
+    URL.revokeObjectURL(internalBlobUrl);
+    internalBlobUrl = null;
   }
+  thumbUrl.value = '';
 }
 
 async function renderPdf() {
-  const url = getBlobUrl();
+  const url = getSourceUrl();
   if (!url) return;
+
   rendering.value = true;
   try {
     const pdfjsLib = await import('pdfjs-dist');
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
 
-    const doc = await pdfjsLib.getDocument(url).promise;
+    if (cancelled) return;
+
+    const doc = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
+    if (cancelled) { doc.destroy(); return; }
+
     const page = await doc.getPage(1);
+    if (cancelled) { doc.destroy(); return; }
+
     const unscaled = page.getViewport({ scale: 1 });
     const scale = Math.min(props.width / unscaled.width, props.height / unscaled.height);
-    const viewport = page.getViewport({ scale });
+    const viewport = page.getViewport({ scale: Math.max(scale, 0.5) });
 
-    await nextTick();
-    if (!pdfCanvas.value) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
 
-    pdfCanvas.value.width = viewport.width;
-    pdfCanvas.value.height = viewport.height;
-    await page.render({ canvasContext: pdfCanvas.value.getContext('2d'), viewport }).promise;
-    rendered.value = 'pdf';
+    await page.render({
+      canvasContext: canvas.getContext('2d'),
+      viewport,
+    }).promise;
+
+    if (cancelled) { doc.destroy(); return; }
+
+    const dataUrl = canvas.toDataURL('image/png');
+    thumbUrl.value = dataUrl;
+
+    doc.destroy();
   } catch (err) {
     console.error('PDF thumbnail failed:', err);
-    rendered.value = 'fallback';
+    thumbUrl.value = '';
   } finally {
     rendering.value = false;
   }
 }
 
 async function renderDocx() {
-  const url = getBlobUrl();
+  const url = getSourceUrl();
   if (!url) return;
+
   rendering.value = true;
   try {
-    const docx = await import('docx-preview');
+    const [docx, html2canvasMod] = await Promise.all([
+      import('docx-preview'),
+      import('html2canvas'),
+    ]);
+    const html2canvas = html2canvasMod.default;
+
+    if (cancelled) return;
+
     const response = await fetch(url);
     const blob = await response.blob();
 
-    await nextTick();
-    if (!docxContainer.value) return;
+    if (cancelled) return;
 
-    const container = docxContainer.value;
-    container.innerHTML = '';
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.left = '-99999px';
+    container.style.top = '0';
+    container.style.pointerEvents = 'none';
 
     const scale = 0.35;
     container.style.width = `${props.width / scale}px`;
     container.style.height = `${props.height / scale}px`;
     container.style.transform = `scale(${scale})`;
+    container.style.transformOrigin = 'top left';
+
+    document.body.appendChild(container);
 
     await docx.renderAsync(blob, container, container, {
       inWrapper: false,
@@ -159,28 +181,49 @@ async function renderDocx() {
       ignoreFonts: false,
       breakPages: true,
     });
-    rendered.value = 'docx';
+
+    if (cancelled) { document.body.removeChild(container); return; }
+
+    const canvas = await html2canvas(container, {
+      width: props.width / scale,
+      height: props.height / scale,
+      scale: 1,
+      useCORS: true,
+      logging: false,
+    });
+
+    document.body.removeChild(container);
+
+    if (cancelled) return;
+
+    thumbUrl.value = canvas.toDataURL('image/png');
   } catch (err) {
     console.error('DOCX thumbnail failed:', err);
-    rendered.value = 'fallback';
+    thumbUrl.value = '';
   } finally {
     rendering.value = false;
   }
 }
 
 async function render() {
-  rendered.value = 'fallback';
-  cleanup();
+  cancelled = false;
+  thumbUrl.value = '';
   if (isPdf.value) {
     await renderPdf();
   } else if (isDocx.value) {
     await renderDocx();
-  } else {
-    rendered.value = 'fallback';
   }
 }
 
 onMounted(render);
-watch([() => props.src, () => props.file, () => props.mimeType], render);
-onBeforeUnmount(() => { cleanup(); });
+
+watch([() => props.src, () => props.file, () => props.mimeType], () => {
+  cleanup();
+  render();
+});
+
+onBeforeUnmount(() => {
+  cancelled = true;
+  cleanup();
+});
 </script>

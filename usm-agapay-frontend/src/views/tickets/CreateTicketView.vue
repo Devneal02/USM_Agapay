@@ -487,6 +487,7 @@ const canAttach = computed(() => auth.hasPermission('tickets.add.attachments'));
 const isDocumentFile = (file) => {
     if (!file?.type && !file?.name) return false;
     return file.type === 'application/pdf'
+        || file.name?.endsWith('.pdf')
         || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         || file.name?.endsWith('.docx')
         || file.name?.endsWith('.doc');

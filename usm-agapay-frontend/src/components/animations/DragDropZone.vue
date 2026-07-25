@@ -72,19 +72,19 @@
                 class="flex flex-col rounded-lg border border-border bg-card overflow-hidden transition-shadow hover:shadow-md group"
             >
                 <!-- Header -->
-                <div class="flex items-center gap-3 px-3 py-2 bg-muted/40 border-b border-border">
-                    <div class="shrink-0 w-8 h-8 rounded bg-green-600 text-white flex items-center justify-center shadow-sm">
-                        <FileText :size="16" />
+                <div class="flex items-center gap-3 px-4 py-3 bg-card border-b border-border">
+                    <div class="shrink-0 w-8 h-8 rounded flex items-center justify-center shadow-sm" :class="getFileIconClass(file)">
+                        <FileText :size="16" class="text-white" />
                     </div>
-                    <div class="flex-1 min-w-0 pr-1">
-                        <p class="text-sm font-medium text-foreground truncate" :title="file.name">{{ file.name }}</p>
-                        <p class="text-[10px] text-muted-foreground mt-0.5">{{ formatSize(file.size) }}</p>
+                    <div class="flex-1 min-w-0 pr-1 flex flex-col justify-center">
+                        <p class="text-sm font-semibold text-foreground truncate" :title="file.name">{{ file.name }}</p>
                     </div>
                     <button
                         type="button"
-                        class="shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors duration-150 active:scale-90 transform-gpu focus:outline-none focus:ring-2 focus:ring-destructive opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                        class="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors duration-150 active:scale-90 transform-gpu focus:outline-none focus:ring-2 focus:ring-destructive opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                         :aria-label="t('dropZone.removeAria', { name: file.name })"
                         @click="removeFile(file.id)"
+                        title="Remove attachment"
                     >
                         <X :size="16" />
                     </button>
@@ -131,12 +131,20 @@ const { t } = useI18n();
 const isDocumentType = (file) => {
     if (!file?.type && !file?.name) return false;
     return file.type === 'application/pdf'
+        || file.name?.endsWith('.pdf')
         || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         || file.name?.endsWith('.docx')
-        || file.name?.endsWith('.doc')
-        || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        || file.name?.endsWith('.xlsx')
-        || file.name?.endsWith('.xls');
+        || file.name?.endsWith('.doc');
+};
+
+const getFileIconClass = (file) => {
+    const type = file.type || '';
+    const name = file.name || '';
+    if (type === 'application/pdf' || name.endsWith('.pdf')) return 'bg-red-500';
+    if (type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || name.endsWith('.docx') || name.endsWith('.doc')) return 'bg-blue-500';
+    if (type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || name.endsWith('.xlsx') || name.endsWith('.xls')) return 'bg-emerald-500';
+    if (type.startsWith('image/')) return 'bg-purple-500';
+    return 'bg-blue-500';
 };
 
 const getFileUrl = (file) => {

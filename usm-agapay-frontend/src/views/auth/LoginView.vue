@@ -10,13 +10,13 @@
         <div class="absolute inset-0 bg-gradient-to-br from-primary/40 via-primary/15 to-black/75" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
 
-        <div class="relative z-10 flex items-center gap-3 px-12 xl:px-16 pt-10 xl:pt-14">
-          <div class="w-9 h-9 rounded-lg bg-white flex items-center justify-center overflow-hidden shadow-sm">
-            <img src="/logo.png" alt="" class="w-full h-full object-contain p-0.5" />
+        <div class="relative z-10 flex items-center gap-4 px-12 xl:px-16 pt-10 xl:pt-14">
+          <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center overflow-hidden shadow-sm">
+            <img src="/logo.png" alt="" class="w-full h-full object-contain p-1" />
           </div>
           <div>
-            <p class="text-sm font-semibold text-white/90">{{ t('brand.name') }}</p>
-            <p class="text-[10px] uppercase tracking-[0.14em] text-white/45">{{ t('brand.tagline') }}</p>
+            <p class="text-lg font-semibold text-white/90 tracking-tight">{{ t('brand.name') }}</p>
+            <p class="text-xs uppercase tracking-[0.14em] text-white/45 mt-0.5 font-medium">{{ t('brand.tagline') }}</p>
           </div>
         </div>
 
@@ -49,10 +49,6 @@
 
     <template #card>
       <AuthCard>
-        <template #brand>
-          <h1 class="text-xl font-bold text-foreground tracking-tight">{{ t('brand.name') }}</h1>
-          <p class="text-[11px] text-muted-foreground uppercase tracking-[0.12em] mt-0.5 font-medium">{{ t('brand.tagline') }}</p>
-        </template>
 
         <template #tabs>
           <AuthTabs
@@ -125,9 +121,9 @@
               {{ t('login.terms') }}
             </p>
             <div class="flex items-center gap-3">
-              <a href="/terms" target="_blank" rel="noopener noreferrer" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.termsOfService') }}</a>
+              <RouterLink to="/terms" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.termsOfService') }}</RouterLink>
               <span class="w-1 h-1 rounded-full bg-muted-foreground/20" aria-hidden="true" />
-              <a href="/privacy" target="_blank" rel="noopener noreferrer" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.privacyPolicy') }}</a>
+              <RouterLink to="/privacy" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.privacyPolicy') }}</RouterLink>
             </div>
           </div>
         </template>

@@ -53,9 +53,9 @@
       "googleStartFailed": "Unable to start Google sign-in. Check your backend OAuth configuration.",
       "signInFailed": "Sign-in failed. Please try again."
     },
-    "terms": "By signing in, you agree to",
+    "terms": "By signing in, you are agreeing to",
     "termsAnd": "and",
-    "termsOfService": "Terms of Service",
+    "termsOfService": "Terms and Conditions",
     "privacyPolicy": "Privacy Policy",
     "editorial": {
       "kicker": "Est. 1952 · Kabacan, Cotabato",

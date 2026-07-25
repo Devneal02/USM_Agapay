@@ -38,7 +38,7 @@ export default defineConfig({
       // These are only used when running Vite directly on localhost
       // (outside Docker). Inside Docker the nginx config handles routing.
       "/api": {
-        target: "http://127.0.0.1:8000",
+        target: "http://localhost:8001",
         changeOrigin: true,
         secure: false,
       },
