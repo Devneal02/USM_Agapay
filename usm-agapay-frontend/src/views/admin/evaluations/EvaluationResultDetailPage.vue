@@ -159,11 +159,13 @@ onMounted(async () => {
 });
 
 function hasAnswer(questionId) {
-  return evaluation.value?.responses?.some(r => r.question_id === questionId);
+  const qid = Number(questionId);
+  return evaluation.value?.responses?.some(r => Number(r.question_id) === qid);
 }
 
 function getAnswer(questionId) {
-  const resp = evaluation.value?.responses?.find(r => r.question_id === questionId);
+  const qid = Number(questionId);
+  const resp = evaluation.value?.responses?.find(r => Number(r.question_id) === qid);
   return resp ? resp.answer_value : null;
 }
 

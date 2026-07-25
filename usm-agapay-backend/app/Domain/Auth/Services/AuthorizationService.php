@@ -243,7 +243,9 @@ class AuthorizationService
 
         $assignment = $ticket->assignment;
         if (! $assignment || (int) $assignment->staff_id !== (int) $user->id) {
-            return AuthorizationResult::denied('not_assigned_staff');
+            if (! $user->hasRole('office_admin')) {
+                return AuthorizationResult::denied('not_assigned_staff');
+            }
         }
 
         return AuthorizationResult::allowed();

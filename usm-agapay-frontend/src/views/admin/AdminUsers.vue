@@ -175,7 +175,6 @@
                         :type="form.role === 'office_admin' ? 'radio' : 'checkbox'"
                         :name="form.role === 'office_admin' ? 'office_select' : undefined"
                         :checked="form.office_ids.includes(office.id)"
-                        :disabled="!['service_staff', 'office_admin'].includes(form.role)"
                         class="rounded border-input text-primary focus:ring-primary"
                         @change="form.role === 'office_admin' ? selectOffice(office.id) : toggleOffice(office.id)"
                       >
@@ -289,12 +288,6 @@ watch(filters, () => {
     timer = window.setTimeout(loadUsers, 250);
 }, { deep: true });
 
-watch(() => form.role, (newRole) => {
-    if (newRole === 'office_admin' && form.office_ids.length > 1) {
-        form.office_ids = [form.office_ids[0]];
-    }
-});
-
 onMounted(async () => {
     await Promise.allSettled([offices.fetchOffices(), loadUsers(), rolesStore.fetchRoles()]);
 });
@@ -321,7 +314,9 @@ function openEdit(user) {
     modalOpen.value = true;
 }
 
-
+function selectOffice(id) {
+    form.office_ids = [id];
+}
 
 function toggleOffice(id) {
     if (form.office_ids.includes(id)) {
@@ -331,10 +326,14 @@ function toggleOffice(id) {
     }
 }
 
-function selectOffice(id) {
-    form.office_ids = [id];
-}
-
+watch(() => form.role, (newRole) => {
+    if (newRole === 'office_admin' && form.office_ids.length > 1) {
+        form.office_ids = [form.office_ids[0]];
+    }
+    if (!['service_staff', 'office_admin'].includes(newRole)) {
+        form.office_ids = [];
+    }
+});
 async function save() {
     submitAttempted.value = true;
     if (!form.name) return;

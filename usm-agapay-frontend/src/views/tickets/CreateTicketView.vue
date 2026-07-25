@@ -301,7 +301,7 @@
           <div class="space-y-6 w-full">
             <div class="border rounded-xl overflow-hidden bg-card shadow-sm divide-y">
               <!-- Review Service -->
-              <div class="p-5 sm:p-6 relative group flex gap-4 md:gap-5 transition-colors hover:bg-muted/30">
+              <div class="p-5 sm:p-6 relative group flex items-start gap-4 md:gap-5 transition-colors hover:bg-muted/30">
                 <div class="mt-1 shrink-0 bg-primary/10 p-2.5 rounded-xl text-primary">
                   <Briefcase :size="20" aria-hidden="true" />
                 </div>
@@ -318,7 +318,7 @@
               </div>
 
               <!-- Review Details -->
-              <div class="p-5 sm:p-6 relative group flex gap-4 md:gap-5 transition-colors hover:bg-muted/30">
+              <div class="p-5 sm:p-6 relative group flex items-start gap-4 md:gap-5 transition-colors hover:bg-muted/30">
                 <div class="mt-1 shrink-0 bg-primary/10 p-2.5 rounded-xl text-primary">
                   <FileText :size="20" aria-hidden="true" />
                 </div>
@@ -335,7 +335,7 @@
               </div>
 
               <!-- Review Attachments -->
-              <div v-if="dropZoneFiles.length > 0" class="p-5 sm:p-6 relative group flex gap-4 md:gap-5 transition-colors hover:bg-muted/30">
+              <div v-if="dropZoneFiles.length > 0" class="p-5 sm:p-6 relative group flex items-start gap-4 md:gap-5 transition-colors hover:bg-muted/30">
                 <div class="mt-1 shrink-0 bg-primary/10 p-2.5 rounded-xl text-primary">
                   <Paperclip :size="20" aria-hidden="true" />
                 </div>
@@ -344,10 +344,42 @@
                     <div class="flex-1 min-w-0">
                       <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Attachments</h3>
                       <ul class="space-y-3 w-full">
-                        <li v-for="file in dropZoneFiles" :key="file.id" class="text-sm flex items-center gap-3 text-foreground p-3.5 rounded-lg border bg-background/50">
-                           <File :size="18" class="text-muted-foreground shrink-0" />
-                           <span class="truncate font-medium flex-1">{{ file.name }}</span>
-                           <span class="text-xs text-muted-foreground font-medium shrink-0 bg-muted px-2 py-1 rounded-md">{{(file.size / 1024 / 1024).toFixed(2)}} MB</span>
+                        <li v-for="file in dropZoneFiles" :key="file.id" class="rounded-lg border overflow-hidden bg-background/50">
+                          <!-- Image preview -->
+                          <div v-if="file.type?.startsWith('image/') && file.raw" class="relative aspect-video bg-white dark:bg-zinc-900 flex items-center justify-center overflow-hidden">
+                            <img :src="URL.createObjectURL(file.raw)" class="w-full h-full object-contain" alt="" />
+                          </div>
+                          <!-- PDF/DOCX thumbnail preview -->
+                          <div v-else-if="isDocumentFile(file)" class="relative aspect-video bg-white dark:bg-zinc-900 flex items-center justify-center overflow-hidden">
+                            <FileThumbnail
+                              :file="file.raw"
+                              :mime-type="file.type"
+                              :file-name="file.name"
+                              :width="280"
+                              :height="200"
+                              class="w-full h-full"
+                            />
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-3 py-2 flex items-center justify-between">
+                              <p class="text-xs font-medium text-white truncate">{{ file.name }}</p>
+                              <span class="text-[10px] text-white/70 shrink-0 ml-2">{{ (file.size / 1024 / 1024).toFixed(2) }} MB</span>
+                            </div>
+                          </div>
+                          <!-- XLSX fallback -->
+                          <div v-else-if="file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || file.name?.endsWith('.xlsx') || file.name?.endsWith('.xls')" class="flex items-center gap-3 p-3.5">
+                            <div class="shrink-0 w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+                              <FileText :size="20" />
+                            </div>
+                            <div class="flex-1 min-w-0">
+                              <p class="text-sm font-medium text-foreground truncate">{{ file.name }}</p>
+                              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">XLSX · {{ (file.size / 1024 / 1024).toFixed(2) }} MB</p>
+                            </div>
+                          </div>
+                          <!-- Fallback -->
+                          <div v-else class="flex items-center gap-3 p-3.5">
+                            <File :size="18" class="text-muted-foreground shrink-0" />
+                            <span class="truncate font-medium flex-1 text-sm text-foreground">{{ file.name }}</span>
+                            <span class="text-xs text-muted-foreground font-medium shrink-0 bg-muted px-2 py-1 rounded-md">{{(file.size / 1024 / 1024).toFixed(2)}} MB</span>
+                          </div>
                         </li>
                       </ul>
                     </div>
@@ -431,6 +463,7 @@ import {
 import EmptyState from '@/components/EmptyState.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import DragDropZone from '@/components/animations/DragDropZone.vue';
+import FileThumbnail from '@/components/FileThumbnail.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
@@ -450,6 +483,14 @@ const auth = useAuthStore();
 const { t } = useI18n();
 
 const canAttach = computed(() => auth.hasPermission('tickets.add.attachments'));
+
+const isDocumentFile = (file) => {
+    if (!file?.type && !file?.name) return false;
+    return file.type === 'application/pdf'
+        || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        || file.name?.endsWith('.docx')
+        || file.name?.endsWith('.doc');
+};
 
 // Surfaces the X-Spam-Warning header emitted by the SpamGuard
 // middleware when the composite score is in the 20-39 warning tier.

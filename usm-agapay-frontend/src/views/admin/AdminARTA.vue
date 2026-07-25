@@ -123,7 +123,6 @@ const TABLE_COLUMNS = [
   "ARTA Class",
   "Hours Used / Target",
   "Status",
-  "Action",
 ];
 const statusKeys = ["compliant", "warning", "breach"];
 
@@ -573,20 +572,6 @@ onBeforeUnmount(() => {
                 >
               </div>
             </div>
-            <button
-              v-if="ticketStatus(metric) !== 'compliant'"
-              class="text-xs px-3 py-1.5 min-h-[44px] rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              :class="
-                ticketStatus(metric) === 'breach'
-                  ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
-                  : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'
-              "
-              @click="viewTicket(metric.ticket_id)"
-            >
-              {{
-                ticketStatus(metric) === "breach" ? "Escalate" : "Prioritize"
-              }}
-            </button>
           </div>
         </article>
       </div>
@@ -603,13 +588,13 @@ onBeforeUnmount(() => {
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="8" class="p-0">
+              <td :colspan="7" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>
             </tr>
             <tr v-else-if="metrics.length === 0">
               <td
-                :colspan="8"
+                :colspan="7"
                 class="text-center text-sm text-muted-foreground"
               >
                 No ARTA-tracked tickets found.
@@ -689,24 +674,6 @@ onBeforeUnmount(() => {
                   <XCircle v-else :size="14" />
                   {{ STATUS_CONFIG[ticketStatus(metric)].label }}
                 </span>
-              </td>
-              <td>
-                <button
-                  v-if="ticketStatus(metric) !== 'compliant'"
-                  class="text-xs px-3 py-1 rounded-md border font-medium transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  :class="
-                    ticketStatus(metric) === 'breach'
-                      ? 'border-red-300 text-red-600 dark:text-red-400 hover:bg-red-50 dark:bg-red-500/10'
-                      : 'border-amber-300 text-amber-700 hover:bg-amber-50 dark:bg-amber-500/10'
-                  "
-                  @click="viewTicket(metric.ticket_id)"
-                >
-                  {{
-                    ticketStatus(metric) === "breach"
-                      ? "Escalate"
-                      : "Prioritize"
-                  }}
-                </button>
               </td>
             </tr>
           </tbody>

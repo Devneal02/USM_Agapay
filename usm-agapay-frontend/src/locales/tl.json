@@ -749,7 +749,7 @@
     "currentOffice": "kasalukuyan: {name}",
     "reasonLabel": "Dahilan ng pag-transfer",
     "reasonPlaceholder": "Bakit inililipat ang ticket na ito?",
-    "reasonHint": "Hindi bababa sa 5 character. Makikita ng kliyente.",
+    "reasonHint": "Hindi bababa sa 10 character. Makikita ng kliyente.",
     "submit": "I-transfer ang ticket",
     "unknownOffice": "hindi kilala",
     "errors": {
@@ -777,7 +777,8 @@
       "submitted": "Mangyaring maghintay na buksan ng opisina ang ticket.",
       "notAssigned": "Kailangan mong ma-assign sa ticket na ito upang makilahok sa diskusyon.",
       "officeAdmin": "Maaari lamang tingnan ng mga Office Admin ang diskusyon.",
-      "closed": "Sarado na ang ticket na ito. Naka-lock na ang diskusyon."
+      "closed": "Sarado na ang ticket na ito. Naka-lock na ang diskusyon.",
+      "cancelled": "Kanselado na ang ticket na ito. Naka-lock na ang diskusyon."
     }
   },
   "dropZone": {

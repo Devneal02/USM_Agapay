@@ -116,7 +116,20 @@
               :class="[isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm', isPreviewable(item.mimeType) ? 'cursor-pointer' : '']"
               @click="isPreviewable(item.mimeType) && loadedUrls[item.id] && (selectedImage = item)"
             >
-              <div class="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
+              <div
+                v-if="isPreviewable(item.mimeType) && loadedUrls[item.id]"
+                class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-border/50"
+              >
+                <FileThumbnail
+                  :src="loadedUrls[item.id]"
+                  :mime-type="item.mimeType"
+                  :file-name="item.originalName"
+                  :width="96"
+                  :height="96"
+                  class="w-full h-full"
+                />
+              </div>
+              <div v-else class="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
                 <FileText :size="18" />
               </div>
 
@@ -335,7 +348,9 @@ import { useAuthStore } from '@/stores/auth';
 import { useAttachmentDownload } from '@/composables/useAttachmentDownload';
 import { useFormat } from '@/composables/useFormat';
 import SecureImage from './SecureImage.vue';
+import FileThumbnail from './FileThumbnail.vue';
 import DragDropZone from './animations/DragDropZone.vue';
+import api from '@/services/api';
 
 const props = defineProps({
   comments: {
@@ -535,6 +550,23 @@ const handleImageLoad = (itemId, objectUrl) => {
   loadedUrls.value[itemId] = objectUrl;
   scrollToBottom();
 };
+
+// Preload blob URLs for non-image previewable attachments so the lightbox can open them
+watch(mixedFeed, async (items) => {
+  const previewable = items.filter(
+    (item) => item.type === 'attachment' && isPreviewable(item.mimeType) && !isImage(item.mimeType) && !loadedUrls.value[item.id]
+  );
+  for (const item of previewable) {
+    try {
+      const { data } = await api.get(`/tickets/${ticketId.value}/attachments/${item.attachmentId}/download`, { responseType: 'blob' });
+      const blobType = item.mimeType || 'application/octet-stream';
+      const typedBlob = new Blob([data], { type: blobType });
+      loadedUrls.value[item.id] = URL.createObjectURL(typedBlob);
+    } catch {
+      // silent — preview will be unavailable
+    }
+  }
+}, { immediate: true });
 
 // File Attachment selection
 const triggerFileSelect = () => {

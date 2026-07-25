@@ -85,7 +85,7 @@
             v-can="'tickets.assign'"
             v-can-resource="`ticket:${id}`"
             type="button"
-            class="btn btn-ghost border border-input"
+            class="btn btn-primary"
             :disabled="tickets.loading"
             @click="openAssignModal('reassign')"
           >
@@ -97,7 +97,8 @@
             v-can="'tickets.transfer'"
             v-can-resource="`ticket:${id}`"
             type="button"
-            class="btn bg-orange-500 hover:bg-orange-600 border-none !text-white hover:!text-white"
+            class="btn bg-orange-500 hover:bg-orange-600 border-none"
+            style="color: white !important"
             :disabled="tickets.loading"
             @click="transferDialogOpen = true"
           >
@@ -350,8 +351,7 @@
               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 shrink-0"
               @click="
                 $router.push({
-                  name: 'ticket-evaluate',
-                  params: { id: ticket.id },
+                  name: 'my-evaluations'
                 })
               "
             >
@@ -661,6 +661,7 @@ const timelineLabel = (action) => {
       "Status changed",
     ),
     "ticket.assigned": t("timeline.events.assigned", "Staff assigned"),
+    "ticket.reassigned": t("timeline.events.reassigned", "Ticket reassigned"),
     "ticket.transferred": t(
       "timeline.events.transferred",
       "Ticket transferred",
@@ -718,10 +719,16 @@ const { remaining: artaRemaining } = useARTACountdown(
 
 const discussionClosedMessage = computed(() => {
   if (!ticket.value) return "";
-  if (isClosedTicket(ticket.value?.status))
+  if (isClosedTicket(ticket.value?.status)) {
+    if (ticket.value?.status?.includes("cancelled")) {
+      return t("discussion.closed.cancelled", "This ticket is cancelled. Discussion is locked.");
+    }
     return t("discussion.closed.closed");
+  }
   // Office administrator can discuss any non-closed ticket in their office
   if (auth.isOfficeAdmin) return "";
+  // Client can always discuss their own ticket (unless closed/cancelled)
+  if (auth.isClient) return "";
   if (ticket.value.status === "submitted")
     return t("discussion.closed.submitted");
   if (auth.isStaff && !auth.isOfficeAdmin) {
@@ -742,7 +749,8 @@ const canResolve = computed(
   () =>
     canProcess.value &&
     ticket.value?.status === "in_progress" &&
-    ticket.value?.assignment?.staff?.id === auth.user?.id,
+    (ticket.value?.assignment?.staff?.id === auth.user?.id ||
+     (auth.user?.role === "office_admin" && ticket.value?.current_office_id && auth.user?.offices?.some(o => Number(o.id) === Number(ticket.value.current_office_id)))),
 );
 const canOpen = computed(() => ticket.value?.status === "submitted");
 const canAssign = computed(

@@ -140,14 +140,9 @@ class ReportController extends Controller
         $query = Ticket::query();
         $user = $request->user();
 
-        if ($user->hasPermissionTo('tickets.view') && !$user->hasPermissionTo('offices.view')) {
-            $query->where(function ($q) use ($user) {
-                $q->where('client_id', $user->id)
-                  ->orWhereHas('assignment', function ($q2) use ($user) {
-                      $q2->where('staff_id', $user->id);
-                  });
-            });
-        } elseif (!$user->hasRole('system_admin')) {
+        if ($user->hasRole('system_admin')) {
+            // Can see all tickets
+        } elseif ($user->hasAnyPermission(['tickets.transfer', 'tickets.open', 'tickets.resolve'])) {
             $officeIds = $this->visibleOfficeIds($request);
             if ($officeIds !== null) {
                 $query->where(function ($q) use ($user, $officeIds) {
@@ -155,6 +150,13 @@ class ReportController extends Controller
                       ->orWhereIn('current_office_id', $officeIds);
                 });
             }
+        } else {
+            $query->where(function ($q) use ($user) {
+                $q->where('client_id', $user->id)
+                  ->orWhereHas('assignment', function ($q2) use ($user) {
+                      $q2->where('staff_id', $user->id);
+                  });
+            });
         }
 
         if ($request->filled('office_id')) {

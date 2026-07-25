@@ -34,8 +34,6 @@ class TransferService
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $transferredBy);
-
             if ($ticket->status !== 'submitted') {
                 throw new ConflictHttpException('Only submitted tickets can be transferred. A ticket that is already open or in progress must be returned to submitted status first.');
             }
@@ -57,6 +55,8 @@ class TransferService
                     'destination_service_id' => 'Destination service is not active.',
                 ]);
             }
+
+            $this->officeSchedule->ensureOfficeIsOpen((int) $destinationService->office_id, $transferredBy);
 
             $originServiceId = (int) $ticket->service_id;
             $originOfficeId = (int) $ticket->current_office_id;
@@ -172,10 +172,7 @@ class TransferService
         return match ($user->role) {
             'system_admin' => $query,
             'service_staff', 'office_admin' => $query->where(function (Builder $q) use ($user) {
-                $q->whereIn('current_office_id', $user->offices()->pluck('offices.id'))
-                  ->orWhereHas('transfers', function (Builder $q2) use ($user) {
-                      $q2->whereIn('origin_office_id', $user->offices()->pluck('offices.id'));
-                  });
+                $q->whereIn('current_office_id', $user->offices()->pluck('offices.id'));
             }),
             default => $query->where('client_id', $user->id),
         };

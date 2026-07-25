@@ -123,9 +123,10 @@ class LegalDocumentService
 
     public function getConsentStatus(User $user): array
     {
-        $types = ['terms', 'privacy', 'cookie'];
+        $types = ['terms', 'privacy'];
 
         $result = [];
+        $requiresConsent = false;
         foreach ($types as $type) {
             $latest = $this->getLatestPublished($type);
             $consented = false;
@@ -139,6 +140,10 @@ class LegalDocumentService
 
                 $consented = $consent !== null;
                 $accepted_at = $consent?->accepted_at?->toISOString();
+
+                if (! $consented) {
+                    $requiresConsent = true;
+                }
             }
 
             $result[$type] = [
@@ -149,6 +154,8 @@ class LegalDocumentService
                 'document_title' => $latest?->title,
             ];
         }
+
+        $result['requires_consent'] = $requiresConsent;
 
         return $result;
     }

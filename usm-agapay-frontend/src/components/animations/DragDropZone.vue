@@ -95,6 +95,16 @@
                     <template v-if="file.type?.startsWith('image/')">
                         <img :src="file.url || getFileUrl(file.raw)" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" alt="" />
                     </template>
+                    <template v-else-if="isDocumentType(file)">
+                        <FileThumbnail
+                            :file="file.raw"
+                            :mime-type="file.type"
+                            :file-name="file.name"
+                            :width="240"
+                            :height="180"
+                            class="w-full h-full"
+                        />
+                    </template>
                     <template v-else>
                         <div class="flex flex-col items-center justify-center text-muted-foreground/40 w-full h-full min-h-[8rem] bg-muted/20">
                             <FileText :size="40" class="mb-2" />
@@ -114,8 +124,20 @@ import { ref, watch, onBeforeUnmount } from 'vue';
 import { UploadCloud, FileText, X } from 'lucide-vue-next';
 import { bytes as formatSize } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
+import FileThumbnail from '@/components/FileThumbnail.vue';
 
 const { t } = useI18n();
+
+const isDocumentType = (file) => {
+    if (!file?.type && !file?.name) return false;
+    return file.type === 'application/pdf'
+        || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        || file.name?.endsWith('.docx')
+        || file.name?.endsWith('.doc')
+        || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        || file.name?.endsWith('.xlsx')
+        || file.name?.endsWith('.xls');
+};
 
 const getFileUrl = (file) => {
     return URL.createObjectURL(file);

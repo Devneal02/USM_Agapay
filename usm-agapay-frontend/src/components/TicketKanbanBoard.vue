@@ -153,7 +153,7 @@ const kanbanColumns = computed(() => [
   },
   {
     id: 'waiting_for_evaluation',
-    title: t('ticket.status.waiting_for_evaluation', 'Evaluated'),
+    title: t('ticket.status.waiting_for_evaluation', 'Evaluate'),
     color: '#8b5cf6',
     icon: Star,
     order: 3,

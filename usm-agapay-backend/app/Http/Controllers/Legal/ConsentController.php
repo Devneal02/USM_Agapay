@@ -25,26 +25,36 @@ class ConsentController extends Controller
     public function accept(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'type' => ['required', 'string', 'in:terms,privacy,cookie'],
+            'document_ids' => ['required', 'array'],
+            'document_ids.*' => ['integer', 'exists:legal_documents,id'],
         ]);
 
-        $doc = $this->legalService->getLatestPublished($validated['type']);
+        $accepted = [];
 
-        if (! $doc) {
-            abort(404, 'No published document found for this type.');
-        }
+        foreach ($validated['document_ids'] as $docId) {
+            $doc = \App\Domain\Legal\Models\LegalDocument::findOrFail($docId);
 
-        $consent = $this->legalService->acceptDocument(
-            $request->user(),
-            $doc,
-            $request,
-        );
+            if ($doc->status !== 'published') {
+                continue;
+            }
 
-        return response()->json([
-            'data' => [
+            $consent = $this->legalService->acceptDocument(
+                $request->user(),
+                $doc,
+                $request,
+            );
+
+            $accepted[] = [
                 'type' => $doc->type,
                 'document_version' => $doc->version,
                 'accepted_at' => $consent->accepted_at->toISOString(),
+            ];
+        }
+
+        return response()->json([
+            'data' => [
+                'accepted' => $accepted,
+                'message' => 'Documents accepted successfully.',
             ],
         ], 201);
     }

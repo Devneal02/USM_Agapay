@@ -29,7 +29,7 @@ class StoreOfficeStaffRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.exists' => __('The selected user must be an active service staff account.'),
+            'user_id.exists' => __('The selected user must be an active staff account.'),
         ];
     }
 }

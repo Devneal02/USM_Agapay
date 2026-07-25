@@ -789,7 +789,7 @@
     "currentOffice": "current: {name}",
     "reasonLabel": "Reason for transfer",
     "reasonPlaceholder": "Why is this ticket being transferred?",
-    "reasonHint": "Min 5 characters. Visible to the client.",
+    "reasonHint": "Min 10 characters. Visible to the client.",
     "submit": "Transfer ticket",
     "unknownOffice": "unknown",
     "errors": {
@@ -817,7 +817,8 @@
       "submitted": "Ticket is not yet open. Discussion is locked.",
       "notAssigned": "You must be assigned to this ticket to participate in the discussion.",
       "officeAdmin": "Office Administrators can only view the discussion.",
-      "closed": "This ticket is closed. Discussion is locked."
+      "closed": "This ticket is closed. Discussion is locked.",
+      "cancelled": "This ticket is cancelled. Discussion is locked."
     }
   },
   "dropZone": {

@@ -749,7 +749,7 @@
     "currentOffice": "karon: {name}",
     "reasonLabel": "Rason sa pag-transfer",
     "reasonPlaceholder": "Ngano nga gi-transfer kini nga ticket?",
-    "reasonHint": "Dili moubos sa 5 ka character. Makita sa kliyente.",
+    "reasonHint": "Dili moubos sa 10 ka character. Makita sa kliyente.",
     "submit": "I-transfer ang ticket",
     "unknownOffice": "wala matiydui",
     "errors": {
@@ -777,7 +777,8 @@
       "submitted": "Palihug paghulat nga ablihan sa opisina ang ticket.",
       "notAssigned": "Kinahanglan nga ma-assign ka niini nga ticket aron makaapil sa diskusyon.",
       "officeAdmin": "Ang mga Office Admin makatan-aw ra sa diskusyon.",
-      "closed": "Kini nga ticket sirado na. Ang diskusyon gi-lock na."
+      "closed": "Kini nga ticket sirado na. Ang diskusyon gi-lock na.",
+      "cancelled": "Kanselado na kini nga ticket. Ang diskusyon gi-lock na."
     }
   },
   "dropZone": {

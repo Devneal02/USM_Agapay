@@ -53,6 +53,7 @@ class OfficeStaffController extends Controller
             ->where('role', 'service_staff')
             ->where('status', 'active')
             ->whereDoesntHave('offices', fn ($q) => $q->where('offices.id', $office->id))
+            ->with('offices')
             ->orderBy('name');
 
         if ($request->filled('q')) {
@@ -71,17 +72,30 @@ class OfficeStaffController extends Controller
     public function store(StoreOfficeStaffRequest $request, Office $office): JsonResponse
     {
         $user = User::findOrFail($request->validated('user_id'));
+
+        $oldOffice = $user->offices()->first();
+        if ($oldOffice) {
+            $user->offices()->detach($oldOffice->id);
+        }
+
         $user->offices()->attach($office->id);
 
         AuditLog::create([
             'id' => (string) Str::uuid(),
             'actor_id' => $request->user()->id,
-            'action' => 'staff.added',
+            'action' => $oldOffice ? 'staff.reassigned' : 'staff.added',
             'module' => 'Office Management',
-            'description' => "Added {$user->name} to {$office->name}",
+            'description' => $oldOffice
+                ? "Reassigned {$user->name} from {$oldOffice->name} to {$office->name}"
+                : "Added {$user->name} to {$office->name}",
             'entity_type' => 'Office',
             'entity_id' => (string) $office->id,
-            'payload' => ['user_id' => $user->id, 'user_name' => $user->name],
+            'payload' => [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'old_office_id' => $oldOffice?->id,
+                'old_office_name' => $oldOffice?->name,
+            ],
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'created_at' => now(),

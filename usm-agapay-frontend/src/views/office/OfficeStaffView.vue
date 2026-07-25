@@ -187,6 +187,12 @@
                 <div class="min-w-0">
                   <p class="text-sm font-medium text-foreground truncate">{{ user.name }}</p>
                   <p class="text-xs text-muted-foreground truncate">{{ user.email }}</p>
+                  <p v-if="user.offices?.length" class="mt-0.5 text-xs text-muted-foreground">
+                    <span class="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium">
+                      <Building2 :size="10" aria-hidden="true" />
+                      {{ user.offices[0].name }}
+                    </span>
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -195,8 +201,11 @@
                   @click="addStaff(user)"
                 >
                   <Loader2 v-if="addingUserId === user.id" :size="12" class="animate-spin" />
-                  <UserPlus v-else :size="12" />
-                  {{ t('office.staff.addButton') }}
+                  <template v-else>
+                    <ArrowRightLeft v-if="user.offices?.length" :size="12" />
+                    <UserPlus v-else :size="12" />
+                  </template>
+                  {{ user.offices?.length ? t('office.staff.reassignButton', 'Reassign') : t('office.staff.addButton') }}
                 </button>
               </li>
             </ul>
@@ -235,6 +244,8 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import {
   AlertCircle,
+  ArrowRightLeft,
+  Building2,
   Loader2,
   RefreshCcw,
   Users,
@@ -363,7 +374,7 @@ async function addStaff(user) {
       user_id: user.id,
     });
     searchResults.value = searchResults.value.filter((u) => u.id !== user.id);
-    ui.toastSuccess(t('office.staff.toast.added', 'Staff member added successfully'));
+    ui.toastSuccess(t('office.staff.toast.added', { name: user.name }, 'Staff member added successfully'));
     await loadStaff();
   } catch (err) {
     const errMessage = apiErrorMessage(
