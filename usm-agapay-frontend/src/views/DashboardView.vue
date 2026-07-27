@@ -1,5 +1,5 @@
 <template>
-  <div class="app-page w-full min-h-full">
+  <div class="app-page w-full">
     <!-- Dynamic Component Based on User Role.
          <Transition> is given a key on the role so Vue treats role
          changes (e.g. user re-login with a different role) as a

@@ -1,5 +1,5 @@
 <template>
-  <div class="app-page w-full min-h-full">
+  <div class="app-page w-full">
     <Transition name="role-switch" mode="out-in" appear>
       <div :key="activeRoleKey">
         <StaffPerformanceView v-if="auth.isStaff" />

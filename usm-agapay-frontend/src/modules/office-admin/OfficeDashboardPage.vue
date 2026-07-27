@@ -115,6 +115,23 @@
                 {{ staff.email }}
               </p>
             </div>
+            
+            <div class="shrink-0">
+              <span
+                v-if="staff.active_ticket_count === 0"
+                class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold border"
+                :class="ticketCountClass(staff.active_ticket_count)"
+              >
+                Available
+              </span>
+              <span
+                v-else
+                class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border"
+                :class="ticketCountClass(staff.active_ticket_count)"
+              >
+                {{ staff.active_ticket_count }} active {{ staff.active_ticket_count === 1 ? 'ticket' : 'tickets' }}
+              </span>
+            </div>
 
           </div>
         </div>

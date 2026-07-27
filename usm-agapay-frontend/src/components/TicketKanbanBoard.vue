@@ -152,17 +152,17 @@ const kanbanColumns = computed(() => [
     order: 3,
   },
   {
-    id: 'waiting_for_evaluation',
-    title: t('ticket.status.waiting_for_evaluation', 'Evaluate'),
-    color: '#8b5cf6',
-    icon: Star,
-    order: 3,
-  },
-  {
     id: 'resolved',
     title: t('ticket.status.resolved', 'Resolved'),
     color: '#10b981',
     icon: CheckCircle2,
+    order: 3,
+  },
+  {
+    id: 'waiting_for_evaluation',
+    title: t('ticket.status.waiting_for_evaluation', 'Evaluate'),
+    color: '#8b5cf6',
+    icon: Star,
     order: 4,
   },
   {
