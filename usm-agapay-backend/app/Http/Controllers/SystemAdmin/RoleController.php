@@ -7,8 +7,10 @@ use App\Domain\Auth\Services\RoleService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SystemAdmin\UpdateRoleRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * RoleController
@@ -75,6 +77,63 @@ class RoleController extends Controller
             ->values();
 
         return response()->json(['data' => $dependencies]);
+    }
+
+    /**
+     * POST /api/admin/roles/{role}/restore-defaults
+     *
+     * Reset a role's permissions to the seeder defaults.
+     */
+    public function restoreDefaults(Role $role): JsonResponse
+    {
+        $defaults = $this->getDefaultPermissions($role->name);
+
+        DB::transaction(function () use ($role, $defaults) {
+            $role->syncPermissions($defaults);
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        });
+
+        $role->load(['permissions' => function ($query) {
+            $query->where('guard_name', 'web');
+        }]);
+
+        return response()->json(['data' => $this->rolePayload($role)]);
+    }
+
+    /**
+     * Get the default permissions for a role, matching the RolePermissionSeeder.
+     */
+    private function getDefaultPermissions(string $roleSlug): array
+    {
+        $defaults = [
+            'client' => [
+                'tickets.view', 'tickets.details', 'tickets.create', 'tickets.comment',
+                'tickets.add.attachments', 'tickets.cancel', 'tickets.evaluate',
+                'evaluations.submit', 'faq.view', 'dashboard.view', 'profile.view',
+                'profile.edit', 'notifications.view', 'settings.view', 'help.view',
+            ],
+            'service_staff' => [
+                'tickets.view', 'tickets.details', 'tickets.comment', 'tickets.add.attachments',
+                'faq.view', 'dashboard.view', 'profile.view', 'profile.edit',
+                'notifications.view', 'help.view', 'tickets.resolve', 'tickets.cancel',
+                'reports.view', 'settings.view',
+            ],
+            'office_admin' => [
+                'tickets.view', 'tickets.details', 'tickets.comment', 'tickets.add.attachments',
+                'faq.view', 'dashboard.view', 'profile.view', 'profile.edit',
+                'notifications.view', 'help.view', 'tickets.open', 'tickets.transfer',
+                'tickets.assign', 'tickets.cancel', 'reports.view', 'reports.export',
+                'arta.view', 'settings.view', 'offices.schedule.view', 'offices.schedule.edit',
+                'office.staff.view', 'office.staff.add', 'office.staff.remove',
+                'office.services.view', 'office.services.create', 'office.services.edit',
+                'office.services.delete',
+            ],
+            'system_admin' => Permission::query()->pluck('name')->reject(
+                fn (string $name) => in_array($name, ['tickets.create', 'tickets.view'], true),
+            )->values()->all(),
+        ];
+
+        return $defaults[$roleSlug] ?? [];
     }
 
     /**

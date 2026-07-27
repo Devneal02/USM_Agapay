@@ -329,7 +329,7 @@ const routes = [
       permission: "evaluations.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
-      breadcrumb: [{ label: "Evaluation Results" }],
+      breadcrumb: [{ label: "Feedback" }],
     },
   },
   {
@@ -341,7 +341,7 @@ const routes = [
       permission: "evaluations.results.view",
       layout: "app",
       titleKey: "page.evaluationResults",
-      breadcrumb: [{ label: "Evaluation Results", to: "/admin/evaluations/results" }, { label: "Detail" }],
+      breadcrumb: [{ label: "Feedback", to: "/admin/evaluations/results" }, { label: "Detail" }],
     },
   },
   // ── Office routes ──────────────────────────────────────────

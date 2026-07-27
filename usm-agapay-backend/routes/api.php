@@ -51,11 +51,9 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
     Route::post('demo', [AuthController::class, 'demo']);
 });
 
-// ── Health (public) ──────────────────────────────────────────────────────
-// Detailed liveness check used by the admin health dashboard. Public
-// on purpose — monitoring agents and load balancers probe without auth.
-// The response is always 200; per-dependency status is in `checks`.
-Route::get('health/detailed', [HealthController::class, 'detailed']);
+// ── Health (public basic check) ──────────────────────────────────────────
+// Lightweight liveness probe for load balancers / monitoring agents.
+Route::get('health', fn () => response()->json(['status' => 'ok']));
 
 // ── Public legal document routes ────────────────────────────────────────
 Route::prefix('legal')->group(function () {
@@ -76,6 +74,10 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
             ->middleware('permission:profile.edit');
     });
+
+    // Resource-aware authorization checks (used by frontend v-can-resource)
+    Route::post('authorize', [\App\Http\Controllers\Auth\AuthorizationController::class, 'check']);
+    Route::post('authorize/batch', [\App\Http\Controllers\Auth\AuthorizationController::class, 'authorizeBatch']);
 
     // Consent
     Route::prefix('legal')->group(function () {
@@ -226,9 +228,9 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::apiResource('faqs', \App\Http\Controllers\Faq\FaqController::class)->only(['index', 'show'])
         ->middleware('permission:faq.view');
     Route::post('faqs', [\App\Http\Controllers\Faq\FaqController::class, 'store'])
-        ->middleware('permission:faq.edit');
+        ->middleware('permission:faq.create');
     Route::match(['put', 'patch'], 'faqs/{faq}', [\App\Http\Controllers\Faq\FaqController::class, 'update'])
-        ->middleware('permission:faq.edit');
+        ->middleware('permission:faq.create');
     Route::delete('faqs/{faq}', [\App\Http\Controllers\Faq\FaqController::class, 'destroy'])
         ->middleware('permission:faq.delete');
 
@@ -270,6 +272,8 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::apiResource('roles', \App\Http\Controllers\SystemAdmin\RoleController::class)
             ->only(['index', 'show', 'update'])
             ->middleware('permission:permissions.edit');
+        Route::post('roles/{role}/restore-defaults', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'restoreDefaults'])
+            ->middleware('permission:permissions.edit');
 
         // Legal document management
         Route::apiResource('legal', AdminLegalController::class)
@@ -290,6 +294,10 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('settings', [SystemSettingController::class, 'index'])
             ->middleware('role:system_admin');
         Route::put('settings', [SystemSettingController::class, 'update'])
+            ->middleware('role:system_admin');
+
+        // Detailed health check (system_admin only — exposes infrastructure details)
+        Route::get('health/detailed', [HealthController::class, 'detailed'])
             ->middleware('role:system_admin');
     });
 });

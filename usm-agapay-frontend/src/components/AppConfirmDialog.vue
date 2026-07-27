@@ -17,17 +17,17 @@
           :aria-labelledby="titleId"
           :aria-describedby="descriptionId"
           tabindex="-1"
-          class="editorial-card relative w-full max-w-md rounded-xl shadow-2xl outline-none grain"
+          class="editorial-card relative w-full max-w-md rounded-xl shadow-2xl outline-none grain flex flex-col max-h-[90vh]"
         >
-          <div class="p-6">
+          <div class="p-6 overflow-y-auto custom-scrollbar flex-1">
             <h2 :id="titleId" class="text-xl font-semibold text-foreground">
               {{ title }}
             </h2>
-            <p v-if="description || $slots.description" :id="descriptionId" class="text-sm text-muted-foreground mt-2 text-pretty">
+            <div v-if="description || $slots.description" :id="descriptionId" class="text-sm text-muted-foreground mt-2 text-pretty">
               <slot name="description">{{ description }}</slot>
-            </p>
+            </div>
           </div>
-          <div class="px-6 pb-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+          <div class="px-6 pb-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0">
             <button
               ref="cancelEl"
               type="button"

@@ -45,7 +45,22 @@ class ServiceSeeder extends Seeder
                 'priority_level'        => 'medium',
             ],
 
-            // ── ICTO (4) ────────────────────────────────────────────
+            [
+                'office_code'           => 'ARO',
+                'name'                  => 'Diploma Request',
+                'description'           => 'Request for a copy of the official diploma upon graduation or as a replacement.',
+                'arta_classification'   => 'highly_technical',
+                'priority_level'        => 'medium',
+            ],
+            [
+                'office_code'           => 'ARO',
+                'name'                  => 'Certificate of Good Moral Character',
+                'description'           => 'Certification of the student\'s good disciplinary record.',
+                'arta_classification'   => 'simple',
+                'priority_level'        => 'low',
+            ],
+
+            // ── ICTO (6) ────────────────────────────────────────────
             [
                 'office_code'           => 'ICTO',
                 'name'                  => 'Account & Password Reset',
@@ -73,6 +88,20 @@ class ServiceSeeder extends Seeder
                 'description'           => 'Request repair, replacement, or setup of university-owned equipment.',
                 'arta_classification'   => 'complex',
                 'priority_level'        => 'high',
+            ],
+            [
+                'office_code'           => 'ICTO',
+                'name'                  => 'ID Printing and Replacement',
+                'description'           => 'Request for new or replacement university identification cards.',
+                'arta_classification'   => 'complex',
+                'priority_level'        => 'medium',
+            ],
+            [
+                'office_code'           => 'ICTO',
+                'name'                  => 'System Feature Request',
+                'description'           => 'Request for new features or modifications in existing university systems.',
+                'arta_classification'   => 'highly_technical',
+                'priority_level'        => 'low',
             ],
         ];
 

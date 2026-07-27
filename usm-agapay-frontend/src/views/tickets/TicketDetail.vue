@@ -366,7 +366,7 @@
         >
           <div class="panel-header">
             <h2 class="panel-title text-base font-semibold">
-              Client Evaluation Results
+              Client Feedback
             </h2>
             <span class="text-xs text-muted-foreground" v-if="staffEvaluation">
               Submitted: {{ formatDateTime(staffEvaluation.submitted_at) }}
@@ -750,7 +750,7 @@ const canResolve = computed(
     canProcess.value &&
     ticket.value?.status === "in_progress" &&
     (ticket.value?.assignment?.staff?.id === auth.user?.id ||
-     (auth.user?.role === "office_admin" && ticket.value?.current_office_id && auth.user?.offices?.some(o => Number(o.id) === Number(ticket.value.current_office_id)))),
+     ((auth.isStaff || auth.isOfficeAdmin) && ticket.value?.current_office_id && auth.user?.offices?.some(o => Number(o.id) === Number(ticket.value.current_office_id)))),
 );
 const canOpen = computed(() => ticket.value?.status === "submitted");
 const canAssign = computed(
@@ -892,12 +892,12 @@ function openResolveModal() {
 
 async function sendComment(body) {
   if (!body) return;
-  await run(() => tickets.addComment(props.id, body), t("ticket.detail.success.comment", "Comment added successfully"));
+  await run(() => tickets.addComment(props.id, body));
 }
 
 async function sendAttachment(files) {
   if (!files || files.length === 0) return;
-  await run(() => tickets.addAttachments(props.id, files), t("ticket.detail.success.attachment", "Attachment added successfully"));
+  await run(() => tickets.addAttachments(props.id, files));
 }
 
 function confirmModal() {

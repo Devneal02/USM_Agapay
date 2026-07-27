@@ -132,6 +132,18 @@
                 />
               </div>
               <button
+                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
+                @click="selectAllPermissions"
+              >
+                <CheckCheck :size="15" class="mr-1.5" /> Select All
+              </button>
+              <button
+                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
+                @click="openRestoreDefaultsConfirm"
+              >
+                <RotateCcw :size="15" class="mr-1.5" /> Restore Defaults
+              </button>
+              <button
                 class="btn btn-primary rounded-full px-5 h-9 shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
                 :disabled="rolesStore.loading || !hasChanges"
                 @click="openSaveConfirm"
@@ -410,6 +422,19 @@
         </div>
       </template>
     </AppConfirmDialog>
+    <AppConfirmDialog
+      v-model:open="restoreDefaultsModalOpen"
+      title="Restore Default Permissions"
+      confirm-label="Restore Defaults"
+      cancel-label="Cancel"
+      @confirm="restoreDefaults"
+      @cancel="restoreDefaultsModalOpen = false"
+    >
+      <template #description>
+        <p>This will reset all permissions for <strong>{{ selectedRole?.name }}</strong> to the default configuration. Any custom changes will be lost.</p>
+        <p class="mt-2 text-sm text-muted-foreground">You can still review the changes before saving.</p>
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -454,6 +479,8 @@ import {
   X,
   Link2,
   Info,
+  CheckCheck,
+  RotateCcw,
 } from "lucide-vue-next";
 import { useSpotieRolesStore } from "@/stores/spotieRoles";
 import { useAuthStore } from "@/stores/auth";
@@ -1001,6 +1028,53 @@ function openSaveConfirm() {
   permissionsToAdd.value = form.permissions.filter(p => !initialPermissions.value.includes(p));
   permissionsToRemove.value = initialPermissions.value.filter(p => !form.permissions.includes(p));
   saveModalOpen.value = true;
+}
+
+function selectAllPermissions() {
+  const allSlugs = rolesStore.permissions.map(p => p.slug);
+  const resolved = new Set(allSlugs);
+
+  // Resolve dependencies for all permissions
+  for (const slug of allSlugs) {
+    const queue = [slug];
+    while (queue.length > 0) {
+      const current = queue.shift();
+      const details = rolesStore.getDependencyDetails(current);
+
+      for (const d of details) {
+        if (!resolved.has(d.depends_on)) {
+          resolved.add(d.depends_on);
+          queue.push(d.depends_on);
+        }
+      }
+    }
+  }
+
+  form.permissions = [...resolved];
+}
+
+const restoreDefaultsModalOpen = ref(false);
+
+function openRestoreDefaultsConfirm() {
+  restoreDefaultsModalOpen.value = true;
+}
+
+async function restoreDefaults() {
+  restoreDefaultsModalOpen.value = false;
+  saveError.value = null;
+  try {
+    const freshRole = await rolesStore.restoreDefaults(form.id);
+    ui.toastSuccess("Permissions restored to defaults");
+    initialPermissions.value = Array.isArray(freshRole.permissions)
+      ? freshRole.permissions.map(p => p.slug)
+      : [];
+    form.permissions = [...initialPermissions.value];
+
+    await authStore.fetchMe();
+  } catch (err) {
+    saveError.value = rolesStore.error || "Failed to restore defaults";
+    ui.toastError(saveError.value);
+  }
 }
 
 async function save() {

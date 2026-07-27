@@ -7,7 +7,7 @@
     >
       <template #actions>
         <button
-          v-can="'faq.edit'"
+          v-can="'faq.create'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -75,7 +75,7 @@
         <p class="text-sm text-muted-foreground line-clamp-3">{{ item.answer }}</p>
 
         <div class="flex items-center gap-2 pt-1 border-t border-border/60">
-          <button v-can="'faq.edit'" type="button" class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none" @click="openEdit(item)">
+          <button v-can="'faq.create'" type="button" class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none" @click="openEdit(item)">
             {{ t('common.edit') }}
           </button>
           <button
@@ -137,7 +137,7 @@
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
-                  <button v-can="'faq.edit'" type="button" @click="openEdit(item); close()">
+                  <button v-can="'faq.create'" type="button" @click="openEdit(item); close()">
                     <Pencil :size="14" />
                     {{ t('common.edit') }}
                   </button>

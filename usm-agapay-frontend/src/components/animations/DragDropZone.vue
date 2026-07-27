@@ -1,7 +1,7 @@
 <template>
     <div class="flex flex-col gap-3 w-full">
         <label
-            v-if="!hideDropzone"
+            v-if="!hideDropzone && !readonly"
             :class="[
                 'relative flex flex-col items-center justify-center gap-2 px-6 py-10 text-center',
                 'rounded-xl border-2 border-dashed cursor-pointer select-none',
@@ -54,10 +54,10 @@
             @change="onInputChange"
         />
 
-        <TransitionGroup
-            v-if="files.length && !hideFiles"
-            tag="ul"
-            class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+        <div v-if="files.length && !hideFiles" class="max-h-96 overflow-y-auto pr-2 -mr-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+            <TransitionGroup
+                tag="ul"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-1"
             enter-active-class="transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0"
             enter-from-class="opacity-0 translate-y-3"
             enter-to-class="opacity-100 translate-y-0"
@@ -69,19 +69,18 @@
             <li
                 v-for="file in files"
                 :key="file.id"
-                class="flex flex-col rounded-lg border border-border bg-card overflow-hidden transition-shadow hover:shadow-md group"
+                class="flex flex-col rounded-xl bg-muted/30 dark:bg-zinc-800/40 transition-shadow hover:shadow-md group"
             >
                 <!-- Header -->
-                <div class="flex items-center gap-3 px-4 py-3 bg-card border-b border-border">
-                    <div class="shrink-0 w-8 h-8 rounded flex items-center justify-center shadow-sm" :class="getFileIconClass(file)">
-                        <FileText :size="16" class="text-white" />
-                    </div>
+                <div class="flex items-center gap-2 px-3 pt-3 pb-2">
+                    <FileText :size="16" class="shrink-0 text-blue-500" />
                     <div class="flex-1 min-w-0 pr-1 flex flex-col justify-center">
-                        <p class="text-sm font-semibold text-foreground truncate" :title="file.name">{{ file.name }}</p>
+                        <p class="text-sm font-medium text-foreground truncate" :title="file.name">{{ file.name }}</p>
                     </div>
                     <button
+                        v-if="!readonly"
                         type="button"
-                        class="shrink-0 rounded-full p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors duration-150 active:scale-90 transform-gpu focus:outline-none focus:ring-2 focus:ring-destructive opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                        class="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors duration-150 active:scale-90 transform-gpu focus:outline-none"
                         :aria-label="t('dropZone.removeAria', { name: file.name })"
                         @click="removeFile(file.id)"
                         title="Remove attachment"
@@ -91,29 +90,31 @@
                 </div>
 
                 <!-- Preview Body -->
-                <div class="relative bg-white dark:bg-zinc-900 aspect-video flex items-center justify-center overflow-hidden">
-                    <template v-if="file.type?.startsWith('image/')">
-                        <img :src="file.url || getFileUrl(file.raw)" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105" alt="" />
-                    </template>
-                    <template v-else-if="isDocumentType(file)">
-                        <FileThumbnail
-                            :file="file.raw"
-                            :mime-type="file.type"
-                            :file-name="file.name"
-                            :width="240"
-                            :height="180"
-                            class="w-full h-full"
-                        />
-                    </template>
-                    <template v-else>
-                        <div class="flex flex-col items-center justify-center text-muted-foreground/40 w-full h-full min-h-[8rem] bg-muted/20">
-                            <FileText :size="40" class="mb-2" />
-                            <span class="text-xs font-medium">{{ t('ticket.create.attachments.noPreview', 'No preview available') }}</span>
-                        </div>
-                    </template>
+                <div class="px-3 pb-3">
+                    <div class="relative bg-white w-full aspect-[4/3] rounded-lg border border-border/50 overflow-hidden flex items-center justify-center">
+                        <template v-if="file.type?.startsWith('image/')">
+                            <img :src="file.url || getFileUrl(file.raw)" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" alt="" />
+                        </template>
+                        <template v-else-if="isDocumentType(file)">
+                            <FileThumbnail
+                                :file="file.raw"
+                                :mime-type="file.type"
+                                :file-name="file.name"
+                                :width="240"
+                                :height="180"
+                                class="w-full h-full"
+                            />
+                        </template>
+                        <template v-else>
+                            <div class="flex flex-col items-center justify-center text-muted-foreground/40 w-full h-full bg-white">
+                                <FileText :size="40" class="mb-2" />
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </li>
         </TransitionGroup>
+        </div>
 
         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
     </div>
@@ -134,7 +135,10 @@ const isDocumentType = (file) => {
         || file.name?.endsWith('.pdf')
         || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
         || file.name?.endsWith('.docx')
-        || file.name?.endsWith('.doc');
+        || file.name?.endsWith('.doc')
+        || file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        || file.name?.endsWith('.xlsx')
+        || file.name?.endsWith('.xls');
 };
 
 const getFileIconClass = (file) => {
@@ -159,6 +163,7 @@ const props = defineProps({
     modelValue: { type: Array, default: () => [] },
     hideDropzone: { type: Boolean, default: false },
     hideFiles: { type: Boolean, default: false },
+    readonly: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(['update:modelValue', 'files-dropped', 'file-removed', 'error']);

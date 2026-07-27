@@ -1,5 +1,5 @@
 <template>
-  <div class="relative w-full h-full overflow-hidden bg-white dark:bg-zinc-900">
+  <div class="relative w-full h-full overflow-hidden bg-white">
     <div v-if="rendering" class="absolute inset-0 flex items-center justify-center bg-muted/30 z-10">
       <Loader2 :size="18" class="animate-spin text-muted-foreground" />
     </div>
@@ -7,7 +7,7 @@
     <img
       v-if="thumbUrl"
       :src="thumbUrl"
-      class="w-full h-full object-contain"
+      class="w-full h-full object-cover object-top bg-white"
       alt=""
       @error="thumbUrl = ''"
     />
@@ -17,10 +17,13 @@
       class="flex flex-col items-center justify-center w-full h-full gap-1.5"
       :class="fallbackBg"
     >
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-sm" :class="fallbackIconBg">
-        <FileText :size="20" class="text-white" />
+      <div class="w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm" :class="fallbackIconBg">
+        <FileText :size="28" class="text-white" />
       </div>
-      <span class="text-[10px] font-bold uppercase tracking-wide" :class="fallbackLabel">{{ ext }}</span>
+      <span class="text-xs font-bold uppercase tracking-wide" :class="fallbackLabel">{{ ext }}</span>
+      <div v-if="debugError" class="absolute bottom-0 left-0 w-full p-2 bg-red-900/80 text-white text-[10px] break-words whitespace-pre-wrap overflow-y-auto max-h-24">
+        {{ debugError }}
+      </div>
     </div>
   </div>
 </template>
@@ -28,6 +31,7 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue';
 import { Loader2, FileText } from 'lucide-vue-next';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
 const props = defineProps({
   file: { type: Object, default: null },
@@ -40,6 +44,7 @@ const props = defineProps({
 
 const rendering = ref(false);
 const thumbUrl = ref('');
+const debugError = ref('');
 
 let internalBlobUrl = null;
 let cancelled = false;
@@ -97,26 +102,44 @@ function cleanup() {
 }
 
 async function renderPdf() {
-  const url = getSourceUrl();
-  if (!url) return;
-
   rendering.value = true;
   try {
     const pdfjsLib = await import('pdfjs-dist');
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
     if (cancelled) return;
 
-    const doc = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
-    if (cancelled) { doc.destroy(); return; }
+    let docTask;
+    if (props.file) {
+      const arrayBuffer = await props.file.arrayBuffer();
+      const data = new Uint8Array(arrayBuffer);
+      docTask = pdfjsLib.getDocument({ data });
+    } else {
+      const url = getSourceUrl();
+      if (!url) {
+        rendering.value = false;
+        return;
+      }
+      docTask = pdfjsLib.getDocument({ url });
+    }
+
+    const doc = await docTask.promise;
+    if (cancelled) { 
+        doc?.destroy?.() ?? doc?.cleanup?.();
+        docTask?.destroy?.();
+        return; 
+    }
 
     const page = await doc.getPage(1);
-    if (cancelled) { doc.destroy(); return; }
+    if (cancelled) { 
+        doc?.destroy?.() ?? doc?.cleanup?.();
+        docTask?.destroy?.();
+        return; 
+    }
 
     const unscaled = page.getViewport({ scale: 1 });
-    const scale = Math.min(props.width / unscaled.width, props.height / unscaled.height);
-    const viewport = page.getViewport({ scale: Math.max(scale, 0.5) });
+    const scale = Math.min(props.width / unscaled.width, props.height / unscaled.height) * 2;
+    const viewport = page.getViewport({ scale: Math.max(scale, 1.0) });
 
     const canvas = document.createElement('canvas');
     canvas.width = Math.floor(viewport.width);
@@ -127,14 +150,20 @@ async function renderPdf() {
       viewport,
     }).promise;
 
-    if (cancelled) { doc.destroy(); return; }
+    if (cancelled) { 
+        doc?.destroy?.() ?? doc?.cleanup?.();
+        docTask?.destroy?.();
+        return; 
+    }
 
     const dataUrl = canvas.toDataURL('image/png');
     thumbUrl.value = dataUrl;
 
-    doc.destroy();
+    doc?.destroy?.() ?? doc?.cleanup?.();
+    docTask?.destroy?.();
   } catch (err) {
     console.error('PDF thumbnail failed:', err);
+    debugError.value = String(err.message || err);
     thumbUrl.value = '';
   } finally {
     rendering.value = false;
@@ -155,8 +184,7 @@ async function renderDocx() {
 
     if (cancelled) return;
 
-    const response = await fetch(url);
-    const blob = await response.blob();
+    const blob = props.file || await (await fetch(url)).blob();
 
     if (cancelled) return;
 
@@ -166,11 +194,11 @@ async function renderDocx() {
     container.style.top = '0';
     container.style.pointerEvents = 'none';
 
-    const scale = 0.35;
-    container.style.width = `${props.width / scale}px`;
-    container.style.height = `${props.height / scale}px`;
-    container.style.transform = `scale(${scale})`;
-    container.style.transformOrigin = 'top left';
+    const docxWidth = 816;
+    const docxHeight = 1056;
+    container.style.width = `${docxWidth}px`;
+    container.style.height = `${docxHeight}px`;
+    container.style.overflow = 'hidden';
 
     document.body.appendChild(container);
 
@@ -185,11 +213,12 @@ async function renderDocx() {
     if (cancelled) { document.body.removeChild(container); return; }
 
     const canvas = await html2canvas(container, {
-      width: props.width / scale,
-      height: props.height / scale,
-      scale: 1,
+      width: docxWidth,
+      height: docxHeight,
+      scale: 0.5,
       useCORS: true,
       logging: false,
+      backgroundColor: '#ffffff',
     });
 
     document.body.removeChild(container);
@@ -199,6 +228,7 @@ async function renderDocx() {
     thumbUrl.value = canvas.toDataURL('image/png');
   } catch (err) {
     console.error('DOCX thumbnail failed:', err);
+    debugError.value = String(err.message || err);
     thumbUrl.value = '';
   } finally {
     rendering.value = false;

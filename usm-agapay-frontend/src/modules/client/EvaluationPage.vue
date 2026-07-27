@@ -15,7 +15,7 @@
           <p class="text-muted-foreground text-sm mb-4">{{ t('evaluationForm.submitted.message', { id: ticketId }) }}</p>
           <button
             @click="router.push(auth.safeHome())"
-            class="inline-flex items-center gap-1.5 px-4 py-2 bg-foreground text-background rounded-full text-sm font-medium hover:opacity-90 transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2"
+            class="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:bg-primary/90 transition-all duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {{ t('evaluationForm.backToDashboard') }}
           </button>
@@ -192,7 +192,7 @@
         @click="handleSubmit"
         :disabled="!canSubmit || isSubmitting"
         :class="[
-          'px-6 py-2.5 bg-foreground text-background rounded-lg text-sm font-medium hover:opacity-90 transition-all duration-200',
+          'px-6 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-all duration-200',
           'disabled:opacity-40',
         ]"
       >

@@ -204,7 +204,7 @@ const stats = computed(() => {
   const items = ticketsStore.items;
   if (!items.length) return null;
   const total = ticketsStore.pagination.total;
-  const open = items.filter(t => ['submitted', 'open', 'in_progress'].includes(t.status)).length;
+  const open = items.filter(t => ['open', 'in_progress'].includes(t.status)).length;
   const resolved = items.filter(t => ['resolved', 'closed'].includes(t.status)).length;
   return { total, open, resolved, breached: 0 };
 });

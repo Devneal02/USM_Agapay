@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 max-w-[1400px] mx-auto">
+  <div class="app-page">
     <AppPageHeader
       :title="t('evaluationBuilder.title')"
       :subtitle="t('evaluationBuilder.subtitle')"

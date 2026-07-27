@@ -123,6 +123,12 @@ class PerformanceReportController extends Controller
             return response()->json(['message' => 'No office found.'], 404);
         }
 
+        if (!$user->hasRole('system_admin')) {
+            if (!$user->offices()->whereKey($officeId)->exists()) {
+                return response()->json(['message' => 'Forbidden.'], 403);
+            }
+        }
+
         $metrics = $this->officeService->metricsForOffice((int) $officeId, $request->only([
             'date_from', 'date_to', 'status', 'category', 'priority',
         ]));

@@ -343,45 +343,11 @@
                   <div class="flex items-start justify-between gap-4">
                     <div class="flex-1 min-w-0">
                       <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-3">Attachments</h3>
-                      <ul class="space-y-3 w-full">
-                        <li v-for="file in dropZoneFiles" :key="file.id" class="rounded-lg border overflow-hidden bg-background/50">
-                          <!-- Image preview -->
-                          <div v-if="file.type?.startsWith('image/') && file.raw" class="relative aspect-video bg-white dark:bg-zinc-900 flex items-center justify-center overflow-hidden">
-                            <img :src="URL.createObjectURL(file.raw)" class="w-full h-full object-contain" alt="" />
-                          </div>
-                          <!-- PDF/DOCX thumbnail preview -->
-                          <div v-else-if="isDocumentFile(file)" class="relative aspect-video bg-white dark:bg-zinc-900 flex items-center justify-center overflow-hidden">
-                            <FileThumbnail
-                              :file="file.raw"
-                              :mime-type="file.type"
-                              :file-name="file.name"
-                              :width="280"
-                              :height="200"
-                              class="w-full h-full"
-                            />
-                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-3 py-2 flex items-center justify-between">
-                              <p class="text-xs font-medium text-white truncate">{{ file.name }}</p>
-                              <span class="text-[10px] text-white/70 shrink-0 ml-2">{{ (file.size / 1024 / 1024).toFixed(2) }} MB</span>
-                            </div>
-                          </div>
-                          <!-- XLSX fallback -->
-                          <div v-else-if="file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' || file.name?.endsWith('.xlsx') || file.name?.endsWith('.xls')" class="flex items-center gap-3 p-3.5">
-                            <div class="shrink-0 w-10 h-10 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-sm">
-                              <FileText :size="20" />
-                            </div>
-                            <div class="flex-1 min-w-0">
-                              <p class="text-sm font-medium text-foreground truncate">{{ file.name }}</p>
-                              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">XLSX · {{ (file.size / 1024 / 1024).toFixed(2) }} MB</p>
-                            </div>
-                          </div>
-                          <!-- Fallback -->
-                          <div v-else class="flex items-center gap-3 p-3.5">
-                            <File :size="18" class="text-muted-foreground shrink-0" />
-                            <span class="truncate font-medium flex-1 text-sm text-foreground">{{ file.name }}</span>
-                            <span class="text-xs text-muted-foreground font-medium shrink-0 bg-muted px-2 py-1 rounded-md">{{(file.size / 1024 / 1024).toFixed(2)}} MB</span>
-                          </div>
-                        </li>
-                      </ul>
+                      <DragDropZone
+                        :modelValue="dropZoneFiles"
+                        :readonly="true"
+                        :hideDropzone="true"
+                      />
                     </div>
                     <button @click="goToStep(3)" type="button" class="text-xs font-semibold text-primary hover:underline focus:underline opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap mt-1">Edit</button>
                   </div>
@@ -436,13 +402,22 @@
     </form>
     </template>
 
-    
+    <AppConfirmDialog
+      v-model:open="showUnsavedChangesModal"
+      title="Unsaved Changes"
+      description="You have unsaved changes. Are you sure you want to leave?"
+      confirm-label="Leave"
+      cancel-label="Stay"
+      tone="default"
+      @confirm="confirmLeave"
+      @cancel="cancelLeave"
+    />
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
+import { RouterLink, useRouter, onBeforeRouteLeave } from 'vue-router';
 import {
     AlertCircle,
     AlertTriangle,
@@ -465,6 +440,7 @@ import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import DragDropZone from '@/components/animations/DragDropZone.vue';
 import FileThumbnail from '@/components/FileThumbnail.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
 import { useTicketsStore } from '@/stores/tickets';
@@ -566,6 +542,44 @@ const form = reactive({
     title: '',
     description: '',
 });
+
+const showUnsavedChangesModal = ref(false);
+let pendingRouteLeave = null;
+const formIsDirty = ref(false);
+
+// Watch form state to prompt before leaving
+watch(
+    [() => form.title, () => form.description, () => selectedService.value, () => dropZoneFiles.value],
+    ([title, description, service, files]) => {
+        formIsDirty.value = !!title || !!description || !!service || files.length > 0;
+    },
+    { deep: true }
+);
+
+onBeforeRouteLeave((to, from, next) => {
+  if (formIsDirty.value && !submitSuccess.value) {
+    pendingRouteLeave = next;
+    showUnsavedChangesModal.value = true;
+  } else {
+    next();
+  }
+});
+
+function confirmLeave() {
+  showUnsavedChangesModal.value = false;
+  if (pendingRouteLeave) {
+    pendingRouteLeave();
+    pendingRouteLeave = null;
+  }
+}
+
+function cancelLeave() {
+  showUnsavedChangesModal.value = false;
+  if (pendingRouteLeave) {
+    pendingRouteLeave(false);
+    pendingRouteLeave = null;
+  }
+}
 
 let searchTimer = null;
 
@@ -800,6 +814,8 @@ async function submit() {
 
         // Trigger the success pulse briefly before navigation
         submitSuccess.value = true;
+
+        // Optionally, clear the draft once successful
         sessionStorage.removeItem(DRAFT_KEY);
         setTimeout(async () => {
             await router.push(`/tickets/${ticket.id}`);

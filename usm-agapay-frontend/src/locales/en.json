@@ -158,7 +158,7 @@
       "pendingEvaluations": "Pending Evaluation",
       "evaluationTemplates": "Templates",
       "templateBuilder": "Template Builder",
-      "evaluationResults": "Results",
+      "evaluationResults": "Feedback",
       "profile": "Profile",
       "staffDashboard": "Dashboard",
       "myAssignedTickets": "Tickets",
@@ -185,13 +185,13 @@
       "auditLogs": "Audit Logs",
       "settings": "Settings",
       "systemHealth": "System Health",
-      "faqManagement": "FAQ Management",
+      "faqManagement": "FAQs",
       "serviceManagement": "Services",
       "scheduleManagement": "Schedules",
       "ticketManagement": "All Tickets",
       "officeServices": "Office Services",
       "help": "Help & Support",
-      "faq": "FAQ",
+      "faq": "FAQs",
       "legalDocuments": "Legal"
     },
     "mobile": {
@@ -753,7 +753,7 @@
     "universityPerformance": "University Reports",
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
-    "faqManagement": "FAQ",
+    "faqManagement": "FAQs",
     "scheduleManagement": "Schedules",
     "ticketManagement": "All Tickets",
     "officeServices": "Office Services",
@@ -1081,7 +1081,7 @@
     },
     "faq": {
       "kicker": "Knowledge base",
-      "title": "FAQ",
+      "title": "FAQs",
       "subtitle": "Frequently asked questions displayed on the Help & Support page.",
       "newFaq": "New FAQ",
       "searchPlaceholder": "Search questions",
@@ -1667,7 +1667,7 @@
     "supportDescription": "Can't find what you're looking for? Our support team is here.",
     "contactLabel": "Contact Us",
     "emailSupport": "Email Support",
-    "faqLabel": "FAQ",
+    "faqLabel": "FAQs",
     "faqTitle": "Frequently Asked Questions",
     "supportTeam": "Support Team",
     "faq": {
@@ -1992,7 +1992,7 @@
     },
     "page": {
       "kicker": "Service Quality",
-      "title": "Evaluations",
+      "title": "Evaluation",
       "subtitle": "Submit feedback for your resolved ticket. You may only have one active ticket at a time."
     },
     "pendingCard": {

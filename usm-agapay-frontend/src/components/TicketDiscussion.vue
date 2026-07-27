@@ -176,7 +176,7 @@
       />
 
       <!-- Staged Files Preview -->
-      <div v-if="stagedFiles.length > 0" class="flex flex-wrap gap-2 mb-3 max-h-[140px] overflow-y-auto scrollbar-thin pr-1">
+      <div v-if="stagedFiles.length > 0" class="flex flex-wrap gap-2 mb-3 max-h-[140px] overflow-y-auto scrollbar-thin pt-2 pr-2">
         <div 
           v-for="(file, index) in stagedFiles" 
           :key="file.id" 

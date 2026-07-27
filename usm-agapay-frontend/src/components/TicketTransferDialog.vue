@@ -15,16 +15,16 @@
           role="dialog"
           aria-modal="true"
           aria-labelledby="tt-title"
-          class="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl"
+          class="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl flex flex-col max-h-[90vh]"
         >
-          <header class="px-6 pt-6 pb-3 border-b border-border">
+          <header class="px-6 pt-6 pb-3 border-b border-border shrink-0">
             <h2 id="tt-title" class="text-lg font-semibold text-foreground">{{ t('transfer.title') }}</h2>
             <p class="mt-1 text-xs text-muted-foreground text-pretty">
               {{ t('transfer.description') }}
             </p>
           </header>
 
-          <div v-if="step === 1" class="px-6 py-4 space-y-4">
+          <div v-if="step === 1" class="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1">
             <div v-if="loadError" class="error-strip" role="alert">
               <AlertCircle :size="16" />
               <span>{{ loadError }}</span>
@@ -72,7 +72,7 @@
             </div>
           </div>
           
-          <div v-else-if="step === 2" class="px-6 py-4 space-y-4">
+          <div v-else-if="step === 2" class="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1">
             <div v-if="loadError" class="error-strip" role="alert">
               <AlertCircle :size="16" />
               <span>{{ loadError }}</span>
@@ -116,7 +116,7 @@
             </div>
           </div>
 
-          <footer class="px-6 pb-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border pt-4">
+          <footer class="px-6 pb-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border pt-4 shrink-0">
             <template v-if="step === 1">
               <button
                 type="button"

@@ -28,7 +28,7 @@
     <section v-if="data" class="mb-6">
 
 
-      <div v-if="pending.length" class="max-w-xl">
+      <div v-if="pending.length" class="w-full">
         <div
           v-for="item in pending.slice(0, 1)"
           :key="item.ticket_id"
@@ -70,7 +70,7 @@
               :class="[
                 'w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] motion-reduce:transition-none',
                 item.has_template
-                  ? 'bg-foreground text-background hover:opacity-90'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
                   : 'bg-muted text-muted-foreground cursor-not-allowed',
               ]"
               :disabled="!item.has_template"

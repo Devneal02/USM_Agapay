@@ -380,12 +380,12 @@
 
       <!-- Page Content -->
       <main
-        class="flex-1 overflow-y-auto bg-background px-4 py-3 sm:px-5 md:px-5 md:py-4"
+        class="flex-1 flex flex-col overflow-y-auto bg-background px-4 py-3 sm:px-5 md:px-5 md:py-4"
       >
         <slot />
         
         <!-- Footer -->
-        <footer class="mt-8 text-left text-[11px] text-muted-foreground">
+        <footer class="mt-auto pt-8 pb-2 text-left text-[11px] text-muted-foreground shrink-0">
           &copy; 2026 University of Southern Mindanao
         </footer>
       </main>
@@ -393,7 +393,7 @@
       <AppConfirmDialog
         v-model:open="confirmLeaveOpen"
         title="Unsaved Changes"
-        description="You have unsaved changes. Are you sure you want to leave?"
+        description="You have unsaved changes in your schedule. Are you sure you want to leave without saving?"
         confirm-label="Leave"
         cancel-label="Stay"
         @confirm="onConfirmLeave"

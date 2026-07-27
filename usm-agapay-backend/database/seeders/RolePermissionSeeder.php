@@ -105,10 +105,9 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'evaluations.results.view', 'name' => 'View Evaluation Results', 'description' => 'View submitted evaluation results.', 'group' => 'evaluations'],
             ['slug' => 'evaluations.submit', 'name' => 'Submit Evaluation', 'description' => 'Submit a satisfaction evaluation for a resolved ticket.', 'group' => 'evaluations'],
 
-            // ── FAQ (5) ───────────────────────────────────────────────────
+            // ── FAQ (4) ───────────────────────────────────────────────────
             ['slug' => 'faq.view', 'name' => 'View FAQ', 'description' => 'View FAQ listings.', 'group' => 'faq'],
-            ['slug' => 'faq.create', 'name' => 'Create FAQ', 'description' => 'Create new FAQ entries.', 'group' => 'faq'],
-            ['slug' => 'faq.edit', 'name' => 'Edit FAQ', 'description' => 'Edit existing FAQ entries.', 'group' => 'faq'],
+            ['slug' => 'faq.create', 'name' => 'Create FAQ', 'description' => 'Create and edit FAQ entries.', 'group' => 'faq'],
             ['slug' => 'faq.delete', 'name' => 'Delete FAQ', 'description' => 'Delete FAQ entries.', 'group' => 'faq'],
             ['slug' => 'faq.view.all', 'name' => 'View All FAQs', 'description' => 'View all FAQ entries.', 'group' => 'faq'],
 
@@ -157,7 +156,7 @@ class RolePermissionSeeder extends Seeder
         //   reports.export → reports.view
         //   evaluations.template.create/edit/delete/assign → evaluations.view
         //   evaluations.results.view → evaluations.view
-        //   faq.create/edit/delete → faq.view
+        //   faq.edit/delete → faq.view
         //   profile.edit → profile.view
 
         $rolePermissions = [
@@ -306,8 +305,6 @@ class RolePermissionSeeder extends Seeder
             // create/edit/delete require faq.view OR faq.view.all
             ['permission' => 'faq.create', 'depends_on' => 'faq.view',     'type' => 'any', 'group_key' => 'faq.view_scope'],
             ['permission' => 'faq.create', 'depends_on' => 'faq.view.all', 'type' => 'any', 'group_key' => 'faq.view_scope'],
-            ['permission' => 'faq.edit',   'depends_on' => 'faq.view',     'type' => 'any', 'group_key' => 'faq.view_scope'],
-            ['permission' => 'faq.edit',   'depends_on' => 'faq.view.all', 'type' => 'any', 'group_key' => 'faq.view_scope'],
             ['permission' => 'faq.delete', 'depends_on' => 'faq.view',     'type' => 'any', 'group_key' => 'faq.view_scope'],
             ['permission' => 'faq.delete', 'depends_on' => 'faq.view.all', 'type' => 'any', 'group_key' => 'faq.view_scope'],
 

@@ -2,7 +2,7 @@
   <div class="app-page">
     <AppPageHeader
       kicker="Admin"
-      title="Evaluation Results"
+      title="Feedback"
       subtitle="View feedback and ratings submitted by clients"
     />
 
@@ -56,7 +56,7 @@
             </tr>
             <tr v-else-if="!filteredEvaluations.length">
               <td colspan="6" class="text-center">
-                No evaluation results found.
+                No feedback found.
               </td>
             </tr>
             <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id">

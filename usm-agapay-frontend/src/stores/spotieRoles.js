@@ -185,5 +185,27 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
         this.loading = false;
       }
     },
+
+    async restoreDefaults(roleId) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await api.post(`/admin/roles/${roleId}/restore-defaults`);
+
+        // Update local state
+        const index = this.roles.findIndex((r) => r.id === roleId);
+        if (index !== -1) {
+          this.roles[index] = response.data.data;
+        }
+
+        return response.data.data;
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to restore defaults";
+        console.error("Error restoring defaults:", err);
+        throw err;
+      } finally {
+        this.loading = false;
+      }
+    },
   },
 });
