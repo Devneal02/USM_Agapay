@@ -52,10 +52,21 @@
                   <p class="text-sm font-medium text-foreground truncate">{{ member.name }}</p>
                   <p class="text-xs text-muted-foreground truncate">{{ member.email }}</p>
                 </div>
-                <span v-if="member.has_active_ticket" class="shrink-0 text-xs text-amber-600 dark:text-amber-400 font-medium">
-                  Busy
-                </span>
-                <Check v-else-if="String(selectedStaffId) === String(member.id)" :size="16" class="shrink-0 text-primary" />
+                <div class="shrink-0 flex items-center gap-2">
+                  <span
+                    v-if="(member.active_ticket_count ?? 0) === 0"
+                    class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400"
+                  >
+                    Available
+                  </span>
+                  <span
+                    v-else
+                    class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium border border-border bg-muted text-muted-foreground"
+                  >
+                    {{ member.active_ticket_count }} active {{ member.active_ticket_count === 1 ? 'ticket' : 'tickets' }}
+                  </span>
+                  <Check v-if="String(selectedStaffId) === String(member.id)" :size="16" class="shrink-0 text-primary" />
+                </div>
               </button>
             </template>
 
@@ -125,6 +136,14 @@ const filteredStaff = computed(() => {
     (m) => (m.name || '').toLowerCase().includes(query) || (m.email || '').toLowerCase().includes(query),
   );
 });
+
+function ticketCountClass(count) {
+  if (count === 0)
+    return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-400";
+  if (count >= 5)
+    return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400";
+  return "border-border bg-muted text-muted-foreground";
+}
 
 async function fetchStaff() {
   if (!props.officeId) {

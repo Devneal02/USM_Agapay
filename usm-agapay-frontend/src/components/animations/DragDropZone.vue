@@ -54,22 +54,22 @@
             @change="onInputChange"
         />
 
-        <div v-if="files.length && !hideFiles" class="max-h-96 overflow-y-auto pr-2 -mr-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+        <div v-if="files.length && !hideFiles" class="max-w-full overflow-x-auto overflow-y-hidden pb-3 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
             <TransitionGroup
                 tag="ul"
-                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-1"
+                class="flex flex-row gap-4 pb-1 flex-nowrap"
             enter-active-class="transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0"
-            enter-from-class="opacity-0 translate-y-3"
-            enter-to-class="opacity-100 translate-y-0"
+            enter-from-class="opacity-0 translate-x-3"
+            enter-to-class="opacity-100 translate-x-0"
             leave-active-class="transition-all duration-200 ease-in absolute motion-reduce:transition-none motion-reduce:duration-0"
-            leave-from-class="opacity-100 translate-y-0"
-            leave-to-class="opacity-0 translate-y-3"
+            leave-from-class="opacity-100 translate-x-0"
+            leave-to-class="opacity-0 translate-x-3"
             move-class="transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0"
         >
             <li
                 v-for="file in files"
                 :key="file.id"
-                class="flex flex-col rounded-xl bg-muted/30 dark:bg-zinc-800/40 transition-shadow hover:shadow-md group"
+                class="flex flex-col rounded-xl bg-muted/30 dark:bg-zinc-800/40 transition-shadow hover:shadow-md group w-[260px] sm:w-[280px] shrink-0"
             >
                 <!-- Header -->
                 <div class="flex items-center gap-2 px-3 pt-3 pb-2">

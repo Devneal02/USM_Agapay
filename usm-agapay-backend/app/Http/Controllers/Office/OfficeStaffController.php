@@ -43,7 +43,6 @@ class OfficeStaffController extends Controller
         if ($request->input('context') === 'assign') {
             $staff->each(function ($user) {
                 $user->has_active_ticket = ($user->active_ticket_count ?? 0) > 0;
-                unset($user->active_ticket_count);
             });
         }
 

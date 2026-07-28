@@ -140,7 +140,6 @@
                 </p>
                 <p class="text-[11px] font-medium text-muted-foreground mt-0.5">
                   {{ bytes(item.sizeBytes) }}
-                  <span v-if="isPreviewable(item.mimeType)" class="ml-1 text-primary/70 uppercase text-[9px] font-bold tracking-wide">· Preview</span>
                 </p>
               </div>
 
@@ -558,7 +557,7 @@ watch(mixedFeed, async (items) => {
   );
   for (const item of previewable) {
     try {
-      const { data } = await api.get(`/tickets/${ticketId.value}/attachments/${item.attachmentId}/download`, { responseType: 'blob' });
+      const { data } = await api.get(`/tickets/${props.ticketId}/attachments/${item.attachmentId}/download`, { responseType: 'blob' });
       const blobType = item.mimeType || 'application/octet-stream';
       const typedBlob = new Blob([data], { type: blobType });
       loadedUrls.value[item.id] = URL.createObjectURL(typedBlob);

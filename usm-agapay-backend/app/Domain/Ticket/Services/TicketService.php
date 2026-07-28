@@ -398,9 +398,10 @@ class TicketService
                 'body' => $body,
             ]);
 
-            // Comment timeline recording removed
+            $freshTicket = $this->loadTicket($ticket->refresh());
+            event(new TicketUpdated($freshTicket));
 
-            return $this->loadTicket($ticket->refresh());
+            return $freshTicket;
         });
     }
 
@@ -459,9 +460,10 @@ class TicketService
                 ]);
             }
 
-            // Attachment timeline recording removed
+            $freshTicket = $this->loadTicket($ticket->refresh());
+            event(new TicketUpdated($freshTicket));
 
-            return $this->loadTicket($ticket->refresh());
+            return $freshTicket;
         });
     }
 
@@ -538,10 +540,17 @@ class TicketService
             return $query;
         }
 
-        if ($user->hasAnyPermission(['tickets.transfer', 'tickets.open', 'tickets.resolve'])) {
+        if ($user->hasRole('office_admin')) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
                   ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'));
+            });
+        }
+
+        if ($user->hasRole('service_staff')) {
+            return $query->where(function (Builder $q) use ($user) {
+                $q->where('client_id', $user->id)
+                  ->orWhereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
             });
         }
 

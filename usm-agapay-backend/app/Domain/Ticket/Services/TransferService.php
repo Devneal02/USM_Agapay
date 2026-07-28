@@ -171,8 +171,12 @@ class TransferService
 
         return match ($user->role) {
             'system_admin' => $query,
-            'service_staff', 'office_admin' => $query->where(function (Builder $q) use ($user) {
+            'office_admin' => $query->where(function (Builder $q) use ($user) {
                 $q->whereIn('current_office_id', $user->offices()->pluck('offices.id'));
+            }),
+            'service_staff' => $query->where(function (Builder $q) use ($user) {
+                $q->where('client_id', $user->id)
+                  ->orWhereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
             }),
             default => $query->where('client_id', $user->id),
         };
