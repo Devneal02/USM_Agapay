@@ -121,16 +121,21 @@
         <template #icon><Bell :size="22" /></template>
       </EmptyState>
     </section>
+
+    <div ref="sentinelRef" class="flex items-center justify-center py-6">
+      <Loader2 v-if="notifications.loadingMore" :size="18" class="animate-spin text-muted-foreground" aria-hidden="true" />
+    </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
     AlertCircle,
     Bell,
     CheckCheck,
+    Loader2,
 } from 'lucide-vue-next';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
@@ -254,8 +259,29 @@ function handleMarkReadOnly(id) {
     notifications.markAsRead(id).catch(() => {});
 }
 
-onMounted(() => notifications.fetchNotifications());
+const sentinelRef = ref(null);
+let observer = null;
 
+onMounted(() => {
+    notifications.fetchNotifications();
+
+    observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting && notifications.hasMore && !notifications.loadingMore) {
+                notifications.fetchMore();
+            }
+        },
+        { rootMargin: '300px' },
+    );
+
+    if (sentinelRef.value) {
+        observer.observe(sentinelRef.value);
+    }
+});
+
+onUnmounted(() => {
+    if (observer) observer.disconnect();
+});
 
 </script>
 

@@ -12,7 +12,15 @@ class TicketComment extends Model
         'ticket_id',
         'user_id',
         'body',
+        'seen_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'seen_at' => 'datetime',
+        ];
+    }
 
     public function ticket(): BelongsTo
     {

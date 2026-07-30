@@ -154,6 +154,14 @@
               </button>
             </div>
           </div>
+          <!-- Seen Indicator -->
+          <div 
+            v-if="isOwn(item) && item.seen_at" 
+            class="text-[10px] text-muted-foreground/60 mt-0.5 flex items-center gap-1 px-1"
+          >
+            <CheckCheck :size="12" />
+            Seen
+          </div>
         </div>
       </div>
       </TransitionGroup>
@@ -206,6 +214,7 @@
         rows="3"
         class="input resize-none w-full mb-3 transition-shadow duration-150 focus:ring-2 focus:ring-primary"
         @keydown.enter.exact.prevent="submit"
+        @paste="handlePaste"
       ></textarea>
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <button
@@ -340,7 +349,8 @@ import {
   X, 
   Download, 
   FileText,
-  Image as ImageIcon
+  Image as ImageIcon,
+  CheckCheck
 } from 'lucide-vue-next';
 import { bytes } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';
@@ -484,6 +494,7 @@ const mixedFeed = computed(() => {
         author: maskName(c.user?.name || c.author || 'Unknown', c.user?.role),
         isStaff: c.isStaff !== undefined ? c.isStaff : (c.user?.role && c.user.role !== 'client'),
         userId: c.user?.id || c.userId || null,
+        seen_at: c.seen_at || null,
         created_at: c.created_at
       });
     });
@@ -601,6 +612,20 @@ const handleDrop = (e) => {
 
 const removeStagedFile = (index) => {
   stagedFiles.value.splice(index, 1);
+};
+
+const handlePaste = (e) => {
+  if (props.isClosed || !canAttach.value) return;
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      const file = item.getAsFile();
+      if (file) {
+        dragDropZoneRef.value?.validateAndAdd([file]);
+      }
+    }
+  }
 };
 
 

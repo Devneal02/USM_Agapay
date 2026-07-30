@@ -113,7 +113,6 @@
             :datasets="categoryDataset"
             :loading="loading"
             :height="200"
-            :horizontal="true"
           />
         </div>
       </section>

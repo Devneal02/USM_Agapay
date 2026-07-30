@@ -15,7 +15,14 @@
       >
         <header class="px-5 h-[68px] border-b border-border/50 shrink-0 bg-background/20 flex items-center gap-2">
           <Shield class="text-muted-foreground" :size="16" />
-          <h2 class="text-lg font-semibold text-foreground">Roles</h2>
+          <h2 class="text-lg font-semibold text-foreground flex-1">Roles</h2>
+          <button
+            class="btn btn-ghost rounded-full p-2 h-8 w-8 hover:bg-muted/60 transition-all duration-200"
+            title="Create Role"
+            @click="openCreateModal"
+          >
+            <Plus :size="16" />
+          </button>
         </header>
 
         <div class="flex-1 overflow-y-auto custom-scrollbar p-2">
@@ -99,14 +106,34 @@
         <template v-if="selectedRole">
           <!-- Main Header -->
           <header
-            class="flex items-center justify-between px-5 h-[68px] border-b border-border/50 bg-card/40 shrink-0 gap-4 backdrop-blur-sm z-10"
+            class="flex items-center justify-between px-5 h-[68px] border-b border-border/50 bg-card/40 shrink-0 gap-4 backdrop-blur-sm z-10 group"
           >
             <div class="flex items-center gap-2 overflow-hidden">
               <Key class="text-muted-foreground shrink-0" :size="16" />
+              <div v-if="renaming" class="flex items-center gap-2">
+                <input
+                  v-model="renameValue"
+                  type="text"
+                  class="input h-8 text-sm py-1 min-w-[200px]"
+                  maxlength="255"
+                  ref="renameInputRef"
+                  @keydown.enter.prevent="confirmRename"
+                  @keydown.escape.prevent="cancelRename"
+                  @blur="confirmRename"
+                />
+              </div>
               <h2
-                class="text-lg font-semibold text-foreground flex items-center whitespace-nowrap overflow-hidden text-ellipsis"
+                v-else
+                class="text-lg font-semibold text-foreground flex items-center whitespace-nowrap overflow-hidden text-ellipsis gap-2"
               >
-                Permissions
+                {{ selectedRole.name }}
+                <button
+                  class="btn btn-ghost rounded-full p-1 h-6 w-6 hover:bg-muted/60 transition-all duration-200 opacity-0 group-hover:opacity-100"
+                  title="Rename"
+                  @click="startRename"
+                >
+                  <Pencil :size="12" />
+                </button>
                 <span class="ml-3 hidden sm:flex items-center">
                   <span class="bg-muted text-foreground font-medium px-2 py-0.5 rounded-full text-xs"
                     >{{ selectedPermissionsCount }}/{{
@@ -133,6 +160,13 @@
               </div>
               <button
                 class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
+                @click="openDuplicateModal"
+                title="Duplicate Role"
+              >
+                <Copy :size="15" class="mr-1.5" /> Duplicate
+              </button>
+              <button
+                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
                 @click="selectAllPermissions"
               >
                 <CheckCheck :size="15" class="mr-1.5" /> Select All
@@ -142,6 +176,13 @@
                 @click="openRestoreDefaultsConfirm"
               >
                 <RotateCcw :size="15" class="mr-1.5" /> Restore Defaults
+              </button>
+              <button
+                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium text-destructive hover:bg-destructive/10 transition-all duration-200"
+                title="Delete Role"
+                @click="openDeleteConfirm"
+              >
+                <Trash2 :size="15" class="mr-1.5" /> Delete
               </button>
               <button
                 class="btn btn-primary rounded-full px-5 h-9 shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
@@ -435,6 +476,65 @@
         <p class="mt-2 text-sm text-muted-foreground">You can still review the changes before saving.</p>
       </template>
     </AppConfirmDialog>
+
+    <!-- Create Role Modal -->
+    <AppConfirmDialog
+      v-model:open="createModalOpen"
+      title="Create Role"
+      confirm-label="Create"
+      cancel-label="Cancel"
+      @confirm="createRole"
+      @cancel="createModalOpen = false"
+    >
+      <template #description>
+        <div class="space-y-4">
+          <div class="form-field">
+            <label class="form-label" for="create-role-name">Role Name</label>
+            <input id="create-role-name" v-model="createForm.name" type="text" class="input" maxlength="255" placeholder="e.g. Support Staff" />
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="create-role-desc">Description</label>
+            <input id="create-role-desc" v-model="createForm.description" type="text" class="input" maxlength="1000" placeholder="Optional description" />
+          </div>
+        </div>
+      </template>
+    </AppConfirmDialog>
+
+    <!-- Duplicate Role Modal -->
+    <AppConfirmDialog
+      v-model:open="duplicateModalOpen"
+      title="Duplicate Role"
+      confirm-label="Duplicate"
+      cancel-label="Cancel"
+      @confirm="duplicateRole"
+      @cancel="duplicateModalOpen = false"
+    >
+      <template #description>
+        <div class="space-y-4">
+          <p class="text-sm text-muted-foreground">Creating a copy of <strong>{{ selectedRole?.name }}</strong> with all its current permissions.</p>
+          <div class="form-field">
+            <label class="form-label" for="dup-role-name">New Role Name</label>
+            <input id="dup-role-name" v-model="duplicateForm.name" type="text" class="input" maxlength="255" placeholder="e.g. Support Staff" />
+          </div>
+        </div>
+      </template>
+    </AppConfirmDialog>
+
+    <!-- Delete Role Confirmation -->
+    <AppConfirmDialog
+      v-model:open="deleteModalOpen"
+      title="Delete Role"
+      confirm-label="Delete"
+      cancel-label="Cancel"
+      tone="destructive"
+      @confirm="deleteRole"
+      @cancel="deleteModalOpen = false"
+    >
+      <template #description>
+        <p class="text-sm">Are you sure you want to delete <strong>{{ selectedRole?.name }}</strong>? This action cannot be undone.</p>
+        <p v-if="selectedRole?.users_count > 0" class="mt-2 text-sm text-destructive font-medium">{{ selectedRole.users_count }} user(s) are currently assigned to this role. Remove or reassign them first.</p>
+      </template>
+    </AppConfirmDialog>
   </div>
 </template>
 
@@ -462,7 +562,7 @@
 </style>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
@@ -481,6 +581,9 @@ import {
   Info,
   CheckCheck,
   RotateCcw,
+  Pencil,
+  Copy,
+  Trash2,
 } from "lucide-vue-next";
 import { useSpotieRolesStore } from "@/stores/spotieRoles";
 import { useAuthStore } from "@/stores/auth";
@@ -1054,6 +1157,22 @@ function selectAllPermissions() {
 }
 
 const restoreDefaultsModalOpen = ref(false);
+const createModalOpen = ref(false);
+const duplicateModalOpen = ref(false);
+const deleteModalOpen = ref(false);
+
+const createForm = reactive({
+  name: '',
+  description: '',
+});
+
+const duplicateForm = reactive({
+  name: '',
+});
+
+const renaming = ref(false);
+const renameValue = ref('');
+const renameInputRef = ref(null);
 
 function openRestoreDefaultsConfirm() {
   restoreDefaultsModalOpen.value = true;
@@ -1073,6 +1192,107 @@ async function restoreDefaults() {
     await authStore.fetchMe();
   } catch (err) {
     saveError.value = rolesStore.error || "Failed to restore defaults";
+    ui.toastError(saveError.value);
+  }
+}
+
+function openCreateModal() {
+  createForm.name = '';
+  createForm.description = '';
+  createModalOpen.value = true;
+}
+
+async function createRole() {
+  if (!createForm.name.trim()) return;
+  createModalOpen.value = false;
+  saveError.value = null;
+  try {
+    const newRole = await rolesStore.createRole({
+      name: createForm.name.trim(),
+      description: createForm.description.trim() || undefined,
+    });
+    ui.toastSuccess(`Role "${newRole.name}" created`);
+    selectRole(newRole);
+  } catch (err) {
+    saveError.value = rolesStore.error || 'Failed to create role';
+    ui.toastError(saveError.value);
+  }
+}
+
+function openDuplicateModal() {
+  duplicateForm.name = '';
+  duplicateModalOpen.value = true;
+}
+
+async function duplicateRole() {
+  if (!duplicateForm.name.trim() || !selectedRole.value) return;
+  duplicateModalOpen.value = false;
+  saveError.value = null;
+  try {
+    const newRole = await rolesStore.duplicateRole(selectedRole.value.id, {
+      name: duplicateForm.name.trim(),
+    });
+    ui.toastSuccess(`Role "${newRole.name}" created from duplicate`);
+    selectRole(newRole);
+  } catch (err) {
+    saveError.value = rolesStore.error || 'Failed to duplicate role';
+    ui.toastError(saveError.value);
+  }
+}
+
+function openDeleteConfirm() {
+  deleteModalOpen.value = true;
+}
+
+async function deleteRole() {
+  if (!selectedRole.value) return;
+  deleteModalOpen.value = false;
+  saveError.value = null;
+  try {
+    await rolesStore.deleteRole(selectedRole.value.id);
+    ui.toastSuccess(`Role "${selectedRole.value.name}" deleted`);
+    const remaining = rolesStore.roles;
+    if (remaining.length > 0) {
+      selectRole(remaining[0]);
+    } else {
+      selectedRole.value = null;
+    }
+  } catch (err) {
+    saveError.value = rolesStore.error || 'Failed to delete role';
+    ui.toastError(saveError.value);
+  }
+}
+
+function startRename() {
+  renameValue.value = selectedRole.value.name;
+  renaming.value = true;
+  nextTick(() => {
+    renameInputRef.value?.focus();
+    renameInputRef.value?.select();
+  });
+}
+
+function cancelRename() {
+  renaming.value = false;
+}
+
+async function confirmRename() {
+  if (!renaming.value || !selectedRole.value) return;
+  const newName = renameValue.value.trim();
+  renaming.value = false;
+  if (!newName || newName === selectedRole.value.name) return;
+  saveError.value = null;
+  try {
+    await rolesStore.updateRole(selectedRole.value.id, {
+      name: newName,
+      permissions: form.permissions,
+    });
+    ui.toastSuccess('Role renamed');
+    await rolesStore.fetchRoles();
+    const freshRole = rolesStore.roles.find((r) => r.id === selectedRole.value.id);
+    if (freshRole) selectRole(freshRole);
+  } catch (err) {
+    saveError.value = rolesStore.error || 'Failed to rename role';
     ui.toastError(saveError.value);
   }
 }

@@ -55,6 +55,9 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
 // Lightweight liveness probe for load balancers / monitoring agents.
 Route::get('health', fn () => response()->json(['status' => 'ok']));
 
+// ── Public site settings ─────────────────────────────────────────
+Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show']);
+
 // ── Public legal document routes ────────────────────────────────────────
 Route::prefix('legal')->group(function () {
     Route::get('{type}', [PublicLegalController::class, 'show'])
@@ -270,9 +273,11 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('roles/dependencies', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'dependencies'])
             ->middleware('permission:permissions.edit');
         Route::apiResource('roles', \App\Http\Controllers\SystemAdmin\RoleController::class)
-            ->only(['index', 'show', 'update'])
+            ->only(['index', 'show', 'store', 'update', 'destroy'])
             ->middleware('permission:permissions.edit');
         Route::post('roles/{role}/restore-defaults', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'restoreDefaults'])
+            ->middleware('permission:permissions.edit');
+        Route::post('roles/{role}/duplicate', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'duplicate'])
             ->middleware('permission:permissions.edit');
 
         // Legal document management
@@ -294,6 +299,12 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('settings', [SystemSettingController::class, 'index'])
             ->middleware('role:system_admin');
         Route::put('settings', [SystemSettingController::class, 'update'])
+            ->middleware('role:system_admin');
+
+        // Site settings (branding)
+        Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show'])
+            ->middleware('role:system_admin');
+        Route::post('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'update'])
             ->middleware('role:system_admin');
 
         // Detailed health check (system_admin only — exposes infrastructure details)

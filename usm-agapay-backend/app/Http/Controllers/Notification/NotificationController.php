@@ -16,13 +16,15 @@ class NotificationController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        $perPage = min(max((int) $request->integer('per_page', 20), 1), 50);
+
         $notifications = Notification::query()
             ->where('user_id', $request->user()->id)
             ->latest()
-            ->limit(min(max((int) $request->integer('limit', 50), 1), 100))
-            ->get();
+            ->paginate($perPage)
+            ->through(fn (Notification $n) => $this->payload($n));
 
-        return response()->json($notifications->map(fn (Notification $notification) => $this->payload($notification))->values());
+        return response()->json($notifications);
     }
 
     public function markAsRead(Request $request, string $id): JsonResponse

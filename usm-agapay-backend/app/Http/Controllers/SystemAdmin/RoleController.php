@@ -5,6 +5,8 @@ namespace App\Http\Controllers\SystemAdmin;
 use App\Domain\Auth\Models\PermissionDependency;
 use App\Domain\Auth\Services\RoleService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SystemAdmin\DuplicateRoleRequest;
+use App\Http\Requests\SystemAdmin\StoreRoleRequest;
 use App\Http\Requests\SystemAdmin\UpdateRoleRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +52,97 @@ class RoleController extends Controller
         return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
             $query->where('guard_name', 'web');
         }]))]);
+    }
+
+    public function store(StoreRoleRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+
+        $slug = str($data['name'])->snake()->lower()->replace(' ', '_')->toString();
+        $originalSlug = $slug;
+        $counter = 1;
+        while (Role::where('name', $slug)->where('guard_name', 'web')->exists()) {
+            $slug = $originalSlug . '_' . $counter++;
+        }
+
+        $role = DB::transaction(function () use ($slug, $data) {
+            $role = Role::create([
+                'name' => $slug,
+                'display_name' => $data['name'],
+                'description' => $data['description'] ?? null,
+                'guard_name' => 'web',
+            ]);
+
+            if (! empty($data['permissions'])) {
+                $permissions = Permission::where('guard_name', 'web')
+                    ->whereIn('name', $data['permissions'])
+                    ->get();
+                $role->syncPermissions($permissions);
+            }
+
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+            return $role;
+        });
+
+        $role->load(['permissions' => function ($query) {
+            $query->where('guard_name', 'web');
+        }]);
+
+        return response()->json(['data' => $this->rolePayload($role)], 201);
+    }
+
+    public function destroy(Role $role): JsonResponse
+    {
+        $protected = ['client', 'service_staff', 'office_admin', 'system_admin'];
+        if (in_array($role->name, $protected, true)) {
+            abort(403, 'System roles cannot be deleted.');
+        }
+
+        if ($role->users()->count() > 0) {
+            abort(409, 'Cannot delete a role that is assigned to users. Reassign users first.');
+        }
+
+        $role->delete();
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        return response()->json(['message' => 'Role deleted.']);
+    }
+
+    public function duplicate(DuplicateRoleRequest $request, Role $role): JsonResponse
+    {
+        $data = $request->validated();
+
+        $slug = str($data['name'])->snake()->lower()->replace(' ', '_')->toString();
+        $originalSlug = $slug;
+        $counter = 1;
+        while (Role::where('name', $slug)->where('guard_name', 'web')->exists()) {
+            $slug = $originalSlug . '_' . $counter++;
+        }
+
+        $role->load('permissions');
+
+        $newRole = DB::transaction(function () use ($slug, $data, $role) {
+            $newRole = Role::create([
+                'name' => $slug,
+                'display_name' => $data['name'],
+                'description' => $data['description'] ?? "Duplicate of {$role->display_name}",
+                'guard_name' => 'web',
+            ]);
+
+            if ($role->permissions->isNotEmpty()) {
+                $newRole->syncPermissions($role->permissions);
+            }
+
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+            return $newRole;
+        });
+
+        $newRole->load(['permissions' => function ($query) {
+            $query->where('guard_name', 'web');
+        }]);
+
+        return response()->json(['data' => $this->rolePayload($newRole)], 201);
     }
 
     public function permissions(): JsonResponse
