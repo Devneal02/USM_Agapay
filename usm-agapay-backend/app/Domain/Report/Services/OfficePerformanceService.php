@@ -35,6 +35,7 @@ class OfficePerformanceService
         $inProgress = $tickets->where('status', 'in_progress')->count();
         $resolved = $tickets->whereIn('status', ['resolved', 'closed'])->count();
         $closed = $tickets->where('status', 'closed')->count();
+        $cancelled = $tickets->whereIn('status', ['cancelled_by_client', 'cancelled_by_office'])->count();
         $overdue = $tickets->filter(fn($t) => $t->artaMetric && $t->artaMetric->breached)->count();
 
         $avgResTime = $this->avgResolutionTime($tickets);
@@ -66,6 +67,7 @@ class OfficePerformanceService
             'in_progress_tickets' => $inProgress,
             'resolved_tickets' => $resolved,
             'closed_tickets' => $closed,
+            'cancelled_tickets' => $cancelled,
             'overdue_tickets' => $overdue,
             'average_resolution_time_hours' => $avgResTime,
             'average_response_time_hours' => $avgRespTime,
@@ -306,10 +308,12 @@ class OfficePerformanceService
         $active = $tickets->whereIn('status', ['open', 'in_progress'])->count();
         $resolved = $tickets->whereIn('status', ['resolved', 'closed'])->count();
         $submitted = $tickets->whereIn('status', ['submitted'])->count();
+        $cancelled = $tickets->whereIn('status', ['cancelled_by_client', 'cancelled_by_office'])->count();
         return [
             ['type' => 'active', 'count' => $active],
             ['type' => 'resolved', 'count' => $resolved],
             ['type' => 'submitted', 'count' => $submitted],
+            ['type' => 'cancelled', 'count' => $cancelled],
         ];
     }
 

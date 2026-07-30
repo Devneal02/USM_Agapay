@@ -69,6 +69,7 @@ const AdminFAQ = () => import("@/views/admin/AdminFAQ.vue");
 const AdminSchedules = () => import("@/views/admin/AdminSchedulesView.vue");
 const AdminTicketManagement = () => import("@/views/admin/AdminTicketManagement.vue");
 const AdminLegalDocuments = () => import("@/views/admin/AdminLegalDocuments.vue");
+const SiteSettingsView = () => import("@/views/admin/SiteSettingsView.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -564,6 +565,18 @@ const routes = [
       layout: "app",
       titleKey: "page.legalDocuments",
       breadcrumb: [{ label: "Admin" }, { label: "Legal Documents" }],
+    },
+  },
+  {
+    path: "/admin/site",
+    name: "admin-site-settings",
+    component: SiteSettingsView,
+    meta: {
+      requiresAuth: true,
+      permission: "settings.view",
+      layout: "app",
+      titleKey: "Site Settings",
+      breadcrumb: [{ label: "Admin" }, { label: "Site Settings" }],
     },
   },
 

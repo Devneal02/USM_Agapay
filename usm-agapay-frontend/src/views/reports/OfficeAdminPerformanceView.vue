@@ -60,6 +60,28 @@
     </div>
 
 
+    <!-- KPI Cards -->
+    <div v-if="officeData" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 mb-6">
+      <div class="panel">
+        <div class="panel-body text-center">
+          <p class="text-2xl font-bold text-foreground">{{ d.total_tickets }}</p>
+          <p class="text-xs text-muted-foreground mt-1">Tickets Received</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-body text-center">
+          <p class="text-2xl font-bold text-foreground">{{ d.resolved_tickets }}</p>
+          <p class="text-xs text-muted-foreground mt-1">Tickets Resolved</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-body text-center">
+          <p class="text-2xl font-bold text-foreground">{{ d.cancelled_tickets }}</p>
+          <p class="text-xs text-muted-foreground mt-1">Tickets Cancelled</p>
+        </div>
+      </div>
+    </div>
+
     <!-- Analytics Charts -->
     <div v-if="officeData" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-6">
       <section class="panel">
@@ -83,7 +105,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.staffProductivity') }}</p>
         </div>
         <div class="panel-body">
-          <BarChart :labels="staffProductivityLabels" :datasets="staffProductivityDataset" :loading="loading" :height="200" :horizontal="true" />
+          <BarChart :labels="staffProductivityLabels" :datasets="staffProductivityDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -91,7 +113,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.staffWorkload') }}</p>
         </div>
         <div class="panel-body">
-          <BarChart :labels="staffWorkloadLabels" :datasets="staffWorkloadDataset" :loading="loading" :height="200" :horizontal="true" />
+          <BarChart :labels="staffWorkloadLabels" :datasets="staffWorkloadDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -213,7 +235,7 @@ const statusDistLabels = computed(() => {
 });
 const statusDistDataset = computed(() => [{
   data: (d.value.office_workload || []).map(r => r.count),
-  backgroundColor: ['#2563eb', '#059669', '#d97706'],
+  backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626'],
 }]);
 
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Ticket;
 
+use App\Domain\Ticket\Models\TicketComment;
 use App\Domain\Ticket\Services\TicketService;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Ticket\CommentResource;
@@ -22,6 +23,9 @@ class CommentController extends Controller
             ->latest()
             ->paginate($perPage);
 
+        // Mark comments as seen by the current user
+        $this->markAsSeen($comments->items(), $request->user());
+
         return response()->json([
             'data' => CommentResource::collection($comments->items()),
             'current_page' => $comments->currentPage(),
@@ -29,5 +33,19 @@ class CommentController extends Controller
             'per_page' => $comments->perPage(),
             'total' => $comments->total(),
         ]);
+    }
+
+    private function markAsSeen(array $comments, $user): void
+    {
+        $now = now();
+        $ids = [];
+        foreach ($comments as $comment) {
+            if ($comment->user_id !== $user->id && $comment->seen_at === null) {
+                $ids[] = $comment->id;
+            }
+        }
+        if ($ids !== []) {
+            TicketComment::whereIn('id', $ids)->update(['seen_at' => $now]);
+        }
     }
 }

@@ -110,6 +110,14 @@ export const adminModules = [
     group: "Management",
     permission: "permissions.view",
   },
+  {
+    name: "site-settings",
+    labelKey: "Site Settings",
+    to: "/admin/site",
+    icon: FileText,
+    group: "Management",
+    permission: "settings.view",
+  },
 
   // ── Reports ────────────────────────────────────────────────
   {

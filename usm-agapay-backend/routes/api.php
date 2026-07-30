@@ -55,6 +55,9 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
 // Lightweight liveness probe for load balancers / monitoring agents.
 Route::get('health', fn () => response()->json(['status' => 'ok']));
 
+// ── Public site settings ─────────────────────────────────────────
+Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show']);
+
 // ── Public legal document routes ────────────────────────────────────────
 Route::prefix('legal')->group(function () {
     Route::get('{type}', [PublicLegalController::class, 'show'])
@@ -294,6 +297,12 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('settings', [SystemSettingController::class, 'index'])
             ->middleware('role:system_admin');
         Route::put('settings', [SystemSettingController::class, 'update'])
+            ->middleware('role:system_admin');
+
+        // Site settings (branding)
+        Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show'])
+            ->middleware('role:system_admin');
+        Route::post('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'update'])
             ->middleware('role:system_admin');
 
         // Detailed health check (system_admin only — exposes infrastructure details)

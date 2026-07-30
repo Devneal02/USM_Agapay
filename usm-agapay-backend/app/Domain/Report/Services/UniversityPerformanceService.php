@@ -28,6 +28,7 @@ class UniversityPerformanceService
         $totalTickets = $allTickets->count();
         $activeTickets = $allTickets->whereIn('status', ['open', 'in_progress'])->count();
         $resolvedTickets = $allTickets->whereIn('status', ['resolved', 'closed'])->count();
+        $cancelledTickets = $allTickets->whereIn('status', ['cancelled_by_client', 'cancelled_by_office'])->count();
         $closedTickets = $allTickets->where('status', 'closed')->count();
 
         $totalOffices = Office::count();
@@ -57,6 +58,7 @@ class UniversityPerformanceService
             'total_tickets' => $totalTickets,
             'active_tickets' => $activeTickets,
             'resolved_tickets' => $resolvedTickets,
+            'cancelled_tickets' => $cancelledTickets,
             'closed_tickets' => $closedTickets,
             'total_offices' => $totalOffices,
             'total_staff' => $totalStaff,
@@ -136,6 +138,7 @@ class UniversityPerformanceService
 
             $total = $tickets->count();
             $completed = $tickets->whereIn('status', ['resolved', 'closed'])->count();
+            $cancelled = $tickets->whereIn('status', ['cancelled_by_client', 'cancelled_by_office'])->count();
             $completionRate = $total > 0 ? round(($completed / $total) * 100, 2) : 0;
 
             $resTimes = [];
@@ -161,6 +164,8 @@ class UniversityPerformanceService
                 'office_name' => $office->name,
                 'office_code' => $office->code,
                 'total_tickets' => $total,
+                'resolved_tickets' => $completed,
+                'cancelled_tickets' => $cancelled,
                 'completion_rate' => $completionRate,
                 'average_resolution_time_hours' => $avgResTime,
                 'average_response_time_hours' => $avgRespTime,
