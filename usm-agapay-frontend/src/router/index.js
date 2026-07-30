@@ -37,6 +37,7 @@ const ProfileView = () => import("@/views/ProfileView.vue");
 const SettingsView = () => import("@/views/SettingsView.vue");
 const HelpSupportView = () => import("@/views/HelpSupportView.vue");
 const FAQView = () => import("@/views/FAQView.vue");
+const AboutView = () => import("@/views/AboutView.vue");
 
 // Evaluations
 const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
@@ -201,6 +202,17 @@ const routes = [
       layout: "app",
       titleKey: "page.settings",
       breadcrumb: [{ label: "Settings" }],
+    },
+  },
+  {
+    path: "/about",
+    name: "about",
+    component: AboutView,
+    meta: {
+      requiresAuth: true,
+      layout: "app",
+      titleKey: "About USM Agapay",
+      breadcrumb: [{ label: "About" }],
     },
   },
   {
