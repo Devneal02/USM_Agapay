@@ -367,6 +367,14 @@
               >
                 <User size="14" /> {{ t("common.profile") }}
               </RouterLink>
+              <RouterLink
+                to="/about"
+                class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-foreground hover:bg-muted active:scale-[0.99] transform-gpu"
+                @click="profileOpen = false"
+              >
+                <Info size="14" /> About USM Agapay
+              </RouterLink>
+              <div class="border-t border-border my-1" />
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-[0.99] transform-gpu"
                 @click="handleLogout"
@@ -385,8 +393,14 @@
         <slot />
         
         <!-- Footer -->
-        <footer class="mt-auto pt-8 pb-2 text-left text-[11px] text-muted-foreground shrink-0">
-          &copy; 2026 University of Southern Mindanao
+        <footer class="mt-auto pt-8 pb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground shrink-0">
+          <span>USM Agapay v1.0.0</span>
+          <span class="hidden sm:inline text-muted-foreground/40">|</span>
+          <span>Developed by BS Computer Science Interns</span>
+          <span class="hidden sm:inline text-muted-foreground/40">|</span>
+          <RouterLink to="/about" class="hover:text-foreground transition-colors">About USM Agapay</RouterLink>
+          <span class="hidden sm:inline text-muted-foreground/40">|</span>
+          <span>&copy; 2026 University of Southern Mindanao</span>
         </footer>
       </main>
 
@@ -456,6 +470,7 @@ import {
   Moon,
   Loader2,
   PanelLeft,
+  Info,
 } from "lucide-vue-next";
 import { useUiStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
