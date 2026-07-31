@@ -3,6 +3,7 @@
 namespace App\Domain\Settings\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class SiteSetting extends Model
 {
@@ -15,10 +16,38 @@ class SiteSetting extends Model
         'favicon_path',
     ];
 
+    public const DEFAULT_TAGLINE = 'University Ticketing System';
+
+    public const DEFAULT_FOOTER_TEXT = 'USM Agapay v1.0.0 | Developed by BS Computer Science Interns | © 2026 University of Southern Mindanao';
+
     public static function getInstance(): self
     {
-        return static::firstOrCreate(['id' => 1], [
+        $settings = static::firstOrCreate(['id' => 1], [
             'site_name' => 'USM Agapay',
+            'tagline' => self::DEFAULT_TAGLINE,
+            'footer_text' => self::DEFAULT_FOOTER_TEXT,
         ]);
+
+        if (blank($settings->site_name)) {
+            $settings->site_name = 'USM Agapay';
+        }
+        if (blank($settings->tagline)) {
+            $settings->tagline = self::DEFAULT_TAGLINE;
+        }
+        if (blank($settings->footer_text)) {
+            $settings->footer_text = self::DEFAULT_FOOTER_TEXT;
+        }
+
+        foreach (['logo_light', 'logo_dark', 'favicon'] as $field) {
+            if (blank($settings->{$field . '_path'}) && Storage::disk('public')->exists('site/' . $field . '.png')) {
+                $settings->{$field . '_path'} = 'site/' . $field . '.png';
+            }
+        }
+
+        if ($settings->isDirty()) {
+            $settings->save();
+        }
+
+        return $settings;
     }
 }
