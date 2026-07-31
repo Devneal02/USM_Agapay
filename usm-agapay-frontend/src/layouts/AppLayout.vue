@@ -33,7 +33,7 @@
             class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden transition-transform group-hover:scale-105 relative"
           >
             <img
-              src="/logo.png"
+              :src="logoLightUrl || '/logo.png'"
               alt="USM Agapay Logo"
               class="w-full h-full object-contain p-0.5 transition-opacity"
               :class="{ 'group-hover:opacity-0': ui.sidebarCollapsed }"
@@ -56,13 +56,13 @@
               class="text-sidebar-foreground font-bold tracking-tight leading-none transition-colors"
               style="font-size: 14px"
             >
-              {{ t("brand.name") }}
+              {{ siteName || t("brand.name") }}
             </div>
             <div
               class="text-sidebar-foreground/60 leading-normal mt-0.5 truncate pb-1"
               style="font-size: 10px"
             >
-              {{ t("brand.tagline") }}
+              {{ tagline || t("brand.tagline") }}
             </div>
           </div>
         </RouterLink>
@@ -393,6 +393,14 @@
               >
                 <User size="14" /> {{ t("common.profile") }}
               </RouterLink>
+              <RouterLink
+                to="/about"
+                class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-foreground hover:bg-muted active:scale-[0.99] transform-gpu"
+                @click="profileOpen = false"
+              >
+                <Info size="14" /> About USM Agapay
+              </RouterLink>
+              <div class="border-t border-border my-1" />
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-[0.99] transform-gpu"
                 @click="handleLogout"
@@ -411,8 +419,10 @@
         <slot />
         
         <!-- Footer -->
-        <footer class="mt-auto pt-8 pb-2 text-left text-[11px] text-muted-foreground shrink-0">
-          &copy; 2026 University of Southern Mindanao
+        <footer class="mt-auto pt-8 pb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground shrink-0">
+          <span>{{ footerText || defaultFooterText }}</span>
+          <span v-if="footerText" class="hidden sm:inline text-muted-foreground/40">|</span>
+          <RouterLink to="/about" class="hover:text-foreground transition-colors">About USM Agapay</RouterLink>
         </footer>
       </main>
 
@@ -483,12 +493,14 @@ import {
   Loader2,
   PanelLeft,
   UserCog,
+  Info,
 } from "lucide-vue-next";
 import { useUiStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
 import { useTicketsStore } from "@/stores/tickets";
 import { useAuth } from "@/composables/useAuth";
 import { useNotifications } from "@/composables/useNotifications";
+import { useSiteSettings } from "@/composables/useSiteSettings";
 import { useI18n } from "@/composables/useI18n";
 import { useRealtime } from "@/composables/useRealtime";
 import AppNotificationBell from "@/components/AppNotificationBell.vue";
@@ -506,6 +518,8 @@ const authStore = useAuthStore();
 const ticketsStore = useTicketsStore();
 const { logout } = useAuth();
 const notifications = useNotifications();
+const siteSettings = useSiteSettings();
+const { siteName, tagline, footerText, logoLightUrl } = siteSettings;
 const { t } = useI18n();
 const realtime = useRealtime();
 const route = useRoute();
@@ -517,6 +531,8 @@ const dirtyStore = useDirtyStore();
 const confirmLeaveOpen = ref(false);
 const isLoggingOut = ref(false);
 let pendingNavigation = null;
+
+const defaultFooterText = "USM Agapay v1.0.0 | Developed by BS Computer Science Interns | © 2026 University of Southern Mindanao";
 
 function handleNav(navigate) {
   if (dirtyStore.scheduleDirty) {
@@ -707,6 +723,7 @@ async function handleStopImpersonation() {
 }
 
 onMounted(() => {
+  siteSettings.fetchSettings();
   notifications.fetchNotifications();
   if (authStore.user?.id) {
     realtime.subscribeToUserChannel(authStore.user.id);

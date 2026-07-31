@@ -15,6 +15,7 @@ import {
   FileText,
   Scale,
   FileWarning,
+  Palette,
 } from "lucide-vue-next";
 
 export const adminModules = [
@@ -103,7 +104,7 @@ export const adminModules = [
     name: "site-settings",
     labelKey: "Site Settings",
     to: "/admin/site",
-    icon: FileText,
+    icon: Palette,
     group: "Management",
     permission: "settings.manage",
   },

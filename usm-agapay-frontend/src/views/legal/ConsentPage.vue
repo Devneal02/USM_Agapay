@@ -3,11 +3,11 @@
     <div class="mx-auto w-full max-w-2xl px-6 py-12 lg:py-16 flex-1 flex flex-col">
       <div class="flex items-center gap-2.5 mb-10">
         <div class="w-9 h-9 rounded-md bg-white flex items-center justify-center overflow-hidden shadow-sm">
-          <img src="/logo.png" alt="USM Agapay Logo" class="w-full h-full object-contain p-0.5" />
+          <img :src="logoLightUrl || '/logo.png'" alt="USM Agapay Logo" class="w-full h-full object-contain p-0.5" />
         </div>
         <div>
-          <p class="text-base font-medium text-foreground leading-none">USM Agapay</p>
-          <p class="font-sans text-[10px] tracking-[0.14em] uppercase text-muted-foreground mt-1">Service Management System</p>
+          <p class="text-base font-medium text-foreground leading-none">{{ siteName || 'USM Agapay' }}</p>
+          <p class="font-sans text-[10px] tracking-[0.14em] uppercase text-muted-foreground mt-1">{{ tagline || 'Service Management System' }}</p>
         </div>
       </div>
 
@@ -81,9 +81,13 @@
 import { ref, onMounted } from 'vue';
 import { AlertCircle, Loader2 } from 'lucide-vue-next';
 import { useLegalStore } from '@/stores/legal';
+import { useSiteSettings } from '@/composables/useSiteSettings';
 import router from '@/router';
 
 const legalStore = useLegalStore();
+const { siteName, tagline, logoLightUrl, fetchSettings } = useSiteSettings();
+
+onMounted(fetchSettings);
 
 const agreed = ref(false);
 const termsDoc = ref(null);

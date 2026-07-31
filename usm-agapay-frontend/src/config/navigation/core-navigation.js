@@ -14,6 +14,7 @@ import {
   Wrench,
   Star,
   ClipboardCheck,
+  Info,
 } from "lucide-vue-next";
 
 export const coreNavigation = {
@@ -247,6 +248,13 @@ export const UNIVERSAL_ITEMS = [
     icon: Settings,
     group: "Account",
     permission: "settings.view",
+  },
+  {
+    name: "about",
+    label: "About USM Agapay",
+    to: "/about",
+    icon: Info,
+    group: "Support",
   },
 ];
 
