@@ -44,10 +44,10 @@
           <!-- Background Line -->
           <div class="absolute left-0 top-4 -translate-y-1/2 w-full h-1 bg-muted rounded-full"></div>
           <!-- Progress Line -->
-          <div class="absolute left-0 top-4 -translate-y-1/2 h-1 bg-primary rounded-full transition-all duration-300" :style="{ width: `${(currentStep - 1) * 33.3333}%` }"></div>
+          <div class="absolute left-0 top-4 -translate-y-1/2 h-1 bg-primary rounded-full transition-all duration-300" :style="{ width: `${(currentStep - 1) * 50}%` }"></div>
 
           <!-- Steps -->
-          <div v-for="step in 4" :key="step" class="relative z-10 flex flex-col items-center gap-3 w-16 -ml-4 first:ml-0 last:-mr-4">
+          <div v-for="step in 3" :key="step" class="relative z-10 flex flex-col items-center gap-3 w-16 -ml-4 first:ml-0 last:-mr-4">
             <div 
               class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300 ring-4 ring-card"
               :class="currentStep > step ? 'bg-primary text-primary-foreground' : currentStep === step ? 'bg-primary text-primary-foreground' : 'bg-background border-2 border-border text-muted-foreground'"
@@ -56,7 +56,7 @@
               <span v-else>{{ step }}</span>
             </div>
             <span class="text-xs font-medium text-center" :class="currentStep === step ? 'text-foreground font-semibold' : currentStep > step ? 'text-foreground' : 'text-muted-foreground'">
-              {{ [t('ticket.create.sections.service'), 'Details', t('ticket.create.sections.attachments'), t('ticket.create.review.review')][step - 1] }}
+              {{ [t('ticket.create.sections.service'), t('ticket.create.sections.detailsAttachments'), t('ticket.create.review.review')][step - 1] }}
             </span>
           </div>
         </div>
@@ -72,51 +72,62 @@
             <p class="text-sm text-muted-foreground">Select the office and service for your request.</p>
           </div>
 
-          <FeedbackInput
-            :label="t('ticket.create.fields.searchServices')"
-            input-id="service-search"
-            :state="errors.service ? 'error' : 'idle'"
-            :error="errors.service"
-            :hint="t('ticket.create.fields.serviceHint')"
-          >
-            <template #default="{ inputId }">
-              <div class="relative max-w-md">
-                <Search
+          <div v-if="services.items.length" class="space-y-4">
+            <!-- Office filter dropdown -->
+            <div v-if="availableOffices.length > 1" class="max-w-md">
+              <label for="office-filter" class="mb-1.5 block text-sm font-medium text-foreground">
+                {{ t('ticket.create.fields.office') }}
+              </label>
+              <div class="relative">
+                <Building2
                   :size="16"
-                  class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
-                <input
-                  :id="inputId"
-                  v-model.trim="serviceSearch"
-                  type="search"
-                  class="input pl-9"
-                  :placeholder="t('ticket.create.fields.serviceSearchPlaceholder')"
-                  autocomplete="off"
+                <select
+                  id="office-filter"
+                  v-model="selectedOffice"
+                  class="input pl-9 appearance-none pr-9"
+                  @change="serviceSearch = ''"
                 >
+                  <option :value="null">{{ t('ticket.create.fields.allOffices', { count: availableOffices.length }) }}</option>
+                  <option v-for="office in availableOffices" :key="office.id ?? office.name" :value="office.name">
+                    {{ office.name }}
+                  </option>
+                </select>
+                <ChevronDown
+                  :size="16"
+                  class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
               </div>
-            </template>
-          </FeedbackInput>
-
-          <div v-if="services.items.length" class="space-y-4">
-            <!-- Office filter chips -->
-            <div v-if="availableOffices.length > 1" class="flex flex-wrap gap-2">
-              <button
-                v-for="office in availableOffices"
-                :key="office.id ?? office.name"
-                type="button"
-                :class="[
-                  'inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-all duration-150',
-                  selectedOffice === office.name
-                    ? 'border-primary bg-primary/10 text-primary shadow-sm ring-1 ring-primary/30'
-                    : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
-                ]"
-                @click="selectedOffice = selectedOffice === office.name ? null : office.name"
-              >
-                <Building2 :size="14" aria-hidden="true" />
-                {{ office.name }}
-              </button>
             </div>
+
+            <FeedbackInput
+              :label="t('ticket.create.fields.searchServices')"
+              input-id="service-search"
+              :state="errors.service ? 'error' : 'idle'"
+              :error="errors.service"
+            >
+              <template #default="{ inputId }">
+                <div class="relative max-w-md">
+                  <Search
+                    :size="16"
+                    class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                  <input
+                    :id="inputId"
+                    v-model.trim="serviceSearch"
+                    type="search"
+                    class="input pl-9"
+                    :placeholder="t('ticket.create.fields.serviceSearchPlaceholder')"
+                    autocomplete="off"
+                  >
+                </div>
+              </template>
+            </FeedbackInput>
+
 
             <p v-if="!searchActive" class="text-xs text-muted-foreground mb-2">
               {{ t('ticket.create.fields.showingOf', { shown: displayedServices.length, total: filteredServices.length }) }}<span v-if="filteredServices.length > displayedServices.length">{{ t('ticket.create.fields.typeToFilter') }}</span>
@@ -207,11 +218,11 @@
           </div>
         </div>
 
-        <!-- Step 2: Describe Issue -->
-        <div v-else-if="currentStep === 2" class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <!-- Step 2: Details & Attachments -->
+        <div v-else-if="currentStep === 2" class="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div>
-            <h2 class="text-xl font-semibold mb-1">Details</h2>
-            <p class="text-sm text-muted-foreground">Provide a clear title and detailed description of your request.</p>
+            <h2 class="text-xl font-semibold mb-1">{{ t('ticket.create.sections.detailsAttachments') }}</h2>
+            <p class="text-sm text-muted-foreground">Provide a clear title and description. Attachments are optional.</p>
           </div>
 
           <div class="space-y-5 w-full">
@@ -256,43 +267,40 @@
               </template>
             </FeedbackInput>
           </div>
-        </div>
 
-        <!-- Step 3: Attachments -->
-        <div v-else-if="currentStep === 3" class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-          <div>
-            <h2 class="text-xl font-semibold mb-1">{{ t('ticket.create.sections.attachments') }}</h2>
-            <p class="text-sm text-muted-foreground">Upload screenshots or documents related to your request.</p>
-          </div>
+          <div class="border-t border-border pt-6">
+            <h3 class="text-lg font-semibold mb-1">{{ t('ticket.create.sections.attachments') }}</h3>
+            <p class="text-sm text-muted-foreground mb-4">Upload screenshots or documents related to your request.</p>
 
-          <div v-if="!canAttach" class="max-w-2xl">
-            <div class="info-strip">
-              <Info :size="18" aria-hidden="true" />
-              <span>You do not have permission to attach files.</span>
+            <div v-if="!canAttach" class="max-w-2xl">
+              <div class="info-strip">
+                <Info :size="18" aria-hidden="true" />
+                <span>You do not have permission to attach files.</span>
+              </div>
+            </div>
+            <div v-else class="space-y-3 w-full">
+              <DragDropZone
+                v-model="dropZoneFiles"
+                :prompt="t('ticket.create.attachments.dropPrompt')"
+                accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"
+                :multiple="true"
+                :max-size="10 * 1024 * 1024"
+                @files-dropped="onFilesDropped"
+                @file-removed="onFileRemoved"
+              >
+                <template #hint>
+                  {{ t('ticket.create.attachments.dropHint') }}<br>
+                  {{ t('ticket.create.attachments.allowedTypes') }}
+                </template>
+              </DragDropZone>
+
+              <p v-if="errors.files" class="mt-1 text-sm font-medium text-destructive">{{ errors.files }}</p>
             </div>
           </div>
-          <div v-else class="space-y-3 w-full">
-            <DragDropZone
-              v-model="dropZoneFiles"
-              :prompt="t('ticket.create.attachments.dropPrompt')"
-              accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png"
-              :multiple="true"
-              :max-size="10 * 1024 * 1024"
-              @files-dropped="onFilesDropped"
-              @file-removed="onFileRemoved"
-            >
-              <template #hint>
-                {{ t('ticket.create.attachments.dropHint') }}<br>
-                {{ t('ticket.create.attachments.allowedTypes') }}
-              </template>
-            </DragDropZone>
-
-            <p v-if="errors.files" class="mt-1 text-sm font-medium text-destructive">{{ errors.files }}</p>
-          </div>
         </div>
 
-        <!-- Step 4: Review & Submit -->
-        <div v-else-if="currentStep === 4" class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <!-- Step 3: Review & Submit -->
+        <div v-else-if="currentStep === 3" class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div>
             <h2 class="text-xl font-semibold mb-1">{{ t('ticket.create.review.review') }}</h2>
             <p class="text-sm text-muted-foreground">Double-check your ticket details before submitting.</p>
@@ -349,7 +357,7 @@
                         :hideDropzone="true"
                       />
                     </div>
-                    <button @click="goToStep(3)" type="button" class="text-xs font-semibold text-primary hover:underline focus:underline opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap mt-1">Edit</button>
+                    <button @click="goToStep(2)" type="button" class="text-xs font-semibold text-primary hover:underline focus:underline opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap mt-1">Edit</button>
                   </div>
                 </div>
               </div>
@@ -379,7 +387,7 @@
         <div class="flex items-center gap-3">
           <RouterLink to="/tickets" class="btn btn-ghost text-muted-foreground">Cancel</RouterLink>
           <button 
-            v-if="currentStep < 4" 
+            v-if="currentStep < 3" 
             type="button" 
             class="btn btn-primary min-w-[100px]" 
             @click="nextStep"
@@ -430,6 +438,7 @@ import {
     Send,
     Building2,
     ChevronRight,
+    ChevronDown,
     Briefcase,
     FileText,
     Paperclip,
@@ -628,7 +637,7 @@ function nextStep() {
         if (hasErrors) return;
     }
     
-    if (currentStep.value < 4) {
+    if (currentStep.value < 3) {
         currentStep.value++;
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }

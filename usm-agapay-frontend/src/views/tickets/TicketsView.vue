@@ -34,11 +34,6 @@
             Kanban
           </button>
         </div>
-
-        <RouterLink v-can="'tickets.create'" to="/tickets/new" class="btn btn-primary">
-          <Plus :size="16" aria-hidden="true" />
-          {{ t('ticket.list.createTicket') }}
-        </RouterLink>
       </template>
     </AppPageHeader>
 
@@ -181,8 +176,6 @@
         v-if="!tickets.loading && !tickets.items.length && !tickets.error"
         :title="t('ticket.list.noResults')"
         :description="t('ticket.list.noResultsDesc')"
-        :action-label="auth.isClient ? t('ticket.list.createTicket') : ''"
-        @action="$router.push('/tickets/new')"
         class="col-span-full"
       >
         <template #icon><Inbox :size="22" /></template>
@@ -238,14 +231,6 @@
         <p class="mt-1 max-w-sm text-sm text-muted-foreground">
           {{ t('ticket.list.noResultsDesc') }}
         </p>
-        <RouterLink
-          v-if="auth.isClient"
-          to="/tickets/new"
-          class="mt-4 btn btn-primary"
-        >
-          <Plus :size="16" aria-hidden="true" />
-          {{ t('ticket.list.createTicket') }}
-        </RouterLink>
       </div>
     </div>
 
@@ -360,6 +345,9 @@ onMounted(async () => {
         services.fetchServices({ per_page: 100, manage: auth.isClient ? undefined : 1 }),
         loadTickets(),
     ]);
+    if (!auth.isClient) {
+        tickets.markTicketsViewed();
+    }
 });
 
 let artaTick = null

@@ -183,6 +183,7 @@
       "universityPerformance": "University Reports",
       "officeMonitor": "Office Monitor",
       "auditLogs": "Audit Logs",
+      "systemLogs": "System Logs",
       "settings": "Settings",
       "systemHealth": "System Health",
       "faqManagement": "FAQs",
@@ -407,19 +408,21 @@
       "sections": {
         "service": "Service",
         "details": "Ticket Details",
+        "detailsAttachments": "Details",
         "attachments": "Attachments"
       },
       "fields": {
         "searchServices": "Search services",
         "serviceHint": "The assigned office is set automatically from the service.",
-        "serviceSearchPlaceholder": "Search for service name or office...",
+        "serviceSearchPlaceholder": "e.g., Password Reset, ID Replacement, WiFi...",
         "title": "Title",
-        "titlePlaceholder": "Briefly describe the request",
+        "titlePlaceholder": "e.g., Request for ID Replacement, Cannot access portal",
         "description": "Description",
-        "descriptionPlaceholder": "Include relevant dates, IDs, transaction details, and what outcome you need.",
+        "descriptionPlaceholder": "e.g., My portal account is locked. My Student ID is 2021-01234. Please help me reset my password.",
         "charactersCount": "{count}/5000 characters",
         "loadingServices": "Loading services...",
         "allOffices": "All ({count})",
+        "office": "Office",
         "showingOf": "Showing {shown} of {total} services",
         "typeToFilter": " — type to filter further",
         "noDescription": "No description provided.",
@@ -745,6 +748,7 @@
     "consent": "Consent",
     "manageOfficeStaff": "Staff",
     "auditLogs": "Audit Logs",
+    "systemLogs": "System Logs",
     "artaCompliance": "ARTA Metrics",
     "systemHealth": "System Health",
     "allTickets": "Tickets",
@@ -864,6 +868,14 @@
     "errors": {
       "onlyOne": "Only one file is allowed.",
       "exceeds": "{name} exceeds the {size} limit."
+    }
+  },
+  "auth": {
+    "impersonation": {
+      "banner": "Viewing as",
+      "stop": "Stop Impersonating",
+      "stopped": "Returned to your account",
+      "stopError": "Could not end impersonation"
     }
   },
   "admin": {
@@ -1027,16 +1039,23 @@
         "title": "Delete User",
         "description": "Are you sure you want to delete {name}? This action cannot be undone."
       },
+      "impersonate": "Impersonate",
+      "impersonateModal": {
+        "title": "Impersonate User",
+        "confirm": "Impersonate"
+      },
       "errors": {
         "save": "User could not be saved.",
         "statusChange": "Status could not be changed.",
         "create": "User could not be created.",
-        "delete": "User could not be deleted."
+        "delete": "User could not be deleted.",
+        "impersonate": "Could not impersonate that user."
       },
       "toast": {
         "statusUpdated": "Status updated to {status}.",
         "userCreated": "User created successfully.",
-        "userDeleted": "User deleted successfully."
+        "userDeleted": "User deleted successfully.",
+        "impersonated": "Now viewing as {name}"
       }
     },
     "dashboard": {

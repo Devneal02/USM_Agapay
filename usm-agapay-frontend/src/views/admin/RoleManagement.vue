@@ -13,9 +13,19 @@
       <aside
         class="w-64 lg:w-72 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
       >
-        <header class="px-5 h-[68px] border-b border-border/50 shrink-0 bg-background/20 flex items-center gap-2">
-          <Shield class="text-muted-foreground" :size="16" />
-          <h2 class="text-lg font-semibold text-foreground">Roles</h2>
+        <header class="px-5 h-14 border-b border-border/50 shrink-0 bg-background/20 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <Shield class="text-muted-foreground" :size="16" />
+            <h2 class="text-lg font-semibold text-foreground">Roles</h2>
+          </div>
+          <button
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
+            @click="openCreateRole"
+          >
+            <Plus :size="14" aria-hidden="true" />
+            New Role
+          </button>
         </header>
 
         <div class="flex-1 overflow-y-auto custom-scrollbar p-2">
@@ -97,28 +107,24 @@
         </div>
 
         <template v-if="selectedRole">
-          <!-- Main Header -->
-          <header
-            class="flex items-center justify-between px-5 h-[68px] border-b border-border/50 bg-card/40 shrink-0 gap-4 backdrop-blur-sm z-10"
-          >
-            <div class="flex items-center gap-2 overflow-hidden">
-              <Key class="text-muted-foreground shrink-0" :size="16" />
-              <h2
-                class="text-lg font-semibold text-foreground flex items-center whitespace-nowrap overflow-hidden text-ellipsis"
-              >
-                Permissions
-                <span class="ml-3 hidden sm:flex items-center">
-                  <span class="bg-muted text-foreground font-medium px-2 py-0.5 rounded-full text-xs"
-                    >{{ selectedPermissionsCount }}/{{
-                      totalPermissionsCount
-                    }}</span
-                  >
+          <!-- Main Header — two-row layout for breathing room -->
+          <header class="border-b border-border/50 bg-card/40 shrink-0 backdrop-blur-sm z-10">
+            <!-- Row 1: Role context + permission count + search -->
+            <div class="flex items-center justify-between gap-4 px-5 h-14">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <Key class="text-primary shrink-0" :size="16" />
+                  <h2 class="text-base font-semibold text-foreground truncate">
+                    {{ selectedRole.name }}
+                  </h2>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1.5 bg-primary/10 text-primary font-semibold px-2.5 py-1 rounded-full text-xs border border-primary/20">
+                  <Key :size="12" aria-hidden="true" />
+                  {{ selectedPermissionsCount }} / {{ totalPermissionsCount }} permissions
                 </span>
-              </h2>
-            </div>
+              </div>
 
-            <div class="flex items-center gap-3 shrink-0">
-              <div class="relative hidden md:block min-w-[240px]">
+              <div class="relative hidden md:block w-64 shrink-0">
                 <Search
                   :size="15"
                   class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
@@ -131,24 +137,35 @@
                   class="w-full bg-muted/40 border border-border/50 rounded-full pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
                 />
               </div>
+            </div>
+
+            <!-- Row 2: Action toolbar -->
+            <div class="flex items-center justify-end gap-2 px-5 h-11 border-t border-border/30 bg-muted/10">
               <button
-                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
+                class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200"
                 @click="selectAllPermissions"
               >
-                <CheckCheck :size="15" class="mr-1.5" /> Select All
+                <CheckCheck :size="14" class="mr-1.5" /> Select All
               </button>
               <button
-                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
+                class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200"
+                @click="openCloneConfirm"
+              >
+                <Copy :size="14" class="mr-1.5" /> Clone Role
+              </button>
+              <button
+                class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200"
                 @click="openRestoreDefaultsConfirm"
               >
-                <RotateCcw :size="15" class="mr-1.5" /> Restore Defaults
+                <RotateCcw :size="14" class="mr-1.5" /> Restore Defaults
               </button>
+              <div class="w-px h-5 bg-border/50 mx-1"></div>
               <button
-                class="btn btn-primary rounded-full px-5 h-9 shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
+                class="btn btn-primary rounded-full px-4 h-8 text-xs shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
                 :disabled="rolesStore.loading || !hasChanges"
                 @click="openSaveConfirm"
               >
-                <Save :size="15" class="mr-1.5" /> Save Changes
+                <Save :size="14" class="mr-1.5" /> Save Changes
               </button>
             </div>
           </header>
@@ -435,6 +452,105 @@
         <p class="mt-2 text-sm text-muted-foreground">You can still review the changes before saving.</p>
       </template>
     </AppConfirmDialog>
+    <AppConfirmDialog
+      v-model:open="cloneConfirmOpen"
+      title="Clone Role"
+      confirm-label="Clone Role"
+      cancel-label="Cancel"
+      @confirm="cloneRole"
+      @cancel="cloneConfirmOpen = false"
+    >
+      <template #description>
+        <p>Create a new role copying all permissions from <strong>{{ selectedRole?.name }}</strong>. The new role will have no users assigned.</p>
+      </template>
+    </AppConfirmDialog>
+
+    <!-- Create Role Modal -->
+    <Teleport to="body">
+      <Transition name="rr-fade">
+        <div
+          v-if="createRoleOpen"
+          class="fixed inset-0 z-[55] flex items-center justify-center px-4"
+          @mousedown.self="closeCreateRole"
+        >
+          <div
+            class="absolute inset-0 bg-foreground/40 backdrop-blur-sm motion-reduce:backdrop-blur-0"
+            aria-hidden="true"
+            @click="closeCreateRole"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rr-title"
+            class="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl flex flex-col max-h-[90vh]"
+          >
+            <header class="px-6 pt-6 pb-3 border-b border-border shrink-0">
+              <h2 id="rr-title" class="text-lg font-semibold text-foreground">Create New Role</h2>
+              <p class="mt-1 text-xs text-muted-foreground text-pretty">
+                Define a new role. Permissions can be assigned after creation.
+              </p>
+            </header>
+
+            <form class="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1" @submit.prevent="createRole">
+              <div v-if="createRoleError" class="error-strip" role="alert">
+                <AlertCircle :size="16" />
+                <span>{{ createRoleError }}</span>
+              </div>
+
+              <div class="form-field">
+                <label for="rr-slug" class="form-label">Role Slug <span class="text-red-500">*</span></label>
+                <input
+                  id="rr-slug"
+                  v-model.trim="newRole.slug"
+                  type="text"
+                  class="input"
+                  placeholder="e.g. registrar_staff"
+                  :disabled="creatingRole"
+                  autocomplete="off"
+                />
+                <p class="mt-1 text-xs text-muted-foreground">
+                  Lowercase letters, numbers and underscores only. Used internally and cannot be changed later.
+                </p>
+              </div>
+
+              <div class="form-field">
+                <label for="rr-display" class="form-label">Display Name <span class="text-red-500">*</span></label>
+                <input
+                  id="rr-display"
+                  v-model.trim="newRole.display_name"
+                  type="text"
+                  class="input"
+                  placeholder="e.g. Registrar Staff"
+                  :disabled="creatingRole"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="rr-desc" class="form-label">Description</label>
+                <textarea
+                  id="rr-desc"
+                  v-model.trim="newRole.description"
+                  class="textarea min-h-[90px]"
+                  placeholder="What does this role do?"
+                  :disabled="creatingRole"
+                />
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" class="btn btn-outline" :disabled="creatingRole" @click="closeCreateRole">
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary min-w-[110px]" :disabled="creatingRole">
+                  <Loader2 v-if="creatingRole" :size="16" class="animate-spin" aria-hidden="true" />
+                  <template v-else>{{ creatingRole ? "" : "Create Role" }}</template>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -459,6 +575,14 @@
 .dark .custom-scrollbar:hover::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.2);
 }
+.rr-fade-enter-active,
+.rr-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.rr-fade-enter-from,
+.rr-fade-leave-to {
+  opacity: 0;
+}
 </style>
 
 <script setup>
@@ -481,10 +605,14 @@ import {
   Info,
   CheckCheck,
   RotateCcw,
+  Copy,
+  AlertCircle,
+  Loader2,
 } from "lucide-vue-next";
 import { useSpotieRolesStore } from "@/stores/spotieRoles";
 import { useAuthStore } from "@/stores/auth";
 import { useUiStore } from "@/stores/ui";
+import { apiErrorMessage } from "@/utils/format";
 
 const rolesStore = useSpotieRolesStore();
 const authStore = useAuthStore();
@@ -1057,6 +1185,85 @@ const restoreDefaultsModalOpen = ref(false);
 
 function openRestoreDefaultsConfirm() {
   restoreDefaultsModalOpen.value = true;
+}
+
+const cloneConfirmOpen = ref(false);
+
+function openCloneConfirm() {
+  if (hasChanges.value) {
+    pendingAction.value = openCloneConfirm;
+    showUnsavedChangesModal.value = true;
+    return;
+  }
+  cloneConfirmOpen.value = true;
+}
+
+async function cloneRole() {
+  cloneConfirmOpen.value = false;
+  saveError.value = null;
+  const sourceRole = selectedRole.value;
+  try {
+    const freshRole = await rolesStore.cloneRole(form.id);
+    ui.toastSuccess(`Role "${freshRole.name}" created from "${sourceRole?.name}"`);
+    await authStore.fetchMe();
+    await rolesStore.fetchRoles();
+    const newRole = rolesStore.roles.find((r) => r.id === freshRole.id);
+    if (newRole) {
+      doSelectRole(newRole);
+    }
+  } catch (err) {
+    saveError.value = apiErrorMessage(err, "Failed to clone role");
+    ui.toastError(saveError.value);
+  }
+}
+
+const createRoleOpen = ref(false);
+const creatingRole = ref(false);
+const createRoleError = ref("");
+const newRole = reactive({ slug: "", display_name: "", description: "" });
+
+function openCreateRole() {
+  createRoleError.value = "";
+  newRole.slug = "";
+  newRole.display_name = "";
+  newRole.description = "";
+  createRoleOpen.value = true;
+}
+
+function closeCreateRole() {
+  if (creatingRole.value) return;
+  createRoleOpen.value = false;
+}
+
+async function createRole() {
+  createRoleError.value = "";
+  if (!/^[a-z][a-z0-9_]{2,62}$/.test(newRole.slug)) {
+    createRoleError.value = "Role slug must be 3–63 characters: lowercase letters, numbers, and underscores only.";
+    return;
+  }
+  if (!newRole.display_name.trim()) {
+    createRoleError.value = "Display name is required.";
+    return;
+  }
+  creatingRole.value = true;
+  try {
+    const freshRole = await rolesStore.createRole({
+      name: newRole.slug,
+      display_name: newRole.display_name,
+      description: newRole.description || null,
+    });
+    ui.toastSuccess(`Role "${freshRole.name}" created`);
+    createRoleOpen.value = false;
+    await authStore.fetchMe();
+    const created = rolesStore.roles.find((r) => r.id === freshRole.id);
+    if (created) {
+      doSelectRole(created);
+    }
+  } catch (err) {
+    createRoleError.value = apiErrorMessage(err, "Failed to create role");
+  } finally {
+    creatingRole.value = false;
+  }
 }
 
 async function restoreDefaults() {

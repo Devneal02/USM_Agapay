@@ -133,7 +133,8 @@
       "profile": "Profile",
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
-      "legalDocuments": "Legal"
+      "legalDocuments": "Legal",
+      "systemLogs": "Mga System Log"
     },
     "mobile": {
       "home": "Home",
@@ -346,19 +347,21 @@
       "sections": {
         "service": "Serbisyo",
         "details": "Mga Detalye sa Ticket",
+        "detailsAttachments": "Mga Detalye",
         "attachments": "Mga Attachment"
       },
       "fields": {
         "searchServices": "Pangitaa ang mga serbisyo",
         "serviceHint": "Ang naka-assign nga opisina gitakda nga awtomatiko gikan sa serbisyo.",
-        "serviceSearchPlaceholder": "Search for service name or office...",
+        "serviceSearchPlaceholder": "pananglitan, Pag-reset sa Password, Pag-ilis sa ID, WiFi...",
         "title": "Titulo",
-        "titlePlaceholder": "Mubo nga paghulagway sa hangyo",
+        "titlePlaceholder": "pan., Request for ID Replacement, Dili ma-access ang portal",
         "description": "Deskripsiyon",
-        "descriptionPlaceholder": "I-apil ang mga may kalabutan nga petsa, ID, detalye sa transaksyon, ug unsa ang gikinahanglan nga resulta.",
+        "descriptionPlaceholder": "pan., Na-lock ang akong portal account. Ang akong Student ID kay 2021-01234. Palihug tabangi ko pag-reset sa akong password.",
         "charactersCount": "{count}/5000 ka character",
         "loadingServices": "Nag-load sa mga serbisyo...",
         "allOffices": "Tanang ({count})",
+        "office": "Opisina",
         "showingOf": "Gipakita ang {shown} sa {total} ka serbisyo",
         "typeToFilter": " — mag-type aron ma-filter pa",
         "noDescription": "Walay gihatag nga deskripsiyon.",
@@ -680,6 +683,7 @@
     "consent": "Pagtugot",
     "manageOfficeStaff": "Dumaloa ang Staff sa Opisina",
     "auditLogs": "Mga Audit Log",
+    "systemLogs": "Mga System Log",
     "artaCompliance": "Pagsunod sa ARTA",
     "systemHealth": "Kahimsog sa System",
     "notFound": "404 Wala Makita",
@@ -791,6 +795,14 @@
     "errors": {
       "onlyOne": "Usa lang ka file ang gitugotan.",
       "exceeds": "Milapas sa {size} limit ang {name}."
+    }
+  },
+  "auth": {
+    "impersonation": {
+      "banner": "Karon nagtan-aw isip",
+      "stop": "Hunong sa Paggayahon",
+      "stopped": "Nakabalik sa imong account",
+      "stopError": "Dili matapos ang paggayahon"
     }
   },
   "admin": {
@@ -932,10 +944,17 @@
       },
       "errors": {
         "save": "Dili ma-save ang user.",
-        "statusChange": "Dili ma-usab ang status."
+        "statusChange": "Dili ma-usab ang status.",
+        "impersonate": "Dili ma-gayahon ang user nga naa."
       },
       "toast": {
-        "statusUpdated": "Na-update ang status sa {status}."
+        "statusUpdated": "Na-update ang status sa {status}.",
+        "impersonated": "Karon nagtan-aw isip {name}"
+      },
+      "impersonate": "Gayahon ang User",
+      "impersonateModal": {
+        "title": "Gayahon ang User",
+        "confirm": "Gayahon"
       }
     },
     "dashboard": {

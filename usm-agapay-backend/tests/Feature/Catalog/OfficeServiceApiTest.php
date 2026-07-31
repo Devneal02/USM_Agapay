@@ -153,7 +153,7 @@ class OfficeServiceApiTest extends TestCase
     public function test_service_directory_is_searchable_without_selecting_an_office(): void
     {
         $registrar = $this->createOffice('Registrar', 'REG');
-        $ict = $this->createOffice('ICT Office', 'ICT');
+        $ict = $this->createOffice('Other Office', 'OTH');
         $inactiveOffice = $this->createOffice('Inactive Office', 'OLD', ['active' => false]);
         $transcript = $this->createService($registrar, ['name' => 'Transcript Request']);
         $this->createService($ict, ['name' => 'Password Reset']);
@@ -177,7 +177,7 @@ class OfficeServiceApiTest extends TestCase
     public function test_office_admin_manage_service_list_is_scoped_to_assigned_office(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
         $activeService = $this->createService($office, ['name' => 'Certification Request']);
@@ -216,8 +216,8 @@ class OfficeServiceApiTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['role' => 'client']));
 
         $this->postJson('/api/offices', [
-            'name' => 'ICT Office',
-            'code' => 'ICT',
+            'name' => 'Other Office',
+            'code' => 'OTH',
         ])->assertForbidden();
 
         $this->putJson("/api/services/{$service->id}", [
@@ -228,7 +228,7 @@ class OfficeServiceApiTest extends TestCase
     public function test_office_admin_can_update_assigned_office_but_not_system_fields(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
 
@@ -269,7 +269,7 @@ class OfficeServiceApiTest extends TestCase
     public function test_office_admin_can_manage_services_only_in_assigned_office(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
         $otherOfficeService = $this->createService($otherOffice);

@@ -13,12 +13,14 @@ class TicketComment extends Model
         'user_id',
         'body',
         'seen_at',
+        'delivered_at',
     ];
 
     protected function casts(): array
     {
         return [
             'seen_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 

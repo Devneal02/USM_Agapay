@@ -18,14 +18,17 @@
 
 import { onUnmounted }           from 'vue';
 import echo                      from '@/services/echo';
+import api                      from '@/services/api';
 import { useTicketsStore }       from '@/stores/tickets';
 import { useNotificationsStore } from '@/stores/notifications';
 import { useUiStore }            from '@/stores/ui';
+import { useAuthStore }          from '@/stores/auth';
 
 export function useRealtime() {
     const ticketsStore       = useTicketsStore();
     const notificationsStore = useNotificationsStore();
     const uiStore            = useUiStore();
+    const authStore          = useAuthStore();
 
     const _channels = new Map();
 
@@ -65,6 +68,7 @@ export function useRealtime() {
             ticketsStore.patchTicketFromPush(payload.ticket);
             ticketsStore.fetchAssignedTickets();
             ticketsStore.fetchQueue();
+            ticketsStore.fetchNewTicketCount();
         });
 
         return channel;
@@ -79,6 +83,7 @@ export function useRealtime() {
 
         channel.listen('.TicketUpdated', (payload) => {
             ticketsStore.patchTicketFromPush(payload.ticket);
+            _ackDelivered(payload.ticket);
         });
 
         channel.listen('.TicketStatusChanged', (payload) => {
@@ -89,6 +94,27 @@ export function useRealtime() {
         // TicketCommentAdded is handled by the Discussion tab component directly
         // so we only keep it available via the returned channel object
         return channel;
+    }
+
+    /**
+     * Fire-and-forget delivery acknowledgement for comments that reached this
+     * client via the realtime channel. Only other users' comments are acked.
+     * This is the "Delivered" state in the sent → delivered → seen chain.
+     */
+    function _ackDelivered(ticket) {
+        const me = authStore.user?.id;
+        if (!me || !ticket || !Array.isArray(ticket.comments)) return;
+
+        ticket.comments
+            .filter((c) => c?.user?.id && Number(c.user.id) !== Number(me) && !c.delivered_at)
+            .forEach((c) => {
+                api.post(`/tickets/${ticket.id}/comments/${c.id}/delivered`)
+                    .then(({ data }) => ticketsStore.patchCommentState(ticket.id, c.id, {
+                        delivered_at: data.delivered_at,
+                        seen_at: data.seen_at,
+                    }))
+                    .catch(() => { /* non-critical, ignore */ });
+            });
     }
 
     function unsubscribeFromTicket(ticketId) {

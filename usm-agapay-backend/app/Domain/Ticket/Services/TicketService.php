@@ -11,6 +11,7 @@ use App\Domain\Office\Models\OfficeFlag;
 use App\Domain\Office\Services\OfficeScheduleService;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use App\Domain\Ticket\Models\TicketComment;
 use App\Events\NotificationSent;
 use App\Events\TicketStatusChanged;
 use App\Events\TicketUpdated;
@@ -160,6 +161,56 @@ class TicketService
                 'activities.actor',
             ])
             ->findOrFail($ticketId);
+    }
+
+    public function markCommentsAsSeen(User $user, Ticket $ticket): void
+    {
+        if ($user->hasRole('system_admin')) {
+            return;
+        }
+
+        $ids = $ticket->comments
+            ->filter(fn ($comment) => (int) $comment->user_id !== (int) $user->id && $comment->seen_at === null)
+            ->pluck('id')
+            ->all();
+
+        if ($ids !== []) {
+            TicketComment::whereIn('id', $ids)->update(['seen_at' => now()]);
+            $ticket->refresh();
+        }
+    }
+
+    /**
+     * Count tickets the user has not yet seen on the Tickets page.
+     * Only office_admin and service_staff get a meaningful count; other
+     * roles always return 0 (clients see only their own tickets).
+     */
+    public function newTicketCount(User $user): int
+    {
+        if (! $user->hasRole('office_admin') && ! $user->hasRole('service_staff')) {
+            return 0;
+        }
+
+        $since = $user->tickets_last_viewed_at;
+
+        $query = Ticket::query();
+
+        if ($user->hasRole('office_admin')) {
+            $query->whereIn('current_office_id', $user->offices()->pluck('offices.id'));
+        } elseif ($user->hasRole('service_staff')) {
+            $query->whereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
+        }
+
+        if ($since !== null) {
+            $query->where('created_at', '>', $since);
+        }
+
+        return $query->count();
+    }
+
+    public function markTicketsViewed(User $user): void
+    {
+        $user->forceFill(['tickets_last_viewed_at' => now()])->save();
     }
 
     public function openTicket(User $actor, string $ticketId, ?string $note = null): Ticket

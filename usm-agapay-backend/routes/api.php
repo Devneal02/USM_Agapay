@@ -6,6 +6,7 @@ use App\Http\Controllers\Assignment\AssignmentController;
 use App\Http\Controllers\Audit\AuditController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\ImpersonationController;
 use App\Http\Controllers\Evaluation\EvaluationController;
 use App\Http\Controllers\Evaluation\EvaluationTemplateController;
 use App\Http\Controllers\HealthController;
@@ -76,6 +77,10 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
             ->middleware('permission:profile.edit');
         Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
             ->middleware('permission:profile.edit');
+
+        // End impersonation — must be reachable by the impersonated user,
+        // so it is NOT gated on users.impersonate.
+        Route::post('impersonation/stop', [ImpersonationController::class, 'stop']);
     });
 
     // Resource-aware authorization checks (used by frontend v-can-resource)
@@ -101,6 +106,10 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:tickets.cancel');
     Route::get('tickets/{ticket}/comments', [CommentController::class, 'index'])
         ->middleware('permission:tickets.comment');
+    Route::post('tickets/{ticket}/comments/{comment}/delivered', [CommentController::class, 'markDelivered'])
+        ->middleware('permission:tickets.comment');
+    Route::post('tickets/{ticket}/comments/{comment}/seen', [CommentController::class, 'markSeen'])
+        ->middleware('permission:tickets.comment');
     Route::post('tickets/{ticket}/comments', [TicketController::class, 'comment'])
         ->middleware(['permission:tickets.comment', 'throttle:api-comments']);
     Route::post('tickets/{ticket}/attachments', [TicketController::class, 'attach'])
@@ -114,6 +123,10 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:tickets.evaluate');
     Route::get('tickets/can-create', [TicketController::class, 'canCreate'])
         ->middleware('permission:tickets.create');
+    Route::get('tickets/new-count', [TicketController::class, 'newCount'])
+        ->middleware('permission:tickets.view');
+    Route::patch('tickets/mark-viewed', [TicketController::class, 'markViewed'])
+        ->middleware('permission:tickets.view');
     Route::post('tickets', [TicketController::class, 'store'])
         ->middleware('permission:tickets.create');
     Route::apiResource('tickets', TicketController::class)->only(['index', 'show'])
@@ -267,13 +280,19 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::post('users/bulk-role', [AdminUserController::class, 'bulkUpdateRole'])
             ->middleware('permission:users.edit');
 
+        // Impersonation (V6 §18.7) — start impersonating another user
+        Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])
+            ->middleware('permission:users.impersonate');
+
         // Spatie Role Management
         Route::get('roles/permissions', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'permissions'])
             ->middleware('permission:permissions.edit');
         Route::get('roles/dependencies', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'dependencies'])
             ->middleware('permission:permissions.edit');
         Route::apiResource('roles', \App\Http\Controllers\SystemAdmin\RoleController::class)
-            ->only(['index', 'show', 'update'])
+            ->only(['index', 'store', 'show', 'update'])
+            ->middleware('permission:permissions.edit');
+        Route::post('roles/{role}/clone', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'clone'])
             ->middleware('permission:permissions.edit');
         Route::post('roles/{role}/restore-defaults', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'restoreDefaults'])
             ->middleware('permission:permissions.edit');
@@ -295,18 +314,22 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
         // System settings
         Route::get('settings', [SystemSettingController::class, 'index'])
-            ->middleware('role:system_admin');
+            ->middleware(['role:system_admin', 'permission:settings.manage']);
         Route::put('settings', [SystemSettingController::class, 'update'])
-            ->middleware('role:system_admin');
+            ->middleware(['role:system_admin', 'permission:settings.manage']);
 
         // Site settings (branding)
         Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show'])
-            ->middleware('role:system_admin');
+            ->middleware(['role:system_admin', 'permission:settings.manage']);
         Route::post('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'update'])
-            ->middleware('role:system_admin');
+            ->middleware(['role:system_admin', 'permission:settings.manage']);
 
         // Detailed health check (system_admin only — exposes infrastructure details)
         Route::get('health/detailed', [HealthController::class, 'detailed'])
             ->middleware('role:system_admin');
+
+        // System logs viewer (read-only backend log)
+        Route::get('system-logs', [\App\Http\Controllers\SystemAdmin\SystemLogController::class, 'index'])
+            ->middleware('permission:system.logs.view');
     });
 });

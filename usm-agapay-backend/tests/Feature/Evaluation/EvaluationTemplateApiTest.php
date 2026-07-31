@@ -16,7 +16,7 @@ class EvaluationTemplateApiTest extends TestCase
     public function test_office_admin_can_manage_templates_only_in_assigned_office(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
         $otherTemplate = EvaluationTemplate::create([

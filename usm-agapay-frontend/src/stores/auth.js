@@ -6,11 +6,16 @@
  * from /api/auth/me.
  *
  * State shape:
- *   user        — raw user object from the API (null when unauthenticated)
- *   token       — Sanctum personal access token (stored in localStorage)
- *   loading     — async operation in progress
- *   error       — last error message (string | null)
- *   warning     — account has a 'warning' status (logged in but flagged)
+ *   user          — raw user object from the API (null when unauthenticated)
+ *   token         — Sanctum personal access token (stored in localStorage)
+ *   loading       — async operation in progress
+ *   error         — last error message (string | null)
+ *   warning       — account has a 'warning' status (logged in but flagged)
+ *   impersonator  — the system admin who started impersonation (null when
+ *                   viewing your own account)
+ *
+ * While impersonating, the admin's original token is kept in
+ * `agapay_admin_token` so the session can be restored on stop.
  *
  * Role values come directly from the API:
  *   client | service_staff | office_admin | system_admin
@@ -20,6 +25,14 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import api from '@/services/api';
 
+function readImpersonator() {
+    try {
+        return JSON.parse(localStorage.getItem('agapay_impersonator') ?? 'null');
+    } catch {
+        return null;
+    }
+}
+
 export const useAuthStore = defineStore('auth', () => {
     // ── State ────────────────────────────────────────────────────
     const user    = ref(null);
@@ -27,9 +40,12 @@ export const useAuthStore = defineStore('auth', () => {
     const loading = ref(false);
     const error   = ref(null);
     const warning = ref(false);
+    const impersonator = ref(readImpersonator());
 
     // ── Getters ──────────────────────────────────────────────────
     const isAuthenticated = computed(() => !!token.value);
+
+    const isImpersonating = computed(() => !!impersonator.value);
 
     const role = computed(() => user.value?.role ?? null);
 
@@ -148,6 +164,63 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     /**
+     * POST /api/admin/users/{userId}/impersonate
+     *
+     * Starts impersonating the given user. Saves the admin's current token
+     * so the session can be restored on stop, then swaps in the new token.
+     */
+    async function startImpersonation(userId) {
+        loading.value = true;
+        error.value   = null;
+        try {
+            localStorage.setItem('agapay_admin_token', token.value);
+            const { data } = await api.post(`/admin/users/${userId}/impersonate`);
+            _setToken(data.token);
+            user.value    = data.user;
+            warning.value = !!data.warning;
+            impersonator.value = data.impersonator ?? null;
+            localStorage.setItem('agapay_impersonator', JSON.stringify(impersonator.value));
+            return data;
+        } catch (err) {
+            localStorage.removeItem('agapay_admin_token');
+            error.value = err.response?.data?.message ?? 'Could not impersonate that user.';
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    /**
+     * POST /api/auth/impersonation/stop
+     *
+     * Ends impersonation, restores the admin's original token, and
+     * re-hydrates the admin profile.
+     */
+    async function stopImpersonation() {
+        loading.value = true;
+        try {
+            await api.post('/auth/impersonation/stop');
+        } catch {
+            // swallow — restore local session regardless
+        } finally {
+            const adminToken = localStorage.getItem('agapay_admin_token');
+            localStorage.removeItem('agapay_admin_token');
+            localStorage.removeItem('agapay_impersonator');
+            impersonator.value = null;
+
+            if (adminToken) {
+                _setToken(adminToken);
+                await fetchMe();
+            } else {
+                _clearToken();
+                user.value    = null;
+                warning.value = false;
+            }
+            loading.value = false;
+        }
+    }
+
+    /**
      * GET /api/auth/me
      *
      * Hydrate user on page refresh when a token exists in localStorage.
@@ -216,6 +289,9 @@ export const useAuthStore = defineStore('auth', () => {
     function _clearToken() {
         token.value = null;
         localStorage.removeItem('agapay_token');
+        localStorage.removeItem('agapay_admin_token');
+        localStorage.removeItem('agapay_impersonator');
+        impersonator.value = null;
     }
 
     /**
@@ -319,11 +395,12 @@ export const useAuthStore = defineStore('auth', () => {
 
     return {
         // state
-        user, token, loading, error, warning,
+        user, token, loading, error, warning, impersonator,
         // getters
-        isAuthenticated, role, isSystemAdmin, isOfficeAdmin, isAdmin, isStaff, isClient, fullName, permissions,
+        isAuthenticated, isImpersonating, role, isSystemAdmin, isOfficeAdmin, isAdmin, isStaff, isClient, fullName, permissions,
         // actions
         loginWithEmail, loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
+        startImpersonation, stopImpersonation,
         // helpers
         hasPermission, can, canAny, safeHome,
     };

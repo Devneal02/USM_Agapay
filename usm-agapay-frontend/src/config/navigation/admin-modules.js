@@ -14,6 +14,7 @@ import {
   Calendar,
   FileText,
   Scale,
+  FileWarning,
 } from "lucide-vue-next";
 
 export const adminModules = [
@@ -83,18 +84,6 @@ export const adminModules = [
     permission: "evaluations.view",
     children: [
       {
-        name: "evaluation-templates",
-        labelKey: "nav.items.evaluationTemplates",
-        to: "/admin/evaluations",
-        permission: "evaluations.view",
-      },
-      {
-        name: "evaluation-template-builder",
-        labelKey: "nav.items.templateBuilder",
-        to: "/admin/evaluations/create",
-        permission: "evaluations.view",
-      },
-      {
         name: "evaluation-results",
         labelKey: "nav.items.evaluationResults",
         to: "/admin/evaluations/results",
@@ -116,7 +105,7 @@ export const adminModules = [
     to: "/admin/site",
     icon: FileText,
     group: "Management",
-    permission: "settings.view",
+    permission: "settings.manage",
   },
 
   // ── Reports ────────────────────────────────────────────────
@@ -135,6 +124,14 @@ export const adminModules = [
     icon: ShieldAlert,
     group: "Reports",
     permission: "audit.view",
+  },
+  {
+    name: "system-logs",
+    labelKey: "nav.items.systemLogs",
+    to: "/admin/system-logs",
+    icon: FileWarning,
+    group: "Reports",
+    permission: "system.logs.view",
   }
 ];
 

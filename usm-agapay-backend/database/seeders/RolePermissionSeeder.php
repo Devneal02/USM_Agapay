@@ -87,10 +87,11 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'office.services.delete', 'name' => 'Delete Services', 'description' => 'Delete a service.', 'group' => 'services'],
             ['slug' => 'office.services.view.all', 'name' => 'View All Services', 'description' => 'View all services across offices.', 'group' => 'services'],
 
-            // ── Users (3) ─────────────────────────────────────────────────
+            // ── Users (4) ─────────────────────────────────────────────────
             ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View all users.', 'group' => 'users'],
             ['slug' => 'users.edit', 'name' => 'Edit Users', 'description' => 'Edit a user.', 'group' => 'users'],
             ['slug' => 'users.delete', 'name' => 'Delete Users', 'description' => 'Delete a user.', 'group' => 'users'],
+            ['slug' => 'users.impersonate', 'name' => 'Impersonate Users', 'description' => 'Log in as another user for troubleshooting.', 'group' => 'users'],
 
             // ── Reports (2) ───────────────────────────────────────────────
             ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports.', 'group' => 'reports'],
@@ -117,8 +118,10 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'notifications.view', 'name' => 'View Notifications', 'description' => 'View system notifications.', 'group' => 'system'],
             ['slug' => 'dashboard.view', 'name' => 'View Dashboard', 'description' => 'Access role-specific dashboard pages.', 'group' => 'system'],
             ['slug' => 'settings.view', 'name' => 'View Settings', 'description' => 'Access personal settings.', 'group' => 'system'],
+            ['slug' => 'settings.manage', 'name' => 'Manage Site Settings', 'description' => 'Configure system-wide site branding and settings.', 'group' => 'system'],
             ['slug' => 'help.view', 'name' => 'View Help', 'description' => 'Access help and support pages.', 'group' => 'system'],
             ['slug' => 'health.view', 'name' => 'View Health', 'description' => 'View system health checks.', 'group' => 'system'],
+            ['slug' => 'system.logs.view', 'name' => 'View System Logs', 'description' => 'View backend application error logs.', 'group' => 'system'],
             ['slug' => 'schedules.view.all', 'name' => 'View All Schedules', 'description' => 'View all office schedules.', 'group' => 'system'],
             ['slug' => 'permissions.view', 'name' => 'View Permissions', 'description' => 'View roles and permissions.', 'group' => 'system'],
             ['slug' => 'profile.view', 'name' => 'View Profile', 'description' => 'View own account profile.', 'group' => 'system'],
@@ -290,6 +293,7 @@ class RolePermissionSeeder extends Seeder
             // ── Users ───────────────────────────────────────────────────
             ['permission' => 'users.edit',   'depends_on' => 'users.view'],
             ['permission' => 'users.delete', 'depends_on' => 'users.view'],
+            ['permission' => 'users.impersonate', 'depends_on' => 'users.view'],
 
             // ── Reports ─────────────────────────────────────────────────
             ['permission' => 'reports.export', 'depends_on' => 'reports.view'],

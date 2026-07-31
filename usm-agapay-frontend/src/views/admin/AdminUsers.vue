@@ -94,6 +94,10 @@
                     <Pencil :size="14" />
                     {{ t('common.edit') }}
                   </button>
+                  <button v-if="canImpersonate(user)" type="button" @click="confirmImpersonate(user); close()">
+                    <UserCog :size="14" />
+                    {{ t('admin.users.impersonate') }}
+                  </button>
                   <button v-can="'users.delete'" type="button" class="text-danger" @click="confirmDelete(user); close()">
                     <Trash2 :size="14" />
                     {{ t('common.delete') }}
@@ -206,6 +210,22 @@
 
 
 
+    <!-- Impersonate Confirmation -->
+    <AppConfirmDialog
+      v-model:open="impersonateModalOpen"
+      :title="t('admin.users.impersonateModal.title')"
+      :confirm-label="t('admin.users.impersonateModal.confirm')"
+      :cancel-label="t('common.cancel')"
+      @confirm="handleImpersonate"
+      @cancel="impersonateModalOpen = false"
+    >
+      <template #description>
+        You are about to sign in as
+        <strong class="text-foreground">{{ impersonateTarget?.name }}</strong>
+        ({{ impersonateTarget?.email }}). You can return to your account anytime by pressing "Stop Impersonating".
+      </template>
+    </AppConfirmDialog>
+
     <!-- Delete User Confirmation -->
     <AppConfirmDialog
       v-model:open="deleteModalOpen"
@@ -225,6 +245,7 @@
 
 <script setup>
 import { computed, onMounted, ref, reactive, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import {
     AlertCircle,
     Building2,
@@ -240,6 +261,7 @@ import {
     XCircle,
     Pencil,
     Trash2,
+    UserCog,
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -278,6 +300,10 @@ const form = reactive({
 const deleteModalOpen = ref(false);
 const deleteSaveError = ref(null);
 const deleteTarget = ref(null);
+
+const impersonateModalOpen = ref(false);
+const impersonateTarget = ref(null);
+const router = useRouter();
 
 
 
@@ -362,6 +388,33 @@ function confirmDelete(user) {
     deleteTarget.value = user;
     deleteSaveError.value = null;
     deleteModalOpen.value = true;
+}
+
+const canImpersonate = (user) =>
+    auth.hasPermission('users.impersonate') &&
+    user.role !== 'system_admin' &&
+    user.id !== auth.user?.id &&
+    user.status !== 'suspended' &&
+    user.status !== 'disabled';
+
+function confirmImpersonate(user) {
+    impersonateTarget.value = user;
+    impersonateModalOpen.value = true;
+}
+
+async function handleImpersonate() {
+    if (!impersonateTarget.value) return;
+    const target = impersonateTarget.value;
+    impersonateModalOpen.value = false;
+    impersonateTarget.value = null;
+
+    try {
+        await auth.startImpersonation(target.id);
+        ui.toastSuccess(t('admin.users.toast.impersonated', { name: target.name }, 'Now viewing as {name}'));
+        router.push(auth.safeHome());
+    } catch (err) {
+        ui.toastError(apiErrorMessage(err, t('admin.users.errors.impersonate')));
+    }
 }
 
 async function handleDelete() {

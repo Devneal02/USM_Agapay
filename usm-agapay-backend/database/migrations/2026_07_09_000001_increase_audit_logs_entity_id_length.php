@@ -7,6 +7,12 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // SQLite is dynamically typed and rebuilds indexes implicitly,
+        // so the length increase is a no-op there.
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement('DROP INDEX audit_logs_entity_type_entity_id_index ON audit_logs');
         DB::statement('DROP INDEX audit_logs_entity_id_index ON audit_logs');
 
@@ -18,6 +24,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         DB::statement('DROP INDEX audit_logs_entity_type_entity_id_index ON audit_logs');
         DB::statement('DROP INDEX audit_logs_entity_id_index ON audit_logs');
 

@@ -44,8 +44,6 @@ const EvaluationsView = () => import("@/views/evaluations/EvaluationsView.vue");
 
 
 // Staff
-const EvaluationTemplateListPage = () => import("@/views/admin/evaluations/EvaluationTemplateListPage.vue");
-const EvaluationTemplateFormPage = () => import("@/views/admin/evaluations/EvaluationTemplateFormPage.vue");
 const EvaluationResultsPage = () => import("@/views/admin/evaluations/EvaluationResultsPage.vue");
 const EvaluationResultDetailPage = () => import("@/views/admin/evaluations/EvaluationResultDetailPage.vue");
 
@@ -70,6 +68,7 @@ const AdminSchedules = () => import("@/views/admin/AdminSchedulesView.vue");
 const AdminTicketManagement = () => import("@/views/admin/AdminTicketManagement.vue");
 const AdminLegalDocuments = () => import("@/views/admin/AdminLegalDocuments.vue");
 const SiteSettingsView = () => import("@/views/admin/SiteSettingsView.vue");
+const SystemLogsView = () => import("@/views/admin/SystemLogsView.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -273,54 +272,6 @@ const routes = [
     },
   },
 
-  {
-    path: "/admin/evaluations",
-    name: "admin-evaluations",
-    component: EvaluationTemplateListPage,
-    meta: {
-      requiresAuth: true,
-      permission: "evaluations.view",
-      layout: "app",
-      titleKey: "page.evaluationBuilder",
-      breadcrumb: [{ label: "Evaluations" }],
-    },
-  },
-  {
-    path: "/admin/evaluations/create",
-    name: "admin-evaluations-create",
-    component: EvaluationTemplateFormPage,
-    meta: {
-      requiresAuth: true,
-      permission: "evaluations.template.create",
-      layout: "app",
-      titleKey: "page.evaluationBuilder",
-      breadcrumb: [{ label: "Evaluations", to: "/admin/evaluations" }, { label: "Create" }],
-    },
-  },
-  {
-    path: "/admin/evaluations/:id/edit",
-    name: "admin-evaluations-edit",
-    component: EvaluationTemplateFormPage,
-    meta: {
-      requiresAuth: true,
-      permission: "evaluations.template.edit",
-      layout: "app",
-      titleKey: "page.evaluationBuilder",
-      breadcrumb: [{ label: "Evaluations", to: "/admin/evaluations" }, { label: "Edit" }],
-    },
-  },
-  {
-    path: "/admin/evaluations/:id/assign-services",
-    name: "admin-evaluations-assign-services",
-    component: () => import('@/views/admin/evaluations/BulkAssignServicesPage.vue'),
-    meta: {
-      requiresAuth: true,
-      permission: "evaluations.template.assign",
-      layout: "app",
-      titleKey: "page.evaluationBuilder",
-      breadcrumb: [{ label: "Evaluations", to: "/admin/evaluations" }, { label: "Assign Services" }],
-    },
-  },
   {
     path: "/admin/evaluations/results",
     name: "admin-evaluations-results",
@@ -573,10 +524,22 @@ const routes = [
     component: SiteSettingsView,
     meta: {
       requiresAuth: true,
-      permission: "settings.view",
+      permission: "settings.manage",
       layout: "app",
       titleKey: "Site Settings",
       breadcrumb: [{ label: "Admin" }, { label: "Site Settings" }],
+    },
+  },
+  {
+    path: "/admin/system-logs",
+    name: "admin-system-logs",
+    component: SystemLogsView,
+    meta: {
+      requiresAuth: true,
+      permission: "system.logs.view",
+      layout: "app",
+      titleKey: "page.systemLogs",
+      breadcrumb: [{ label: "Admin" }, { label: "System Logs" }],
     },
   },
 

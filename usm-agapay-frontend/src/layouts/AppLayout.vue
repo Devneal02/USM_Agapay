@@ -59,7 +59,7 @@
               {{ t("brand.name") }}
             </div>
             <div
-              class="text-sidebar-foreground/60 leading-none mt-0.5 truncate"
+              class="text-sidebar-foreground/60 leading-normal mt-0.5 truncate pb-1"
               style="font-size: 10px"
             >
               {{ t("brand.tagline") }}
@@ -238,6 +238,32 @@
 
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+      <!-- Impersonation Banner -->
+      <div
+        v-if="authStore.isImpersonating"
+        class="relative z-40 flex items-center gap-2 px-3 sm:px-5 py-2 bg-amber-500 text-white shrink-0"
+        role="banner"
+      >
+        <UserCog :size="15" class="shrink-0" aria-hidden="true" />
+        <p class="flex-1 min-w-0 truncate text-[13px] font-medium">
+          {{ t("auth.impersonation.banner") }}
+          <span class="font-semibold">{{ authStore.user?.name }}</span>
+        </p>
+        <button
+          type="button"
+          @click="handleStopImpersonation"
+          :disabled="authStore.loading"
+          class="inline-flex items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold transition-colors duration-150 hover:bg-white/25 disabled:opacity-60"
+        >
+          <Loader2
+            v-if="authStore.loading"
+            :size="13"
+            class="animate-spin motion-reduce:animate-none"
+          />
+          {{ t("auth.impersonation.stop") }}
+        </button>
+      </div>
+
       <!-- Header -->
       <header
         class="relative z-40 bg-background/80 backdrop-blur-md border-b border-border flex items-center px-3 sm:px-4 md:px-5 py-3 sm:py-3.5 gap-2 sm:gap-4 shrink-0"
@@ -456,9 +482,11 @@ import {
   Moon,
   Loader2,
   PanelLeft,
+  UserCog,
 } from "lucide-vue-next";
 import { useUiStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
+import { useTicketsStore } from "@/stores/tickets";
 import { useAuth } from "@/composables/useAuth";
 import { useNotifications } from "@/composables/useNotifications";
 import { useI18n } from "@/composables/useI18n";
@@ -475,6 +503,7 @@ import { useDirtyStore } from "@/stores/dirty";
 
 const ui = useUiStore();
 const authStore = useAuthStore();
+const ticketsStore = useTicketsStore();
 const { logout } = useAuth();
 const notifications = useNotifications();
 const { t } = useI18n();
@@ -600,6 +629,9 @@ const navItems = computed(() => {
     if (item.name === "notifications") {
       badge = null;
     }
+    if (item.name === "tickets" && !authStore.isClient && ticketsStore.newCount > 0) {
+      badge = ticketsStore.newCount > 99 ? "99+" : String(ticketsStore.newCount);
+    }
 
     return {
       ...item,
@@ -656,10 +688,31 @@ async function handleLogout() {
   router.push({ name: 'login' });
 }
 
+async function handleStopImpersonation() {
+  if (authStore.loading) return;
+  realtime.teardown();
+  try {
+    await authStore.stopImpersonation();
+    ui.toastSuccess(t("auth.impersonation.stopped", "Returned to your account"));
+    ticketsStore.fetchNewTicketCount();
+    if (authStore.user?.id) {
+      realtime.subscribeToUserChannel(authStore.user.id);
+    }
+    router.push(authStore.safeHome());
+  } catch (err) {
+    ui.toastError(
+      t("auth.impersonation.stopError", "Could not end impersonation") + ": " + (err.response?.data?.message ?? ""),
+    );
+  }
+}
+
 onMounted(() => {
   notifications.fetchNotifications();
   if (authStore.user?.id) {
     realtime.subscribeToUserChannel(authStore.user.id);
+  }
+  if (!authStore.isClient) {
+    ticketsStore.fetchNewTicketCount();
   }
 
   // Re-run checking for initial theme (handled by UI store, but kept here for fallback)
@@ -680,6 +733,18 @@ watch(
     if (userId) {
       notifications.fetchNotifications();
       realtime.subscribeToUserChannel(userId);
+      if (!authStore.isClient) {
+        ticketsStore.fetchNewTicketCount();
+      }
+    }
+  },
+);
+
+watch(
+  () => route.path,
+  (path) => {
+    if (!authStore.isClient && path !== "/tickets") {
+      ticketsStore.fetchNewTicketCount();
     }
   },
 );

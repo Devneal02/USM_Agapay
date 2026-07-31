@@ -133,7 +133,8 @@
       "profile": "Profile",
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
-      "legalDocuments": "Legal"
+      "legalDocuments": "Legal",
+      "systemLogs": "Mga System Log"
     },
     "mobile": {
       "home": "Home",
@@ -346,19 +347,21 @@
       "sections": {
         "service": "Serbisyo",
         "details": "Mga Detalye ng Ticket",
+        "detailsAttachments": "Mga Detalye",
         "attachments": "Mga Attachment"
       },
       "fields": {
         "searchServices": "Maghanap ng mga serbisyo",
         "serviceHint": "Itinakda ang naka-assign na opisina nang awtomatiko mula sa serbisyo.",
-        "serviceSearchPlaceholder": "Search for service name or office...",
+        "serviceSearchPlaceholder": "hal., Pag-reset ng Password, Pagpalit ng ID, WiFi...",
         "title": "Titulo",
-        "titlePlaceholder": "Maikling ilarawan ang kahilingan",
+        "titlePlaceholder": "hal., Request for ID Replacement, Hindi ma-access ang portal",
         "description": "Deskripsiyon",
-        "descriptionPlaceholder": "Isama ang mga kaugnay na petsa, ID, detalye ng transaksyon, at ang kinakailangang resulta.",
+        "descriptionPlaceholder": "hal., Na-lock ang aking portal account. Ang aking Student ID ay 2021-01234. Pakitulungan akong i-reset ang aking password.",
         "charactersCount": "{count}/5000 na character",
         "loadingServices": "Naglo-load ng mga serbisyo...",
         "allOffices": "Lahat ({count})",
+        "office": "Opisina",
         "showingOf": "Ipinapakita ang {shown} sa {total} serbisyo",
         "typeToFilter": " — mag-type para mag-filter pa",
         "noDescription": "Walang ibinigay na deskripsiyon.",
@@ -680,6 +683,7 @@
     "consent": "Pahintulot",
     "manageOfficeStaff": "Pamahalaan ang Staff ng Opisina",
     "auditLogs": "Mga Audit Log",
+    "systemLogs": "Mga System Log",
     "artaCompliance": "Pagsunod sa ARTA",
     "systemHealth": "Kalusugan ng System",
     "notFound": "404 Hindi Nahanap",
@@ -791,6 +795,14 @@
     "errors": {
       "onlyOne": "Isang file lang ang pinapayagan.",
       "exceeds": "Lumampas sa {size} limit ang {name}."
+    }
+  },
+  "auth": {
+    "impersonation": {
+      "banner": "Kasalukuyang tinitingnan bilang",
+      "stop": "Itigil ang Paggaya",
+      "stopped": "Bumalik sa iyong account",
+      "stopError": "Hindi matapos ang paggaya"
     }
   },
   "admin": {
@@ -932,10 +944,17 @@
       },
       "errors": {
         "save": "Hindi mai-save ang user.",
-        "statusChange": "Hindi mabago ang status."
+        "statusChange": "Hindi mabago ang status.",
+        "impersonate": "Hindi magayahin ang user na iyon."
       },
       "toast": {
-        "statusUpdated": "Na-update ang status sa {status}."
+        "statusUpdated": "Na-update ang status sa {status}.",
+        "impersonated": "Kasalukuyang tinitingnan bilang {name}"
+      },
+      "impersonate": "Gayahin ang User",
+      "impersonateModal": {
+        "title": "Gayahin ang User",
+        "confirm": "Gayahin"
       }
     },
     "dashboard": {

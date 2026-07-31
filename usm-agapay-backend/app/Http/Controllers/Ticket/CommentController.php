@@ -35,6 +35,46 @@ class CommentController extends Controller
         ]);
     }
 
+    public function markDelivered(Request $request, string $ticket, string $comment): JsonResponse
+    {
+        $ticket = $this->tickets->findVisible($request->user(), $ticket);
+
+        $commentModel = $ticket->comments()
+            ->whereKey($comment)
+            ->firstOrFail();
+
+        if ($commentModel->user_id !== $request->user()->id && $commentModel->delivered_at === null) {
+            $commentModel->forceFill(['delivered_at' => now()])->save();
+        }
+
+        return response()->json([
+            'id' => $commentModel->id,
+            'delivered_at' => $commentModel->fresh()?->delivered_at?->toISOString(),
+        ]);
+    }
+
+    public function markSeen(Request $request, string $ticket, string $comment): JsonResponse
+    {
+        $ticket = $this->tickets->findVisible($request->user(), $ticket);
+
+        $commentModel = $ticket->comments()
+            ->whereKey($comment)
+            ->firstOrFail();
+
+        if ($commentModel->user_id !== $request->user()->id) {
+            $commentModel->forceFill([
+                'delivered_at' => $commentModel->delivered_at ?? now(),
+                'seen_at' => $commentModel->seen_at ?? now(),
+            ])->save();
+        }
+
+        return response()->json([
+            'id' => $commentModel->id,
+            'delivered_at' => $commentModel->fresh()?->delivered_at?->toISOString(),
+            'seen_at' => $commentModel->fresh()?->seen_at?->toISOString(),
+        ]);
+    }
+
     private function markAsSeen(array $comments, $user): void
     {
         $now = now();

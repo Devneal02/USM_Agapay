@@ -50,26 +50,11 @@ class RoleService
 
         $requestedPermissions = $data['permissions'];
 
-        $resolvedPermissions = $this->dependencyService->resolveDependencies($requestedPermissions);
-
-        $violations = $this->dependencyService->validateDependencies($resolvedPermissions);
-        if (! empty($violations)) {
-            throw ValidationException::withMessages([
-                'permissions' => 'Missing required dependencies: ' . implode(', ', $violations),
-            ]);
-        }
-
         $oldPermissionSlugs = $role->permissions->pluck('name')->sort()->values()->all();
 
-        // Fetch permission models for the 'web' guard to avoid auto-creating sanctum permissions.
-        $permissions = Permission::where('guard_name', 'web')
-            ->whereIn('name', $resolvedPermissions)
-            ->get();
+        $this->syncRolePermissions($role, $requestedPermissions);
 
-        $role->syncPermissions($permissions);
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
-
-        $newPermissionSlugs = collect($resolvedPermissions)->sort()->values()->all();
+        $newPermissionSlugs = collect($this->dependencyService->resolveDependencies($requestedPermissions))->sort()->values()->all();
 
         if ($oldPermissionSlugs !== $newPermissionSlugs) {
             try {
@@ -80,6 +65,133 @@ class RoleService
         }
 
         return $role;
+    }
+
+    /**
+     * Create a brand-new role with optional permission assignments.
+     *
+     * @param  array{name: string, display_name: string, description?: ?string, permissions?: array<string>}  $data
+     */
+    public function createRole(array $data, ?Request $request = null): Role
+    {
+        $role = Role::create([
+            'name' => $data['name'],
+            'guard_name' => 'web',
+            'display_name' => $data['display_name'],
+            'description' => $data['description'] ?? null,
+        ]);
+
+        if (! empty($data['permissions'])) {
+            $this->syncRolePermissions($role, $data['permissions']);
+        }
+
+        try {
+            $this->auditLogger->log(
+                action: 'role.created',
+                module: 'Access Control',
+                description: "Created role: {$role->display_name}",
+                entityType: 'Role',
+                entityId: (string) $role->id,
+                payload: [
+                    'role' => $role->name,
+                    'role_display_name' => $role->display_name,
+                    'permissions' => $role->permissions->pluck('name')->sort()->values()->all(),
+                ],
+                actor: $request?->user(),
+                request: $request,
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $role;
+    }
+
+    /**
+     * Clone an existing role, copying its permissions (never its users).
+     */
+    public function cloneRole(Role $source, ?Request $request = null): Role
+    {
+        $sourceName = $source->display_name ?: $source->name;
+        $displayName = mb_substr($sourceName, 0, 240) . ' (Clone)';
+
+        $role = Role::create([
+            'name' => $this->uniqueRoleName($source->name),
+            'guard_name' => 'web',
+            'display_name' => $displayName,
+            'description' => $source->description,
+        ]);
+
+        $permissionSlugs = $source->permissions()
+            ->where('guard_name', 'web')
+            ->pluck('name')
+            ->all();
+
+        $this->syncRolePermissions($role, $permissionSlugs);
+
+        try {
+            $this->auditLogger->log(
+                action: 'role.cloned',
+                module: 'Access Control',
+                description: "Cloned role: {$displayName} from {$sourceName}",
+                entityType: 'Role',
+                entityId: (string) $role->id,
+                payload: [
+                    'role' => $role->name,
+                    'role_display_name' => $displayName,
+                    'source_role' => $source->name,
+                    'source_role_display_name' => $sourceName,
+                    'permissions' => $permissionSlugs,
+                ],
+                actor: $request?->user(),
+                request: $request,
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $role;
+    }
+
+    /**
+     * Resolve dependency closure, validate the set, and sync it to the role.
+     *
+     * @param  array<string>  $permissionSlugs
+     */
+    private function syncRolePermissions(Role $role, array $permissionSlugs): void
+    {
+        $resolvedPermissions = $this->dependencyService->resolveDependencies($permissionSlugs);
+
+        $violations = $this->dependencyService->validateDependencies($resolvedPermissions);
+        if (! empty($violations)) {
+            throw ValidationException::withMessages([
+                'permissions' => 'Missing required dependencies: ' . implode(', ', $violations),
+            ]);
+        }
+
+        // Fetch permission models for the 'web' guard to avoid auto-creating sanctum permissions.
+        $permissions = Permission::where('guard_name', 'web')
+            ->whereIn('name', $resolvedPermissions)
+            ->get();
+
+        $role->syncPermissions($permissions);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+    }
+
+    /**
+     * Find an unused role slug based on the source role name.
+     */
+    private function uniqueRoleName(string $baseSlug): string
+    {
+        $candidate = $baseSlug . '_clone';
+        $i = 2;
+
+        while (Role::where('guard_name', 'web')->where('name', $candidate)->exists()) {
+            $candidate = $baseSlug . '_clone_' . $i;
+            $i++;
+        }
+
+        return $candidate;
     }
 
     /**

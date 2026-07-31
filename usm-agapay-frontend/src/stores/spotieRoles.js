@@ -15,22 +15,30 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
       this.error = null;
       try {
         const response = await api.get("/admin/roles");
-        const validSlugs = [
+        const baseOrder = [
           "client",
           "service_staff",
           "office_admin",
           "system_admin",
         ];
-        
+
         this.roles = response.data.data
-          .filter((r) => validSlugs.includes(r.slug))
           .map((r) => {
             if (r.slug === "office_admin") {
               return { ...r, name: "Office Administrator" };
             }
             return r;
           })
-          .sort((a, b) => validSlugs.indexOf(a.slug) - validSlugs.indexOf(b.slug));
+          .sort((a, b) => {
+            const ia = baseOrder.indexOf(a.slug);
+            const ib = baseOrder.indexOf(b.slug);
+            if (ia !== -1 || ib !== -1) {
+              if (ia === -1) return 1;
+              if (ib === -1) return -1;
+              return ia - ib;
+            }
+            return (a.name || "").localeCompare(b.name || "");
+          });
       } catch (err) {
         this.error = err.response?.data?.message || "Failed to fetch roles";
         console.error("Error fetching roles:", err);
@@ -180,6 +188,38 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
       } catch (err) {
         this.error = err.response?.data?.message || "Failed to update role";
         console.error("Error updating role:", err);
+        throw err;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async createRole(data) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await api.post("/admin/roles", data);
+        await this.fetchRoles();
+        return response.data.data;
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to create role";
+        console.error("Error creating role:", err);
+        throw err;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async cloneRole(roleId) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await api.post(`/admin/roles/${roleId}/clone`);
+        await this.fetchRoles();
+        return response.data.data;
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to clone role";
+        console.error("Error cloning role:", err);
         throw err;
       } finally {
         this.loading = false;

@@ -154,13 +154,23 @@
               </button>
             </div>
           </div>
-          <!-- Seen Indicator -->
-          <div 
-            v-if="isOwn(item) && item.seen_at" 
+          <!-- Delivery Status Indicator -->
+          <div
+            v-if="isOwn(item) && item.type === 'comment'"
             class="text-[10px] text-muted-foreground/60 mt-0.5 flex items-center gap-1 px-1"
           >
-            <CheckCheck :size="12" />
-            Seen
+            <template v-if="item.seen_at">
+              <CheckCheck :size="12" />
+              <span>Seen</span>
+            </template>
+            <template v-else-if="item.delivered_at">
+              <Check :size="12" />
+              <span>Delivered</span>
+            </template>
+            <template v-else>
+              <Clock :size="12" />
+              <span>Sent</span>
+            </template>
           </div>
         </div>
       </div>
@@ -350,10 +360,13 @@ import {
   Download, 
   FileText,
   Image as ImageIcon,
-  CheckCheck
+  Check,
+  CheckCheck,
+  Clock
 } from 'lucide-vue-next';
 import { bytes } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';
+import { useTicketsStore } from '@/stores/tickets';
 import { useAttachmentDownload } from '@/composables/useAttachmentDownload';
 import { useFormat } from '@/composables/useFormat';
 import SecureImage from './SecureImage.vue';
@@ -419,6 +432,7 @@ function nextImage() {
 }
 
 const authStore = useAuthStore();
+const ticketsStore = useTicketsStore();
 const { downloadAttachment: _storeDownload } = useAttachmentDownload();
 const currentUser = computed(() => authStore.user);
 const canAttach = computed(() => authStore.hasPermission('tickets.add.attachments'));
@@ -494,6 +508,7 @@ const mixedFeed = computed(() => {
         author: maskName(c.user?.name || c.author || 'Unknown', c.user?.role),
         isStaff: c.isStaff !== undefined ? c.isStaff : (c.user?.role && c.user.role !== 'client'),
         userId: c.user?.id || c.userId || null,
+        delivered_at: c.delivered_at || null,
         seen_at: c.seen_at || null,
         created_at: c.created_at
       });
@@ -534,6 +549,41 @@ const isOwn = (item) => {
   }
   return item.isStaff;
 };
+
+// ── Seen acknowledgement ──────────────────────────────────────────────
+// When a comment from another user is actually rendered in the discussion
+// feed, tell the backend it was seen (viewed).  Broadcast-delivered comments
+// arrive with seen_at null; the backend already marks seen_at for comments
+// that were part of the initial fetch.
+const _seenAcked = new Set();
+let _seenAckTimer = null;
+
+const _ackSeen = (commentId) => {
+  if (!props.ticketId || _seenAcked.has(commentId)) return;
+  _seenAcked.add(commentId);
+  api.post(`/tickets/${props.ticketId}/comments/${commentId}/seen`)
+    .then(({ data }) => {
+      ticketsStore.patchCommentState(props.ticketId, commentId, {
+        delivered_at: data.delivered_at,
+        seen_at: data.seen_at,
+      });
+    })
+    .catch(() => { /* non-critical, ignore */ });
+};
+
+watch(
+  () => mixedFeed.value,
+  (feed) => {
+    if (!feed || feed.length === 0) return;
+    clearTimeout(_seenAckTimer);
+    _seenAckTimer = setTimeout(() => {
+      feed
+        .filter((item) => item.type === 'comment' && !isOwn(item) && !item.seen_at)
+        .forEach((item) => _ackSeen(item.id.replace('comment-', '')));
+    }, 1200);
+  },
+  { deep: false },
+);
 
 // Auto-scrolling
 const scrollToBottom = (smooth = true) => {

@@ -13,6 +13,7 @@ class CommentResource extends JsonResource
             'id' => $this->id,
             'body' => $this->body,
             'created_at' => $this->created_at?->toISOString(),
+            'delivered_at' => $this->delivered_at?->toISOString(),
             'seen_at' => $this->seen_at?->toISOString(),
             'user' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,

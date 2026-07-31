@@ -70,7 +70,7 @@ class UserManagementApiTest extends TestCase
     public function test_office_admin_can_manage_service_staff_only_for_assigned_office(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
         $staff = User::factory()->create(['role' => 'service_staff', 'status' => 'active']);

@@ -45,6 +45,7 @@ class User extends Authenticatable
         'college_program',
         'avatar_path',
         'google_avatar_url',
+        'tickets_last_viewed_at',
     ];
 
     /**
@@ -66,6 +67,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_system_admin' => 'boolean',
+            'tickets_last_viewed_at' => 'datetime',
         ];
     }
 

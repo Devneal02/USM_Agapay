@@ -146,7 +146,7 @@ class TicketApiTest extends TestCase
         $clientA = User::factory()->create(['role' => 'client']);
         $clientB = User::factory()->create(['role' => 'client']);
         $serviceA = $this->createService('Registrar', 'REG');
-        $serviceB = $this->createService('ICT Office', 'ICT');
+        $serviceB = $this->createService('Other Office', 'OTH');
         $ticketA = $this->createTicket($clientA, $serviceA);
         $ticketB = $this->createTicket($clientB, $serviceB);
 
@@ -183,7 +183,7 @@ class TicketApiTest extends TestCase
             ->assertNotFound();
 
         $otherOfficeStaff = User::factory()->create(['role' => 'service_staff']);
-        $otherOfficeStaff->offices()->attach($this->createOffice('ICT Office', 'ICT'));
+        $otherOfficeStaff->offices()->attach($this->createOffice('Other Office', 'OTH'));
 
         Sanctum::actingAs($otherOfficeStaff);
         $this->getJson("/api/tickets/{$ticket->id}")
@@ -238,7 +238,7 @@ class TicketApiTest extends TestCase
         $service = $this->createService('Registrar', 'REG');
         $ticket = $this->createTicket($client, $service);
         $admin = User::factory()->create(['role' => 'office_admin']);
-        $admin->offices()->attach($this->createOffice('ICT Office', 'ICT'));
+        $admin->offices()->attach($this->createOffice('Other Office', 'OTH'));
 
         Sanctum::actingAs($admin);
 

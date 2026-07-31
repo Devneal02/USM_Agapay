@@ -5,8 +5,10 @@ namespace App\Http\Controllers\SystemAdmin;
 use App\Domain\Auth\Models\PermissionDependency;
 use App\Domain\Auth\Services\RoleService;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SystemAdmin\StoreRoleRequest;
 use App\Http\Requests\SystemAdmin\UpdateRoleRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -50,6 +52,30 @@ class RoleController extends Controller
         return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
             $query->where('guard_name', 'web');
         }]))]);
+    }
+
+    public function store(StoreRoleRequest $request): JsonResponse
+    {
+        $role = $this->roleService->createRole($request->validated(), $request);
+
+        return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
+            $query->where('guard_name', 'web');
+        }]))], 201);
+    }
+
+    /**
+     * POST /api/admin/roles/{role}/clone
+     *
+     * Copy an existing role's metadata and permissions into a new role.
+     * Users are never copied.
+     */
+    public function clone(Request $request, Role $role): JsonResponse
+    {
+        $role = $this->roleService->cloneRole($role, $request);
+
+        return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
+            $query->where('guard_name', 'web');
+        }]))], 201);
     }
 
     public function permissions(): JsonResponse

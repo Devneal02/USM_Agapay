@@ -26,6 +26,7 @@ export const useTicketsStore = defineStore("tickets", () => {
   const queue = ref([]);
   const loading = ref(false);
   const error = ref(null);
+  const newCount = ref(0);
 
   const pagination = reactive({
     current_page: 1,
@@ -124,6 +125,24 @@ export const useTicketsStore = defineStore("tickets", () => {
     }
   }
 
+  async function fetchNewTicketCount() {
+    try {
+      const { data } = await api.get("/tickets/new-count");
+      newCount.value = data.count ?? 0;
+    } catch {
+      newCount.value = 0;
+    }
+  }
+
+  async function markTicketsViewed() {
+    newCount.value = 0;
+    try {
+      await api.patch("/tickets/mark-viewed");
+    } catch {
+      /* non-critical, ignore */
+    }
+  }
+
   /** POST /api/tickets
    *
    * Returns the created ticket. The raw Axios response is attached
@@ -188,6 +207,17 @@ export const useTicketsStore = defineStore("tickets", () => {
 
     const queueIndex = queue.value.findIndex((item) => item.id == ticket.id);
     if (queueIndex !== -1) queue.value[queueIndex] = ticket;
+  }
+
+  function patchCommentState(ticketId, commentId, updates) {
+    const apply = (ticket) => {
+      if (!ticket || !Array.isArray(ticket.comments)) return;
+      const comment = ticket.comments.find((c) => c.id == commentId);
+      if (comment) Object.assign(comment, updates);
+    };
+    if (current.value?.id == ticketId) apply(current.value);
+    const idx = items.value.findIndex((t) => t.id == ticketId);
+    if (idx !== -1) apply(items.value[idx]);
   }
 
   function removeTicket(id) {
@@ -368,6 +398,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     items,
     current,
     queue,
+    newCount,
     pagination,
     filters,
     loading,
@@ -378,6 +409,8 @@ export const useTicketsStore = defineStore("tickets", () => {
     fetchAssignedTickets,
     fetchQueue,
     checkCanCreate,
+    fetchNewTicketCount,
+    markTicketsViewed,
     createTicket,
     updateTicket,
     releaseTicket,
@@ -391,6 +424,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     addAttachments,
     downloadAttachment,
     patchTicketFromPush,
+    patchCommentState,
     setFilter,
     resetFilters,
     removeTicket,
