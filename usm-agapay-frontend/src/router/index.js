@@ -12,9 +12,11 @@
  *                               and by AppLayout for the header label.
  */
 
+import { watch } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useI18nStore } from "@/stores/i18n";
+import { useSiteSettingsStore } from "@/stores/siteSettings";
 import { toBcp47 } from "@/i18n/locale-codes";
 
 // ── Lazy-loaded views ─────────────────────────────────────────
@@ -677,17 +679,35 @@ router.beforeEach(async (to) => {
 
 // Update document.title and <html lang> after every navigation.
 // Pinia is installed before the router, so useI18nStore() is safe here.
+let titleWatcherSetup = false;
+function applyDocumentTitle() {
+  const i18n = useI18nStore();
+  const siteSettings = useSiteSettingsStore();
+  const brandName = siteSettings.siteName || "USM Agapay";
+  const titleKey = router.currentRoute.value.meta?.titleKey;
+  const title = titleKey ? i18n.t(titleKey) : brandName;
+  document.title = title ? `${title} — ${brandName}` : brandName;
+}
+
+// Site settings load asynchronously, so re-apply the title once the brand name
+// arrives (e.g. "Sign In — <site name>" instead of the fallback).
+function setupTitleWatcher() {
+  if (titleWatcherSetup) return;
+  titleWatcherSetup = true;
+  const siteSettings = useSiteSettingsStore();
+  watch(() => siteSettings.siteName, applyDocumentTitle);
+}
+
 router.afterEach((to) => {
   const { done } = useRouteProgress();
   done();
 
-  const i18n = useI18nStore();
-  const titleKey = to.meta?.titleKey;
-  const title = titleKey ? i18n.t(titleKey) : "USM Agapay";
-  document.title = title ? `${title} — USM Agapay` : "USM Agapay";
+  setupTitleWatcher();
+  applyDocumentTitle();
 
   // Re-apply on every nav so locale switches without a route change
   // (e.g. via the language switcher) still take effect on the next nav.
+  const i18n = useI18nStore();
   const tag = toBcp47(i18n.locale);
   if (document.documentElement.lang !== tag) {
     document.documentElement.lang = tag;

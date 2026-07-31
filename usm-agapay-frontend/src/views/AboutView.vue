@@ -6,11 +6,11 @@
       <div class="absolute bottom-0 left-0 w-48 h-48 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl" />
       <div class="relative flex flex-col md:flex-row items-center gap-6 md:gap-10">
         <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-white shadow-lg border border-border/60 flex items-center justify-center p-3 shrink-0">
-          <img src="/logo.png" alt="USM Agapay" class="w-full h-full object-contain" />
+          <img :src="logoLightUrl || '/logo.png'" alt="USM Agapay" class="w-full h-full object-contain" />
         </div>
         <div class="flex-1 text-center md:text-left">
           <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
-            <h1 class="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">About USM Agapay</h1>
+            <h1 class="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">About {{ siteName || 'USM Agapay' }}</h1>
             <span class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">v1.0.0</span>
             <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-semibold border border-emerald-200 dark:border-emerald-800">ARTA Compliant</span>
           </div>
@@ -150,7 +150,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import {
   Target,
   Eye,
@@ -168,6 +168,10 @@ import {
   Github,
   Linkedin,
 } from 'lucide-vue-next';
+import { useSiteSettings } from "@/composables/useSiteSettings";
+
+const { siteName, logoLightUrl, fetchSettings } = useSiteSettings();
+onMounted(fetchSettings);
 
 const features = [
   { name: 'Digital Ticket Submission', description: 'Submit service requests online with detailed descriptions and file attachments.', icon: Ticket },

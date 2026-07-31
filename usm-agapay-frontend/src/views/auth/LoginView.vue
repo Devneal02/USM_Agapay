@@ -12,11 +12,11 @@
 
         <div class="relative z-10 flex items-center gap-4 px-12 xl:px-16 pt-10 xl:pt-14">
           <div class="w-12 h-12 rounded-lg bg-[#ffffff] flex items-center justify-center overflow-hidden shadow-sm">
-            <img src="/logo.png" alt="" class="w-full h-full object-contain p-1" />
+            <img :src="logoLightUrl || '/logo.png'" alt="" class="w-full h-full object-contain p-1" />
           </div>
           <div>
-            <p class="text-lg font-semibold text-[#ffffff]/90 tracking-tight">{{ t('brand.name') }}</p>
-            <p class="text-xs uppercase tracking-[0.14em] text-[#ffffff]/45 mt-0.5 font-medium">{{ t('brand.tagline') }}</p>
+            <p class="text-lg font-semibold text-[#ffffff]/90 tracking-tight">{{ siteName || t('brand.name') }}</p>
+            <p class="text-xs uppercase tracking-[0.14em] text-[#ffffff]/45 mt-0.5 font-medium">{{ tagline || t('brand.tagline') }}</p>
           </div>
         </div>
 
@@ -139,7 +139,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
+import { ref, computed, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   GraduationCap,
@@ -155,6 +155,7 @@ import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
+import { useSiteSettings } from "@/composables/useSiteSettings";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 
 import AuthLayout from "@/components/auth/AuthLayout.vue";
@@ -167,6 +168,9 @@ const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t } = useI18n();
+const { siteName, tagline, logoLightUrl, fetchSettings } = useSiteSettings();
+
+onMounted(fetchSettings);
 
 const showDemoLogin = computed(() => {
   return (
