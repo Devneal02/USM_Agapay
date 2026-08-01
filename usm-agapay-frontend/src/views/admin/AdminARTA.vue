@@ -11,7 +11,9 @@ import {
   TrendingUp,
   ChevronLeft,
   ChevronRight,
+  AlertCircle
 } from "lucide-vue-next";
+import EmptyState from "@/components/EmptyState.vue";
 import api from "@/services/api";
 import { useReportsStore } from "@/stores/reports";
 import { useAuthStore } from "@/stores/auth";
@@ -579,11 +581,14 @@ onBeforeUnmount(() => {
               </td>
             </tr>
             <tr v-else-if="metrics.length === 0">
-              <td
-                :colspan="7"
-                class="text-center text-sm text-muted-foreground"
-              >
-                No ARTA-tracked tickets found.
+              <td :colspan="7">
+                <EmptyState
+                  variant="editorial"
+                  title="No ARTA-tracked tickets found"
+                  description="There are currently no tickets matching your filters."
+                >
+                  <template #icon><AlertCircle :size="22" /></template>
+                </EmptyState>
               </td>
             </tr>
             <tr

@@ -34,7 +34,9 @@ class UserObserver
             return;
         }
 
-        if (! $user->wasChanged('role')) {
+        // Eloquent's wasChanged() is only populated for updates, never for a
+        // freshly created model, so also sync when the model was just created.
+        if (! $user->wasRecentlyCreated && ! $user->wasChanged('role')) {
             return;
         }
 

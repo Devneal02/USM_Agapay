@@ -6,7 +6,6 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Auth\Services\AuthorizationService;
 use App\Domain\Office\Models\Office;
 use App\Domain\Office\Models\OfficeSchedule;
-use App\Domain\Office\Services\OfficeScheduleService;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
 use App\Domain\Ticket\Models\TicketAssignment;
@@ -29,12 +28,6 @@ class AuthorizationServiceTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
 
         Carbon::setTestNow(Carbon::parse('Monday 2026-06-15 02:00:00')); // PH 10:00 AM
-
-        $this->app->bind(AuthorizationService::class, function ($app) {
-            return new AuthorizationService(
-                $app->make(OfficeScheduleService::class),
-            );
-        });
 
         $this->authService = $this->app->make(AuthorizationService::class);
     }
@@ -522,7 +515,7 @@ class AuthorizationServiceTest extends TestCase
         ], $ticket);
 
         $this->assertCount(4, $results);
-        $this->assertTrue($results['tickets.open']->allowed); // open requires submitted status
+        $this->assertFalse($results['tickets.open']->allowed); // open requires submitted status
         $this->assertTrue($results['tickets.assign']->allowed);
         $this->assertTrue($results['tickets.transfer']->allowed);
         $this->assertFalse($results['tickets.resolve']->allowed); // requires in_progress + assigned

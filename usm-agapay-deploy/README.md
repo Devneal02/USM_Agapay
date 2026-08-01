@@ -49,14 +49,17 @@ docker compose up -d
 | http://agapay-ws.localhost:8088      | Reverb WebSocket |
 | http://localhost:9001                | MinIO Console    |
 
-## QA Demo Users
+## Demo Users
 
 | Email                        | Password   | Role          |
 |------------------------------|------------|---------------|
-| `qa.client@usm.test`        | `password` | Client        |
-| `qa.staff@usm.test`         | `password` | Staff         |
-| `qa.office.admin@usm.test`  | `password` | Office Admin  |
-| `qa.system.admin@usm.test`  | `password` | System Admin  |
+| `client1@email.test`        | `password` | Client        |
+| `client2@email.test`        | `password` | Client        |
+| `aro.staff@email.test`      | `password` | ARO Staff     |
+| `icto.staff@email.test`     | `password` | ICTO Staff    |
+| `aro.admin@email.test`      | `password` | ARO Office Admin |
+| `icto.admin@email.test`     | `password` | ICTO Office Admin |
+| `system.admin@email.test`   | `password` | System Admin  |
 
 ## Operations
 

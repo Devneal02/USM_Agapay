@@ -42,10 +42,7 @@
       >
         <header class="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
-              {{ t('notifications.bell.inbox') }}
-            </p>
-            <h2 class="mt-0.5 text-sm font-semibold text-foreground">
+            <h2 class="text-sm font-semibold text-foreground">
               {{ t('notifications.bell.title') }}
               <span
                 v-if="notifications.unreadCount > 0"

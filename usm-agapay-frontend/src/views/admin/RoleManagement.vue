@@ -20,10 +20,10 @@
           </div>
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
+            class="btn btn-primary rounded-full px-4 h-8 text-xs shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
             @click="openCreateRole"
           >
-            <Plus :size="14" aria-hidden="true" />
+            <Plus :size="14" aria-hidden="true" class="mr-1.5" />
             New Role
           </button>
         </header>
@@ -124,18 +124,27 @@
                 </span>
               </div>
 
-              <div class="relative hidden md:block w-64 shrink-0">
-                <Search
-                  :size="15"
-                  class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
-                  aria-hidden="true"
-                />
-                <input
-                  v-model="searchQuery"
-                  type="search"
-                  placeholder="Search permissions..."
-                  class="w-full bg-muted/40 border border-border/50 rounded-full pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
-                />
+              <div class="flex items-center gap-2">
+                <div class="relative hidden md:block w-64 shrink-0">
+                  <Search
+                    :size="15"
+                    class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
+                    aria-hidden="true"
+                  />
+                  <input
+                    v-model="searchQuery"
+                    type="search"
+                    placeholder="Search permissions..."
+                    class="w-full bg-muted/40 border border-border/50 rounded-full pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
+                  />
+                </div>
+                <button
+                  class="btn btn-primary rounded-full w-36 h-8 text-xs justify-center shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 shrink-0"
+                  :disabled="rolesStore.loading || !hasChanges"
+                  @click="openSaveConfirm"
+                >
+                  <Save :size="14" class="mr-1.5" /> Save Changes
+                </button>
               </div>
             </div>
 
@@ -158,14 +167,6 @@
                 @click="openRestoreDefaultsConfirm"
               >
                 <RotateCcw :size="14" class="mr-1.5" /> Restore Defaults
-              </button>
-              <div class="w-px h-5 bg-border/50 mx-1"></div>
-              <button
-                class="btn btn-primary rounded-full px-4 h-8 text-xs shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
-                :disabled="rolesStore.loading || !hasChanges"
-                @click="openSaveConfirm"
-              >
-                <Save :size="14" class="mr-1.5" /> Save Changes
               </button>
             </div>
           </header>

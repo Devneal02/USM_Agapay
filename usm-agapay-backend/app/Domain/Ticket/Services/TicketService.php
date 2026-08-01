@@ -63,7 +63,7 @@ class TicketService
      */
     public function createForClient(User $client, array $data): Ticket
     {
-        if (! $client->hasRole('client')) {
+        if (! $client->hasPermissionTo('tickets.create')) {
             throw ValidationException::withMessages([
                 'role' => 'Only client accounts can create tickets.',
             ]);
@@ -187,18 +187,16 @@ class TicketService
      */
     public function newTicketCount(User $user): int
     {
-        if (! $user->hasRole('office_admin') && ! $user->hasRole('service_staff')) {
-            return 0;
-        }
-
         $since = $user->tickets_last_viewed_at;
 
         $query = Ticket::query();
 
-        if ($user->hasRole('office_admin')) {
+        if ($user->hasPermissionTo('tickets.assign')) {
             $query->whereIn('current_office_id', $user->offices()->pluck('offices.id'));
-        } elseif ($user->hasRole('service_staff')) {
+        } elseif ($user->hasPermissionTo('tickets.resolve')) {
             $query->whereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
+        } else {
+            return 0;
         }
 
         if ($since !== null) {
@@ -324,7 +322,7 @@ class TicketService
             }
 
             $previousStatus = $ticket->status;
-            $isStaff = ! $actor->hasRole('client');
+            $isStaff = $actor->hasPermissionTo('tickets.open') || $actor->hasPermissionTo('tickets.resolve');
             $newStatus = $isStaff ? 'cancelled_by_office' : 'cancelled_by_client';
 
             if ($isStaff) {
@@ -734,7 +732,7 @@ class TicketService
     {
         $recipientIds = collect();
 
-        if ($actor->hasRole('client')) {
+        if (! $actor->hasPermissionTo('tickets.open') && ! $actor->hasPermissionTo('tickets.resolve')) {
             $permission = $action === 'ticket.created' ? 'tickets.transfer' : 'tickets.open';
 
             $recipientIds = clone User::permission($permission)

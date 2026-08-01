@@ -4,58 +4,53 @@ namespace App\Policies;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Evaluation\Models\EvaluationTemplate;
+use App\Policies\Concerns\PolicyHelpers;
+use App\Policies\Support\PolicyGuard;
+use Illuminate\Auth\Access\Response;
 
 class EvaluationTemplatePolicy
 {
-    /**
-     * Determine whether the user can view any evaluation templates.
-     */
-    public function viewAny(User $user): bool
+    use PolicyHelpers;
+
+    public function view(User $user, ?EvaluationTemplate $template = null): Response
     {
-        return $user->hasPermissionTo('evaluations.view') && ! $user->isClient();
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.view'), 'permission_denied')
+            ->denyIf($user->isClient(), 'clients_cannot_view_templates')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can view the evaluation template.
-     */
-    public function view(User $user, EvaluationTemplate $evaluationTemplate): bool
+    public function createTemplate(User $user, ?EvaluationTemplate $template = null): Response
     {
-        if ($user->hasPermissionTo('evaluations.view')) {
-            return true;
-        }
-
-        return false;
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.template.create'), 'permission_denied')
+            ->denyIf($user->isClient(), 'clients_cannot_create_templates')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can create an evaluation template.
-     */
-    public function create(User $user): bool
+    public function editTemplate(User $user, ?EvaluationTemplate $template = null): Response
     {
-        return $user->hasPermissionTo('evaluations.template.create') && ! $user->isClient();
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.template.edit'), 'permission_denied')
+            ->denyIf($user->isClient(), 'clients_cannot_edit_templates')
+            ->denyIf($template && ! $this->managesOffice($user, $template->office_id), 'office_mismatch')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can update the evaluation template.
-     */
-    public function update(User $user, EvaluationTemplate $evaluationTemplate): bool
+    public function deleteTemplate(User $user, ?EvaluationTemplate $template = null): Response
     {
-        if ($user->hasPermissionTo('evaluations.template.edit') && ! $user->isClient()) {
-            return $user->canManageOffice($evaluationTemplate->office_id);
-        }
-
-        return false;
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.template.delete'), 'permission_denied')
+            ->denyIf($user->isClient(), 'clients_cannot_delete_templates')
+            ->denyIf($template && ! $this->managesOffice($user, $template->office_id), 'office_mismatch')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can delete the evaluation template.
-     */
-    public function delete(User $user, EvaluationTemplate $evaluationTemplate): bool
+    public function assignTemplate(User $user, ?EvaluationTemplate $template = null): Response
     {
-        if ($user->hasPermissionTo('evaluations.template.delete') && ! $user->isClient()) {
-            return $user->canManageOffice($evaluationTemplate->office_id);
-        }
-
-        return false;
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.template.assign'), 'permission_denied')
+            ->denyIf($user->isClient(), 'clients_cannot_assign_templates')
+            ->response();
     }
 }

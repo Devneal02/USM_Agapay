@@ -137,17 +137,17 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::match(['put', 'patch'], 'offices/{office}', [OfficeController::class, 'update']);
     Route::delete('offices/{office}', [OfficeController::class, 'destroy']);
     Route::get('offices/{office}/staff', [OfficeStaffController::class, 'index'])
-        ->middleware(['role:service_staff|office_admin', 'permission:office.staff.view']);
+        ->middleware('permission:office.staff.view');
     Route::get('offices/{office}/staff/search', [OfficeStaffController::class, 'search'])
-        ->middleware(['role:service_staff|office_admin', 'permission:office.staff.view']);
+        ->middleware('permission:office.staff.view');
     Route::post('offices/{office}/staff', [OfficeStaffController::class, 'store'])
-        ->middleware(['role:office_admin', 'permission:office.staff.add']);
+        ->middleware('permission:office.staff.add');
     Route::delete('offices/{office}/staff/{user}', [OfficeStaffController::class, 'destroy'])
-        ->middleware(['role:office_admin', 'permission:office.staff.remove']);
+        ->middleware('permission:office.staff.remove');
     Route::get('offices/{office}/schedules', [OfficeScheduleController::class, 'index'])
-        ->middleware(['role:service_staff|office_admin', 'permission:offices.schedule.view']);
+        ->middleware('permission:offices.schedule.view');
     Route::put('offices/{office}/schedules', [OfficeScheduleController::class, 'update'])
-        ->middleware(['role:office_admin', 'permission:offices.schedule.edit']);
+        ->middleware('permission:offices.schedule.edit');
 
 
     // Office-admin assignment queue (permission-gated per route)
@@ -227,7 +227,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::get('admin-summary', [ReportController::class, 'adminSummary'])->middleware('permission:reports.view');
 
         // Performance Reports
-        Route::prefix('performance')->middleware('role:service_staff|office_admin|system_admin')->group(function () {
+        Route::prefix('performance')->group(function () {
             Route::get('staff-ranking', [PerformanceReportController::class, 'staffRanking'])->middleware('permission:reports.view');
             Route::get('staff', [PerformanceReportController::class, 'staffOwn'])->middleware('permission:reports.view');
             Route::get('staff/{staffId}', [PerformanceReportController::class, 'staffDetail'])->middleware('permission:reports.view');
@@ -314,15 +314,15 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
         // System settings
         Route::get('settings', [SystemSettingController::class, 'index'])
-            ->middleware(['role:system_admin', 'permission:settings.manage']);
+            ->middleware('permission:settings.manage');
         Route::put('settings', [SystemSettingController::class, 'update'])
-            ->middleware(['role:system_admin', 'permission:settings.manage']);
+            ->middleware('permission:settings.manage');
 
         // Site settings (branding)
         Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show'])
-            ->middleware(['role:system_admin', 'permission:settings.manage']);
+            ->middleware('permission:settings.manage');
         Route::post('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'update'])
-            ->middleware(['role:system_admin', 'permission:settings.manage']);
+            ->middleware('permission:settings.manage');
 
         // Detailed health check (system_admin only — exposes infrastructure details)
         Route::get('health/detailed', [HealthController::class, 'detailed'])

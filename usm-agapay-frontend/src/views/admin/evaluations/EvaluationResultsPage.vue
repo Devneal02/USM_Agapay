@@ -55,8 +55,14 @@
               </td>
             </tr>
             <tr v-else-if="!filteredEvaluations.length">
-              <td colspan="6" class="text-center">
-                No feedback found.
+              <td colspan="6">
+                <EmptyState
+                  variant="editorial"
+                  title="No feedback found"
+                  description="There is no feedback matching your current filters."
+                >
+                  <template #icon><MessageSquare :size="22" /></template>
+                </EmptyState>
               </td>
             </tr>
             <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id">
@@ -154,11 +160,12 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { 
   Search, RefreshCcw, AlertCircle, Loader2, Eye, Trash2,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, MessageSquare
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import { useEvaluationsStore } from '@/stores/evaluations';
 import { useUiStore } from '@/stores/ui';
 

@@ -18,10 +18,6 @@ class SystemSettingController extends Controller
 
     public function update(Request $request): JsonResponse
     {
-        if (! $request->user()->hasRole('system_admin')) {
-            abort(403, 'Only system administrators can modify system settings.');
-        }
-
         $validated = $request->validate([
             'cancellation_flag_rate_threshold' => ['nullable', 'numeric', 'min:1', 'max:100'],
             'cancellation_flag_window_days' => ['nullable', 'integer', 'min:1', 'max:365'],

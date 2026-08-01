@@ -140,10 +140,6 @@ class User extends Authenticatable
 
     public function canManageOffice(Office|int|string $office): bool
     {
-        if ($this->hasPermissionTo('offices.edit')) {
-            return true;
-        }
-
         if (! $this->isOfficeAdmin()) {
             return false;
         }

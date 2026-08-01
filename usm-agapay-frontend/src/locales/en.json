@@ -186,10 +186,8 @@
       "systemLogs": "System Logs",
       "settings": "Settings",
       "systemHealth": "System Health",
-      "faqManagement": "FAQs",
+      "faqManagement": "FAQs Management",
       "serviceManagement": "Services",
-      "scheduleManagement": "Schedules",
-      "ticketManagement": "All Tickets",
       "officeServices": "Office Services",
       "help": "Help & Support",
       "faq": "FAQs",
@@ -757,9 +755,7 @@
     "universityPerformance": "University Reports",
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
-    "faqManagement": "FAQs",
-    "scheduleManagement": "Schedules",
-    "ticketManagement": "All Tickets",
+    "faqManagement": "FAQs Management",
     "officeServices": "Office Services",
     "notFound": "404 Not Found"
   },
@@ -872,7 +868,7 @@
   },
   "auth": {
     "impersonation": {
-      "banner": "Viewing as",
+      "banner": "Impersonating as",
       "stop": "Stop Impersonating",
       "stopped": "Returned to your account",
       "stopError": "Could not end impersonation"

@@ -54,6 +54,12 @@ class SiteSettingController extends Controller
 
                 $path = $request->file($field)->store('site', 'public');
                 $updates[$field . '_path'] = $path;
+            } elseif ($request->input('remove_' . $field)) {
+                $oldPath = $settings->{$field . '_path'};
+                if ($oldPath) {
+                    Storage::disk('public')->delete($oldPath);
+                }
+                $updates[$field . '_path'] = null;
             }
         }
 
