@@ -379,7 +379,7 @@ onBeforeUnmount(() => {
         <div
           v-for="item in monthlyTrend"
           :key="item.month"
-          class="flex-1 flex flex-col items-center justify-end h-full gap-2 group cursor-pointer"
+          class="flex-1 flex flex-col items-center justify-end h-full gap-2 group"
         >
           <div class="flex items-end justify-center w-full max-w-[40px] h-full bg-muted/20 rounded-lg group-hover:bg-muted/40 transition-colors p-1 pb-0 relative overflow-hidden">
             <!-- Tooltip -->
@@ -516,14 +516,14 @@ onBeforeUnmount(() => {
                 {{
                   metric.ticket?.office?.name ||
                   metric.ticket?.current_office?.name ||
-                  "—"
+                  "-"
                 }}
               </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">Client</dt>
               <dd class="text-right text-foreground truncate max-w-[60%]">
-                {{ metric.ticket?.client?.name || "—" }}
+                {{ metric.ticket?.client?.name || "-" }}
               </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
@@ -535,7 +535,7 @@ onBeforeUnmount(() => {
                     artaClasses(metric.ticket?.service?.arta_classification),
                   ]"
                 >
-                  {{ metric.ticket?.service?.arta_classification || "—" }}
+                  {{ metric.ticket?.service?.arta_classification || "-" }}
                 </span>
               </dd>
             </div>
@@ -606,12 +606,12 @@ onBeforeUnmount(() => {
                 <span class="text-sm text-muted-foreground">{{
                   metric.ticket?.office?.name ||
                   metric.ticket?.current_office?.name ||
-                  "—"
+                  "-"
                 }}</span>
               </td>
               <td>
                 <span class="text-sm text-muted-foreground">{{
-                  metric.ticket?.client?.name || "—"
+                  metric.ticket?.client?.name || "-"
                 }}</span>
               </td>
               <td>
@@ -621,7 +621,7 @@ onBeforeUnmount(() => {
                     artaClasses(metric.ticket?.service?.arta_classification),
                   ]"
                 >
-                  {{ metric.ticket?.service?.arta_classification || "—" }}
+                  {{ metric.ticket?.service?.arta_classification || "-" }}
                 </span>
               </td>
               <td>

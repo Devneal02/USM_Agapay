@@ -36,11 +36,11 @@ class ServicePolicy
      */
     public function update(User $user, Service $service): bool
     {
-        if ($user->hasPermissionTo('office.services.edit')) {
-            return true;
+        if ($user->isOfficeAdmin()) {
+            return $user->canManageOffice($service->office_id);
         }
 
-        return $user->canManageOffice($service->office_id);
+        return $user->hasPermissionTo('office.services.edit');
     }
 
     /**
@@ -48,10 +48,10 @@ class ServicePolicy
      */
     public function delete(User $user, Service $service): bool
     {
-        if ($user->hasPermissionTo('office.services.delete')) {
-            return true;
+        if ($user->isOfficeAdmin()) {
+            return $user->canManageOffice($service->office_id);
         }
 
-        return $user->canManageOffice($service->office_id);
+        return $user->hasPermissionTo('office.services.delete');
     }
 }

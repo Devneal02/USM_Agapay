@@ -90,16 +90,16 @@
               <p class="mt-0.5 text-xs text-muted-foreground">#{{ ticket.id }} · {{ ticket.client?.name || 'Unknown' }}</p>
             </td>
             <td class="hidden px-4 py-3 md:table-cell">
-              <span class="text-sm text-muted-foreground">{{ ticket.current_office?.name || '—' }}</span>
+              <span class="text-sm text-muted-foreground">{{ ticket.current_office?.name || '-' }}</span>
             </td>
             <td class="hidden px-4 py-3 sm:table-cell">
-              <span class="text-sm text-muted-foreground">{{ ticket.service?.name || '—' }}</span>
+              <span class="text-sm text-muted-foreground">{{ ticket.service?.name || '-' }}</span>
             </td>
             <td class="px-4 py-3 text-center">
               <StatusBadge :status="ticket.status" size="sm" />
             </td>
             <td class="hidden px-4 py-3 lg:table-cell">
-              <span class="text-xs text-muted-foreground">{{ ticket.arta_due ? formatDate(ticket.arta_due) : '—' }}</span>
+              <span class="text-xs text-muted-foreground">{{ ticket.arta_due ? formatDate(ticket.arta_due) : '-' }}</span>
             </td>
             <td class="px-4 py-3 text-right">
               <router-link

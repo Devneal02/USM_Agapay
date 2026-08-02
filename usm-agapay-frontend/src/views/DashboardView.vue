@@ -39,7 +39,7 @@
       </div>
     </Transition>
 
-    <!-- Error banner — only shown when the initial data fetch fails.
+    <!-- Error banner - only shown when the initial data fetch fails.
          Kept outside the transition so it stays visible while the
          dashboard skeleton re-renders. -->
     <div v-if="loadError" class="max-w-[1400px] mx-auto px-4 md:px-6 pb-4">
@@ -73,7 +73,7 @@ const { t } = useI18n();
 const loadError = ref(null);
 
 // Stable role key so <Transition> only re-runs when the role itself
-// changes — not on every reactive update from the stores.
+// changes - not on every reactive update from the stores.
 const activeRoleKey = computed(() => {
   if (auth.isClient) return 'client';
   if (auth.isStaff) return 'staff';

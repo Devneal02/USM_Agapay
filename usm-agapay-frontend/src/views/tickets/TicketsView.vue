@@ -5,7 +5,7 @@
       :subtitle="t('ticket.list.subtitle')"
     >
       <template #actions>
-        <!-- View toggle — hidden for clients -->
+        <!-- View toggle - hidden for clients -->
         <div v-if="!auth.isClient" class="hidden md:flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5">
           <button
             type="button"
@@ -148,10 +148,10 @@
           <div class="mt-auto pt-4 border-t border-border/40">
             <p class="font-medium text-sm text-foreground flex items-center gap-1.5 mb-1">
               <FileText :size="14" class="text-muted-foreground" /> 
-              <span class="truncate">{{ ticket.service?.name ?? '—' }}</span>
+              <span class="truncate">{{ ticket.service?.name ?? '-' }}</span>
             </p>
             <p class="text-xs text-muted-foreground pl-5 truncate">
-              {{ ticket.current_office?.name ?? ticket.office?.name ?? '—' }}
+              {{ ticket.current_office?.name ?? ticket.office?.name ?? '-' }}
             </p>
           </div>
          </div>
@@ -221,7 +221,7 @@
           <StatusBadge :status="ticket.status" />
         </div>
         <p class="mt-2 font-semibold text-foreground">{{ ticket.title }}</p>
-        <p class="mt-1 text-sm text-muted-foreground">{{ ticket.service?.name ?? '—' }}</p>
+        <p class="mt-1 text-sm text-muted-foreground">{{ ticket.service?.name ?? '-' }}</p>
         <div class="mt-3 flex items-center justify-between text-xs text-muted-foreground">
           <span>{{ formatDate(ticket.created_at) }}</span>
           <span class="font-semibold text-emerald-700">{{ t('ticket.list.openStatus') }}</span>
@@ -249,7 +249,7 @@
       </div>
     </div>
 
-    <!-- Pagination — hidden in kanban mode -->
+    <!-- Pagination - hidden in kanban mode -->
     <div v-show="viewMode !== 'kanban'" class="mt-4 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-muted-foreground tabular-nums">
         {{ t('ticket.list.showingOf', { count: tickets.items.length, total: tickets.pagination.total }) }}

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Report;
 
+use App\Domain\Auth\Models\User;
 use App\Domain\Evaluation\Models\TicketEvaluation;
 use App\Domain\Office\Models\Office;
 use App\Domain\Ticket\Models\Ticket;
@@ -195,13 +196,13 @@ class ReportController extends Controller
 
     public function adminSummary(Request $request): JsonResponse
     {
-        $activeUsers = \App\Domain\User\Models\User::whereHas('tokens', function ($query) {
+        $activeUsers = User::whereHas('tokens', function ($query) {
             $query->where('last_used_at', '>=', now()->subMinutes(15));
         })->count();
 
-        $totalUsers = \App\Domain\User\Models\User::count();
+        $totalUsers = User::count();
         $pendingTickets = \App\Domain\Ticket\Models\Ticket::where('status', 'open')->count();
-        $activeOffices = \App\Domain\Office\Models\Office::where('is_active', true)->count();
+        $activeOffices = Office::where('active', true)->count();
 
         return response()->json([
             'data' => [

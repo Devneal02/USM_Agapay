@@ -370,7 +370,7 @@ const complianceRows = computed(() => [
 const evaluationRows = computed(() => [
   { label: 'Completion Rate', value: `${reports.evaluations?.completion_rate ?? 0}%`, color: 'text-primary' },
   { label: 'Total Evaluations', value: reports.evaluations?.total ?? 0, color: 'text-foreground' },
-  { label: 'Average Rating', value: reports.evaluations?.average_rating ? `${reports.evaluations.average_rating} / 5` : '—', color: 'text-amber-600' },
+  { label: 'Average Rating', value: reports.evaluations?.average_rating ? `${reports.evaluations.average_rating} / 5` : '-', color: 'text-amber-600' },
 ]);
 
 // ── System at a glance rows ──────────────────────────────────
@@ -378,7 +378,7 @@ const systemRows = computed(() => [
   { label: 'Total Offices', value: reports.summary?.total_offices ?? reports.offices?.length ?? 0, icon: Building2 },
   { label: 'Total Services', value: reports.summary?.total_services ?? 0, icon: Star },
   { label: 'ARTA Compliance', value: `${reports.arta?.compliance_rate ?? 100}%`, icon: ShieldCheck },
-  { label: 'Avg Resolution Time', value: reports.summary?.avg_resolution_time ?? '—', icon: Clock },
+  { label: 'Avg Resolution Time', value: reports.summary?.avg_resolution_time ?? '-', icon: Clock },
 ]);
 
 onMounted(load);

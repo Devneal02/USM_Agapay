@@ -210,6 +210,7 @@ async function fetchAllManagedServices() {
     const all = [];
     let page = 1;
     let lastPage = 1;
+    const MAX_PAGES = 50;
 
     do {
         const pageItems = await servicesStore.fetchServices({
@@ -221,7 +222,7 @@ async function fetchAllManagedServices() {
         all.push(...pageItems);
         lastPage = servicesStore.pagination.last_page || 1;
         page += 1;
-    } while (page <= lastPage);
+    } while (page <= lastPage && page <= MAX_PAGES);
 
     servicesStore.items = all;
 

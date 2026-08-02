@@ -350,7 +350,7 @@ const evaluationRows = computed(() => [
     label: "Average Rating",
     value: reports.evaluations?.average_rating
       ? `${formatNumber(reports.evaluations.average_rating)} / 5`
-      : "—",
+      : "-",
     color: "text-amber-600",
   },
 ]);
@@ -374,7 +374,7 @@ const systemRows = computed(() => [
   },
   {
     label: "Avg Resolution Time",
-    value: reports.summary?.avg_resolution_time ?? "—",
+    value: reports.summary?.avg_resolution_time ?? "-",
     icon: Clock,
   },
 ]);

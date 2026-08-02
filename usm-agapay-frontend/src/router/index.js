@@ -1,13 +1,13 @@
 /**
  * router/index.js
  *
- * Vue Router 4 — SPA routing for USM Agapay.
+ * Vue Router 4 - SPA routing for USM Agapay.
  *
  * Route meta conventions:
- *   requiresAuth  {boolean}   — redirect to /login if not authenticated
- *   roles         {string[]}  — allowed roles; redirect to safeHome if not in list
- *   layout        {string}    — 'app' | 'client' | 'staff' | 'admin' | 'none'
- *   titleKey      {string}    — i18n key (e.g. 'page.dashboard') resolved
+ *   requiresAuth  {boolean}   - redirect to /login if not authenticated
+ *   roles         {string[]}  - allowed roles; redirect to safeHome if not in list
+ *   layout        {string}    - 'app' | 'client' | 'staff' | 'admin' | 'none'
+ *   titleKey      {string}    - i18n key (e.g. 'page.dashboard') resolved
  *                               by the afterEach guard into document.title
  *                               and by AppLayout for the header label.
  */
@@ -38,6 +38,7 @@ const SettingsView = () => import("@/views/SettingsView.vue");
 const HelpSupportView = () => import("@/views/HelpSupportView.vue");
 const FAQView = () => import("@/views/FAQView.vue");
 const AboutView = () => import("@/views/AboutView.vue");
+const PublicAboutView = () => import("@/views/PublicAboutView.vue");
 
 // Evaluations
 const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
@@ -104,7 +105,7 @@ const routes = [
     meta: { layout: "none", titleKey: "page.login" },
   },
   {
-    // Google OAuth callback — exchanges ?code= for a Sanctum token
+    // Google OAuth callback - exchanges ?code= for a Sanctum token
     path: "/auth/callback",
     name: "auth-callback",
     component: OAuthCallbackView,
@@ -214,6 +215,13 @@ const routes = [
       titleKey: "About USM Agapay",
       breadcrumb: [{ label: "About" }],
     },
+  },
+  {
+    // Public clone of the About page - reachable from the auth / login pages
+    path: "/about-public",
+    name: "about-public",
+    component: PublicAboutView,
+    meta: { layout: "none", public: true, titleKey: "About USM Agapay" },
   },
   {
     path: "/help",
@@ -429,7 +437,7 @@ const routes = [
       breadcrumb: [{ label: "Reports" }],
     },
   },
-  // Legacy redirects — keep old URLs working
+  // Legacy redirects - keep old URLs working
   {
     path: "/reports/performance/staff",
     redirect: "/reports",
@@ -632,13 +640,13 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore();
 
   // Hydrate user on first navigation if token exists but user not loaded
-  // Skip for auth callback routes — the OAuth flow manages its own auth
+  // Skip for auth callback routes - the OAuth flow manages its own auth
   // and a stale token should not interfere with the token-exchange request.
   if (auth.token && !auth.user && !['auth-callback', 'auth-error', 'login'].includes(to.name)) {
     try {
       await auth.fetchMe();
     } catch {
-      // fetchMe failed (e.g. network error) — let the guard continue
+      // fetchMe failed (e.g. network error) - let the guard continue
       // so navigation is never permanently blocked by a failed request.
     }
   }
@@ -665,7 +673,7 @@ router.beforeEach(async (to) => {
     return auth.safeHome();
   }
 
-  // Permission guard — now reads directly from route meta
+  // Permission guard - now reads directly from route meta
   const requiredPermission = to.meta?.permission;
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
     return auth.safeHome();
@@ -684,7 +692,7 @@ router.afterEach((to) => {
   const i18n = useI18nStore();
   const titleKey = to.meta?.titleKey;
   const title = titleKey ? i18n.t(titleKey) : "USM Agapay";
-  document.title = title ? `${title} — USM Agapay` : "USM Agapay";
+  document.title = title ? `${title} - USM Agapay` : "USM Agapay";
 
   // Re-apply on every nav so locale switches without a route change
   // (e.g. via the language switcher) still take effect on the next nav.

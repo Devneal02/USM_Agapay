@@ -66,7 +66,7 @@ function resultTo(key, item) {
   return '/';
 }
 function resultLabel(key, item) {
-  if (key === 'tickets') return `${item.ticket_number || item.id} — ${item.title}`;
+  if (key === 'tickets') return `${item.ticket_number || item.id} - ${item.title}`;
   if (key === 'offices') return item.name;
   if (key === 'users') return `${item.name} (${item.email})`;
   if (key === 'services') return item.name;

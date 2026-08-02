@@ -56,13 +56,22 @@ class TicketPolicyTest extends TestCase
         }
     }
 
-    public function test_create_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    public function test_create_is_allowed_for_clients_and_denied_for_guests(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        // Only the client role holds tickets.create. system_admin passes via
+        // the Gate::before superuser grant; office/staff roles do not create
+        // tickets directly.
+        $client = User::factory()->create(['role' => 'client']);
+        $this->assertTrue(
+            Gate::forUser($client)->allows('create', Ticket::class),
+            'Clients should be allowed to create tickets.'
+        );
+
+        foreach (['office_admin', 'service_staff'] as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
+            $this->assertFalse(
                 Gate::forUser($user)->allows('create', Ticket::class),
-                "Role [{$role}] should be allowed to create tickets."
+                "Role [{$role}] must not create tickets."
             );
         }
 
@@ -83,13 +92,21 @@ class TicketPolicyTest extends TestCase
             'Clients must not update tickets.'
         );
 
-        foreach (['system_admin', 'office_admin', 'service_staff'] as $role) {
+        // office_admin holds tickets.open; system_admin passes via Gate::before.
+        foreach (['system_admin', 'office_admin'] as $role) {
             $staff = User::factory()->create(['role' => $role]);
             $this->assertTrue(
                 Gate::forUser($staff)->allows('update', $ticket),
                 "Role [{$role}] should be allowed to update tickets."
             );
         }
+
+        // service_staff lacks tickets.open.
+        $staff = User::factory()->create(['role' => 'service_staff']);
+        $this->assertFalse(
+            Gate::forUser($staff)->allows('update', $ticket),
+            'service_staff must not update tickets.'
+        );
     }
 
     public function test_delete_is_allowed_only_for_system_admin(): void

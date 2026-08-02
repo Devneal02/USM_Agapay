@@ -89,8 +89,8 @@
                   {{ office.active ? t('status.active') : t('status.inactive') }}
                 </span>
               </td>
-              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.services_count ?? '—' }}</td>
-              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.staff_count ?? '—' }}</td>
+              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.services_count ?? '-' }}</td>
+              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.staff_count ?? '-' }}</td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button v-can="'offices.edit'" type="button" @click="openEdit(office); close()">

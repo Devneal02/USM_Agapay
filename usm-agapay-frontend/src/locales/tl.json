@@ -12,6 +12,14 @@
     "forgotPassword": "Nakalimutan ang password?",
     "demoLogin": "Magpatuloy gamit ang demo account",
     "continueWithGoogle": "Magpatuloy gamit ang Google",
+    "signUpWithGoogle": "Mag-sign up gamit ang Google",
+    "welcomeBack": "Maligayang pagbabalik",
+    "createAccount": "Gumawa ng Account",
+    "signInToContinue": "Mag-sign in upang magpatuloy sa USM Agapay.",
+    "signUpToStart": "Sumali sa USM Agapay upang makapagsimula.",
+    "tabLogin": "Login",
+    "tabSignUp": "Sign Up",
+    "authToggleLabel": "I-toggle ang mode ng authentication",
     "orContinueWith": "O magpatuloy gamit ang",
     "redirecting": "Ibinabago…",
     "demoRoles": {
@@ -51,10 +59,22 @@
       "kicker": "Itinatag 1952 · Kabacan, Cotabato",
       "headline": "Ang iyong campus,",
       "headlineAccent": "naglilingkod.",
-      "description": "Isang pinag-isang ticketing platform para sa University of Southern Mindanao — ginawa para sa transparency, accountability, at ang pang-araw-araw na gawain ng mga mag-aaral, faculty, at mga opisina.",
+      "description": "Isang pinag-isang ticketing platform para sa University of Southern Mindanao - ginawa para sa transparency, accountability, at ang pang-araw-araw na gawain ng mga mag-aaral, faculty, at mga opisina.",
       "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
-    "copyright": "© {year} University of Southern Mindanao"
+    "copyright": "© {year} University of Southern Mindanao",
+    "hero": {
+      "kicker": "University of Southern Mindanao",
+      "title": "Modernong Digital",
+      "titleAccent": "Serbisyo ng Unibersidad.",
+      "description": "Isang plataporma para sa lahat ng kahilingan sa serbisyo ng unibersidad. Idinisenyo para sa transparency, accountability, at mas mabilis na paghahatid ng serbisyo para sa mga mag-aaral, faculty, kawani at mga kliyente ng USM."
+    },
+    "highlights": {
+      "0": "Pinapabilis ang mga kahilingan sa bawat opisina ng unibersidad",
+      "1": "Buong transparency mula sa pagsusumite hanggang sa pagresolba",
+      "2": "Ligtas na Google sign-in para sa mga mag-aaral, faculty, at kawani",
+      "3": "Ginawa para sa mahusay at nakatuon-sa-mamamayan na serbisyo"
+    }
   },
   "brand": {
     "name": "USM Agapay",
@@ -109,6 +129,7 @@
       "admin": "Admin"
     },
     "items": {
+      "about": "Tungkol",
       "dashboard": "Dashboard",
       "createTicket": "Gumawa ng Ticket",
       "myTickets": "Mga Ticket Ko",
@@ -149,6 +170,7 @@
       "arta": "ARTA"
     },
     "header": {
+      "main": "Pangunahing nabigasyon",
       "searchPlaceholder": "Maghanap ng ticket, opisina, serbisyo...",
       "toggleTheme": "I-toggle ang Tema",
       "selectLanguage": "Wika",
@@ -360,7 +382,7 @@
         "loadingServices": "Naglo-load ng mga serbisyo...",
         "allOffices": "Lahat ({count})",
         "showingOf": "Ipinapakita ang {shown} sa {total} serbisyo",
-        "typeToFilter": " — mag-type para mag-filter pa",
+        "typeToFilter": " - mag-type para mag-filter pa",
         "noDescription": "Walang ibinigay na deskripsiyon.",
         "noMatchTitle": "Walang tumutugmang serbisyo",
         "noMatchDesc": "Walang serbisyong tumutugma sa iyong paghahanap.",
@@ -1001,7 +1023,7 @@
     },
     "status": {
       "healthy": "Lahat ng System ay Malusog",
-      "degraded": "Degraded — isa o higit pang check ang nabibigo",
+      "degraded": "Degraded - isa o higit pang check ang nabibigo",
       "unknown": "Hindi kilala ang status"
     },
     "checks": {
@@ -1098,7 +1120,7 @@
       "claimed": "Na-claim ang ticket",
       "verificationStarted": "Nagsimula ang beripikasyon ng dokumentasyon",
       "artaWarning": "Babala sa ARTA: 5 araw ang natitira",
-      "artaAlert": "Alerto sa ARTA: 1 araw ang natitira — Kailangan ng agarang aksyon"
+      "artaAlert": "Alerto sa ARTA: 1 araw ang natitira - Kailangan ng agarang aksyon"
     },
     "transferModal": {
       "title": "I-transfer ang Ticket",
@@ -1127,7 +1149,7 @@
     "staff": {
       "kicker": "Mga operasyon ng opisina",
       "title": "Staff ng Opisina",
-      "titleWithOffice": "{name} — Staff",
+      "titleWithOffice": "{name} - Staff",
       "subtitle": "Pamahalaan ang roster ng service staff na maaaring mag-claim at mag-resolve ng mga ticket para sa opisinang ito.",
       "missingOfficeWarning": "Nawawala ang context ng opisina. Buksan ang page na ito mula sa office dashboard.",
       "addStaff": "Magdagdag ng Staff",
@@ -1228,7 +1250,7 @@
     "schedules": {
       "kicker": "Mga operasyon ng opisina",
       "title": "Mga Iskedyul ng Opisina",
-      "titleWithOffice": "{name} — mga Iskedyul",
+      "titleWithOffice": "{name} - mga Iskedyul",
       "subtitle": "Itakda ang lingguhang oras ng pagbubukas para makita ng mga kliyente at staff.",
       "missingOfficeWarning": "Nawawala ang context ng opisina. Gamitin ang office switcher sa dashboard.",
       "noOfficeSelected": "Walang napiling opisina.",
@@ -1254,7 +1276,7 @@
       "saveButton": "I-save ang Iskedyul",
       "tips": {
         "title": "Mga Tip",
-        "closedDays": "• Itakda ang <strong>Sarado</strong> sa Linggo o holidays — iwanang blangko ang mga time field.",
+        "closedDays": "• Itakda ang <strong>Sarado</strong> sa Linggo o holidays - iwanang blangko ang mga time field.",
         "overnight": "• Para sa overnight coverage, itakda ang close time na mas huli kaysa open time sa parehong araw.",
         "immediate": "• Ang mga pagbabago ay agad na ma-a-apply sa pampublikong iskedyul ng opisina."
       },
@@ -1356,7 +1378,7 @@
       }
     },
     "office": {
-      "titlePattern": "{name} — Mga Ulat",
+      "titlePattern": "{name} - Mga Ulat",
       "fallbackTitle": "Mga Ulat ng Opisina",
       "subtitle": "Volume ng ticket, pagsunod sa ARTA, at pagkumpleto ng evaluation para sa opisinang ito.",
       "distribution": {
@@ -1423,7 +1445,7 @@
     },
     "text": {
       "label": "Iyong tugon",
-      "hint": "Opsyonal. Ibahagi ang tumangi-tanging — positibo o negatibo.",
+      "hint": "Opsyonal. Ibahagi ang tumangi-tanging - positibo o negatibo.",
       "placeholder": "Ibahagi ang iyong mga saloobin..."
     },
     "submitted": {

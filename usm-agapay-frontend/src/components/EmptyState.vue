@@ -32,7 +32,7 @@ defineEmits(['action']);
 </script>
 
 <style scoped>
-/* Editorial variant — serif title, larger, calmer.
+/* Editorial variant - serif title, larger, calmer.
    Keeps the .empty-state shell so existing layout still works. */
 .empty-state-editorial {
     min-height: 18rem;

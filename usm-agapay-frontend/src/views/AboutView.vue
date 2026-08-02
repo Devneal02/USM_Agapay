@@ -116,14 +116,14 @@
       </div>
     </section>
 
-    <!-- Project Information -->
+    <!-- System Information -->
     <section class="rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-sm">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
           <FileText :size="20" />
         </div>
         <div>
-          <h2 class="text-lg font-bold text-foreground">Project Information</h2>
+          <h2 class="text-lg font-bold text-foreground">System Information</h2>
         </div>
       </div>
       <dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
@@ -187,7 +187,6 @@ const projectInfo = [
   { label: 'College', value: 'College of Engineering and Information Technology' },
   { label: 'Program', value: 'Bachelor of Science in Computer Science' },
   { label: 'Development Team', value: 'BS Computer Science Interns' },
-  { label: 'Version', value: '1.0.0' },
 ];
 
 const team = ref([

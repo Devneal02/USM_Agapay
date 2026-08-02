@@ -4,6 +4,7 @@ namespace Tests\Feature\ARTA;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
 use Carbon\CarbonImmutable;
@@ -42,7 +43,7 @@ class ARTAMonitorCommandTest extends TestCase
             'breached' => false,
         ]);
 
-        $this->artisan('agapay:monitor-arta')
+        $this->artisan('arta:check')
             ->expectsOutput('Processed 2 ARTA metrics. Warnings: 2. Breaches: 1.')
             ->assertSuccessful();
 
@@ -82,6 +83,8 @@ class ARTAMonitorCommandTest extends TestCase
             'active' => true,
         ]);
 
+        $this->createSchedule($office);
+
         return UniversityService::create([
             'office_id' => $office->id,
             'name' => Str::headline($classification).' Service',
@@ -90,6 +93,19 @@ class ARTAMonitorCommandTest extends TestCase
             'priority_level' => 'medium',
             'active' => true,
         ]);
+    }
+
+    private function createSchedule(Office $office): void
+    {
+        foreach (range(1, 5) as $day) {
+            OfficeSchedule::create([
+                'office_id' => $office->id,
+                'day_of_week' => $day,
+                'open_time' => '08:00',
+                'close_time' => '17:00',
+                'is_closed' => false,
+            ]);
+        }
     }
 
     private function createTicket(User $client, UniversityService $service): Ticket

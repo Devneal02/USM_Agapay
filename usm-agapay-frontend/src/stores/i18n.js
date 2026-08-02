@@ -1,21 +1,21 @@
 /**
  * stores/i18n.js
  *
- * Pinia store — dependency-free internationalization for the USM Agapay frontend.
+ * Pinia store - dependency-free internationalization for the USM Agapay frontend.
  *
  * Supported locales:
- *   en  — English (default, eagerly loaded)
- *   tl  — Tagalog (Filipino)
- *   ceb — Cebuano / Bisaya
+ *   en  - English (default, eagerly loaded)
+ *   tl  - Tagalog (Filipino)
+ *   ceb - Cebuano / Bisaya
  *
  * State shape:
- *   locale           — active locale code (one of SUPPORTED_LOCALES)
- *   messages         — { [locale]: messagesTree } — dynamically loaded
- *   isReady          — true once the active locale messages are available
- *   availableLocales — frozen list of { code, label } for switchers
+ *   locale           - active locale code (one of SUPPORTED_LOCALES)
+ *   messages         - { [locale]: messagesTree } - dynamically loaded
+ *   isReady          - true once the active locale messages are available
+ *   availableLocales - frozen list of { code, label } for switchers
  *
  * Storage:
- *   localStorage 'agapay_locale' — last user-selected locale, restored on reload.
+ *   localStorage 'agapay_locale' - last user-selected locale, restored on reload.
  *
  * API integration:
  *   On setLocale(), the active code is mirrored to the shared axios instance's
@@ -55,7 +55,7 @@ export const useI18nStore = defineStore("i18n", () => {
     try {
       return localStorage.getItem(STORAGE_KEY);
     } catch {
-      // localStorage unavailable (SSR / privacy mode) — silently fall through
+      // localStorage unavailable (SSR / privacy mode) - silently fall through
       return null;
     }
   })();
@@ -71,7 +71,7 @@ export const useI18nStore = defineStore("i18n", () => {
   // any store is instantiated, so api.defaults is safe to mutate here.
   api.defaults.headers.common["Accept-Language"] = toBcp47(initial);
 
-  // Frozen list — Task 3's language switcher renders labels from this.
+  // Frozen list - Task 3's language switcher renders labels from this.
   const availableLocales = Object.freeze([
     { code: "en", label: "English" },
     { code: "tl", label: "Tagalog" },
@@ -106,15 +106,15 @@ export const useI18nStore = defineStore("i18n", () => {
    * as "Showing 3 of 10 tickets". Unknown placeholders are left intact.
    *
    * Two call signatures are supported (backward compatible):
-   *   t(key, fallback)            — plain lookup with caller fallback string
-   *   t(key, params, fallback)    — lookup with interpolation params
+   *   t(key, fallback)            - plain lookup with caller fallback string
+   *   t(key, params, fallback)    - lookup with interpolation params
    * The second argument is disambiguated by type: an object is treated as
    * interpolation params, anything else (string / undefined / null) is
    * treated as the fallback.
    *
-   * @param {string} key                        — dot-notation key, e.g. 'login.title'
-   * @param {string|object} [paramsOrFallback]  — interpolation params OR fallback string
-   * @param {string} [fallback]                 — fallback string (only when 2nd arg is params)
+   * @param {string} key                        - dot-notation key, e.g. 'login.title'
+   * @param {string|object} [paramsOrFallback]  - interpolation params OR fallback string
+   * @param {string} [fallback]                 - fallback string (only when 2nd arg is params)
    * @returns {string}
    */
   function t(key, paramsOrFallback, fallback) {
@@ -178,7 +178,7 @@ export const useI18nStore = defineStore("i18n", () => {
     try {
       localStorage.setItem(STORAGE_KEY, code);
     } catch {
-      // ignore — storage may be disabled
+      // ignore - storage may be disabled
     }
     api.defaults.headers.common["Accept-Language"] = toBcp47(code);
 
@@ -189,7 +189,7 @@ export const useI18nStore = defineStore("i18n", () => {
     }
 
     // English is eagerly loaded at store init; if we got here with en,
-    // something is wrong — re-mark ready and bail.
+    // something is wrong - re-mark ready and bail.
     if (code === FALLBACK_LOCALE) {
       isReady.value = true;
       return;

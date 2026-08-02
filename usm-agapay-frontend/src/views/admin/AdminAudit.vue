@@ -106,7 +106,7 @@
               </div>
               <div class="flex items-center justify-between gap-2">
                 <dt class="text-muted-foreground">IP</dt>
-                <dd class="text-right text-foreground">{{ log.ip_address ?? '—' }}</dd>
+                <dd class="text-right text-foreground">{{ log.ip_address ?? '-' }}</dd>
               </div>
             </dl>
             <div class="pt-1 border-t border-border/60">
@@ -180,7 +180,7 @@
                       <p class="font-medium text-foreground">{{ log.actor?.name ?? 'System' }}</p>
                       <p class="text-xs text-muted-foreground">{{ log.actor?.email ?? '' }}</p>
                     </td>
-                    <td class="text-xs text-muted-foreground">{{ log.ip_address ?? '—' }}</td>
+                    <td class="text-xs text-muted-foreground">{{ log.ip_address ?? '-' }}</td>
                     <td class="text-xs tabular-nums text-muted-foreground">{{ formatDateTime(log.created_at) }}</td>
                     <td>
                       <button

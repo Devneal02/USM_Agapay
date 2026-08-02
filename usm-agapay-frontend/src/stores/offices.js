@@ -1,14 +1,14 @@
 /**
  * stores/offices.js
  *
- * Pinia store — university office list used for dropdowns, routing, and
+ * Pinia store - university office list used for dropdowns, routing, and
  * staff assignment. Loaded once on first access and cached.
  *
  * State shape:
- *   items       — array of office objects
- *   current     — office the authenticated staff member belongs to
- *   loading     — boolean
- *   error       — string | null
+ *   items       - array of office objects
+ *   current     - office the authenticated staff member belongs to
+ *   loading     - boolean
+ *   error       - string | null
  */
 
 import { defineStore } from 'pinia';
@@ -33,7 +33,7 @@ export const useOfficesStore = defineStore('offices', () => {
 
     // ── Actions ──────────────────────────────────────────────────
 
-    /** GET /api/offices — load all offices (cached after first call) */
+    /** GET /api/offices - load all offices (cached after first call) */
     async function fetchOffices(force = false) {
         if (items.value.length && !force) return; // already loaded
         loading.value = true;

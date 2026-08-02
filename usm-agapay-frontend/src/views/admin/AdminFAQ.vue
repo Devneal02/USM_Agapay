@@ -129,7 +129,7 @@
               <td>
                 <p class="font-medium text-foreground truncate max-w-md">{{ item.question }}</p>
               </td>
-              <td><span class="text-sm text-muted-foreground">{{ item.category || '—' }}</span></td>
+              <td><span class="text-sm text-muted-foreground">{{ item.category || '-' }}</span></td>
               <td>
                 <span :class="['status-pill', item.active ? 'status-pill-emerald' : 'status-pill-gray']">
                   {{ item.active ? t('status.active') : t('status.inactive') }}

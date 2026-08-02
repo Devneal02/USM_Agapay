@@ -29,7 +29,7 @@ function readActiveLocale() {
       return stored;
     }
   } catch {
-    // localStorage unavailable — fall through to default
+    // localStorage unavailable - fall through to default
   }
   return FALLBACK_LOCALE;
 }
@@ -38,6 +38,7 @@ const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "/api",
   withCredentials: true, // send cookies (Sanctum CSRF)
   withXSRFToken: true, // let Axios handle XSRF-TOKEN → X-XSRF-TOKEN header
+  timeout: 30000, // prevent stalled requests from spinning loading states forever
   headers: {
     Accept: "application/json",
     "X-Requested-With": "XMLHttpRequest",
@@ -48,7 +49,7 @@ const api = axios.create({
   },
 });
 
-// ── Request interceptor — attach Bearer token + sync locale ───
+// ── Request interceptor - attach Bearer token + sync locale ───
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("agapay_token");
   if (token) {
@@ -59,12 +60,12 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// ── Response interceptor — handle 401 globally ───────────────
+// ── Response interceptor - handle 401 globally ───────────────
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Don't intercept the OAuth token-exchange endpoint —
+      // Don't intercept the OAuth token-exchange endpoint -
       // OAuthCallbackView handles those errors itself.
       const url = error.config?.url ?? '';
       if (url.endsWith('/auth/token')) {
@@ -72,7 +73,7 @@ api.interceptors.response.use(
       }
 
       localStorage.removeItem("agapay_token");
-      // Avoid circular import — navigate via window.location
+      // Avoid circular import - navigate via window.location
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";
       }

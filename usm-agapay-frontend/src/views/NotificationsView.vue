@@ -154,7 +154,7 @@ const router = useRouter();
 // Track fade-out state for mark-all-read stagger
 const fadingIds = ref(new Set());
 
-// Swipe tracking — keyed by notification id
+// Swipe tracking - keyed by notification id
 const swipeState = reactive({});
 const SWIPE_THRESHOLD = 80; // px
 
@@ -268,7 +268,7 @@ onMounted(() => {
     observer = new IntersectionObserver(
         ([entry]) => {
             if (entry.isIntersecting && notifications.hasMore && !notifications.loadingMore) {
-                notifications.fetchMore();
+                notifications.fetchMore().catch(() => {});
             }
         },
         { rootMargin: '300px' },

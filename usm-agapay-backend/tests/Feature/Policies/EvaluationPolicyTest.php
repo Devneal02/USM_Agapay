@@ -17,15 +17,21 @@ class EvaluationPolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    public function test_view_any_is_allowed_only_for_system_admin(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        foreach (['office_admin', 'service_staff', 'client'] as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
+            $this->assertFalse(
                 Gate::forUser($user)->allows('viewAny', TicketEvaluation::class),
-                "Role [{$role}] should be allowed to viewAny evaluations."
+                "Role [{$role}] must not viewAny evaluations."
             );
         }
+
+        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
+        $this->assertTrue(
+            Gate::forUser($systemAdmin)->allows('viewAny', TicketEvaluation::class),
+            'System admin should be allowed to viewAny evaluations.'
+        );
 
         $this->assertFalse(
             Gate::allows('viewAny', TicketEvaluation::class),
@@ -50,22 +56,38 @@ class EvaluationPolicyTest extends TestCase
             'Other clients must not view another client\'s evaluation.'
         );
 
-        foreach (['system_admin', 'office_admin', 'service_staff'] as $role) {
+        // system_admin holds evaluations.results.view (and bypasses via
+        // Gate::before); office/staff roles have no results permission.
+        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
+        $this->assertTrue(
+            Gate::forUser($systemAdmin)->allows('view', $evaluation),
+            'System admin should be allowed to view any evaluation.'
+        );
+
+        foreach (['office_admin', 'service_staff'] as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
+            $this->assertFalse(
                 Gate::forUser($user)->allows('view', $evaluation),
-                "Role [{$role}] should be allowed to view any evaluation."
+                "Role [{$role}] must not view evaluations."
             );
         }
     }
 
-    public function test_create_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    public function test_create_is_allowed_for_clients_and_denied_for_guests(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        // Only clients hold evaluations.submit; system_admin bypasses via
+        // Gate::before.
+        $client = User::factory()->create(['role' => 'client']);
+        $this->assertTrue(
+            Gate::forUser($client)->allows('create', TicketEvaluation::class),
+            'Clients should be allowed to create evaluations.'
+        );
+
+        foreach (['office_admin', 'service_staff'] as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
+            $this->assertFalse(
                 Gate::forUser($user)->allows('create', TicketEvaluation::class),
-                "Role [{$role}] should be allowed to create evaluations."
+                "Role [{$role}] must not create evaluations."
             );
         }
 

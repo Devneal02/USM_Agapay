@@ -48,17 +48,18 @@ class ARTADateCalculatorTest extends TestCase
         // 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri
         $this->setupSchedule([1, 2, 3, 4, 5]);
 
-        // Start on Monday, expect due date on Thursday (Mon+3 working days: Tue, Wed, Thu)
+        // Simple = 72 working hours. The clock only ticks 08:00–17:00 PH
+        // (9h/day), so 72h = 8 office days starting Monday Oct 2:
+        // Mon2, Tue3, Wed4, Thu5, Fri6, Mon9, Tue10, Wed11.
         $startDate = Carbon::parse('2023-10-02'); // Monday
-        
+
         $dates = $this->calculator->calculate($this->office->id, $startDate, 'simple');
-        
-        $this->assertEquals('2023-10-05', $dates->due_date->toDateString()); // Thursday
-        $this->assertEquals('2023-10-05', $dates->breach_date->toDateString());
-        
-        // 3 days * 0.8 = 2.4 => floor = 2 days. 
-        // Mon + 2 working days = Wed.
-        $this->assertEquals('2023-10-04', $dates->warning_date->toDateString()); // Wednesday
+
+        $this->assertEquals('2023-10-11', $dates->due_date->toDateString());
+        $this->assertEquals('2023-10-11', $dates->breach_date->toDateString());
+
+        // Warning threshold: 72 * 0.8 = 57.6h, crossed on the 7th day (Tue Oct 10).
+        $this->assertEquals('2023-10-10', $dates->warning_date->toDateString());
     }
 
     public function test_office_closed_on_wednesdays()
@@ -66,12 +67,13 @@ class ARTADateCalculatorTest extends TestCase
         // Open Mon, Tue, Thu, Fri
         $this->setupSchedule([1, 2, 4, 5]);
 
-        // Start on Monday. simple=3. Working days should be: Tue, Thu, Fri.
+        // Simple = 72h / 9h per day = 8 open days from Monday Oct 2:
+        // Mon2, Tue3, Thu5, Fri6, Mon9, Tue10, Thu12, Fri13.
         $startDate = Carbon::parse('2023-10-02'); // Monday
-        
+
         $dates = $this->calculator->calculate($this->office->id, $startDate, 'simple');
-        
-        $this->assertEquals('2023-10-06', $dates->due_date->toDateString()); // Friday
+
+        $this->assertEquals('2023-10-13', $dates->due_date->toDateString());
     }
 
     public function test_office_with_weekends_open()
@@ -80,28 +82,27 @@ class ARTADateCalculatorTest extends TestCase
         // 0=Sun, 6=Sat
         $this->setupSchedule([0, 6]);
 
-        // Start on Friday. simple=3. Working days: Sat, Sun, Sat.
+        // Simple = 72h / 9h per day = 8 open days starting Friday Oct 6
+        // (Fri is closed): Sat7, Sun8, Sat14, Sun15, Sat21, Sun22, Sat28, Sun29.
         $startDate = Carbon::parse('2023-10-06'); // Friday
-        
+
         $dates = $this->calculator->calculate($this->office->id, $startDate, 'simple');
-        
-        // Next Sat is 2023-10-07. Next Sun is 2023-10-08. Next Sat is 2023-10-14.
-        $this->assertEquals('2023-10-14', $dates->due_date->toDateString());
+
+        $this->assertEquals('2023-10-29', $dates->due_date->toDateString());
     }
 
     public function test_start_date_on_friday_with_mon_fri_office()
     {
         $this->setupSchedule([1, 2, 3, 4, 5]);
 
-        // Start on Friday. Next working days: Mon.
+        // Complex = 168h / 9h per day = 18.67 → 19 open days. Starting on
+        // Friday Oct 6 the days are: Fri6, then Mon9..Fri13, Mon16..Fri20,
+        // Mon23..Fri27, Mon30, Tue31, and finally Wed Nov 1.
         $startDate = Carbon::parse('2023-10-06'); // Friday
-        
-        // Let's test complex (7 days). 
-        // Mon (1), Tue (2), Wed (3), Thu (4), Fri (5), Mon (6), Tue (7).
-        // Due date: Tue, Oct 17.
+
         $dates = $this->calculator->calculate($this->office->id, $startDate, 'complex');
-        
-        $this->assertEquals('2023-10-17', $dates->due_date->toDateString());
+
+        $this->assertEquals('2023-11-01', $dates->due_date->toDateString());
     }
 
     public function test_highly_technical_spanning_multiple_closed_days()
@@ -110,30 +111,16 @@ class ARTADateCalculatorTest extends TestCase
         $this->setupSchedule([1, 3, 5]);
 
         $startDate = Carbon::parse('2023-10-02'); // Monday
-        
-        // 20 working days. 3 days a week.
-        // Needs almost 7 weeks.
+
+        // Highly technical = 480h / 9h per day = 53.33 → 54 open days at
+        // 3 per week = 18 weeks. Day 54 lands on Friday Feb 2, 2024.
         $dates = $this->calculator->calculate($this->office->id, $startDate, 'highly_technical');
-        
-        // 20 days: 
-        // W1: Wed, Fri (2)
-        // W2: Mon, Wed, Fri (5)
-        // W3: Mon, Wed, Fri (8)
-        // W4: Mon, Wed, Fri (11)
-        // W5: Mon, Wed, Fri (14)
-        // W6: Mon, Wed, Fri (17)
-        // W7: Mon, Wed, Fri (20)
-        
-        // End of W7 Friday is exactly 20 days.
-        // W1 = Oct 2 week. W7 = 6 weeks later. 
-        // Oct 2 + 42 days = Nov 13 (Mon). 
-        // W7 Wed = Nov 15, W7 Fri = Nov 17.
-        $this->assertEquals('2023-11-17', $dates->due_date->toDateString());
-        
-        // Warning threshold: floor(20 * 0.8) = 16 days.
-        // W6 Mon = 15th day. W6 Wed = 16th day.
-        // W6 Wed = Nov 8.
-        $this->assertEquals('2023-11-08', $dates->warning_date->toDateString());
+
+        $this->assertEquals('2024-02-02', $dates->due_date->toDateString());
+
+        // Warning threshold: 480 * 0.8 = 384h, crossed on the 43rd open day
+        // (42 open days = 14 weeks through Fri Dec 29, 2023; the 43rd is Mon Jan 8, 2024).
+        $this->assertEquals('2024-01-08', $dates->warning_date->toDateString());
     }
 
     public function test_exception_thrown_when_no_schedule_exists()

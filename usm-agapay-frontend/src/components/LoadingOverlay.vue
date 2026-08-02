@@ -39,7 +39,7 @@ const ui = useUiStore();
     background: rgb(15 23 42 / 0.45);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    pointer-events: none; /* non-blocking — per spec */
+    pointer-events: none; /* non-blocking - per spec */
 }
 
 .loading-card {

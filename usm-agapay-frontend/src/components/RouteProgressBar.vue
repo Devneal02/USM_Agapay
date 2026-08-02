@@ -35,7 +35,7 @@ const { isLoading } = useRouteProgress();
   opacity: 0;
 }
 
-/* Exit — quick complete to 100% then fade */
+/* Exit - quick complete to 100% then fade */
 .progress-leave-active {
   transition: transform 0.3s ease, opacity 0.3s ease 0.15s !important;
 }

@@ -5,10 +5,10 @@
  * Subscribes once when a user is authenticated, tears down on logout.
  *
  * Public API:
- *   subscribeToUserChannel(userId)   — user.{userId} private channel
- *   subscribeToTicketChannel(id)     — tickets.{id} private channel
- *   unsubscribeFromTicket(id)        — clean up after leaving a ticket page
- *   teardown()                       — disconnect all channels (logout)
+ *   subscribeToUserChannel(userId)   - user.{userId} private channel
+ *   subscribeToTicketChannel(id)     - tickets.{id} private channel
+ *   unsubscribeFromTicket(id)        - clean up after leaving a ticket page
+ *   teardown()                       - disconnect all channels (logout)
  *
  * Events handled internally:
  *   TicketUpdated      → patchTicketFromPush

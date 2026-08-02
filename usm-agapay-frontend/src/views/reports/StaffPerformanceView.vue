@@ -54,7 +54,7 @@
         <div class="text-sm">
           <span class="font-medium text-foreground">Your Cancellation Rate: {{ cancellationFlag.cancellation_rate }}%</span>
           <span class="text-muted-foreground ml-2">({{ cancellationFlag.window_days }}-day window)</span>
-          <span v-if="cancellationFlag.is_flagged" class="ml-2 font-medium text-red-600 dark:text-red-400">— Flagged</span>
+          <span v-if="cancellationFlag.is_flagged" class="ml-2 font-medium text-red-600 dark:text-red-400">- Flagged</span>
         </div>
       </div>
     </div>
@@ -272,7 +272,7 @@ const metrics = computed(() => [
   { label: t('performance.staff.metrics.avgResolution'), value: `${d.value.average_resolution_time_hours ?? 0}h` },
   { label: t('performance.staff.metrics.avgResponse'), value: `${d.value.average_response_time_hours ?? 0}h` },
   { label: t('performance.staff.metrics.avgPerDay'), value: d.value.average_tickets_per_day ?? 0 },
-  { label: t('performance.staff.metrics.mostCommon'), value: d.value.most_common_category || '—' },
+  { label: t('performance.staff.metrics.mostCommon'), value: d.value.most_common_category || '-' },
   { label: t('performance.staff.metrics.satisfaction'), value: `${d.value.satisfaction_rating ?? 0} / 5` },
 ]);
 

@@ -4,6 +4,7 @@ namespace Tests\Feature\Notification;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -34,10 +35,10 @@ class NotificationApiTest extends TestCase
 
         $notificationId = $this->getJson('/api/notifications')
             ->assertOk()
-            ->assertJsonCount(1)
-            ->assertJsonPath('0.type', 'ticket.created')
-            ->assertJsonPath('0.data.ticket_id', $ticketId)
-            ->json('0.id');
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.type', 'ticket.created')
+            ->assertJsonPath('data.0.data.ticket_id', $ticketId)
+            ->json('data.0.id');
 
         $this->patchJson("/api/notifications/{$notificationId}/read")
             ->assertOk()
@@ -45,7 +46,7 @@ class NotificationApiTest extends TestCase
 
         $this->getJson('/api/notifications')
             ->assertOk()
-            ->assertJsonPath('0.read_at', fn (?string $readAt) => $readAt !== null);
+            ->assertJsonPath('data.0.read_at', fn (?string $readAt) => $readAt !== null);
 
         $this->postJson("/api/tickets/{$ticketId}/open")
             ->assertOk();
@@ -54,8 +55,8 @@ class NotificationApiTest extends TestCase
 
         $this->getJson('/api/notifications')
             ->assertOk()
-            ->assertJsonPath('0.type', 'ticket.opened')
-            ->assertJsonPath('0.data.ticket_id', $ticketId);
+            ->assertJsonPath('data.0.type', 'ticket.opened')
+            ->assertJsonPath('data.0.data.ticket_id', $ticketId);
 
         $this->patchJson('/api/notifications/read-all')
             ->assertOk()
@@ -70,6 +71,16 @@ class NotificationApiTest extends TestCase
             'description' => 'Registrar description.',
             'active' => true,
         ]);
+
+        foreach (range(1, 5) as $day) {
+            OfficeSchedule::create([
+                'office_id' => $office->id,
+                'day_of_week' => $day,
+                'open_time' => '08:00',
+                'close_time' => '17:00',
+                'is_closed' => false,
+            ]);
+        }
 
         return UniversityService::create([
             'office_id' => $office->id,

@@ -23,7 +23,7 @@
       </div>
     </template>
     <template #satisfaction_rating="{ value }">
-      <span class="font-mono-tabular">{{ value ?? '—' }}</span>
+      <span class="font-mono-tabular">{{ value ?? '-' }}</span>
     </template>
     <template #completion_rate="{ value }">
       <div class="flex items-center gap-2">

@@ -12,6 +12,14 @@
     "forgotPassword": "Nakalimot sa password?",
     "demoLogin": "Padayon gamit ang demo account",
     "continueWithGoogle": "Padayon gamit ang Google",
+    "signUpWithGoogle": "Mag-sign up gamit ang Google",
+    "welcomeBack": "Maayong pagbalik",
+    "createAccount": "Paghimo og Account",
+    "signInToContinue": "Sign in aron magpadayon sa USM Agapay.",
+    "signUpToStart": "Apil sa USM Agapay aron makasugod.",
+    "tabLogin": "Login",
+    "tabSignUp": "Sign Up",
+    "authToggleLabel": "I-toggle ang mode sa authentication",
     "orContinueWith": "O padayon gamit ang",
     "redirecting": "Gi-redirect…",
     "demoRoles": {
@@ -51,10 +59,22 @@
       "kicker": "Tinugyan 1952 · Kabacan, Cotabato",
       "headline": "Ang imong campus,",
       "headlineAccent": "naglihok.",
-      "description": "USA ka unified ticketing platform alang sa University of Southern Mindanao — gitukod alang sa transparency, accountability, ug ang inadlaw-adlaw nga trabaho sa mga estudyante, faculty, ug mga opisina.",
+      "description": "USA ka unified ticketing platform alang sa University of Southern Mindanao - gitukod alang sa transparency, accountability, ug ang inadlaw-adlaw nga trabaho sa mga estudyante, faculty, ug mga opisina.",
       "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
-    "copyright": "© {year} University of Southern Mindanao"
+    "copyright": "© {year} University of Southern Mindanao",
+    "hero": {
+      "kicker": "University of Southern Mindanao",
+      "title": "Modernong Digital",
+      "titleAccent": "Serbisyo sa Unibersidad.",
+      "description": "Usa ka plataporma alang sa tanang hangyo sa serbisyo sa unibersidad. Gidesinyo alang sa transparency, accountability, ug mas paspas nga paghatag og serbisyo alang sa mga estudyante, faculty, kawani ug mga kliyente sa USM."
+    },
+    "highlights": {
+      "0": "Gipadali ang mga hangyo sa tanang opisina sa unibersidad",
+      "1": "Bug-os nga transparency sukad sa pagsumite hangtod sa pagresolba",
+      "2": "Luwas nga Google sign-in alang sa mga estudyante, faculty, ug kawani",
+      "3": "Gitukod aron maghatag episyente ug serbisyo nga nakapokus sa mamamayan"
+    }
   },
   "brand": {
     "name": "USM Agapay",
@@ -109,6 +129,7 @@
       "admin": "Admin"
     },
     "items": {
+      "about": "Bahin",
       "dashboard": "Dashboard",
       "createTicket": "Paghimo og Ticket",
       "myTickets": "Akong mga Ticket",
@@ -149,6 +170,7 @@
       "arta": "ARTA"
     },
     "header": {
+      "main": "Pangunang nabigasyon",
       "searchPlaceholder": "Pangitaa ang ticket, opisina, serbisyo...",
       "toggleTheme": "I-toggle ang Tema",
       "selectLanguage": "Pinulongan",
@@ -360,7 +382,7 @@
         "loadingServices": "Nag-load sa mga serbisyo...",
         "allOffices": "Tanang ({count})",
         "showingOf": "Gipakita ang {shown} sa {total} ka serbisyo",
-        "typeToFilter": " — mag-type aron ma-filter pa",
+        "typeToFilter": " - mag-type aron ma-filter pa",
         "noDescription": "Walay gihatag nga deskripsiyon.",
         "noMatchTitle": "Walay nagtugma nga serbisyo",
         "noMatchDesc": "Walay serbisyong nagtugma sa imong pagpangita.",
@@ -1001,7 +1023,7 @@
     },
     "status": {
       "healthy": "Ang Tanang System Himsog",
-      "degraded": "Degraded — usa o daghan pa ka check ang napakyas",
+      "degraded": "Degraded - usa o daghan pa ka check ang napakyas",
       "unknown": "Wala matiydui ang status"
     },
     "checks": {
@@ -1098,7 +1120,7 @@
       "claimed": "Gi-claim ang ticket",
       "verificationStarted": "Nagsugod ang beripikasyon sa dokumentasyon",
       "artaWarning": "Pahimangno sa ARTA: 5 ka adlaw ang natitira",
-      "artaAlert": "Alerto sa ARTA: 1 ka adlaw ang natitira — Gikinahanglan ang dinaliang aksyon"
+      "artaAlert": "Alerto sa ARTA: 1 ka adlaw ang natitira - Gikinahanglan ang dinaliang aksyon"
     },
     "transferModal": {
       "title": "I-transfer ang Ticket",
@@ -1127,7 +1149,7 @@
     "staff": {
       "kicker": "Mga operasyon sa opisina",
       "title": "Staff sa Opisina",
-      "titleWithOffice": "{name} — Staff",
+      "titleWithOffice": "{name} - Staff",
       "subtitle": "Dumaloa ang roster sa service staff nga makahimo og claim ug makatapos sa mga ticket alang sa opisinang ini.",
       "missingOfficeWarning": "Nawawala ang context sa opisina. Ablihi ang page nga ini gikan sa office dashboard.",
       "addStaff": "Magdugang og Staff",
@@ -1228,7 +1250,7 @@
     "schedules": {
       "kicker": "Mga operasyon sa opisina",
       "title": "Mga Iskedyul sa Opisina",
-      "titleWithOffice": "{name} — mga Iskedyul",
+      "titleWithOffice": "{name} - mga Iskedyul",
       "subtitle": "Ibutang ang matag-linggo nga oras sa pag-abli aron makita sa mga kliyente ug staff.",
       "missingOfficeWarning": "Nawawala ang context sa opisina. Gamita ang office switcher sa dashboard.",
       "noOfficeSelected": "Walay piniling opisina.",
@@ -1254,7 +1276,7 @@
       "saveButton": "I-save ang Iskedyul",
       "tips": {
         "title": "Mga Tip",
-        "closedDays": "• Ibutang ang <strong>Sirado</strong> sa Dominggo o holidays — iwanang blangko ang mga time field.",
+        "closedDays": "• Ibutang ang <strong>Sirado</strong> sa Dominggo o holidays - iwanang blangko ang mga time field.",
         "overnight": "• Alang sa overnight coverage, ibutang ang close time nga ulahi kay sa open time sa samang adlaw.",
         "immediate": "• Ang mga pag-usab magamit dayon sa publiko nga iskedyul sa opisina."
       },
@@ -1356,7 +1378,7 @@
       }
     },
     "office": {
-      "titlePattern": "{name} — mga Report",
+      "titlePattern": "{name} - mga Report",
       "fallbackTitle": "Mga Report sa Opisina",
       "subtitle": "Volume sa ticket, pagsunod sa ARTA, ug pagkumpleto sa evaluation alang sa opisinang ini.",
       "distribution": {
@@ -1423,7 +1445,7 @@
     },
     "text": {
       "label": "Imong tubag",
-      "hint": "Opsyonal. Ipakigbahin ang nahatag pagtagad — positibo o negatibo.",
+      "hint": "Opsyonal. Ipakigbahin ang nahatag pagtagad - positibo o negatibo.",
       "placeholder": "Ipakigbahin ang imong mga hunahuna..."
     },
     "submitted": {

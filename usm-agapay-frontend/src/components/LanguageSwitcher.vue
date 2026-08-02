@@ -1,7 +1,7 @@
 <!--
   components/LanguageSwitcher.vue
 
-  USM Agapay — Header language switcher.
+  USM Agapay - Header language switcher.
 
   Surfaces the locales exposed by the i18n Pinia store
   (`useI18n().availableLocales`) as a dropdown anchored to a globe
@@ -11,7 +11,7 @@
     - persists the choice to `localStorage('agapay_locale')`
     - mirrors the choice onto the shared axios `Accept-Language` header
 
-  No third-party i18n packages — the list and labels come straight
+  No third-party i18n packages - the list and labels come straight
   from the frozen `availableLocales` array in `stores/i18n.js`.
 
   Styling matches the existing header dropdowns
@@ -35,7 +35,7 @@
       @click="toggle"
     >
       <Globe :size="16" />
-      <!-- Tiny active-locale pip — visible whenever a non-default
+      <!-- Tiny active-locale pip - visible whenever a non-default
            locale is active, so users always know which language
            is in effect without opening the menu. -->
       <span
@@ -121,7 +121,7 @@ const activeLocaleLabel = computed(
 
 // Pip is shown when a non-default locale is in effect, signalling
 // to the user that strings around them are localized. Default
-// (English) needs no marker — the UI is already in that language.
+// (English) needs no marker - the UI is already in that language.
 const showActivePip = computed(() => locale.value !== 'en');
 
 const ariaLabel = computed(() => t('nav.header.selectLanguage'));
@@ -135,7 +135,7 @@ function toggle() {
 async function select(code) {
   // setLocale persists, swaps reactive state, and dynamically
   // imports the new locale's JSON chunk. We close the menu
-  // immediately so the UI doesn't block on the import — the
+  // immediately so the UI doesn't block on the import - the
   // store reverts to English on load failure, so the UI
   // always has a coherent locale to render against.
   if (code === locale.value) {
@@ -146,7 +146,7 @@ async function select(code) {
   await setLocale(code);
 }
 
-// Click-outside directive — kept in-file so the component is
+// Click-outside directive - kept in-file so the component is
 // self-contained. Mirrors the pattern used in
 // `AppNotificationBell.vue` and `AppLayout.vue`.
 const vClickOutside = {

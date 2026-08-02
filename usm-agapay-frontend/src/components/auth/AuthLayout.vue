@@ -1,39 +1,32 @@
 <template>
-  <div class="auth-layout min-h-screen bg-background flex font-sans">
-    <slot name="slideshow" />
-    <main
-      class="w-full lg:w-[40%] flex flex-col p-6 sm:p-8 relative min-h-screen overflow-hidden"
-      style="background: var(--color-card)"
-    >
-      <div
-        v-if="mobileBg"
-        class="absolute inset-0 lg:hidden"
-        aria-hidden="true"
-      >
-        <img
-          :src="mobileBg"
-          alt=""
-          class="w-full h-full object-cover opacity-15"
-        />
-      </div>
-      <div
-        class="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2 z-10"
-        style="animation-delay: 100ms"
-      >
+  <div class="auth-layout relative flex min-h-[100dvh] flex-col overflow-hidden bg-background font-sans">
+    <BackgroundDecor />
+
+    <Navigation>
+      <template #controls>
         <slot name="controls" />
-      </div>
-      <div class="relative z-[1] flex-1 flex flex-col items-center justify-center w-full max-w-[460px] mx-auto">
-        <slot name="card" />
-      </div>
-      <div class="relative z-[1] flex flex-col items-center gap-3 pt-6 mt-auto">
-        <slot name="footer" />
+      </template>
+    </Navigation>
+
+    <main class="relative z-10 flex flex-1 flex-col">
+      <div class="grid flex-1 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)]">
+        <section class="flex items-center justify-center px-6 py-12 sm:px-10 lg:col-start-2 lg:row-start-1 lg:px-10 lg:py-16">
+          <slot name="card" />
+        </section>
+
+        <LandingPanel class="lg:col-start-1 lg:row-start-1" />
       </div>
     </main>
+
+    <Footer />
   </div>
 </template>
 
 <script setup>
-defineProps({
-  mobileBg: { type: String, default: '' }
-})
+import BackgroundDecor from './BackgroundDecor.vue'
+import Navigation from './Navigation.vue'
+import LandingPanel from './LandingPanel.vue'
+import Footer from './Footer.vue'
+
+defineOptions({ name: 'AuthLayout' })
 </script>

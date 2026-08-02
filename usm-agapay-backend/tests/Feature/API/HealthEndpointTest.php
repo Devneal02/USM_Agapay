@@ -2,26 +2,42 @@
 
 namespace Tests\Feature\API;
 
+use App\Domain\Auth\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
  * Health endpoint smoke tests (V6 §25).
  *
- * Validates that /api/health/detailed:
+ * Validates that /api/admin/health/detailed:
  *  - returns 200 even when a dependency is degraded
  *  - returns 'healthy' when DB + storage probes succeed
  *  - reports per-check {ok, latency_ms?, error?} shape
- *  - is publicly accessible (no auth required)
+ *  - requires a system_admin session (exposes infrastructure details)
  */
 class HealthEndpointTest extends TestCase
 {
-    public function test_detailed_endpoint_is_publicly_accessible(): void
+    use RefreshDatabase;
+
+    public function test_detailed_endpoint_requires_system_admin(): void
     {
         Storage::fake(config('filesystems.default'));
 
-        $response = $this->getJson('/api/health/detailed');
+        Sanctum::actingAs(User::factory()->create(['role' => 'client']));
+
+        $this->getJson('/api/admin/health/detailed')->assertForbidden();
+    }
+
+    public function test_detailed_endpoint_reports_healthy_when_all_checks_pass(): void
+    {
+        Storage::fake(config('filesystems.default'));
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+
+        $response = $this->getJson('/api/admin/health/detailed');
 
         $response->assertStatus(200);
         $response->assertJsonStructure([
@@ -33,15 +49,6 @@ class HealthEndpointTest extends TestCase
             ],
             'timestamp',
         ]);
-    }
-
-    public function test_detailed_endpoint_reports_healthy_when_all_checks_pass(): void
-    {
-        Storage::fake(config('filesystems.default'));
-
-        $response = $this->getJson('/api/health/detailed');
-
-        $response->assertStatus(200);
         // Database + storage probes succeed in test; reverb depends on whether
         // a real Reverb server is reachable in the test runner, so we don't
         // assert on it here.
@@ -53,29 +60,19 @@ class HealthEndpointTest extends TestCase
     {
         Storage::fake(config('filesystems.default'));
 
-        // Force a database failure by pointing the connection at a closed port.
-        // The sqlite memory connection used in tests is bypassed — we simulate
-        // failure at the PDO acquisition level.
-        config()->set('database.connections.healthtest', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
-        ]);
+        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
 
-        $originalDefault = config('database.default');
-        config()->set('database.default', 'healthtest');
-
-        // Re-bind the default DB resolver to fail.
+        // Simulate a DB outage at the facade level only, so the role/consent
+        // middleware (which resolves the authenticated user via Eloquent) is
+        // unaffected while the controller's health probe fails.
         DB::shouldReceive('connection->getPdo')
             ->andThrow(new \RuntimeException('simulated outage'));
 
-        $response = $this->getJson('/api/health/detailed');
+        $response = $this->getJson('/api/admin/health/detailed');
 
         $response->assertStatus(200);
         $response->assertJsonPath('status', 'degraded');
         $response->assertJsonPath('checks.database.ok', false);
-
-        // Restore for subsequent tests in the same process.
-        config()->set('database.default', $originalDefault);
     }
 
     public function test_detailed_endpoint_reports_degraded_when_storage_write_fails(): void
@@ -92,7 +89,9 @@ class HealthEndpointTest extends TestCase
         $root = config('filesystems.disks.healthtest.root');
         @mkdir($root, 0500, true);
 
-        $response = $this->getJson('/api/health/detailed');
+        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+
+        $response = $this->getJson('/api/admin/health/detailed');
 
         $response->assertStatus(200);
         $response->assertJsonPath('checks.storage.ok', false);

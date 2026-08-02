@@ -12,15 +12,21 @@ class OfficePolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    public function test_view_any_is_allowed_only_for_system_admin(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        foreach (['office_admin', 'service_staff', 'client'] as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
+            $this->assertFalse(
                 Gate::forUser($user)->allows('viewAny', Office::class),
-                "Role [{$role}] should be allowed to viewAny offices."
+                "Role [{$role}] must not viewAny offices."
             );
         }
+
+        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
+        $this->assertTrue(
+            Gate::forUser($systemAdmin)->allows('viewAny', Office::class),
+            'System admin should be allowed to viewAny offices.'
+        );
 
         $this->assertFalse(
             Gate::allows('viewAny', Office::class),
@@ -28,17 +34,23 @@ class OfficePolicyTest extends TestCase
         );
     }
 
-    public function test_view_is_allowed_for_every_authenticated_role(): void
+    public function test_view_is_allowed_only_for_system_admin(): void
     {
         $office = $this->createOffice();
 
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        foreach (['office_admin', 'service_staff', 'client'] as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
+            $this->assertFalse(
                 Gate::forUser($user)->allows('view', $office),
-                "Role [{$role}] should be allowed to view offices."
+                "Role [{$role}] must not view offices."
             );
         }
+
+        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
+        $this->assertTrue(
+            Gate::forUser($systemAdmin)->allows('view', $office),
+            'System admin should be allowed to view offices.'
+        );
     }
 
     public function test_create_is_allowed_only_for_system_admin(): void

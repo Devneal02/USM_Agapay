@@ -4,6 +4,7 @@ namespace Tests\Feature\Realtime;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Events\NotificationSent;
 use App\Events\TicketAssigned;
@@ -60,6 +61,16 @@ class BroadcastEventTest extends TestCase
             'description' => 'Registrar description.',
             'active' => true,
         ]);
+
+        foreach (range(1, 5) as $day) {
+            OfficeSchedule::create([
+                'office_id' => $office->id,
+                'day_of_week' => $day,
+                'open_time' => '08:00',
+                'close_time' => '17:00',
+                'is_closed' => false,
+            ]);
+        }
 
         return UniversityService::create([
             'office_id' => $office->id,

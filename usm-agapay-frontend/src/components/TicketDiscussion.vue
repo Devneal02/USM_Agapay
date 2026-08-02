@@ -435,7 +435,7 @@ watch(() => props.ticketId, () => {
   loadedUrls.value = {};
 });
 
-// Masking helpers — must be declared before mixedFeed computed
+// Masking helpers - must be declared before mixedFeed computed
 const maskName = (name, role) => {
   if (!props.isClient || !name) return name;
   if (role === 'office_admin') return props.officeName ? `${props.officeName} Administrator` : 'Office Administrator';
@@ -573,7 +573,7 @@ watch(mixedFeed, async (items) => {
       const typedBlob = new Blob([data], { type: blobType });
       loadedUrls.value[item.id] = URL.createObjectURL(typedBlob);
     } catch {
-      // silent — preview will be unavailable
+      // silent - preview will be unavailable
     }
   }
 }, { immediate: true });
@@ -629,7 +629,7 @@ const handlePaste = (e) => {
 };
 
 
-// Secure Downloads — mixedFeed items wrap raw attachments; normalise
+// Secure Downloads - mixedFeed items wrap raw attachments; normalise
 // them to the { id, original_name } shape the store expects.
 const downloadAttachment = (item) => {
   if (!props.ticketId || !item.attachmentId) return;

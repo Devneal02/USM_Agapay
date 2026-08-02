@@ -54,7 +54,7 @@
         <div class="text-sm">
           <span class="font-medium text-foreground">Cancellation Rate: {{ cancellationFlag.cancellation_rate }}%</span>
           <span class="text-muted-foreground ml-2">({{ cancellationFlag.window_days }}-day window)</span>
-          <span v-if="cancellationFlag.is_flagged" class="ml-2 font-medium text-red-600 dark:text-red-400">— Flagged</span>
+          <span v-if="cancellationFlag.is_flagged" class="ml-2 font-medium text-red-600 dark:text-red-400">- Flagged</span>
         </div>
       </div>
     </div>

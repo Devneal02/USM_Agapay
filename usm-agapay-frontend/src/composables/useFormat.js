@@ -6,7 +6,7 @@
  * output follows whatever language the user has selected
  * (`en`, `tl`, `ceb` → `en-PH`, `tl-PH`, `ceb-PH`).
  *
- * No new dependencies. The Intl spec covers all three locales we ship —
+ * No new dependencies. The Intl spec covers all three locales we ship -
  * the browser/V8 handles Cebuano via `ceb-PH` (falls back to root locale
  * data but produces sensible output for date/number formatting).
  *
@@ -14,13 +14,13 @@
  * options) so repeated calls in render loops don't pay construction cost.
  *
  * Functions:
- *   formatDate(value, options?)         — `Intl.DateTimeFormat` date
- *   formatTime(value, options?)         — `Intl.DateTimeFormat` time
- *   formatDateTime(value, options?)     — `Intl.DateTimeFormat` date+time
- *   formatNumber(value, options?)       — `Intl.NumberFormat`
- *   formatCurrency(value, currency?, options?) — `Intl.NumberFormat` currency
+ *   formatDate(value, options?)         - `Intl.DateTimeFormat` date
+ *   formatTime(value, options?)         - `Intl.DateTimeFormat` time
+ *   formatDateTime(value, options?)     - `Intl.DateTimeFormat` date+time
+ *   formatNumber(value, options?)       - `Intl.NumberFormat`
+ *   formatCurrency(value, currency?, options?) - `Intl.NumberFormat` currency
  *
- * Each returns `'—'` for null/undefined/invalid input so the visual
+ * Each returns `'-'` for null/undefined/invalid input so the visual
  * placeholder stays consistent with the previous hardcoded behavior.
  */
 
@@ -45,7 +45,7 @@ const formatterCache = new Map();
 const CACHE_LIMIT = 32;
 
 function fingerprint(options) {
-  // Stable string key for the options object — Intl option keys are
+  // Stable string key for the options object - Intl option keys are
   // a small fixed set, so this is fine.
   if (!options) return "";
   const keys = Object.keys(options).sort();
@@ -65,7 +65,7 @@ function getFormatter(kind, locale, options) {
   }
 
   if (cached && formatterCache.size >= CACHE_LIMIT) {
-    // Drop the oldest entry — Map iteration order is insertion order.
+    // Drop the oldest entry - Map iteration order is insertion order.
     const firstKey = formatterCache.keys().next().value;
     formatterCache.delete(firstKey);
   }
@@ -84,21 +84,21 @@ export function useFormat() {
    */
   function formatDate(value, options = { dateStyle: "medium" }) {
     const d = toDate(value);
-    if (!d) return "—";
+    if (!d) return "-";
     return getFormatter("date", toBcp47(locale.value), options).format(d);
   }
 
   /**
    * Format a time value using `Intl.DateTimeFormat`.
    * Defaults to short time style (locale-appropriate, e.g. 12h for tl-PH,
-   * 24h for en-PH by default — explicit options can override).
+   * 24h for en-PH by default - explicit options can override).
    * @param {Date|string|number} value
    * @param {Intl.DateTimeFormatOptions} [options]
    * @returns {string}
    */
   function formatTime(value, options = { timeStyle: "short" }) {
     const d = toDate(value);
-    if (!d) return "—";
+    if (!d) return "-";
     return getFormatter("date", toBcp47(locale.value), options).format(d);
   }
 
@@ -113,7 +113,7 @@ export function useFormat() {
     options = { dateStyle: "medium", timeStyle: "short" },
   ) {
     const d = toDate(value);
-    if (!d) return "—";
+    if (!d) return "-";
     return getFormatter("date", toBcp47(locale.value), options).format(d);
   }
 
@@ -127,7 +127,7 @@ export function useFormat() {
    */
   function formatNumber(value, options = {}) {
     const n = Number(value ?? 0);
-    if (Number.isNaN(n)) return "—";
+    if (Number.isNaN(n)) return "-";
     return getFormatter("number", toBcp47(locale.value), options).format(n);
   }
 
@@ -141,7 +141,7 @@ export function useFormat() {
    */
   function formatCurrency(value, currency = "PHP", options = {}) {
     const n = Number(value ?? 0);
-    if (Number.isNaN(n)) return "—";
+    if (Number.isNaN(n)) return "-";
     return getFormatter("number", toBcp47(locale.value), {
       style: "currency",
       currency,

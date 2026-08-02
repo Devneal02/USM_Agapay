@@ -1,16 +1,16 @@
 /**
  * stores/tickets.js
  *
- * Pinia store — ticket list, single ticket, and queue management.
+ * Pinia store - ticket list, single ticket, and queue management.
  *
  * State shape:
- *   items       — paginated list of tickets
- *   current     — single ticket being viewed/edited
- *   queue       — staff queue (open/in-progress tickets for a given office)
- *   pagination  — { current_page, last_page, per_page, total }
- *   filters     — active filter values
- *   loading     — boolean
- *   error       — string | null
+ *   items       - paginated list of tickets
+ *   current     - single ticket being viewed/edited
+ *   queue       - staff queue (open/in-progress tickets for a given office)
+ *   pagination  - { current_page, last_page, per_page, total }
+ *   filters     - active filter values
+ *   loading     - boolean
+ *   error       - string | null
  */
 
 import { defineStore } from "pinia";
@@ -43,7 +43,7 @@ export const useTicketsStore = defineStore("tickets", () => {
 
   // ── Actions ──────────────────────────────────────────────────
 
-  /** GET /api/tickets — fetch paginated list */
+  /** GET /api/tickets - fetch paginated list */
   async function fetchTickets(params = {}) {
     loading.value = true;
     error.value = null;
@@ -65,7 +65,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     }
   }
 
-  /** GET /api/staff/tickets — fetch paginated assigned list */
+  /** GET /api/staff/tickets - fetch paginated assigned list */
   async function fetchAssignedTickets(params = {}) {
     loading.value = true;
     error.value = null;
@@ -87,7 +87,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     }
   }
 
-  /** GET /api/tickets/:id — fetch single ticket with relations */
+  /** GET /api/tickets/:id - fetch single ticket with relations */
   async function fetchTicket(id) {
     loading.value = true;
     error.value = null;
@@ -129,7 +129,7 @@ export const useTicketsStore = defineStore("tickets", () => {
    * Returns the created ticket. The raw Axios response is attached
    * as `ticket.__response` so callers can inspect response headers
    * (e.g. the X-Spam-Warning header emitted by SpamGuard middleware
-   * when the duplicate detector fires — see V6 §15).
+   * when the duplicate detector fires - see V6 §15).
    */
   async function createTicket(payload) {
     loading.value = true;
@@ -170,7 +170,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     }
   }
 
-  /** Patch from a realtime push — merge into state without API call */
+  /** Patch from a realtime push - merge into state without API call */
   function patchTicketFromPush(updatedTicket) {
     if (current.value?.id == updatedTicket.id) {
       current.value = { ...current.value, ...updatedTicket };

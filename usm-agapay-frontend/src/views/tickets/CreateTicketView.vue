@@ -691,8 +691,13 @@ watch(serviceSearch, () => {
 });
 
 onMounted(async () => {
-    canCreateCheck.value = await tickets.checkCanCreate();
-    isChecking.value = false;
+    try {
+        canCreateCheck.value = await tickets.checkCanCreate();
+    } catch (err) {
+        canCreateCheck.value = { allowed: false, reason: err.response?.data?.message || t('ticket.create.fields.loadingServices') };
+    } finally {
+        isChecking.value = false;
+    }
     if (canCreateCheck.value.allowed) {
         try {
             const draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));

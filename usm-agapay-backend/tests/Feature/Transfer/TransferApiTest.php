@@ -73,19 +73,20 @@ class TransferApiTest extends TestCase
         ]);
     }
 
-    public function test_transfer_requires_office_admin_role(): void
+    public function test_transfer_requires_access_to_the_tickets_office(): void
     {
         $client = User::factory()->create(['role' => 'client']);
         $originService = $this->createService('Registrar', 'REG');
-        $destinationService = $this->createService('Accounting', 'ACC');
+        $otherOffice = $this->createService('ICT Office', 'ICT');
         $ticket = $this->createTicket($client, $originService);
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
+        $unrelatedAdmin = User::factory()->create(['role' => 'office_admin']);
+        $unrelatedAdmin->offices()->attach($otherOffice->office);
 
-        Sanctum::actingAs($systemAdmin);
+        Sanctum::actingAs($unrelatedAdmin);
 
         $this->postJson("/api/office/tickets/{$ticket->id}/transfer", [
-            'destination_service_id' => $destinationService->id,
-            'transfer_reason' => 'Requires accounting verification.',
+            'destination_service_id' => $originService->id,
+            'transfer_reason' => 'Should be forbidden for admins outside the ticket office.',
         ])->assertForbidden();
     }
 

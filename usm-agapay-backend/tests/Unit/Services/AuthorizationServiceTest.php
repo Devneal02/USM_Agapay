@@ -512,7 +512,7 @@ class AuthorizationServiceTest extends TestCase
         $service = $this->createService();
         $admin->offices()->attach($service->office_id);
         $client = User::factory()->create(['role' => 'client']);
-        $ticket = $this->createTicket($client, $service, ['status' => 'open']);
+        $ticket = $this->createTicket($client, $service, ['status' => 'submitted']);
 
         $results = $this->authService->canAny($admin, [
             'tickets.open',
@@ -607,7 +607,7 @@ class AuthorizationServiceTest extends TestCase
         $this->assertTrue($result->allowed);
     }
 
-    public function test_office_admin_cannot_edit_office_they_dont_manage(): void
+    public function test_offices_edit_permission_covers_all_offices(): void
     {
         $admin = User::factory()->create(['role' => 'office_admin']);
         $admin->givePermissionTo('offices.edit');
@@ -615,8 +615,21 @@ class AuthorizationServiceTest extends TestCase
 
         $result = $this->authService->can($admin, 'offices.edit', $office);
 
+        // canManageOffice() treats offices.edit as a global edit permission
+        // (only system_admin holds it via the seeder), so office membership
+        // is not required.
+        $this->assertTrue($result->allowed);
+    }
+
+    public function test_office_admin_without_edit_permission_cannot_edit_office(): void
+    {
+        $office = $this->createOffice('Registrar', 'REG');
+        $admin = User::factory()->create(['role' => 'office_admin']);
+
+        $result = $this->authService->can($admin, 'offices.edit', $office);
+
         $this->assertFalse($result->allowed);
-        $this->assertEquals('office_mismatch', $result->reason);
+        $this->assertEquals('permission_denied', $result->reason);
     }
 
     public function test_client_cannot_create_office(): void

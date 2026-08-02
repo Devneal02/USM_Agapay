@@ -28,32 +28,35 @@ class UserManagementApiTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
 
-        $this->getJson('/api/users?role=service_staff&search=Maria')
+        $this->getJson('/api/admin/users?role=service_staff&search=Maria')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $staff->id);
 
-        $this->getJson("/api/users/{$client->id}")
+        $this->getJson("/api/admin/users/{$client->id}")
             ->assertOk()
             ->assertJsonPath('data.id', $client->id);
 
-        $this->patchJson("/api/users/{$client->id}", [
-            'role' => 'service_staff',
+        $this->patchJson("/api/admin/users/{$client->id}/status", [
             'status' => 'warning',
-            'office_ids' => [$office->id],
         ])
             ->assertOk()
-            ->assertJsonPath('data.role', 'service_staff')
-            ->assertJsonPath('data.status', 'warning')
-            ->assertJsonPath('data.offices.0.id', $office->id);
+            ->assertJsonPath('data.status', 'warning');
 
-        $this->assertDatabaseHas('office_staff', [
-            'office_id' => $office->id,
-            'user_id' => $client->id,
+        $this->putJson("/api/admin/users/{$client->id}/role", [
+            'role' => 'service_staff',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.role', 'service_staff');
+
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'user.status_changed',
+            'entity_type' => 'User',
+            'entity_id' => (string) $client->id,
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
-            'action' => 'user.updated',
+            'action' => 'user.role_changed',
             'entity_type' => 'User',
             'entity_id' => (string) $client->id,
         ]);
@@ -63,7 +66,7 @@ class UserManagementApiTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'office_admin']));
 
-        $this->getJson('/api/users')
+        $this->getJson('/api/admin/users')
             ->assertForbidden();
     }
 
@@ -82,8 +85,8 @@ class UserManagementApiTest extends TestCase
             'user_id' => $staff->id,
         ])
             ->assertCreated()
-            ->assertJsonPath('data.id', $staff->id)
-            ->assertJsonPath('data.offices.0.id', $office->id);
+            ->assertJsonPath('data.0.id', $staff->id)
+            ->assertJsonPath('data.0.offices.0.id', $office->id);
 
         $this->getJson("/api/offices/{$office->id}/staff")
             ->assertOk()
@@ -110,7 +113,7 @@ class UserManagementApiTest extends TestCase
 
         $this->assertDatabaseHas('audit_logs', [
             'actor_id' => $officeAdmin->id,
-            'action' => 'office.staff_removed',
+            'action' => 'staff.removed',
             'entity_type' => 'Office',
             'entity_id' => (string) $office->id,
         ]);

@@ -153,7 +153,7 @@
                 </span>
               </td>
               <td class="text-xs text-muted-foreground">
-                {{ doc.published_at ? formatDate(doc.published_at) : '—' }}
+                {{ doc.published_at ? formatDate(doc.published_at) : '-' }}
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">

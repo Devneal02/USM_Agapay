@@ -56,6 +56,9 @@ class TransferService
                 ]);
             }
 
+            // Both the sending office (current_office) and the receiving
+            // office must be open during office hours.
+            $this->officeSchedule->ensureOfficeIsOpen((int) $ticket->current_office_id, $transferredBy);
             $this->officeSchedule->ensureOfficeIsOpen((int) $destinationService->office_id, $transferredBy);
 
             $originServiceId = (int) $ticket->service_id;

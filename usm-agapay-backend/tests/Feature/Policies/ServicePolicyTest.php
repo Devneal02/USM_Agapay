@@ -13,9 +13,11 @@ class ServicePolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    public function test_view_any_is_allowed_for_staff_and_clients_and_denied_for_guests(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        // system_admin/office_admin hold office.services.view, clients hold
+        // tickets.create; service_staff holds neither and is denied.
+        foreach (['system_admin', 'office_admin', 'client'] as $role) {
             $user = User::factory()->create(['role' => $role]);
             $this->assertTrue(
                 Gate::forUser($user)->allows('viewAny', Service::class),
@@ -23,23 +25,35 @@ class ServicePolicyTest extends TestCase
             );
         }
 
+        $staff = User::factory()->create(['role' => 'service_staff']);
+        $this->assertFalse(
+            Gate::forUser($staff)->allows('viewAny', Service::class),
+            'service_staff must not viewAny services.'
+        );
+
         $this->assertFalse(
             Gate::allows('viewAny', Service::class),
             'Unauthenticated guests must not viewAny services.'
         );
     }
 
-    public function test_view_is_allowed_for_every_authenticated_role(): void
+    public function test_view_is_allowed_for_staff_and_clients(): void
     {
         $service = $this->createService();
 
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        foreach (['system_admin', 'office_admin', 'client'] as $role) {
             $user = User::factory()->create(['role' => $role]);
             $this->assertTrue(
                 Gate::forUser($user)->allows('view', $service),
                 "Role [{$role}] should be allowed to view services."
             );
         }
+
+        $staff = User::factory()->create(['role' => 'service_staff']);
+        $this->assertFalse(
+            Gate::forUser($staff)->allows('view', $service),
+            'service_staff must not view services.'
+        );
     }
 
     public function test_create_is_allowed_only_for_admins(): void

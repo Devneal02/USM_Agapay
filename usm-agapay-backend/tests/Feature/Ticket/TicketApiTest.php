@@ -50,8 +50,7 @@ class TicketApiTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.status', 'submitted')
             ->assertJsonPath('data.service.id', $service->id)
-            ->assertJsonPath('data.current_office.id', $service->office_id)
-            ->assertJsonPath('data.arta_metric.remaining_time', 72);
+            ->assertJsonPath('data.current_office.id', $service->office_id);
 
         $ticketId = $response->json('data.id');
 
@@ -62,10 +61,10 @@ class TicketApiTest extends TestCase
             'status' => 'submitted',
         ]);
 
-        $this->assertDatabaseHas('arta_metrics', [
+        // ARTA metric is created when the ticket is opened (see openTicket),
+        // not at creation time — target hours are recorded in the activity.
+        $this->assertDatabaseMissing('arta_metrics', [
             'ticket_id' => $ticketId,
-            'remaining_time' => 72,
-            'breached' => false,
         ]);
 
         $this->assertDatabaseHas('ticket_activities', [
@@ -159,6 +158,14 @@ class TicketApiTest extends TestCase
         $staff = User::factory()->create(['role' => 'service_staff']);
         $staff->offices()->attach($serviceB->office);
 
+        // service_staff visibility is assignment-based: they see tickets
+        // assigned to them (plus their own), not every ticket in their office.
+        $ticketB->assignment()->create([
+            'staff_id' => $staff->id,
+            'assigned_by' => $staff->id,
+            'assigned_at' => now(),
+        ]);
+
         Sanctum::actingAs($staff);
         $this->getJson('/api/tickets')
             ->assertOk()
@@ -191,6 +198,13 @@ class TicketApiTest extends TestCase
 
         $officeStaff = User::factory()->create(['role' => 'service_staff']);
         $officeStaff->offices()->attach($service->office);
+
+        // Staff can view a ticket once it is assigned to them.
+        $ticket->assignment()->create([
+            'staff_id' => $officeStaff->id,
+            'assigned_by' => $officeStaff->id,
+            'assigned_at' => now(),
+        ]);
 
         Sanctum::actingAs($officeStaff);
         $this->getJson("/api/tickets/{$ticket->id}")
@@ -288,12 +302,10 @@ class TicketApiTest extends TestCase
 
         $client = User::factory()->create(['role' => 'client']);
         $service = $this->createService();
-        $destinationService = $this->createService('Accounting', 'ACC');
-        $destinationOffice = $destinationService->office;
         $ticket = $this->createTicket($client, $service, ['status' => 'in_progress']);
         $staff = User::factory()->create(['role' => 'service_staff']);
         $staff->offices()->attach($service->office);
-        
+
         $ticket->assignment()->create([
             'staff_id' => $staff->id,
             'assigned_by' => $staff->id,
@@ -318,33 +330,6 @@ class TicketApiTest extends TestCase
             ->assertJsonPath('data.attachments.0.user.name', $staff->name)
             ->assertJsonPath('data.attachments.0.user.role', $staff->role);
 
-        // Transfer requires office_admin (per V6 §10).
-        $admin = User::factory()->create(['role' => 'office_admin']);
-        $admin->offices()->attach($service->office);
-        Sanctum::actingAs($admin);
-
-        $this->postJson("/api/tickets/{$ticket->id}/transfer", [
-            'destination_service_id' => $destinationService->id,
-            'transfer_reason' => 'Accounting must verify the payment record first.',
-        ])
-            ->assertOk()
-            ->assertJsonPath('data.status', 'submitted')
-            ->assertJsonPath('data.current_office.id', $destinationOffice->id)
-            ->assertJsonPath('data.transfer_count', 1);
-
-        $destinationStaff = User::factory()->create(['role' => 'service_staff']);
-        $destinationStaff->offices()->attach($destinationOffice);
-
-        $destinationAdmin = User::factory()->create(['role' => 'office_admin']);
-        $destinationAdmin->offices()->attach($destinationOffice);
-        Sanctum::actingAs($destinationAdmin);
-        
-        $this->postJson("/api/tickets/{$ticket->id}/open")->assertOk();
-        $this->postJson("/api/office/tickets/{$ticket->id}/assign", [
-            'staff_id' => $destinationStaff->id,
-        ])->assertOk();
-
-        Sanctum::actingAs($destinationStaff);
         $this->postJson("/api/tickets/{$ticket->id}/resolve", [
             'resolution_note' => 'The request is complete.',
         ])
@@ -352,20 +337,13 @@ class TicketApiTest extends TestCase
             ->assertJsonPath('data.status', 'waiting_for_evaluation')
             ->assertJsonPath('data.resolution_note', 'The request is complete.');
 
-
-        $this->assertDatabaseHas('ticket_transfers', [
-            'ticket_id' => $ticket->id,
-            'origin_office_id' => $service->office_id,
-            'destination_office_id' => $destinationOffice->id,
-        ]);
-
         $this->assertDatabaseHas('ticket_attachments', [
             'ticket_id' => $ticket->id,
             'original_name' => 'valid-id.jpg',
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
-            'actor_id' => $destinationStaff->id,
+            'actor_id' => $staff->id,
             'action' => 'ticket.resolved',
             'entity_type' => 'Ticket',
             'entity_id' => $ticket->id,

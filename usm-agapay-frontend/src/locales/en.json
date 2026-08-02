@@ -20,9 +20,6 @@
     "tabLogin": "Login",
     "tabSignUp": "Sign Up",
     "authToggleLabel": "Toggle authentication mode",
-    "slideshowLabel": "USM Agapay feature slideshow",
-    "slideshowRole": "slideshow",
-    "paused": "Paused",
     "orContinueWith": "Or continue with",
     "redirecting": "Redirecting…",
     "demoRoles": {
@@ -62,31 +59,21 @@
       "kicker": "Est. 1952 · Kabacan, Cotabato",
       "headline": "Your campus,",
       "headlineAccent": "in service.",
-      "description": "A unified ticketing platform for the University of Southern Mindanao — built for transparency, accountability, and the everyday work of students, faculty, and offices.",
+      "description": "A unified ticketing platform for the University of Southern Mindanao - built for transparency, accountability, and the everyday work of students, faculty, and offices.",
       "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
     "copyright": "© {year} University of Southern Mindanao",
-    "slides": {
-      "0": {
-        "kicker": "Est. 1952 · Kabacan, Cotabato",
-        "heading": "Welcome to USM Agapay",
-        "description": "A centralized platform for faster, more transparent, and efficient university services."
-      },
-      "1": {
-        "kicker": "Integration",
-        "heading": "One Platform. Every Office.",
-        "description": "Connecting students, staff, and university offices through a unified service management system."
-      },
-      "2": {
-        "kicker": "Convenience",
-        "heading": "Submit Requests Anytime",
-        "description": "Access university offices digitally without waiting in long queues."
-      },
-      "3": {
-        "kicker": "Accountability",
-        "heading": "Transparent Public Service",
-        "description": "Track every request from submission to resolution."
-      }
+    "hero": {
+      "kicker": "University of Southern Mindanao",
+      "title": "Modern Digital",
+      "titleAccent": "University Services.",
+      "description": "One platform for every university service request. Designed for transparency, accountability, and faster service delivery for students, faculty, staff and USM clientele."
+    },
+    "highlights": {
+      "0": "Streamlined service requests across every university office",
+      "1": "Full transparency from submission to resolution",
+      "2": "Secure Google sign-in for students, faculty, and staff",
+      "3": "Built to deliver efficient, citizen-centered service"
     }
   },
   "brand": {
@@ -150,6 +137,7 @@
       "system": "System"
     },
     "items": {
+      "about": "About",
       "dashboard": "Dashboard",
       "createTicket": "Create Ticket",
       "myTickets": "Tickets",
@@ -209,6 +197,7 @@
       "performance": "Reports"
     },
     "header": {
+      "main": "Main navigation",
       "searchPlaceholder": "Search tickets, offices, services...",
       "toggleTheme": "Toggle Theme",
       "selectLanguage": "Language",
@@ -421,7 +410,7 @@
         "loadingServices": "Loading services...",
         "allOffices": "All ({count})",
         "showingOf": "Showing {shown} of {total} services",
-        "typeToFilter": " — type to filter further",
+        "typeToFilter": " - type to filter further",
         "noDescription": "No description provided.",
         "noMatchTitle": "No services match",
         "noMatchDesc": "No services match your search.",
@@ -1137,7 +1126,7 @@
     },
     "status": {
       "healthy": "All Systems Healthy",
-      "degraded": "Degraded — one or more checks failing",
+      "degraded": "Degraded - one or more checks failing",
       "unknown": "Status unknown"
     },
     "checks": {
@@ -1234,7 +1223,7 @@
       "claimed": "Ticket claimed",
       "verificationStarted": "Documentation verification started",
       "artaWarning": "ARTA Warning: 5 working hours remaining",
-      "artaAlert": "ARTA Alert: 1 working hour remaining — Urgent action required"
+      "artaAlert": "ARTA Alert: 1 working hour remaining - Urgent action required"
     },
     "transferModal": {
       "title": "Transfer Ticket",
@@ -1263,7 +1252,7 @@
     "staff": {
       "kicker": "Office operations",
       "title": "Staff",
-      "titleWithOffice": "{name} — Staff",
+      "titleWithOffice": "{name} - Staff",
       "subtitle": "The service staff that resolves tickets for this office.",
       "missingOfficeWarning": "Office context is missing. Open this page from the office dashboard.",
       "addStaff": "Add Staff",
@@ -1363,7 +1352,7 @@
     "schedules": {
       "kicker": "Office operations",
       "title": "Schedules",
-      "titleWithOffice": "{name} — Schedules",
+      "titleWithOffice": "{name} - Schedules",
       "subtitle": "Weekly opening hours for clients and staff.",
       "missingOfficeWarning": "Office context is missing. Use the office switcher on the dashboard.",
       "noOfficeSelected": "No office selected.",
@@ -1389,7 +1378,7 @@
       "saveButton": "Save Schedule",
       "tips": {
         "title": "Tips",
-        "closedDays": "• Set <strong>Closed</strong> on Sundays or holidays — leave the time fields blank.",
+        "closedDays": "• Set <strong>Closed</strong> on Sundays or holidays - leave the time fields blank.",
         "overnight": "• For overnight coverage, set the close time later than the open time on the same day.",
         "immediate": "• Changes apply immediately to the office's public schedule."
       },
@@ -1491,7 +1480,7 @@
       }
     },
     "office": {
-      "titlePattern": "{name} — Reports",
+      "titlePattern": "{name} - Reports",
       "fallbackTitle": "Office Reports",
       "subtitle": "Ticket volume, ARTA compliance, and evaluation completion for this office.",
       "distribution": {
@@ -1551,7 +1540,7 @@
     },
     "text": {
       "label": "Your response",
-      "hint": "Optional. Share what stood out — positive or negative.",
+      "hint": "Optional. Share what stood out - positive or negative.",
       "placeholder": "Share your thoughts..."
     },
     "submitted": {

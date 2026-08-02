@@ -86,7 +86,7 @@
                 </span>
               </td>
               <td class="hidden px-4 py-3 lg:table-cell text-muted-foreground">
-                {{ (user.offices ?? []).map((office) => office.code).join(', ') || '—' }}
+                {{ (user.offices ?? []).map((office) => office.code).join(', ') || '-' }}
               </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">

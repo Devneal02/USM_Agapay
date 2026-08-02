@@ -371,7 +371,7 @@ function loadServices() {
 }
 
 function officeName(id) {
-    return offices.findById(id)?.name ?? '—';
+    return offices.findById(id)?.name ?? '-';
 }
 
 function openCreate() {

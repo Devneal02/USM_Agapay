@@ -2,7 +2,7 @@
  * i18n/locale-codes.js
  *
  * Single source of truth for the frontend's locale short codes and the
- * BCP-47 tags they map to. Pure module — no imports, no side effects,
+ * BCP-47 tags they map to. Pure module - no imports, no side effects,
  * safe to import from stores, services, composables, utils, and views.
  *
  * Why this module exists:
@@ -13,16 +13,16 @@
  *   touching all of those files. This module centralizes the mapping.
  *
  * Consumers:
- *   - stores/i18n.js          — validates `setLocale()` input, mirrors
+ *   - stores/i18n.js          - validates `setLocale()` input, mirrors
  *                                BCP-47 onto the axios Accept-Language
  *                                header, chooses the initial locale.
- *   - services/api.js         — derives Accept-Language from localStorage
+ *   - services/api.js         - derives Accept-Language from localStorage
  *                                (avoiding a circular import on the store).
- *   - composables/useFormat.js — feeds BCP-47 into `Intl.DateTimeFormat`
+ *   - composables/useFormat.js - feeds BCP-47 into `Intl.DateTimeFormat`
  *                                and `Intl.NumberFormat`.
- *   - utils/format.js         — same Intl formatters used outside
+ *   - utils/format.js         - same Intl formatters used outside
  *                                component setup().
- *   - views/tickets/TicketsView.vue — one-off date formatter.
+ *   - views/tickets/TicketsView.vue - one-off date formatter.
  *
  * Constraints:
  *   - No dependencies.
@@ -48,7 +48,7 @@ export const FALLBACK_LOCALE = "en";
  * Short code → BCP-47 tag. Frozen so consumers can rely on the
  * reference not mutating. "en" intentionally maps to "en-PH" so that
  * every Intl formatter and Accept-Language header is consistently
- * Philippine-locale — the USM Agapay system is Philippine-only.
+ * Philippine-locale - the USM Agapay system is Philippine-only.
  */
 const BCP47_MAP = Object.freeze({
     en: "en-PH",

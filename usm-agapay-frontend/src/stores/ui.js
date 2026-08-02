@@ -1,16 +1,16 @@
 /**
  * stores/ui.js
  *
- * Pinia store — global UI state (sidebar, modals, toasts, loading overlay).
+ * Pinia store - global UI state (sidebar, modals, toasts, loading overlay).
  *
  * State shape:
- *   sidebarCollapsed   — sidebar is in icon-only mode
- *   sidebarOpen        — mobile drawer visible
- *   theme              — 'light' | 'dark' | 'system'
- *   toasts             — array of { id, type, message, duration }
- *   modals             — map of modal name → { open: bool, props: {} }
- *   activeLoadingCount — number of in-flight loading operations
- *   isLoadingVisible   — whether the LoadingOverlay should be on screen
+ *   sidebarCollapsed   - sidebar is in icon-only mode
+ *   sidebarOpen        - mobile drawer visible
+ *   theme              - 'light' | 'dark' | 'system'
+ *   toasts             - array of { id, type, message, duration }
+ *   modals             - map of modal name → { open: bool, props: {} }
+ *   activeLoadingCount - number of in-flight loading operations
+ *   isLoadingVisible   - whether the LoadingOverlay should be on screen
  *
  * Loading overlay behavior:
  *   - Suppressed for operations that finish under SHOW_DELAY (200ms)
@@ -31,7 +31,7 @@ export const useUiStore = defineStore("ui", () => {
   // ── State ────────────────────────────────────────────────────
   const sidebarCollapsed = ref(false);
   const sidebarOpen = ref(false); // mobile drawer
-  const theme = ref(localStorage.getItem("theme") || "system");
+  const theme = ref(localStorage.getItem("theme") || "dark");
   const isDark = ref(false);
 
   const toasts = ref([]);
@@ -39,7 +39,7 @@ export const useUiStore = defineStore("ui", () => {
   const activeLoadingCount = ref(0);
   const isLoadingVisible = ref(false);
 
-  // Set of caller-supplied ids — supports concurrent loaders
+  // Set of caller-supplied ids - supports concurrent loaders
   // (e.g. two components each requesting loading independently).
   const _activeLoaders = new Set();
   let _showTimer = null;
@@ -128,14 +128,14 @@ export const useUiStore = defineStore("ui", () => {
     if (modals[name]) modals[name].open = false;
   }
 
-  // Global loading overlay — id-based counter with delayed visibility.
+  // Global loading overlay - id-based counter with delayed visibility.
   // The overlay only becomes visible after SHOW_DELAY and only hides once
   // every started operation has stopped AND the minimum display window
   // has elapsed.
   function startLoading(id) {
     if (!id) {
       // eslint-disable-next-line no-console
-      console.warn("[ui] startLoading() called without an id — ignoring");
+      console.warn("[ui] startLoading() called without an id - ignoring");
       return;
     }
     const wasEmpty = _activeLoaders.size === 0;
@@ -163,7 +163,7 @@ export const useUiStore = defineStore("ui", () => {
     if (_showTimer) {
       clearTimeout(_showTimer);
       _showTimer = null;
-      return; // never became visible — nothing to hide
+      return; // never became visible - nothing to hide
     }
 
     if (!isLoadingVisible.value) return;

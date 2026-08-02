@@ -5,13 +5,13 @@
  * Use inside components/pages instead of accessing the store directly.
  *
  * Exposes:
- *   user, token, loading, error, warning  — reactive state refs
+ *   user, token, loading, error, warning  - reactive state refs
  *   isAuthenticated, role, isAdmin,
- *   isStaff, isClient, fullName           — computed getters
- *   loginWithGoogle(code)                 — exchange OAuth code for Sanctum token
- *   logout()                              — clears state + redirects to /login
- *   fetchMe()                             — hydrate user from /api/auth/me
- *   requireRole(roles)                    — redirects to /dashboard if unauthorized
+ *   isStaff, isClient, fullName           - computed getters
+ *   loginWithGoogle(code)                 - exchange OAuth code for Sanctum token
+ *   logout()                              - clears state + redirects to /login
+ *   fetchMe()                             - hydrate user from /api/auth/me
+ *   requireRole(roles)                    - redirects to /dashboard if unauthorized
  */
 
 import { useAuthStore } from '@/stores/auth';
@@ -55,7 +55,7 @@ export function useAuth() {
     }
 
     /**
-     * Guard helper — call from route components that need a specific role.
+     * Guard helper - call from route components that need a specific role.
      * @param {string|string[]} roles  e.g. 'admin' or ['admin', 'staff']
      */
     function requireRole(roles) {

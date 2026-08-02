@@ -194,11 +194,18 @@ class AuthorizationService
             return AuthorizationResult::denied('office_mismatch');
         }
 
-        if (! in_array($ticket->status, ['submitted', 'open', 'in_progress'], true)) {
+        // Mirrors AssignmentService::ASSIGNABLE_STATUSES (submitted, open).
+        if (! in_array($ticket->status, ['submitted', 'open'], true)) {
             return AuthorizationResult::denied('invalid_status', [
                 'current_status' => $ticket->status,
-                'required_status' => 'submitted, open, or in_progress',
+                'required_status' => 'submitted or open',
             ]);
+        }
+
+        // Mirrors AssignmentService: a ticket with an existing assignment
+        // must go through reassign, not assign.
+        if ($ticket->assignment()->exists()) {
+            return AuthorizationResult::denied('already_assigned');
         }
 
         return AuthorizationResult::allowed();

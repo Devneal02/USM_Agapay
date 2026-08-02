@@ -60,7 +60,10 @@ class StoreOfficeRequest extends FormRequest
                 $validator->errors()->add("schedules.{$index}.close_time", 'Close time is required unless the office is closed.');
             }
 
-
+            if (! empty($schedule['open_time']) && ! empty($schedule['close_time'])
+                && $schedule['close_time'] <= $schedule['open_time']) {
+                $validator->errors()->add("schedules.{$index}.close_time", 'Close time must be after the open time.');
+            }
         }
     }
 }

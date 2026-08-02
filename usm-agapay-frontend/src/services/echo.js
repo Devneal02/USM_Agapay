@@ -21,6 +21,7 @@ const echo = new Echo({
                     socket_id: socketId,
                     channel_name: channel.name
                 }, {
+                    timeout: 15000,
                     headers: {
                         Authorization: `Bearer ${localStorage.getItem('agapay_token') ?? ''}`,
                         Accept: 'application/json'

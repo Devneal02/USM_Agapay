@@ -1,16 +1,16 @@
 /**
  * stores/auth.js
  *
- * Pinia store — authentication state.
+ * Pinia store - authentication state.
  * Handles Google OAuth token exchange, logout, and hydrating the user
  * from /api/auth/me.
  *
  * State shape:
- *   user        — raw user object from the API (null when unauthenticated)
- *   token       — Sanctum personal access token (stored in localStorage)
- *   loading     — async operation in progress
- *   error       — last error message (string | null)
- *   warning     — account has a 'warning' status (logged in but flagged)
+ *   user        - raw user object from the API (null when unauthenticated)
+ *   token       - Sanctum personal access token (stored in localStorage)
+ *   loading     - async operation in progress
+ *   error       - last error message (string | null)
+ *   warning     - account has a 'warning' status (logged in but flagged)
  *
  * Role values come directly from the API:
  *   client | service_staff | office_admin | system_admin
@@ -138,7 +138,7 @@ export const useAuthStore = defineStore('auth', () => {
         try {
             await api.post('/auth/logout');
         } catch {
-            // swallow — clear local state regardless
+            // swallow - clear local state regardless
         } finally {
             _clearToken();
             user.value    = null;

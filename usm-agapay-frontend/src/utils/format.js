@@ -21,7 +21,7 @@ function activeLocale() {
  * `useI18n()` may not be available (Pinia not yet installed, store
  * module evaluated outside a component), so we resolve `t` defensively
  * and let any failure degrade to the caller-supplied fallback string
- * — which itself defaults to the raw input value.
+ * - which itself defaults to the raw input value.
  *
  * Reading the store on every call (not cached) means a runtime locale
  * switch is reflected immediately on the next render.
@@ -90,10 +90,10 @@ export function priorityLabel(value) {
  * (en / tl / ceb → en-PH / tl-PH / ceb-PH).
  */
 export function formatDate(value, options = {}) {
-  if (!value) return "—";
+  if (!value) return "-";
 
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "-";
 
   return new Intl.DateTimeFormat(activeLocale(), {
     month: "short",

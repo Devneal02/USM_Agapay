@@ -53,13 +53,20 @@ onMounted(async () => {
   }
 
   try {
-    const data = await store.loginWithGoogle(code);
+    const data = await Promise.race([
+      store.loginWithGoogle(code),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timedout')), 20000)),
+    ]);
 
     const roleDest = {};
     const dest = roleDest[data?.user?.role] ?? store.safeHome();
     await router.replace(dest);
   } catch (err) {
     failed.value = true;
+    if (err?.message === 'timedout') {
+      errorMessage.value = 'Sign-in timed out. Please try again.';
+      return;
+    }
     const status = err.response?.status;
 
     if (status === 403) {

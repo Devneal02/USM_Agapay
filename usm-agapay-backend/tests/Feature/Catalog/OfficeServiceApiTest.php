@@ -22,7 +22,9 @@ class OfficeServiceApiTest extends TestCase
         $service = $this->createService($registrar);
         $this->createService($inactive, ['name' => 'Inactive Service', 'active' => false]);
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'client']));
+        // Office listing and the full service directory are staff/admin-facing
+        // (they require offices.view / office.services.view).
+        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
 
         $this->getJson('/api/offices?active=1')
             ->assertOk()
@@ -162,13 +164,14 @@ class OfficeServiceApiTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create(['role' => 'client']));
 
-        $this->getJson('/api/services?q=Registrar')
+        // Clients browse the catalog through the public available endpoint.
+        $this->getJson('/api/services/available?q=Registrar')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $transcript->id)
             ->assertJsonPath('data.0.office.code', 'REG');
 
-        $this->getJson('/api/services?q=ICT')
+        $this->getJson('/api/services/available?q=ICT')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.office.code', 'ICT');

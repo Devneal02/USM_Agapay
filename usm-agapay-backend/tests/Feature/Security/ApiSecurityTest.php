@@ -19,7 +19,7 @@ class ApiSecurityTest extends TestCase
 
         $this->getJson('/api/audit')
             ->assertForbidden()
-            ->assertJsonPath('message', 'Forbidden.');
+            ->assertJsonPath('message', 'User does not have the right permissions.');
 
         $this->postJson('/api/offices', [
             'name' => 'Registrar',
@@ -60,7 +60,8 @@ class ApiSecurityTest extends TestCase
 
         $this->getJson('/api/audit')
             ->assertOk()
-            ->assertJsonPath('data', []);
+            ->assertJsonStructure(['data', 'current_page', 'last_page', 'per_page', 'total'])
+            ->assertJsonPath('data.0.action', 'user.created');
     }
 
     public function test_api_responses_include_security_headers_and_disable_cache(): void

@@ -33,15 +33,15 @@
               </label>
 
               <!-- Five Star -->
-              <div v-if="q.question_type === 'five_star'" class="flex gap-2">
-                <button
+              <div v-if="q.question_type === 'five_star'" class="flex gap-2" aria-label="5 star rating">
+                <span
                   v-for="n in 5"
                   :key="n"
-                  type="button"
-                  class="p-2 rounded-full hover:bg-yellow-50 dark:hover:bg-yellow-500/10 text-muted-foreground hover:text-yellow-500 transition-colors"
+                  class="p-2 rounded-full text-muted-foreground"
+                  aria-hidden="true"
                 >
                   <Star :size="28" />
-                </button>
+                </span>
               </div>
 
               <!-- Likert -->
@@ -103,7 +103,7 @@
             </div>
           </div>
           <div class="p-6 border-t border-border bg-muted/10 flex justify-end">
-             <button type="button" class="btn btn-primary opacity-70 cursor-not-allowed">Submit Evaluation</button>
+             <button type="button" class="btn btn-primary opacity-70 cursor-not-allowed" disabled>Submit Evaluation</button>
           </div>
         </div>
       </div>

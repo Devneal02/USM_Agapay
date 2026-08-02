@@ -28,13 +28,40 @@ class UserObserver
      */
     public static bool $disableSync = false;
 
+    /**
+     * Sync the role pivot when a user is created with a `role`.
+     *
+     * On create, `wasChanged('role')` reports no changes (Laravel 13 clears
+     * the dirty state after insert), so the update path below never fires
+     * for new users and their Spatie role pivot would stay empty — breaking
+     * every `permission:` middleware check. A dedicated `created` handler
+     * covers the insert exactly once.
+     */
+    public function created(User $user): void
+    {
+        $this->syncRolePivot($user);
+    }
+
     public function saved(User $user): void
     {
         if (self::$disableSync) {
             return;
         }
 
+        if ($user->role === null) {
+            return;
+        }
+
         if (! $user->wasChanged('role')) {
+            return;
+        }
+
+        $this->syncRolePivot($user);
+    }
+
+    private function syncRolePivot(User $user): void
+    {
+        if (self::$disableSync) {
             return;
         }
 

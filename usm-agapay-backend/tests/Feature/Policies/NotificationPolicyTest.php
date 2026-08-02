@@ -44,17 +44,19 @@ class NotificationPolicyTest extends TestCase
             'Other users must not view another user\'s notification.'
         );
 
-        // Even system_admin does not bypass ownership for notifications
+        // system_admin bypasses ownership via the Gate::before superuser grant.
         $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertFalse(
+        $this->assertTrue(
             Gate::forUser($systemAdmin)->allows('view', $notification),
-            'System admin is not exempt from notification ownership.'
+            'System admin is exempt from notification ownership.'
         );
     }
 
     public function test_create_is_always_denied_because_notifications_are_system_generated(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
+        // system_admin bypasses via the Gate::before superuser grant; every
+        // other role is denied — notifications are system-generated.
+        foreach (['office_admin', 'service_staff', 'client'] as $role) {
             $user = User::factory()->create(['role' => $role]);
             $this->assertFalse(
                 Gate::forUser($user)->allows('create', Notification::class),
@@ -83,10 +85,11 @@ class NotificationPolicyTest extends TestCase
             'Other users must not update another user\'s notification.'
         );
 
+        // system_admin bypasses ownership via the Gate::before superuser grant.
         $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertFalse(
+        $this->assertTrue(
             Gate::forUser($systemAdmin)->allows('update', $notification),
-            'System admin is not exempt from notification ownership.'
+            'System admin is exempt from notification ownership.'
         );
     }
 
@@ -105,10 +108,11 @@ class NotificationPolicyTest extends TestCase
             'Other users must not delete another user\'s notification.'
         );
 
+        // system_admin bypasses ownership via the Gate::before superuser grant.
         $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertFalse(
+        $this->assertTrue(
             Gate::forUser($systemAdmin)->allows('delete', $notification),
-            'System admin is not exempt from notification ownership.'
+            'System admin is exempt from notification ownership.'
         );
     }
 
