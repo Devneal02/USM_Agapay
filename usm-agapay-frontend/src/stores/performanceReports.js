@@ -13,6 +13,18 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
     const loading = ref(false);
     const error = ref(null);
 
+    const OFFICE_TTL = 60_000;
+    let officeFetchedAt = 0;
+    let officeCacheKey = '';
+
+    function canonicalKey(params = {}) {
+        return JSON.stringify(
+            Object.keys(params)
+                .sort()
+                .map((k) => [k, params[k]])
+        );
+    }
+
     async function fetchStaffMetrics(params = {}) {
         loading.value = true;
         error.value = null;
@@ -58,12 +70,25 @@ export const usePerformanceReportsStore = defineStore('performanceReports', () =
         }
     }
 
-    async function fetchOfficeMetrics(params = {}) {
+    async function fetchOfficeMetrics(params = {}, options = {}) {
+        const { force = false } = options;
+        const key = canonicalKey(params);
+        if (
+            !force &&
+            officeMetrics.value &&
+            key === officeCacheKey &&
+            Date.now() - officeFetchedAt < OFFICE_TTL
+        ) {
+            return officeMetrics.value;
+        }
+
         loading.value = true;
         error.value = null;
         try {
             const { data } = await api.get('/reports/performance/office', { params });
             officeMetrics.value = data.data;
+            officeFetchedAt = Date.now();
+            officeCacheKey = key;
             return data.data;
         } catch (err) {
             error.value = apiErrorMessage(err, 'Failed to load office performance.');

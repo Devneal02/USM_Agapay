@@ -1,3 +1,8 @@
+<script>
+const TREND_TTL = 60_000;
+let trendFetchedAt = 0;
+</script>
+
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import SkeletonLoader from "@/components/animations/SkeletonLoader.vue";
@@ -33,8 +38,6 @@ const pagination = ref({
 });
 const page = ref(1);
 const statusFilter = ref("");
-const officeFilter = ref("");
-const offices = ref([]);
 
 const TICKET_STATUSES = [
   "submitted",
@@ -200,19 +203,18 @@ async function fetchMetrics() {
   }
 }
 
-async function fetchOffices() {
-  try {
-    const { data } = await api.get("/offices");
-    offices.value = data.data || [];
-  } catch {
-    // non-critical
+async function fetchTrend({ force = false } = {}) {
+  if (
+    !force &&
+    trendData.value.length &&
+    Date.now() - trendFetchedAt < TREND_TTL
+  ) {
+    return;
   }
-}
-
-async function fetchTrend() {
   try {
     const { data } = await api.get("/arta/trend", { params: { months: 12 } });
     trendData.value = data.data || [];
+    trendFetchedAt = Date.now();
   } catch {
     // non-critical
   }
@@ -223,10 +225,9 @@ async function loadAll() {
   error.value = null;
   try {
     await Promise.all([
-      reportsStore.fetchReports(),
+      reportsStore.fetchArta(),
       fetchMetrics(),
       fetchTrend(),
-      fetchOffices(),
     ]);
   } catch {
     // individual handlers set error
@@ -248,7 +249,6 @@ function applyFilters() {
 
 function clearFilters() {
   statusFilter.value = "";
-  officeFilter.value = "";
   page.value = 1;
   fetchMetrics();
 }
@@ -266,7 +266,7 @@ function subscribeToRealtime() {
   for (const office of offices) {
     const channel = window.Echo.private(`office.${office.id}`);
     channel.listen(".OfficeScoreUpdated", () => {
-      reportsStore.fetchReports();
+      reportsStore.fetchArta({ force: true });
       fetchMetrics();
     });
     echoChannel = channel;
@@ -328,18 +328,18 @@ onBeforeUnmount(() => {
         </div>
         
         <div class="flex items-baseline gap-3 mb-4">
-          <div v-if="loading" class="w-16 h-10 rounded bg-muted/50 animate-pulse" />
+          <div v-if="loading && !reportsStore.arta" class="w-16 h-10 rounded bg-muted/50 animate-pulse" />
           <span v-else :class="['text-4xl md:text-5xl font-bold tracking-tight', STATUS_CONFIG[status].text]">
             {{ counts[status] }}
           </span>
           <span class="text-sm text-muted-foreground font-medium">
-            <template v-if="!loading">{{ statusPct(status) }}%</template>
+            <template v-if="!loading || reportsStore.arta">{{ statusPct(status) }}%</template>
           </span>
         </div>
 
         <div class="w-full h-2 bg-muted rounded-full overflow-hidden">
           <div
-            v-if="!loading"
+            v-if="!loading || reportsStore.arta"
             :class="['h-full rounded-full transition-all duration-1000 ease-out', STATUS_CONFIG[status].bar]"
             :style="{ width: statusPct(status) + '%' }"
           />
@@ -369,7 +369,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
       
-      <div v-if="loading" class="h-[240px] flex items-center justify-center">
+      <div v-if="loading && trendData.length === 0" class="h-[240px] flex items-center justify-center">
         <p class="text-sm text-muted-foreground animate-pulse">Loading chart data...</p>
       </div>
       <div v-else-if="monthlyTrend.length === 0" class="h-[240px] flex items-center justify-center border-2 border-dashed border-border rounded-xl">
@@ -451,7 +451,7 @@ onBeforeUnmount(() => {
       <!-- Mobile ticket cards -->
       <div class="md:hidden px-5 py-4 space-y-3">
         <div
-          v-if="loading"
+          v-if="loading && metrics.length === 0"
           class="space-y-3"
           aria-busy="true"
           aria-live="polite"
@@ -573,7 +573,7 @@ onBeforeUnmount(() => {
             </tr>
           </thead>
           <tbody>
-            <tr v-if="loading">
+            <tr v-if="loading && metrics.length === 0">
               <td :colspan="7" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>

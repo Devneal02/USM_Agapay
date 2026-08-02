@@ -18,6 +18,17 @@ export const useLegalStore = defineStore('legal', () => {
         total: 0,
     });
 
+    const DOCS_TTL = 60_000;
+    let docsCache = null;
+
+    function canonicalKey(params = {}) {
+        return JSON.stringify(
+            Object.keys(params)
+                .sort()
+                .map((k) => [k, params[k]])
+        );
+    }
+
     async function fetchLatest(type) {
         loading.value = true;
         error.value = null;
@@ -63,19 +74,35 @@ export const useLegalStore = defineStore('legal', () => {
         }
     }
 
-    async function fetchDocuments(params = {}) {
+    async function fetchDocuments(params = {}, options = {}) {
+        const { force = false } = options;
+        const key = canonicalKey(params);
+        if (
+            !force &&
+            docsCache &&
+            docsCache.key === key &&
+            Date.now() - docsCache.fetchedAt < DOCS_TTL
+        ) {
+            documents.value = docsCache.documents;
+            Object.assign(pagination, docsCache.pagination);
+            return documents.value;
+        }
+
         loading.value = true;
         error.value = null;
         try {
             const { data } = await api.get('/admin/legal', { params });
-            documents.value = data.data ?? [];
-            Object.assign(pagination, {
+            const list = data.data ?? [];
+            const pg = {
                 current_page: data.current_page ?? 1,
                 last_page: data.last_page ?? 1,
-                per_page: data.per_page ?? documents.value.length,
-                total: data.total ?? documents.value.length,
-            });
-            return documents.value;
+                per_page: data.per_page ?? list.length,
+                total: data.total ?? list.length,
+            };
+            documents.value = list;
+            Object.assign(pagination, pg);
+            docsCache = { key, fetchedAt: Date.now(), documents: list, pagination: pg };
+            return list;
         } catch (err) {
             error.value = apiErrorMessage(err, 'Failed to load legal documents.');
             throw err;

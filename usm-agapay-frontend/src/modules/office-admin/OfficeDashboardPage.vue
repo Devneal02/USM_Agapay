@@ -21,7 +21,7 @@
           type="button"
           class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
           :disabled="isLoading"
-          @click="loadDashboard"
+          @click="loadDashboard({ force: true })"
         >
           <RefreshCcw
             :size="16"
@@ -309,6 +309,13 @@
   </div>
 </template>
 
+<script>
+// Module-level cache shared across page re-mounts (survives navigation,
+// cleared on a full page reload). Keyed by office id.
+const dashCache = new Map();
+const REVALIDATE_MS = 60_000;
+</script>
+
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import {
@@ -403,52 +410,80 @@ function unsubscribeFromLiveScore() {
   window.Echo.leave(`office.${officeId.value}`);
 }
 
-async function loadDashboard() {
+async function _fetchAll() {
+  const [ticketRes, artaRes, staffRes, queueRes] = await Promise.allSettled([
+    api.get("/reports/tickets"),
+    api.get("/reports/arta"),
+    api.get(`/offices/${officeId.value}/staff`),
+    api.get("/office/tickets", { params: { per_page: 10 } }),
+  ]);
+
+  let ticketSummary = null;
+  let artaSummary = null;
+  let staffMembers = [];
+  let recentTickets = [];
+
+  if (ticketRes.status === "fulfilled")
+    ticketSummary = ticketRes.value.data.data;
+  if (artaRes.status === "fulfilled")
+    artaSummary = artaRes.value.data.data;
+
+  if (staffRes.status === "fulfilled") {
+    const staffData = Array.isArray(staffRes.value.data.data)
+      ? staffRes.value.data.data
+      : [];
+    const queue =
+      queueRes.status === "fulfilled" &&
+      Array.isArray(queueRes.value.data.data)
+        ? queueRes.value.data.data
+        : [];
+    const counts = {};
+    queue.forEach((ticket) => {
+      const sid = ticket.assignment?.staff?.id;
+      if (sid && ["open", "in_progress"].includes(ticket.status)) {
+        counts[sid] = (counts[sid] || 0) + 1;
+      }
+    });
+    staffMembers = staffData.map((s) => ({
+      ...s,
+      active_ticket_count: counts[s.id] || 0,
+    }));
+    recentTickets = queue.slice(0, 8);
+  }
+
+  return { ticketSummary, artaSummary, staffMembers, recentTickets };
+}
+
+function _apply(data) {
+  ticketSummary.value = data.ticketSummary;
+  artaSummary.value = data.artaSummary ?? artaSummary.value;
+  staffMembers.value = data.staffMembers ?? [];
+  recentTickets.value = data.recentTickets ?? [];
+}
+
+async function loadDashboard({ force = false } = {}) {
   if (!officeId.value) {
     errorMessage.value = "No office is attached to your account.";
     return;
   }
 
+  const cached = dashCache.get(officeId.value);
+
+  // Fresh cache: serve instantly, zero requests.
+  if (!force && cached && Date.now() - cached.loadedAt < REVALIDATE_MS) {
+    _apply(cached);
+    return;
+  }
+
+  // Expired or no cache: full refetch. Old values stay visible while
+  // fetching (skeleton only shows on the very first load).
   isLoading.value = true;
   errorMessage.value = "";
 
   try {
-    const [ticketRes, artaRes, staffRes, queueRes] =
-      await Promise.allSettled([
-        api.get("/reports/tickets"),
-        api.get("/reports/arta"),
-        api.get(`/offices/${officeId.value}/staff`),
-        api.get("/office/tickets", { params: { per_page: 10 } }),
-      ]);
-
-    if (ticketRes.status === "fulfilled")
-      ticketSummary.value = ticketRes.value.data.data;
-    if (artaRes.status === "fulfilled")
-      artaSummary.value = artaRes.value.data.data;
-
-    if (staffRes.status === "fulfilled") {
-      const staffData = Array.isArray(staffRes.value.data.data)
-        ? staffRes.value.data.data
-        : [];
-      // Enrich staff with active ticket counts from the queue data
-      const queue =
-        queueRes.status === "fulfilled" &&
-        Array.isArray(queueRes.value.data.data)
-          ? queueRes.value.data.data
-          : [];
-      const counts = {};
-      queue.forEach((ticket) => {
-        const sid = ticket.assignment?.staff?.id;
-        if (sid && ["open", "in_progress"].includes(ticket.status)) {
-          counts[sid] = (counts[sid] || 0) + 1;
-        }
-      });
-      staffMembers.value = staffData.map((s) => ({
-        ...s,
-        active_ticket_count: counts[s.id] || 0,
-      }));
-      recentTickets.value = queue.slice(0, 8);
-    }
+    const data = await _fetchAll();
+    _apply(data);
+    dashCache.set(officeId.value, { ...data, loadedAt: Date.now() });
   } catch {
     errorMessage.value = "Failed to load dashboard data.";
   } finally {

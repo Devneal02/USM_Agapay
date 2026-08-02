@@ -89,15 +89,15 @@ onMounted(async () => {
 
     if (auth.isClient) {
         jobs.push(tickets.fetchTickets({ per_page: 8 }));
-    } else {
+    } else if (auth.isStaff) {
         jobs.push(reports.fetchReports());
-        if (auth.isStaff) {
-            jobs.push(tickets.fetchQueue());
-            jobs.push(tickets.fetchAssignedTickets({ per_page: 4, status: 'open,in_progress' }));
-        } else if (auth.isOfficeAdmin) {
-            jobs.push(tickets.fetchQueue());
-        }
+        jobs.push(tickets.fetchQueue());
+        jobs.push(tickets.fetchAssignedTickets({ per_page: 4, status: 'open,in_progress' }));
+    } else if (auth.isAdmin) {
+        jobs.push(reports.fetchReports());
     }
+    // office_admin: OfficeDashboardPage fetches and renders its own data,
+    // so we intentionally send no reports/queue requests from here.
 
     try {
         const results = await Promise.allSettled(jobs);

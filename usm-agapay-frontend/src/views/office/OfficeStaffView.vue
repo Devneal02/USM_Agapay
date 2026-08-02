@@ -20,7 +20,7 @@
           type="button"
           class="btn btn-ghost"
           :disabled="loading"
-          @click="loadStaff"
+          @click="loadStaff({ force: true })"
         >
           <RefreshCcw
             :size="15"
@@ -239,6 +239,15 @@
   </div>
 </template>
 
+<script>
+// Module-level cache shared across page re-mounts (survives navigation,
+// cleared on a full page reload). Keyed by office id.
+const STAFF_TTL = 60_000;
+let staffCacheData = [];
+let staffFetchedAt = 0;
+let staffCacheKey = null;
+</script>
+
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
@@ -277,7 +286,7 @@ const ui = useUiStore();
 const { t } = useI18n();
 
 const staffItems = ref([]);
-const loading = ref(false);
+const loading = ref(true);
 const error = ref(null);
 
 const addModalOpen = ref(false);
@@ -315,17 +324,32 @@ watch(searchQuery, () => {
 });
 
 onMounted(async () => {
-  if (!offices.items.length) await offices.fetchOffices();
-  await loadStaff();
+  await Promise.all([offices.fetchOffices(), loadStaff()]);
 });
 
-async function loadStaff() {
-  if (!resolvedOfficeId.value) return;
+async function loadStaff({ force = false } = {}) {
+  if (!resolvedOfficeId.value) {
+    loading.value = false;
+    return;
+  }
+  if (
+    !force &&
+    resolvedOfficeId.value === staffCacheKey &&
+    Date.now() - staffFetchedAt < STAFF_TTL
+  ) {
+    staffItems.value = staffCacheData;
+    loading.value = false;
+    return;
+  }
+
   loading.value = true;
   error.value = null;
   try {
     const { data } = await api.get(`/offices/${resolvedOfficeId.value}/staff`);
     staffItems.value = data.data ?? [];
+    staffCacheData = staffItems.value;
+    staffFetchedAt = Date.now();
+    staffCacheKey = resolvedOfficeId.value;
   } catch (err) {
     error.value = apiErrorMessage(
       err,
@@ -372,7 +396,7 @@ async function addStaff(user) {
     });
     searchResults.value = searchResults.value.filter((u) => u.id !== user.id);
     ui.toastSuccess(t('office.staff.toast.added', { name: user.name }, 'Staff member added successfully'));
-    await loadStaff();
+    await loadStaff({ force: true });
   } catch (err) {
     const errMessage = apiErrorMessage(
       err,
@@ -397,7 +421,7 @@ async function doRemove() {
     removeModalOpen.value = false;
     ui.toastSuccess(t('office.staff.toast.removed', 'Staff member removed successfully'));
     removingItem.value = null;
-    await loadStaff();
+    await loadStaff({ force: true });
   } catch (err) {
     const errMessage = apiErrorMessage(
       err,

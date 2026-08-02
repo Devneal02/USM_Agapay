@@ -32,7 +32,7 @@
         <option value="archived">Archived</option>
       </select>
 
-      <button type="button" class="btn btn-ghost" :disabled="legal.loading" @click="loadDocuments">
+      <button type="button" class="btn btn-ghost" :disabled="legal.loading" @click="loadDocuments({ force: true })">
         <RefreshCcw :size="15" aria-hidden="true" :class="legal.loading ? 'animate-spin' : ''" />
         Refresh
       </button>
@@ -45,7 +45,7 @@
 
     <!-- Mobile card list -->
     <div class="md:hidden space-y-3">
-      <div v-if="legal.loading" class="space-y-3" aria-busy="true" aria-live="polite">
+      <div v-if="legal.loading && !legal.documents.length" class="space-y-3" aria-busy="true" aria-live="polite">
         <SkeletonLoader v-for="n in 3" :key="`legal-skel-${n}`" type="card" />
       </div>
 
@@ -130,7 +130,7 @@
           </tr>
         </thead>
         <tbody>
-          <template v-if="legal.loading">
+          <template v-if="legal.loading && !legal.documents.length">
             <tr>
               <td :colspan="6" class="p-0">
                 <SkeletonLoader type="table-row" :lines="5" />
@@ -453,13 +453,13 @@ watch([() => filters.type, () => filters.status], () => {
 
 onMounted(loadDocuments);
 
-function loadDocuments() {
+function loadDocuments({ force = false } = {}) {
     return legal.fetchDocuments({
         type: filters.type || undefined,
         status: filters.status || undefined,
         page: page.value,
         per_page: 15,
-    });
+    }, { force });
 }
 
 function gotoPage(target) {
@@ -498,7 +498,7 @@ async function save() {
         }
         closeModal();
         ui.toastSuccess(form.id ? 'Document updated successfully' : 'Document created successfully');
-        await loadDocuments();
+        await loadDocuments({ force: true });
     } catch (err) {
         saveError.value = apiErrorMessage(err, 'Failed to save document.');
         ui.toastError(saveError.value);
@@ -515,7 +515,7 @@ async function doPublish() {
     try {
         await legal.publishDocument(publishingDoc.value.id);
         ui.toastSuccess('Document published successfully');
-        await loadDocuments();
+        await loadDocuments({ force: true });
     } catch (err) {
         ui.toastError(apiErrorMessage(err, 'Failed to publish document.'));
     } finally {
@@ -533,7 +533,7 @@ async function doArchive() {
     try {
         await legal.archiveDocument(archivingDoc.value.id);
         ui.toastSuccess('Document archived successfully');
-        await loadDocuments();
+        await loadDocuments({ force: true });
     } catch (err) {
         ui.toastError(apiErrorMessage(err, 'Failed to archive document.'));
     } finally {

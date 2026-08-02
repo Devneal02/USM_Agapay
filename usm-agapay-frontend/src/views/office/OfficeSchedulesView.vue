@@ -10,7 +10,7 @@
           type="button"
           class="btn btn-ghost"
           :disabled="loading"
-          @click="load"
+          @click="load({ force: true })"
         >
           <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
           {{ t('common.refresh') }}
@@ -233,6 +233,15 @@
   </div>
 </template>
 
+<script>
+// Module-level cache shared across page re-mounts (survives navigation,
+// cleared on a full page reload). Keyed by office id.
+const SCHEDULE_TTL = 60_000;
+let scheduleCacheData = [];
+let scheduleFetchedAt = 0;
+let scheduleCacheKey = null;
+</script>
+
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
@@ -284,7 +293,7 @@ const rows = reactive(
   })),
 );
 
-const loading = ref(false);
+const loading = ref(true);
 const saving = ref(false);
 const error = ref(null);
 const saved = ref(true);
@@ -419,19 +428,40 @@ function computeDuration(open, close) {
 
 /* ── Data ────────────────────────────────────────────────── */
 onMounted(async () => {
-  if (! offices.items.length) {
-    await offices.fetchOffices();
-  }
-  await load();
+  await Promise.all([offices.fetchOffices(), load()]);
 });
 
 watch(resolvedOfficeId, async (id) => {
   if (id) await load();
 });
 
-async function load() {
+function applySchedule(incoming) {
+  incoming.forEach((row, idx) => {
+    if (! rows[idx]) return;
+    rows[idx].day_of_week = row.day_of_week;
+    rows[idx].open_time = row.open_time ? row.open_time.slice(0, 5) : '';
+    rows[idx].close_time = row.close_time ? row.close_time.slice(0, 5) : '';
+    rows[idx].is_closed = Boolean(row.is_closed);
+  });
+  snapshot = serializeRows();
+  snapshotData = rows.map(r => ({ open_time: r.open_time, close_time: r.close_time }));
+  saved.value = true;
+  dirtyStore.setScheduleDirty(false);
+}
+
+async function load({ force = false } = {}) {
   if (! resolvedOfficeId.value) {
     error.value = t('office.schedules.noOfficeSelected', 'No office selected.');
+    loading.value = false;
+    return;
+  }
+  if (
+    !force &&
+    resolvedOfficeId.value === scheduleCacheKey &&
+    Date.now() - scheduleFetchedAt < SCHEDULE_TTL
+  ) {
+    applySchedule(scheduleCacheData);
+    loading.value = false;
     return;
   }
   loading.value = true;
@@ -439,17 +469,10 @@ async function load() {
   try {
     const { data } = await api.get(`/offices/${resolvedOfficeId.value}/schedules`);
     const incoming = data.data ?? [];
-    incoming.forEach((row, idx) => {
-      if (! rows[idx]) return;
-      rows[idx].day_of_week = row.day_of_week;
-      rows[idx].open_time = row.open_time ? row.open_time.slice(0, 5) : '';
-      rows[idx].close_time = row.close_time ? row.close_time.slice(0, 5) : '';
-      rows[idx].is_closed = Boolean(row.is_closed);
-    });
-    snapshot = serializeRows();
-    snapshotData = rows.map(r => ({ open_time: r.open_time, close_time: r.close_time }));
-    saved.value = true;
-    dirtyStore.setScheduleDirty(false);
+    scheduleCacheData = incoming;
+    scheduleFetchedAt = Date.now();
+    scheduleCacheKey = resolvedOfficeId.value;
+    applySchedule(incoming);
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.loadFailed', 'Failed to load schedule.'));
   } finally {
@@ -476,7 +499,7 @@ async function save() {
     ui.toastSuccess(t('office.schedules.toast.saved'));
     saved.value = true;
     dirtyStore.setScheduleDirty(false);
-    await load();
+    await load({ force: true });
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.saveFailed', 'Failed to save schedule.'));
   } finally {
