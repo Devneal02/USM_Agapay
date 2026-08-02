@@ -44,7 +44,7 @@
         </span>
       </header>
 
-      <div v-if="notifications.loading" class="p-5 text-sm text-muted-foreground">
+      <div v-if="notifications.loading && !notifications.items.length" class="p-5 text-sm text-muted-foreground">
         {{ t('notifications.page.loading') }}
       </div>
 

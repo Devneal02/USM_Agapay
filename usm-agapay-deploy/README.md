@@ -78,6 +78,15 @@ cp .env.production.example .env
 # See docs/DOCKER_SETUP_GUIDE.md for full details
 ```
 
+> **Important:** never copy `docker-compose.override.yml` (the Vite dev-server
+> override) to a production server — Docker Compose auto-loads it and would
+> run the slow dev server instead of the optimized production build. On the
+> server, always start the stack explicitly without it:
+
+```bash
+docker compose -f docker-compose.yml up -d --build
+```
+
 ## Notes
 
 - This first deployment topology uses Docker Compose for on-premise operations.

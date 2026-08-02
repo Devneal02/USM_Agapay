@@ -175,8 +175,13 @@ class TicketService
             ->all();
 
         if ($ids !== []) {
-            TicketComment::whereIn('id', $ids)->update(['seen_at' => now()]);
-            $ticket->refresh();
+            $seenAt = now();
+            TicketComment::whereIn('id', $ids)->update(['seen_at' => $seenAt]);
+            $ticket->comments->each(function ($comment) use ($ids, $seenAt) {
+                if (in_array($comment->id, $ids, true)) {
+                    $comment->forceFill(['seen_at' => $seenAt]);
+                }
+            });
         }
     }
 

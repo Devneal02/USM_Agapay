@@ -21,14 +21,43 @@ import echo                      from '@/services/echo';
 import api                      from '@/services/api';
 import { useTicketsStore }       from '@/stores/tickets';
 import { useNotificationsStore } from '@/stores/notifications';
+import { useServicesStore }      from '@/stores/services';
 import { useUiStore }            from '@/stores/ui';
 import { useAuthStore }          from '@/stores/auth';
+
+/**
+ * Notification types whose arrival means the current user's roles or
+ * permissions changed server-side. We refresh the auth snapshot and drop
+ * any permission-sensitive caches so RBAC edits take effect immediately.
+ */
+const RBAC_NOTIFICATION_TYPES = [
+    'rbac.role_permissions_changed',
+    'rbac.role_created',
+    'rbac.role_deleted',
+    'rbac.role_updated',
+    'user.permission_granted',
+    'user.permission_revoked',
+];
 
 export function useRealtime() {
     const ticketsStore       = useTicketsStore();
     const notificationsStore = useNotificationsStore();
+    const servicesStore      = useServicesStore();
     const uiStore            = useUiStore();
     const authStore          = useAuthStore();
+
+    let rbacRefreshInFlight = false;
+
+    function _handleRbacChange() {
+        ticketsStore.clearCanCreateCache();
+        servicesStore.invalidateAvailableCache();
+
+        if (rbacRefreshInFlight) return;
+        rbacRefreshInFlight = true;
+        authStore.fetchMe().finally(() => {
+            rbacRefreshInFlight = false;
+        });
+    }
 
     const _channels = new Map();
 
@@ -60,7 +89,12 @@ export function useRealtime() {
         const channel = _subscribe(`users.${userId}`);
 
         channel.listen('.NotificationSent', (payload) => {
-            notificationsStore.pushNotification(payload.notification);
+            const n = payload.notification ?? {};
+            const type = String(n.type ?? n.data?.action ?? '').toLowerCase();
+            if (RBAC_NOTIFICATION_TYPES.includes(type)) {
+                _handleRbacChange();
+            }
+            notificationsStore.pushNotification(n);
         });
 
         channel.listen('.TicketAssigned', (payload) => {

@@ -148,6 +148,20 @@ class ARTADateCalculator
 
     private function getOfficeSchedules(int $officeId): array
     {
+        $key = "arta_schedules_{$officeId}";
+
+        if (($schedules = request()->attributes->get($key)) !== null) {
+            return $schedules;
+        }
+
+        $schedules = $this->loadOfficeSchedules($officeId);
+        request()->attributes->set($key, $schedules);
+
+        return $schedules;
+    }
+
+    private function loadOfficeSchedules(int $officeId): array
+    {
         $schedules = OfficeSchedule::where('office_id', $officeId)->get()->keyBy('day_of_week')->all();
 
         if (empty($schedules)) {

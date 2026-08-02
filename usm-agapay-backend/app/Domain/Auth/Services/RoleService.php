@@ -3,7 +3,11 @@
 namespace App\Domain\Auth\Services;
 
 use App\Domain\Audit\Services\AuditLogger;
+use App\Domain\Auth\Models\User;
+use App\Domain\Notification\Models\Notification;
+use App\Events\NotificationSent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -219,5 +223,26 @@ class RoleService
             actor: $actor,
             request: $request,
         );
+
+        $added = array_values(array_diff($newSlugs, $oldSlugs));
+        $removed = array_values(array_diff($oldSlugs, $newSlugs));
+
+        foreach (User::role($role->name)->get() as $user) {
+            $notification = Notification::create([
+                'id' => (string) Str::uuid(),
+                'user_id' => $user->id,
+                'type' => 'rbac.role_permissions_changed',
+                'data' => [
+                    'role' => $role->name,
+                    'role_display_name' => $role->display_name,
+                    'permissions' => $newSlugs,
+                    'added' => $added,
+                    'removed' => $removed,
+                    'message' => 'Your role permissions have been updated.',
+                ],
+            ]);
+
+            event(new NotificationSent($notification));
+        }
     }
 }

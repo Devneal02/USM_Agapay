@@ -3,8 +3,10 @@
 namespace Tests\Feature\SystemAdmin;
 
 use App\Domain\Auth\Models\User;
+use App\Events\NotificationSent;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -108,5 +110,33 @@ class RoleManagementTest extends TestCase
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('name');
+    }
+
+    public function test_permission_change_notifies_every_user_assigned_to_the_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        $admin->assignRole('system_admin');
+        Sanctum::actingAs($admin);
+
+        $role = Role::where('name', 'office_admin')->firstOrFail();
+
+        $members = User::factory()->count(2)->create(['role' => 'office_admin']);
+        $members->each->assignRole('office_admin');
+
+        Event::fake([NotificationSent::class]);
+
+        $this->patchJson("/api/admin/roles/{$role->id}", [
+            'name' => 'Office Admin',
+            'permissions' => ['profile.view', 'faq.view', 'tickets.view'],
+        ])->assertOk();
+
+        foreach ($members as $member) {
+            $this->assertDatabaseHas('notifications', [
+                'user_id' => $member->id,
+                'type' => 'rbac.role_permissions_changed',
+            ]);
+        }
+
+        Event::assertDispatched(NotificationSent::class, 2);
     }
 }

@@ -91,7 +91,7 @@
 
     <!-- Kanban View (Desktop) -->
     <div v-if="viewMode === 'kanban' && !auth.isClient" class="hidden md:block w-full mt-4">
-      <TicketKanbanBoard v-if="!tickets.loading" :tickets="tickets.items" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
+      <TicketKanbanBoard v-if="!tickets.loading || tickets.items.length" :tickets="tickets.items" @card-click="(ticket) => $router.push(`/tickets/${ticket.id}`)" />
       <div v-else class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <SkeletonLoader v-for="n in 5" :key="n" type="card" />
       </div>
@@ -100,7 +100,7 @@
 
     <!-- Grid View (Desktop) -->
     <div v-if="viewMode === 'grid' || auth.isClient" class="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-      <div v-if="tickets.loading" class="col-span-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div v-if="tickets.loading && !tickets.items.length" class="col-span-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         <SkeletonLoader
           v-for="n in 6"
           :key="n"
@@ -183,7 +183,7 @@
     </div>
 
     <div class="space-y-3 md:hidden">
-      <div v-if="tickets.loading" class="space-y-3" aria-busy="true" aria-live="polite">
+      <div v-if="tickets.loading && !tickets.items.length" class="space-y-3" aria-busy="true" aria-live="polite">
         <SkeletonLoader
           v-for="n in 4"
           :key="'mobile-skel-' + n"
@@ -341,24 +341,20 @@ watch([
 });
 
 onMounted(async () => {
-    await Promise.allSettled([
-        services.fetchServices({ per_page: 100, manage: auth.isClient ? undefined : 1 }),
-        loadTickets(),
-    ]);
+    const tasks = [loadTickets()];
     if (!auth.isClient) {
-        tickets.markTicketsViewed();
+        tasks.push(services.fetchServices({ per_page: 100, manage: 1 }));
+    }
+    await Promise.allSettled(tasks);
+    if (!auth.isClient) {
+        void tickets.markTicketsViewed();
     }
 });
 
 let artaTick = null
 onMounted(async () => {
     if (!auth.isClient) {
-        const officeIds = [...new Set(auth.user?.offices?.map(o => o.id).filter(Boolean) ?? [])]
-        for (const id of officeIds) {
-            if (!offices.items.find(o => o.id === id)) {
-                try { await offices.fetchOffice(id) } catch {}
-            }
-        }
+        try { await offices.fetchOffices() } catch {}
     }
     artaTick = setInterval(() => {
         const now = new Date()

@@ -1,18 +1,18 @@
 <template>
   <div class="app-page">
-    <div v-if="isChecking || services.loading" class="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+    <AppPageHeader
+      :kicker="t('ticket.create.kicker')"
+      :title="t('ticket.create.title')"
+      :subtitle="t('ticket.create.subtitle')"
+    >
+    </AppPageHeader>
+
+    <div v-if="isChecking || (services.availableLoading && !services.availableItems.length)" class="flex flex-col items-center justify-center min-h-[40vh] gap-4">
       <Loader2 :size="40" class="animate-spin text-primary/60" aria-hidden="true" />
       <p class="text-sm font-medium text-muted-foreground animate-pulse">{{ t('ticket.create.fields.loadingServices') }}</p>
     </div>
 
     <template v-else>
-      <AppPageHeader
-        :kicker="t('ticket.create.kicker')"
-        :title="t('ticket.create.title')"
-        :subtitle="t('ticket.create.subtitle')"
-      >
-      </AppPageHeader>
-
       <div v-if="!canCreateCheck.allowed" class="mx-auto mt-4 max-w-2xl">
         <EmptyState
           :title="t('ticket.create.notAllowed')"
@@ -72,7 +72,7 @@
             <p class="text-sm text-muted-foreground">Select the office and service for your request.</p>
           </div>
 
-          <div v-if="services.items.length" class="space-y-4">
+          <div v-if="services.availableItems.length" class="space-y-4">
             <!-- Office filter dropdown -->
             <div v-if="availableOffices.length > 1" class="max-w-md">
               <label for="office-filter" class="mb-1.5 block text-sm font-medium text-foreground">
@@ -491,7 +491,7 @@ const currentStep = ref(1);
 // Unique offices extracted from loaded services (for filter chips)
 const availableOffices = computed(() => {
     const seen = new Map();
-    for (const s of services.items) {
+    for (const s of services.availableItems) {
         const name = s.office?.name;
         if (name && !seen.has(name)) seen.set(name, s.office);
     }
@@ -503,7 +503,7 @@ const availableOffices = computed(() => {
 // Client-side filter: combines office chip + text search
 const filteredServices = computed(() => {
     const q = serviceSearch.value.trim().toLowerCase();
-    return services.items.filter((s) => {
+    return services.availableItems.filter((s) => {
         if (selectedOffice.value && s.office?.name !== selectedOffice.value) return false;
         if (q) {
             const hay = `${s.name} ${s.description ?? ''} ${s.office?.name ?? ''}`.toLowerCase();
@@ -520,7 +520,7 @@ const matchingOffices = computed(() => {
     if (!searchActive.value) return [];
     const q = serviceSearch.value.trim().toLowerCase();
     const seen = new Map();
-    for (const s of services.items) {
+    for (const s of services.availableItems) {
         if (s.office && s.office.name) {
             const officeName = s.office.name.toLowerCase();
             const officeCode = (s.office.code || '').toLowerCase();
@@ -589,8 +589,6 @@ function cancelLeave() {
     pendingRouteLeave = null;
   }
 }
-
-let searchTimer = null;
 
 const isChecking = ref(true);
 const canCreateCheck = ref({ allowed: true, reason: null });
@@ -692,15 +690,16 @@ watch(selectedService, async (svc) => {
     }
 })
 
-watch(serviceSearch, () => {
-    window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(() => {
-        loadServices();
-    }, 250);
+watch(() => services.availableVersion, () => {
+    loadServices();
 });
 
 onMounted(async () => {
-    canCreateCheck.value = await tickets.checkCanCreate();
+    const [check] = await Promise.all([
+        tickets.checkCanCreate(),
+        loadServices(),
+    ]);
+    canCreateCheck.value = check;
     isChecking.value = false;
     if (canCreateCheck.value.allowed) {
         try {
@@ -708,23 +707,20 @@ onMounted(async () => {
             if (draft) {
                 form.title = draft.title || '';
                 form.description = draft.description || '';
-                serviceSearch.value = draft.serviceSearch || '';
                 if (draft.selectedService) selectedService.value = draft.selectedService;
             }
         } catch {
             // Ignore parse errors
         }
-        loadServices();
     }
 });
 
 watch(
-    [form, selectedService, serviceSearch],
+    [form, selectedService],
     () => {
         sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
             title: form.title,
             description: form.description,
-            serviceSearch: serviceSearch.value,
             selectedService: selectedService.value,
         }));
     },
@@ -733,11 +729,7 @@ watch(
 
 async function loadServices() {
     try {
-        const params = { per_page: 50 };
-        if (serviceSearch.value.trim()) {
-            params.q = serviceSearch.value.trim();
-        }
-        await services.fetchAvailableServices(params);
+        await services.fetchAvailableServices({ per_page: 500 });
     } catch {
         // Store exposes the error near the service list.
     }
@@ -812,6 +804,7 @@ async function submit() {
 
         const ticket = await tickets.createTicket(payload);
         ui.toastSuccess(t('ticket.create.review.submitSuccess'));
+        services.invalidateAvailableCache();
 
         // Capture the spam warning header (if any) so the banner
         // above the form can show it for the rest of the session.

@@ -28,6 +28,10 @@ export const useTicketsStore = defineStore("tickets", () => {
   const error = ref(null);
   const newCount = ref(0);
 
+  let canCreateCache = null;
+  let canCreateCacheAt = 0;
+  const CAN_CREATE_TTL = 30_000;
+
   const pagination = reactive({
     current_page: 1,
     last_page: 1,
@@ -107,10 +111,15 @@ export const useTicketsStore = defineStore("tickets", () => {
 
   /** GET /api/tickets/can-create */
   async function checkCanCreate() {
+    if (canCreateCache && Date.now() - canCreateCacheAt < CAN_CREATE_TTL) {
+      return canCreateCache;
+    }
     loading.value = true;
     error.value = null;
     try {
       const { data } = await api.get("/tickets/can-create");
+      canCreateCache = data;
+      canCreateCacheAt = Date.now();
       return data;
     } catch (err) {
       return {
@@ -123,6 +132,11 @@ export const useTicketsStore = defineStore("tickets", () => {
     } finally {
       loading.value = false;
     }
+  }
+
+  function clearCanCreateCache() {
+    canCreateCache = null;
+    canCreateCacheAt = 0;
   }
 
   async function fetchNewTicketCount() {
@@ -159,6 +173,7 @@ export const useTicketsStore = defineStore("tickets", () => {
       const ticket = data.data ?? data;
       ticket.__response = response;
       items.value.unshift(ticket);
+      clearCanCreateCache();
       return ticket;
     } catch (err) {
       error.value = apiErrorMessage(err, "Failed to create ticket.");
@@ -409,6 +424,7 @@ export const useTicketsStore = defineStore("tickets", () => {
     fetchAssignedTickets,
     fetchQueue,
     checkCanCreate,
+    clearCanCreateCache,
     fetchNewTicketCount,
     markTicketsViewed,
     createTicket,

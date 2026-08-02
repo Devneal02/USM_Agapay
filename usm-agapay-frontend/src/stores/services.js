@@ -11,6 +11,13 @@ export const useServicesStore = defineStore('services', () => {
     const error = ref(null);
     let fetchSeq = 0;
 
+    const availableItems = ref([]);
+    const availableLoading = ref(false);
+    const availableVersion = ref(0);
+    const availableCache = new Map();
+    const availableInflight = new Map();
+    let availableSeq = 0;
+
     const pagination = reactive({
         current_page: 1,
         last_page: 1,
@@ -45,31 +52,60 @@ export const useServicesStore = defineStore('services', () => {
         }
     }
 
+    /**
+     * Fetch the client-facing service catalog. Results are cached for the
+     * lifetime of the page session (no TTL) so re-opening the create page
+     * never re-hits the network. The cache is only dropped explicitly via
+     * invalidateAvailableCache() (RBAC changes, after a ticket submission).
+     */
     async function fetchAvailableServices(params = {}) {
-        const seq = ++fetchSeq;
-        loading.value = true;
-        error.value = null;
-
-        try {
-            const { data } = await api.get('/services/available', { params });
-            if (seq !== fetchSeq) return items.value;
-            items.value = data.data ?? data;
-            Object.assign(pagination, {
-                current_page: data.current_page ?? 1,
-                last_page: data.last_page ?? 1,
-                per_page: data.per_page ?? items.value.length,
-                total: data.total ?? items.value.length,
-            });
-
-            return items.value;
-        } catch (err) {
-            if (seq !== fetchSeq) throw err;
-            error.value = apiErrorMessage(err, 'Failed to load services.');
-            console.error('fetchAvailableServices error:', err);
-            throw err;
-        } finally {
-            if (seq === fetchSeq) loading.value = false;
+        const key = params?.q ?? '';
+        if (availableCache.has(key)) {
+            availableItems.value = availableCache.get(key);
+            return availableCache.get(key);
         }
+        if (availableInflight.has(key)) return availableInflight.get(key);
+
+        const seq = ++availableSeq;
+        availableLoading.value = true;
+
+        const p = (async () => {
+            try {
+                const { data } = await api.get('/services/available', { params });
+                const list = data.data ?? data;
+                availableCache.set(key, list);
+                if (seq === availableSeq) {
+                    availableItems.value = list;
+                    error.value = null;
+                }
+                return list;
+            } catch (err) {
+                availableCache.delete(key);
+                if (seq === availableSeq) {
+                    error.value = apiErrorMessage(err, 'Failed to load services.');
+                    console.error('fetchAvailableServices error:', err);
+                }
+                throw err;
+            } finally {
+                if (seq === availableSeq) availableLoading.value = false;
+                availableInflight.delete(key);
+            }
+        })();
+
+        availableInflight.set(key, p);
+        return p;
+    }
+
+    /**
+     * Invalidate the /services/available cache (e.g. on RBAC changes or
+     * after a ticket submission). Bumps availableVersion so mounted views
+     * can watch it and refetch immediately. The currently rendered list is
+     * left in place to avoid flashing the UI; it is swapped by the refetch.
+     */
+    function invalidateAvailableCache() {
+        availableCache.clear();
+        availableInflight.clear();
+        availableVersion.value++;
     }
 
     async function fetchService(id) {
@@ -146,8 +182,12 @@ export const useServicesStore = defineStore('services', () => {
         saving,
         error,
         pagination,
+        availableItems,
+        availableLoading,
+        availableVersion,
         fetchServices,
         fetchAvailableServices,
+        invalidateAvailableCache,
         fetchService,
         createService,
         updateService,
