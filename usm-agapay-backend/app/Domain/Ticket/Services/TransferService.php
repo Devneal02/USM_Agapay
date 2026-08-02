@@ -118,7 +118,7 @@ class TransferService
             
             $officeUsers = User::query()
                 ->where('status', 'active')
-                ->whereIn('role', ['service_staff', 'office_admin'])
+                ->permission(['tickets.open', 'tickets.resolve'])
                 ->whereHas('offices', fn (Builder $query) => $query->whereKey($destinationOfficeId))
                 ->pluck('id');
                 
