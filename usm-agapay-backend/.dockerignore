@@ -9,6 +9,7 @@ storage/framework/views/*
 storage/logs/*
 public/build
 public/hot
+public/storage
 .env
 .env.*
 !.env.example

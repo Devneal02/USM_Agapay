@@ -11,7 +11,6 @@
  *   loginWithGoogle(code)                 — exchange OAuth code for Sanctum token
  *   logout()                              — clears state + redirects to /login
  *   fetchMe()                             — hydrate user from /api/auth/me
- *   requireRole(roles)                    — redirects to /dashboard if unauthorized
  */
 
 import { useAuthStore } from '@/stores/auth';
@@ -54,23 +53,12 @@ export function useAuth() {
         await store.fetchMe();
     }
 
-    /**
-     * Guard helper — call from route components that need a specific role.
-     * @param {string|string[]} roles  e.g. 'admin' or ['admin', 'staff']
-     */
-    function requireRole(roles) {
-        const allowed = Array.isArray(roles) ? roles : [roles];
-        if (!allowed.includes(store.role)) {
-            router.replace(store.safeHome());
-        }
-    }
-
     return {
         // state
         user, token, loading, error, warning,
         // computed
         isAuthenticated, role, isAdmin, isStaff, isClient, fullName,
         // methods
-        loginWithGoogle, logout, fetchMe, requireRole,
+        loginWithGoogle, logout, fetchMe,
     };
 }

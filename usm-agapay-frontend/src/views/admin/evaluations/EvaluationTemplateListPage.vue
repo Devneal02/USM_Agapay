@@ -97,7 +97,6 @@
                 <template #default="{ close }">
                   <button
                     v-can="'evaluations.template.assign'"
-                    v-can-resource="`evaluation_template:${template.id}`"
                     type="button"
                     class="table-row-action"
                     @click="openAssignPanel(template); close()"
@@ -107,7 +106,6 @@
                   </button>
                   <router-link
                     v-can="'evaluations.template.edit'"
-                    v-can-resource="`evaluation_template:${template.id}`"
                     :to="`/admin/evaluations/${template.id}/edit`"
                     class="table-row-action"
                     @click="close"
@@ -117,7 +115,6 @@
                   </router-link>
                   <button
                     v-can="'evaluations.template.delete'"
-                    v-can-resource="`evaluation_template:${template.id}`"
                     type="button"
                     class="text-danger table-row-action"
                     @click="confirmDelete(template); close()"

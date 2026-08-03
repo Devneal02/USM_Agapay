@@ -12,11 +12,17 @@ class EvaluationTemplatePolicy
 {
     use PolicyHelpers;
 
+    public function viewAny(User $user): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.view'), 'permission_denied')
+            ->response();
+    }
+
     public function view(User $user, ?EvaluationTemplate $template = null): Response
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('evaluations.view'), 'permission_denied')
-            ->denyIf($user->isClient(), 'clients_cannot_view_templates')
             ->response();
     }
 
@@ -24,7 +30,6 @@ class EvaluationTemplatePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('evaluations.template.create'), 'permission_denied')
-            ->denyIf($user->isClient(), 'clients_cannot_create_templates')
             ->response();
     }
 
@@ -32,7 +37,6 @@ class EvaluationTemplatePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('evaluations.template.edit'), 'permission_denied')
-            ->denyIf($user->isClient(), 'clients_cannot_edit_templates')
             ->denyIf($template && ! $this->managesOffice($user, $template->office_id), 'office_mismatch')
             ->response();
     }
@@ -41,7 +45,6 @@ class EvaluationTemplatePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('evaluations.template.delete'), 'permission_denied')
-            ->denyIf($user->isClient(), 'clients_cannot_delete_templates')
             ->denyIf($template && ! $this->managesOffice($user, $template->office_id), 'office_mismatch')
             ->response();
     }
@@ -50,7 +53,6 @@ class EvaluationTemplatePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('evaluations.template.assign'), 'permission_denied')
-            ->denyIf($user->isClient(), 'clients_cannot_assign_templates')
             ->response();
     }
 }

@@ -27,7 +27,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 512M
     restart: unless-stopped
 
@@ -54,7 +54,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 512M
     restart: unless-stopped
 
@@ -86,7 +86,13 @@ services:
       minio:
         condition: service_started
     healthcheck:
-      test: ["CMD", "php", "-r", "echo file_get_contents('http://127.0.0.1:8000/up') !== false ? 'ok' : exit(1);"]
+      test:
+        [
+          "CMD",
+          "php",
+          "-r",
+          "echo file_get_contents('http://127.0.0.1:8000/up') !== false ? 'ok' : exit(1);",
+        ]
       interval: 15s
       timeout: 30s
       retries: 5
@@ -102,8 +108,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: 512M
+          cpus: "1.0"
+          memory: 2G
     restart: unless-stopped
 
   backend-test:
@@ -140,8 +146,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '1.0'
-          memory: 512M
+          cpus: "1.0"
+          memory: 2G
     restart: "no"
 
   backend-queue:
@@ -168,7 +174,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 256M
     restart: unless-stopped
 
@@ -196,7 +202,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 256M
     restart: unless-stopped
 
@@ -224,7 +230,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 256M
     restart: unless-stopped
 
@@ -261,7 +267,21 @@ services:
     networks:
       - data-net
     healthcheck:
-      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}", "-C", "-Q", "SELECT 1", "-b"]
+      test:
+        [
+          "CMD",
+          "/opt/mssql-tools18/bin/sqlcmd",
+          "-S",
+          "localhost",
+          "-U",
+          "sa",
+          "-P",
+          "${MSSQL_SA_PASSWORD:-Agapay_Strong!2026}",
+          "-C",
+          "-Q",
+          "SELECT 1",
+          "-b",
+        ]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -269,7 +289,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '2.0'
+          cpus: "2.0"
           memory: 2G
     restart: unless-stopped
 
@@ -295,7 +315,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '0.5'
+          cpus: "0.5"
           memory: 512M
     restart: unless-stopped
 

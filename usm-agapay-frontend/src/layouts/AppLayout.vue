@@ -532,7 +532,7 @@ const isLoggingOut = ref(false);
 const mainContent = ref(null);
 let pendingNavigation = null;
 
-const defaultFooterText = "USM Agapay v1.0.0 | Developed by BS Computer Science Interns | © 2026 University of Southern Mindanao";
+const defaultFooterText = "© 2026 University of Southern Mindanao";
 
 function handleNav(navigate) {
   if (dirtyStore.scheduleDirty) {

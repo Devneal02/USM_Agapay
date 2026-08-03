@@ -8,125 +8,99 @@ use App\Domain\Evaluation\Models\TicketEvaluation;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service;
 use App\Domain\Ticket\Models\Ticket;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
+/**
+ * Evaluation policy surface:
+ *   submit, viewResults, viewAny, view, create, update, delete.
+ *
+ * Submitting is a client ability (evaluations.submit); viewing results
+ * is system-admin only (evaluations.results.view). Clients may view
+ * their own evaluation. System admins pass every ability through the
+ * AppServiceProvider Gate::before override.
+ */
 class EvaluationPolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    protected function setUp(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('viewAny', TicketEvaluation::class),
-                "Role [{$role}] should be allowed to viewAny evaluations."
-            );
-        }
-
-        $this->assertFalse(
-            Gate::allows('viewAny', TicketEvaluation::class),
-            'Unauthenticated guests must not viewAny evaluations.'
-        );
+        parent::setUp();
+        $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_view_lets_clients_only_see_their_own_evaluation(): void
+    public function test_submit_requires_the_evaluations_submit_permission(): void
     {
-        $client = User::factory()->create(['role' => 'client']);
-        $otherClient = User::factory()->create(['role' => 'client']);
+        $this->assertTrue(Gate::forUser($this->user('client'))->allows('submit', TicketEvaluation::class));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('submit', TicketEvaluation::class));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('submit', TicketEvaluation::class));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('submit', TicketEvaluation::class));
+    }
+
+    public function test_view_results_and_view_any_require_the_results_view_permission(): void
+    {
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('viewResults', TicketEvaluation::class));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('viewAny', TicketEvaluation::class));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('viewResults', TicketEvaluation::class));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('viewAny', TicketEvaluation::class));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('viewAny', TicketEvaluation::class));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('viewAny', TicketEvaluation::class));
+    }
+
+    public function test_view_allows_owning_clients_and_results_viewers(): void
+    {
+        $client = $this->user('client');
+        $otherClient = $this->user('client');
         $service = $this->createService();
         $ticket = $this->createTicket($client, $service);
         $evaluation = $this->createEvaluation($ticket, $client);
 
-        $this->assertTrue(
-            Gate::forUser($client)->allows('view', $evaluation),
-            'Owner client should be allowed to view their own evaluation.'
-        );
-        $this->assertFalse(
-            Gate::forUser($otherClient)->allows('view', $evaluation),
-            'Other clients must not view another client\'s evaluation.'
-        );
-
-        foreach (['system_admin', 'office_admin', 'service_staff'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('view', $evaluation),
-                "Role [{$role}] should be allowed to view any evaluation."
-            );
-        }
+        $this->assertTrue(Gate::forUser($client)->allows('view', $evaluation));
+        $this->assertFalse(Gate::forUser($otherClient)->allows('view', $evaluation));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('view', $evaluation));
     }
 
-    public function test_create_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    public function test_create_requires_the_submit_permission(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('create', TicketEvaluation::class),
-                "Role [{$role}] should be allowed to create evaluations."
-            );
-        }
-
-        $this->assertFalse(
-            Gate::allows('create', TicketEvaluation::class),
-            'Unauthenticated guests must not create evaluations.'
-        );
+        $this->assertTrue(Gate::forUser($this->user('client'))->allows('create', TicketEvaluation::class));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('create', TicketEvaluation::class));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('create', TicketEvaluation::class));
     }
 
-    public function test_update_is_allowed_only_for_system_admin(): void
+    public function test_update_requires_the_results_view_permission(): void
     {
-        $client = User::factory()->create(['role' => 'client']);
+        $client = $this->user('client');
         $service = $this->createService();
         $ticket = $this->createTicket($client, $service);
         $evaluation = $this->createEvaluation($ticket, $client);
 
-        $this->assertFalse(
-            Gate::forUser($client)->allows('update', $evaluation),
-            'Clients must not update evaluations.'
-        );
-
-        foreach (['office_admin', 'service_staff'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('update', $evaluation),
-                "Role [{$role}] must not update evaluations."
-            );
-        }
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('update', $evaluation),
-            'System admin should be allowed to update evaluations.'
-        );
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('update', $evaluation));
+        $this->assertFalse(Gate::forUser($client)->allows('update', $evaluation));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('update', $evaluation));
     }
 
-    public function test_delete_is_allowed_only_for_system_admin(): void
+    public function test_delete_is_denied_for_everyone_except_the_system_admin_override(): void
     {
-        $client = User::factory()->create(['role' => 'client']);
+        $client = $this->user('client');
         $service = $this->createService();
         $ticket = $this->createTicket($client, $service);
         $evaluation = $this->createEvaluation($ticket, $client);
 
-        $this->assertFalse(
-            Gate::forUser($client)->allows('delete', $evaluation),
-            'Clients must not delete evaluations.'
-        );
+        $this->assertFalse(Gate::forUser($client)->allows('delete', $evaluation));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('delete', $evaluation));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('delete', $evaluation));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('delete', $evaluation));
+    }
 
-        foreach (['office_admin', 'service_staff'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('delete', $evaluation),
-                "Role [{$role}] must not delete evaluations."
-            );
-        }
+    // ── Fixtures ───────────────────────────────────────────────────────
 
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('delete', $evaluation),
-            'System admin should be allowed to delete evaluations.'
-        );
+    private function user(string $role): User
+    {
+        return User::factory()->create(['role' => $role]);
     }
 
     private function createService(string $officeName = 'Registrar', string $officeCode = 'REG'): Service
@@ -176,7 +150,6 @@ class EvaluationPolicyTest extends TestCase
             'ticket_id' => $ticket->id,
             'client_id' => $client->id,
             'template_id' => $template->id,
-            'answers' => ['q1' => 5],
             'submitted_at' => now(),
         ]);
     }

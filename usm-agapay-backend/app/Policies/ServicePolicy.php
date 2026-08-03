@@ -12,6 +12,13 @@ class ServicePolicy
 {
     use PolicyHelpers;
 
+    public function viewAny(User $user): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.services.view') && ! $user->can('tickets.create'), 'permission_denied')
+            ->response();
+    }
+
     public function view(User $user, ?Service $service = null): Response
     {
         return (new PolicyGuard)
@@ -23,7 +30,6 @@ class ServicePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.services.create'), 'permission_denied')
-            ->denyIf($user->isClient(), 'clients_cannot_create_services')
             ->response();
     }
 

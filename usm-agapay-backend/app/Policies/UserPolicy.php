@@ -3,14 +3,11 @@
 namespace App\Policies;
 
 use App\Domain\Auth\Models\User;
-use App\Policies\Concerns\PolicyHelpers;
 use App\Policies\Support\PolicyGuard;
 use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
-    use PolicyHelpers;
-
     /**
      * Determine whether the user can view any users.
      */
@@ -23,7 +20,6 @@ class UserPolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.staff.view'), 'permission_denied')
-            ->denyIf(! $this->isStaffRole($user), 'staff_only')
             ->response();
     }
 
@@ -31,7 +27,6 @@ class UserPolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.staff.add'), 'permission_denied')
-            ->denyIf(! $user->isOfficeAdmin(), 'office_admin_only')
             ->response();
     }
 
@@ -39,7 +34,6 @@ class UserPolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.staff.remove'), 'permission_denied')
-            ->denyIf(! $user->isOfficeAdmin(), 'office_admin_only')
             ->response();
     }
 

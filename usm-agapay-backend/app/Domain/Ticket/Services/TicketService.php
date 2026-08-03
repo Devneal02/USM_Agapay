@@ -432,7 +432,8 @@ class TicketService
 
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
 
-            if ($actor->hasRole('service_staff')) {
+            if (! $actor->hasPermissionTo('tickets.assign')
+                && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot comment on this ticket until you have accepted it.');
@@ -470,7 +471,8 @@ class TicketService
 
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
 
-            if ($actor->hasRole('service_staff')) {
+            if (! $actor->hasPermissionTo('tickets.assign')
+                && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot add attachments to this ticket until you have accepted it.');

@@ -83,10 +83,6 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::post('impersonation/stop', [ImpersonationController::class, 'stop']);
     });
 
-    // Resource-aware authorization checks (used by frontend v-can-resource)
-    Route::post('authorize', [\App\Http\Controllers\Auth\AuthorizationController::class, 'check']);
-    Route::post('authorize/batch', [\App\Http\Controllers\Auth\AuthorizationController::class, 'authorizeBatch']);
-
     // Consent
     Route::prefix('legal')->group(function () {
         Route::get('consent/status', [ConsentController::class, 'status']);
@@ -324,9 +320,9 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::post('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'update'])
             ->middleware('permission:settings.manage');
 
-        // Detailed health check (system_admin only — exposes infrastructure details)
+        // Detailed health check (system admin only — exposes infrastructure details)
         Route::get('health/detailed', [HealthController::class, 'detailed'])
-            ->middleware('role:system_admin');
+            ->middleware('permission:health.view');
 
         // System logs viewer (read-only backend log)
         Route::get('system-logs', [\App\Http\Controllers\SystemAdmin\SystemLogController::class, 'index'])

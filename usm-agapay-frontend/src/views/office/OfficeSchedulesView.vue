@@ -17,7 +17,6 @@
         </button>
         <button
           v-can="'offices.schedule.edit'"
-          v-can-resource="`office:${resolvedOfficeId}`"
           type="button"
           class="btn btn-primary"
           :disabled="saving || loading"

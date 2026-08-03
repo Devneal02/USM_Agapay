@@ -29,11 +29,14 @@ trait PolicyHelpers
         'cancelled_by_office',
     ];
 
-    protected const STAFF_ROLES = ['service_staff', 'office_admin', 'system_admin'];
-
-    protected function isStaffRole(User $user): bool
+    /**
+     * Office-wide authority is derived from an existing administrative
+     * permission (tickets.assign) rather than a role name. It is granted
+     * only to office admins (and system admins via the global grant).
+     */
+    protected function hasOfficeWideAuthority(User $user): bool
     {
-        return in_array($user->role, self::STAFF_ROLES, true);
+        return $user->can('tickets.assign');
     }
 
     protected function isTicketOwner(User $user, Ticket $ticket): bool
@@ -48,7 +51,13 @@ trait PolicyHelpers
 
     protected function managesOffice(User $user, Office|int|string $office): bool
     {
-        return $user->canManageOffice($office);
+        if (! $user->can('tickets.assign')) {
+            return false;
+        }
+
+        $officeId = $office instanceof Office ? $office->getKey() : $office;
+
+        return $user->offices()->whereKey($officeId)->exists();
     }
 
     protected function isAssignedStaff(User $user, Ticket $ticket): bool

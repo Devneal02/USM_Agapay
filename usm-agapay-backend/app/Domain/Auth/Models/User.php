@@ -140,7 +140,11 @@ class User extends Authenticatable
 
     public function canManageOffice(Office|int|string $office): bool
     {
-        if (! $this->isOfficeAdmin()) {
+        if ($this->hasRole('system_admin')) {
+            return true;
+        }
+
+        if (! $this->can('tickets.assign')) {
             return false;
         }
 

@@ -13,7 +13,9 @@ use Illuminate\Auth\Access\Response;
  *
  * Each method owns a ticket permission plus its resource context
  * (ownership, office membership, assignment, ticket status) and returns
- * a Response carrying the denial reason consumed by AuthorizationService.
+ * a Response carrying the denial reason surfaced as the 403 detail.
+ * Office-wide staff authority is derived from the tickets.assign
+ * permission (only held by office admins), never from role names.
  */
 class TicketPolicy
 {
@@ -23,7 +25,12 @@ class TicketPolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('tickets.view'), 'permission_denied')
-            ->denyIf($ticket && $user->isClient() && ! $this->isTicketOwner($user, $ticket), 'not_ticket_owner')
+            ->denyIf(
+                $ticket
+                    && ! $this->isTicketOwner($user, $ticket)
+                    && ! $this->belongsToOffice($user, $ticket),
+                'not_ticket_owner'
+            )
             ->response();
     }
 
@@ -31,7 +38,6 @@ class TicketPolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('tickets.create'), 'permission_denied')
-            ->denyIf(! $user->isClient(), 'only_clients_can_create_tickets')
             ->response();
     }
 
@@ -69,7 +75,7 @@ class TicketPolicy
             ->denyIf(! $user->can('tickets.resolve'), 'permission_denied')
             ->denyIf($ticket && ! $this->belongsToOffice($user, $ticket), 'office_mismatch')
             ->denyIf($ticket && $ticket->status !== 'in_progress', 'invalid_status')
-            ->denyIf($ticket && ! $this->isAssignedStaff($user, $ticket) && ! $user->isOfficeAdmin(), 'not_assigned_staff')
+            ->denyIf($ticket && ! $this->isAssignedStaff($user, $ticket), 'not_assigned_staff')
             ->response();
     }
 
@@ -78,10 +84,8 @@ class TicketPolicy
         $guard = (new PolicyGuard)
             ->denyIf(! $user->can('tickets.cancel'), 'permission_denied');
 
-        if ($ticket === null || $user->isClient()) {
-            return $guard
-                ->denyIf($ticket && ! $this->isTicketOwner($user, $ticket), 'not_ticket_owner')
-                ->response();
+        if ($ticket === null || $this->isTicketOwner($user, $ticket)) {
+            return $guard->response();
         }
 
         return $guard
@@ -95,29 +99,21 @@ class TicketPolicy
         $guard = (new PolicyGuard)
             ->denyIf(! $user->can('tickets.comment'), 'permission_denied');
 
-        if ($ticket === null || $user->isClient()) {
-            return $guard
-                ->denyIf($ticket && ! $this->isTicketOwner($user, $ticket), 'not_ticket_owner')
-                ->denyIf($ticket && $this->isTerminalStatus($ticket), 'ticket_closed')
-                ->response();
+        if ($ticket === null) {
+            return $guard->response();
         }
 
-        if ($user->isOfficeAdmin()) {
+        if ($this->isTicketOwner($user, $ticket)) {
             return $guard
-                ->denyIf(! $this->belongsToOffice($user, $ticket), 'office_mismatch')
                 ->denyIf($this->isTerminalStatus($ticket), 'ticket_closed')
                 ->response();
         }
 
-        if ($this->isStaffRole($user)) {
-            return $guard
-                ->denyIf(! $this->belongsToOffice($user, $ticket), 'office_mismatch')
-                ->denyIf($this->isTerminalStatus($ticket), 'ticket_closed')
-                ->denyIf(! $this->isAssignedStaff($user, $ticket), 'not_assigned_staff')
-                ->response();
-        }
-
-        return $guard->denyIf(true, 'insufficient_role')->response();
+        return $guard
+            ->denyIf(! $this->belongsToOffice($user, $ticket), 'office_mismatch')
+            ->denyIf($this->isTerminalStatus($ticket), 'ticket_closed')
+            ->denyIf(! $this->hasOfficeWideAuthority($user) && ! $this->isAssignedStaff($user, $ticket), 'not_assigned_staff')
+            ->response();
     }
 
     public function addAttachments(User $user, ?Ticket $ticket = null): Response
@@ -129,7 +125,6 @@ class TicketPolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('tickets.evaluate'), 'permission_denied')
-            ->denyIf($ticket && ! $user->isClient(), 'only_clients_can_evaluate')
             ->denyIf($ticket && ! $this->isTicketOwner($user, $ticket), 'not_ticket_owner')
             ->denyIf($ticket && $ticket->status !== 'waiting_for_evaluation', 'invalid_status')
             ->denyIf($ticket && $ticket->evaluation()->exists(), 'already_evaluated')
@@ -138,24 +133,20 @@ class TicketPolicy
 
     public function downloadAttachment(User $user, Ticket $ticket): Response
     {
-        if ($user->isClient()) {
-            return (new PolicyGuard)
-                ->denyIf(! $this->isTicketOwner($user, $ticket), 'not_ticket_owner')
-                ->response();
+        if ($this->isTicketOwner($user, $ticket)) {
+            return (new PolicyGuard)->response();
         }
 
-        if ($user->isOfficeAdmin()) {
-            return (new PolicyGuard)
-                ->denyIf(! $this->belongsToOffice($user, $ticket), 'office_mismatch')
-                ->response();
+        if (! $this->belongsToOffice($user, $ticket)) {
+            return (new PolicyGuard)->denyIf(true, 'office_mismatch')->response();
         }
 
-        if ($this->isStaffRole($user)) {
-            return (new PolicyGuard)
-                ->denyIf(! $this->isAssignedStaff($user, $ticket) && ! $this->isClaimedBy($user, $ticket), 'not_assigned_staff')
-                ->response();
+        if ($this->hasOfficeWideAuthority($user)) {
+            return (new PolicyGuard)->response();
         }
 
-        return (new PolicyGuard)->denyIf(true, 'insufficient_role')->response();
+        return (new PolicyGuard)
+            ->denyIf(! $this->isAssignedStaff($user, $ticket) && ! $this->isClaimedBy($user, $ticket), 'not_assigned_staff')
+            ->response();
     }
 }

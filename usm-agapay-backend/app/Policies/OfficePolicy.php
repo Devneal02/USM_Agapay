@@ -12,6 +12,13 @@ class OfficePolicy
 {
     use PolicyHelpers;
 
+    public function viewAny(User $user): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('offices.view'), 'permission_denied')
+            ->response();
+    }
+
     public function view(User $user, ?Office $office = null): Response
     {
         return (new PolicyGuard)
@@ -23,7 +30,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('offices.create'), 'permission_denied')
-            ->denyIf($user->isClient(), 'clients_cannot_create_offices')
             ->response();
     }
 
@@ -44,7 +50,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('offices.delete'), 'permission_denied')
-            ->denyIf(! $user->hasRole('system_admin'), 'only_system_admin_can_delete_offices')
             ->response();
     }
 
@@ -52,7 +57,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('offices.schedule.view'), 'permission_denied')
-            ->denyIf(! $this->isStaffRole($user), 'staff_only')
             ->response();
     }
 
@@ -60,7 +64,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('offices.schedule.edit'), 'permission_denied')
-            ->denyIf(! $this->isStaffRole($user), 'staff_only')
             ->response();
     }
 }

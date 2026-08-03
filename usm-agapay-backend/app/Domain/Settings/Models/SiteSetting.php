@@ -18,7 +18,7 @@ class SiteSetting extends Model
 
     public const DEFAULT_TAGLINE = 'University Ticketing System';
 
-    public const DEFAULT_FOOTER_TEXT = 'USM Agapay v1.0.0 | Developed by BS Computer Science Interns | © 2026 University of Southern Mindanao';
+    public const DEFAULT_FOOTER_TEXT = '© 2026 University of Southern Mindanao';
 
     public static function getInstance(): self
     {

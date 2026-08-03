@@ -5,7 +5,7 @@
  *
  * Route meta conventions:
  *   requiresAuth  {boolean}   — redirect to /login if not authenticated
- *   roles         {string[]}  — allowed roles; redirect to safeHome if not in list
+ *   permission    {string}    — permission slug required; redirect to safeHome if missing
  *   layout        {string}    — 'app' | 'client' | 'staff' | 'admin' | 'none'
  *   titleKey      {string}    — i18n key (e.g. 'page.dashboard') resolved
  *                               by the afterEach guard into document.title
@@ -366,7 +366,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "offices.schedule.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
       breadcrumb: [{ label: "Office" }, { label: "Schedules" }],
@@ -380,7 +379,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "offices.schedule.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
       breadcrumb: [{ label: "Office" }, { label: "Schedules" }],
@@ -393,7 +391,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "office.staff.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
       breadcrumb: [{ label: "Office" }, { label: "Staff" }],
@@ -407,7 +404,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "office.staff.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
       breadcrumb: [{ label: "Office" }, { label: "Staff" }],
@@ -424,7 +420,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "reports.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "nav.items.reports",
       breadcrumb: [{ label: "Reports" }],
@@ -538,7 +533,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "office.services.view",
-      roles: ["office_admin"],
       layout: "app",
       titleKey: "page.officeServices",
       breadcrumb: [{ label: "Office" }, { label: "Services" }],
@@ -648,13 +642,7 @@ router.beforeEach(async (to) => {
     return { name: "login", query: { redirect: to.fullPath } };
   }
 
-  // Role guard
-  const allowedRoles = to.meta?.roles ?? [];
-  if (allowedRoles.length && !allowedRoles.includes(auth.role)) {
-    return auth.safeHome();
-  }
-
-  // Permission guard — now reads directly from route meta
+  // Permission guard — reads directly from route meta
   const requiredPermission = to.meta?.permission;
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
     return auth.safeHome();

@@ -133,7 +133,6 @@
                 <button
                   type="button"
                   v-can="'office.services.edit'"
-                  v-can-resource="`service:${svc.id}`"
                   @click="
                     openForm(svc);
                     close();
@@ -145,7 +144,6 @@
                 <button
                   type="button"
                   v-can="'office.services.delete'"
-                  v-can-resource="`service:${svc.id}`"
                   class="text-danger"
                   @click="
                     confirmDelete(svc);

@@ -8,7 +8,6 @@
       <template #actions>
         <button
           v-can="'office.staff.add'"
-          v-can-resource="`office:${resolvedOfficeId}`"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openAddStaff"
@@ -125,8 +124,7 @@
               <TableActionMenu v-slot="{ close }">
                 <button
                   v-can="'office.staff.remove'"
-                  v-can-resource="`office:${resolvedOfficeId}`"
-                  type="button"
+                          type="button"
                   class="text-danger"
                   @click="confirmRemove(staff); close()"
                 >
