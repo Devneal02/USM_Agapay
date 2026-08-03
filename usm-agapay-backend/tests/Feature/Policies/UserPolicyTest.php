@@ -10,11 +10,10 @@ use Tests\TestCase;
 
 /**
  * User policy surface:
- *   viewAny, view, create, update, delete, viewStaff, addStaff,
- *   removeStaff, impersonate.
+ *   viewAny, view, create, update, delete, impersonate.
  *
- * Staff management abilities (viewStaff/addStaff/removeStaff) are granted
- * to office admins. User administration is system-admin only. Users are
+ * Staff management abilities (viewStaff/addStaff/removeStaff) live on
+ * OfficePolicy. User administration is system-admin only. Users are
  * created with a `role` column and the UserObserver auto-syncs the Spatie
  * role from RolePermissionSeeder.
  */
@@ -63,22 +62,6 @@ class UserPolicyTest extends TestCase
         $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('delete', $target));
         $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('delete', $target));
         $this->assertFalse(Gate::forUser($this->user('client'))->allows('delete', $target));
-    }
-
-    public function test_view_staff_requires_the_office_staff_view_permission(): void
-    {
-        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('viewStaff', User::class));
-        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('viewStaff', User::class));
-        $this->assertFalse(Gate::forUser($this->user('client'))->allows('viewStaff', User::class));
-        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('viewStaff', User::class));
-    }
-
-    public function test_add_and_remove_staff_require_the_office_staff_permissions(): void
-    {
-        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('addStaff', User::class));
-        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('removeStaff', User::class));
-        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('addStaff', User::class));
-        $this->assertFalse(Gate::forUser($this->user('client'))->allows('removeStaff', User::class));
     }
 
     public function test_impersonate_requires_the_users_impersonate_permission(): void

@@ -3,8 +3,6 @@
 namespace App\Policies;
 
 use App\Domain\Auth\Models\User;
-use App\Policies\Support\PolicyGuard;
-use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
@@ -14,27 +12,6 @@ class UserPolicy
     public function viewAny(User $user): bool
     {
         return $user->hasPermissionTo('users.view');
-    }
-
-    public function viewStaff(User $user, ?User $staff = null): Response
-    {
-        return (new PolicyGuard)
-            ->denyIf(! $user->can('office.staff.view'), 'permission_denied')
-            ->response();
-    }
-
-    public function addStaff(User $user, ?User $staff = null): Response
-    {
-        return (new PolicyGuard)
-            ->denyIf(! $user->can('office.staff.add'), 'permission_denied')
-            ->response();
-    }
-
-    public function removeStaff(User $user, ?User $staff = null): Response
-    {
-        return (new PolicyGuard)
-            ->denyIf(! $user->can('office.staff.remove'), 'permission_denied')
-            ->response();
     }
 
     /**
@@ -85,7 +62,7 @@ class UserPolicy
             return false;
         }
 
-        if ($targetUser->hasRole('system_admin')) {
+        if ($targetUser->isSystemAdmin()) {
             return false;
         }
 

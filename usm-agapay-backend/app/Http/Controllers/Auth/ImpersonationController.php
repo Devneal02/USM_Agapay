@@ -41,7 +41,7 @@ class ImpersonationController extends Controller
             return response()->json(['message' => 'You cannot impersonate yourself.'], 403);
         }
 
-        if ($user->hasRole('system_admin')) {
+        if ($user->isSystemAdmin()) {
             return response()->json(['message' => 'System administrators cannot be impersonated.'], 403);
         }
 

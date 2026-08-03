@@ -133,14 +133,19 @@ class User extends Authenticatable
         return $this->role === self::ROLE_CLIENT;
     }
 
-    public function isOfficeAdmin(): bool
+    /**
+     * Single centralized check for the system_admin role. All in-scope
+     * authorization code asks this helper instead of inspecting the role
+     * directly, so the 'system_admin' role name lives in one place.
+     */
+    public function isSystemAdmin(): bool
     {
-        return $this->role === self::ROLE_OFFICE_ADMIN;
+        return $this->hasRole('system_admin');
     }
 
     public function canManageOffice(Office|int|string $office): bool
     {
-        if ($this->hasRole('system_admin')) {
+        if ($this->isSystemAdmin()) {
             return true;
         }
 

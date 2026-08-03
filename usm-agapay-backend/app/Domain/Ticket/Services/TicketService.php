@@ -165,7 +165,7 @@ class TicketService
 
     public function markCommentsAsSeen(User $user, Ticket $ticket): void
     {
-        if ($user->hasRole('system_admin')) {
+        if ($user->isSystemAdmin()) {
             return;
         }
 
@@ -587,7 +587,7 @@ class TicketService
     {
         $query = Ticket::query();
 
-        if ($user->hasRole('system_admin')) {
+        if ($user->isSystemAdmin()) {
             return $query;
         }
 
@@ -622,7 +622,7 @@ class TicketService
 
     private function ensureCanProcessTicket(User $actor, Ticket $ticket): void
     {
-        if ($actor->hasRole('system_admin')) {
+        if ($actor->isSystemAdmin()) {
             return;
         }
 

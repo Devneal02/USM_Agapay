@@ -55,7 +55,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'office.access' => OfficeAccessMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
 
             'secure.upload' => \App\Http\Middleware\SecureUpload::class,
             'arta' => \App\Http\Middleware\ARTA::class,

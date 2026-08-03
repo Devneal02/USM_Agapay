@@ -53,6 +53,30 @@ class OfficePolicy
             ->response();
     }
 
+    public function viewStaff(User $user, ?Office $office = null): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.staff.view'), 'permission_denied')
+            ->denyIf($office && ! $this->managesOffice($user, $office), 'office_mismatch')
+            ->response();
+    }
+
+    public function addStaff(User $user, ?Office $office = null): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.staff.add'), 'permission_denied')
+            ->denyIf($office && ! $this->managesOffice($user, $office), 'office_mismatch')
+            ->response();
+    }
+
+    public function removeStaff(User $user, ?Office $office = null): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.staff.remove'), 'permission_denied')
+            ->denyIf($office && ! $this->managesOffice($user, $office), 'office_mismatch')
+            ->response();
+    }
+
     public function viewSchedule(User $user, ?Office $office = null): Response
     {
         return (new PolicyGuard)
