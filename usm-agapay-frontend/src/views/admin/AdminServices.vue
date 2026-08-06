@@ -68,20 +68,21 @@
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('admin.services.table.priority') }}</th>
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.services.table.arta') }}</th>
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('common.status') }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:table-cell">{{ t('common.dateCreated') }}</th>
             <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
           <template v-if="services.loading">
             <tr>
-              <td :colspan="6" class="p-0">
+              <td :colspan="7" class="p-0">
                 <SkeletonLoader type="table-row" :lines="5" />
               </td>
             </tr>
           </template>
           <template v-else-if="services.items.length === 0">
             <tr>
-              <td :colspan="6">
+              <td :colspan="7">
                 <EmptyState
                   variant="editorial"
                   :title="t('admin.services.empty.title')"
@@ -117,6 +118,9 @@
                 <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', service.active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400']">
                   {{ service.active ? t('status.active') : t('status.inactive') }}
                 </span>
+              </td>
+              <td class="hidden px-4 py-3 xl:table-cell text-muted-foreground whitespace-nowrap">
+                {{ formatDate(service.created_at) }}
               </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
@@ -307,7 +311,7 @@ import { useServicesStore } from '@/stores/services';
 import { useUiStore } from '@/stores/ui';
 
 import { useI18n } from '@/composables/useI18n';
-import { apiErrorMessage } from '@/utils/format';
+import { apiErrorMessage, formatDate } from '@/utils/format';
 
 const { t } = useI18n();
 const auth = useAuthStore();

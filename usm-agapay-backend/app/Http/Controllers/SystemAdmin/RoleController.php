@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\SystemAdmin;
 
 use App\Domain\Auth\Models\PermissionDependency;
+use App\Domain\Auth\Models\User;
 use App\Domain\Auth\Services\RoleService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SystemAdmin\StoreRoleRequest;
@@ -29,6 +30,8 @@ class RoleController extends Controller
 
     public function index(): JsonResponse
     {
+        $this->authorize('viewAny', Role::class);
+
         $roles = Role::where('guard_name', 'web')
             ->with(['permissions' => function ($query) {
                 $query->where('guard_name', 'web');
@@ -40,13 +43,21 @@ class RoleController extends Controller
 
     public function show(Role $role): JsonResponse
     {
-        return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
+        $this->authorize('view', $role);
+
+        $role->load(['permissions' => function ($query) {
             $query->where('guard_name', 'web');
-        }]))]);
+        }])->loadCount('users');
+
+        $role->setRelation('users', $role->users()->orderBy('name')->get(['id', 'name', 'email', 'role', 'status']));
+
+        return response()->json(['data' => $this->rolePayload($role)]);
     }
 
     public function update(UpdateRoleRequest $request, Role $role): JsonResponse
     {
+        $this->authorize('update', $role);
+
         $role = $this->roleService->updatePermissions($role, $request->validated(), $request);
 
         return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
@@ -56,11 +67,28 @@ class RoleController extends Controller
 
     public function store(StoreRoleRequest $request): JsonResponse
     {
+        $this->authorize('store', Role::class);
+
         $role = $this->roleService->createRole($request->validated(), $request);
 
         return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
             $query->where('guard_name', 'web');
         }]))], 201);
+    }
+
+    /**
+     * DELETE /api/admin/roles/{role}
+     *
+     * Delete a custom role. Built-in roles and roles that still have
+     * assigned users are rejected by {@see RoleService::assertDeletable}.
+     */
+    public function destroy(Role $role, Request $request): JsonResponse
+    {
+        $this->authorize('delete', $role);
+
+        $this->roleService->deleteRole($role, $request);
+
+        return response()->json(['message' => __('Role deleted successfully.')]);
     }
 
     /**
@@ -71,6 +99,8 @@ class RoleController extends Controller
      */
     public function clone(Request $request, Role $role): JsonResponse
     {
+        $this->authorize('clone', $role);
+
         $role = $this->roleService->cloneRole($role, $request);
 
         return response()->json(['data' => $this->rolePayload($role->load(['permissions' => function ($query) {
@@ -80,6 +110,8 @@ class RoleController extends Controller
 
     public function permissions(): JsonResponse
     {
+        $this->authorize('viewAny', Role::class);
+
         $permissions = Permission::where('guard_name', 'web')
             ->with('group')
             ->orderBy('name')
@@ -90,6 +122,8 @@ class RoleController extends Controller
 
     public function dependencies(): JsonResponse
     {
+        $this->authorize('viewAny', Role::class);
+
         $dependencies = PermissionDependency::with(['permission', 'dependsOn'])
             ->whereHas('permission', fn ($q) => $q->where('guard_name', 'web'))
             ->whereHas('dependsOn', fn ($q) => $q->where('guard_name', 'web'))
@@ -112,6 +146,8 @@ class RoleController extends Controller
      */
     public function restoreDefaults(Role $role): JsonResponse
     {
+        $this->authorize('restoreDefaults', $role);
+
         $defaults = $this->getDefaultPermissions($role->name);
 
         DB::transaction(function () use ($role, $defaults) {
@@ -167,11 +203,13 @@ class RoleController extends Controller
      */
     private function rolePayload(Role $role): array
     {
-        return [
+        $payload = [
             'id' => $role->id,
             'name' => $role->display_name ?: $role->name,
             'slug' => $role->name,
+            'is_built_in' => $this->roleService->isBuiltInRole($role),
             'description' => $role->description,
+            'presentation_profile' => $role->presentation_profile ?? 'CLIENT',
             'users_count' => $role->users_count ?? 0,
             'permissions' => $role->permissions
                 ->map(fn (Permission $permission) => $this->permissionPayload($permission))
@@ -179,6 +217,18 @@ class RoleController extends Controller
             'created_at' => $role->created_at?->toISOString(),
             'updated_at' => $role->updated_at?->toISOString(),
         ];
+
+        if ($role->relationLoaded('users')) {
+            $payload['users'] = $role->users->map(fn (User $user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'status' => $user->status,
+            ])->values();
+        }
+
+        return $payload;
     }
 
     /**

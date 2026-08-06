@@ -247,5 +247,21 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
         this.loading = false;
       }
     },
+
+    async deleteRole(roleId) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await api.delete(`/admin/roles/${roleId}`);
+        await this.fetchRoles();
+        return response.data;
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to delete role";
+        console.error("Error deleting role:", err);
+        throw err;
+      } finally {
+        this.loading = false;
+      }
+    },
   },
 });

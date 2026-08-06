@@ -84,6 +84,11 @@
               {{ t("office.staff.table.status") }}
             </th>
             <th
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+            >
+              {{ t("common.dateCreated") }}
+            </th>
+            <th
               class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
               {{ t("common.actions") }}
@@ -120,6 +125,7 @@
                 {{ statusLabel(staff.status) }}
               </div>
             </td>
+            <td class="px-4 py-3 text-muted-foreground">{{ formatDate(staff.created_at) }}</td>
             <td class="px-4 py-3 text-right">
               <TableActionMenu v-slot="{ close }">
                 <button
@@ -262,7 +268,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useOfficesStore } from "@/stores/offices";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
-import { apiErrorMessage, statusLabel } from "@/utils/format";
+import { apiErrorMessage, formatDate, statusLabel } from "@/utils/format";
 
 const props = defineProps({
   officeId: { type: String, default: null },

@@ -14,7 +14,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class UserController extends Controller
@@ -79,17 +78,11 @@ class UserController extends Controller
             $before = $user->only(['name', 'role', 'status']);
 
             $user->update(collect($data)
-                ->only(['name', 'role', 'status'])
+                ->only(['name', 'status'])
                 ->all());
 
-            if (array_key_exists('role', $data)) {
-                if (Role::where('name', $data['role'])->exists()) {
-                    $user->syncRoles([$data['role']]);
-                }
-            }
-
             if (array_key_exists('office_ids', $data)) {
-                $role = $data['role'] ?? $user->role;
+                $role = $user->role;
 
                 if ($role === 'client' && $data['office_ids'] !== []) {
                     throw new AuthorizationException('Only roles that handle tickets can be assigned to offices.');
@@ -102,11 +95,6 @@ class UserController extends Controller
                 }
 
                 $user->offices()->sync($officeIds);
-            } elseif ($request->has('role')) {
-                $role = $request->input('role');
-                if ($role === 'client') {
-                    $user->offices()->sync([]);
-                }
             }
 
             AuditLog::create([

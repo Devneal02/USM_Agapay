@@ -15,10 +15,7 @@
 
         <select v-model="filters.role" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterRoleAria')">
           <option value="">{{ t('admin.users.allRoles') }}</option>
-          <option value="client">{{ t('role.client') }}</option>
-          <option value="service_staff">{{ t('role.service_staff') }}</option>
-          <option value="office_admin">{{ t('role.office_admin') }}</option>
-          <option value="system_admin">{{ t('role.system_admin') }}</option>
+          <option v-for="role in roleOptions" :key="role.slug" :value="role.slug">{{ role.name }}</option>
         </select>
         <select v-model="filters.status" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterStatusAria')">
           <option value="">{{ t('admin.users.allStatuses') }}</option>
@@ -44,20 +41,21 @@
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.users.columnRole') }}</th>
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('admin.users.columnStatus') }}</th>
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.users.columnOffices') }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:table-cell">{{ t('common.dateCreated') }}</th>
             <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
           <template v-if="users.loading">
             <tr>
-              <td :colspan="5" class="p-0">
+              <td :colspan="6" class="p-0">
                 <SkeletonLoader type="table-row" :lines="6" />
               </td>
             </tr>
           </template>
           <template v-else-if="users.items.length === 0">
             <tr>
-              <td :colspan="5">
+              <td :colspan="6">
                 <EmptyState
                   variant="editorial"
                   :title="t('admin.users.emptyTitle')"
@@ -88,11 +86,18 @@
               <td class="hidden px-4 py-3 lg:table-cell text-muted-foreground">
                 {{ (user.offices ?? []).map((office) => office.code).join(', ') || '—' }}
               </td>
+              <td class="hidden px-4 py-3 xl:table-cell text-muted-foreground whitespace-nowrap">
+                {{ formatDate(user.created_at) }}
+              </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button v-can="'users.edit'" type="button" @click="openEdit(user); close()">
                     <Pencil :size="14" />
                     {{ t('common.edit') }}
+                  </button>
+                  <button v-can="'roles.assign_role'" type="button" @click="openAssignRole(user); close()">
+                    <Shield :size="14" />
+                    {{ t('admin.users.assignRole') }}
                   </button>
                   <button v-if="canImpersonate(user)" type="button" @click="confirmImpersonate(user); close()">
                     <UserCog :size="14" />
@@ -136,38 +141,22 @@
                 </template>
               </FeedbackInput>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FeedbackInput
-                  :label="t('admin.users.editModal.role')"
-                  input-id="user-role"
-                >
-                  <template #default="{ inputId }">
-                    <select :id="inputId" v-model="form.role" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                      <option value="client">{{ t('role.client') }}</option>
-                      <option value="service_staff">{{ t('role.service_staff') }}</option>
-                      <option value="office_admin">{{ t('role.office_admin') }}</option>
-                      <option value="system_admin">{{ t('role.system_admin') }}</option>
-                    </select>
-                  </template>
-                </FeedbackInput>
-
-                <FeedbackInput
-                  :label="t('admin.users.editModal.status')"
-                  input-id="user-status"
-                >
-                  <template #default="{ inputId }">
-                    <select :id="inputId" v-model="form.status" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                      <option value="active">{{ t('status.active') }}</option>
-                      <option value="warning">{{ t('status.warning-user') }}</option>
-                      <option value="suspended">{{ t('status.suspended') }}</option>
-                      <option value="disabled">{{ t('status.disabled') }}</option>
-                    </select>
-                  </template>
-                </FeedbackInput>
-              </div>
+              <FeedbackInput
+                :label="t('admin.users.editModal.status')"
+                input-id="user-status"
+              >
+                <template #default="{ inputId }">
+                  <select :id="inputId" v-model="form.status" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                    <option value="active">{{ t('status.active') }}</option>
+                    <option value="warning">{{ t('status.warning-user') }}</option>
+                    <option value="suspended">{{ t('status.suspended') }}</option>
+                    <option value="disabled">{{ t('status.disabled') }}</option>
+                  </select>
+                </template>
+              </FeedbackInput>
 
               <FeedbackInput
-                v-show="['service_staff', 'office_admin'].includes(form.role)"
+                v-show="['service_staff', 'office_admin'].includes(currentRole)"
                 :label="t('admin.users.editModal.officeAssignments')"
                 input-id="user-offices"
                 :hint="t('admin.users.editModal.officeAdminSingleHint', 'Users in this role can only be assigned to one office.')"
@@ -208,7 +197,61 @@
       </div>
     </AnimatedTransition>
 
+    <!-- Assign Role Modal -->
+    <AnimatedTransition variant="scale">
+      <div v-if="assignRoleOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="assignRoleOpen = false" role="dialog" aria-modal="true">
+        <div class="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
+          <header class="flex items-center justify-between border-b border-border px-5 py-4">
+            <div>
+              <h2 class="text-lg font-semibold text-foreground">{{ t('admin.users.assignRoleModal.title') }}</h2>
+              <p class="mt-1 text-sm text-muted-foreground">{{ t('admin.users.assignRoleModal.description', { name: assignRoleTarget?.name }, 'Assign a new role to {name}.') }}</p>
+            </div>
+            <button type="button" class="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" :aria-label="t('admin.users.editModal.closeAria')" @click="assignRoleOpen = false">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </header>
 
+          <form class="flex min-h-0 flex-1 flex-col overflow-y-auto" @submit.prevent="saveAssignRole">
+            <main class="space-y-4 px-5 py-4">
+              <FeedbackInput
+                :label="t('admin.users.assignRoleModal.role')"
+                input-id="assign-role"
+              >
+                <template #default>
+                  <div class="grid max-h-60 gap-3 overflow-y-auto rounded-lg border border-border p-4 bg-muted/20">
+                    <label v-for="role in roleOptions" :key="role.slug" class="flex items-center gap-3 text-sm text-foreground cursor-pointer group">
+                      <input
+                        type="radio"
+                        name="assign_role"
+                        :value="role.slug"
+                        v-model="assignRoleValue"
+                        class="h-4 w-4 border-input text-primary focus:ring-primary accent-primary cursor-pointer"
+                      >
+                      <span class="group-hover:text-primary transition-colors">{{ role.name }}</span>
+                    </label>
+                  </div>
+                </template>
+              </FeedbackInput>
+
+              <div v-if="assignRoleError" class="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                <AlertCircle :size="18" aria-hidden="true" />
+                <span>{{ assignRoleError }}</span>
+              </div>
+            </main>
+
+            <footer class="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+              <button type="button" class="rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent" @click="assignRoleOpen = false">
+                {{ t('common.cancel') }}
+              </button>
+              <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" :disabled="assignRoleSaving">
+                <Loader2 v-if="assignRoleSaving" :size="14" class="animate-spin motion-reduce:animate-none" />
+                {{ t('admin.users.assignRoleModal.save') }}
+              </button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    </AnimatedTransition>
 
     <!-- Impersonate Confirmation -->
     <AppConfirmDialog
@@ -275,7 +318,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
 import { useSpotieRolesStore } from '@/stores/spotieRoles';
-import { apiErrorMessage, roleLabel, titleCase } from '@/utils/format';
+import { apiErrorMessage, roleLabel, titleCase, formatDate } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
 
 const { t } = useI18n();
@@ -291,9 +334,20 @@ const submitAttempted = ref(false);
 const form = reactive({
     id: null,
     name: '',
-    role: 'client',
     status: 'active',
     office_ids: [],
+});
+
+const currentRole = ref('');
+
+const roleOptions = computed(() => {
+    if (rolesStore.roles.length > 0) return rolesStore.roles;
+    return [
+        { slug: 'client', name: t('role.client') },
+        { slug: 'service_staff', name: t('role.service_staff') },
+        { slug: 'office_admin', name: t('role.office_admin') },
+        { slug: 'system_admin', name: t('role.system_admin') },
+    ];
 });
 
 
@@ -331,10 +385,10 @@ function openEdit(user) {
     Object.assign(form, {
         id: user.id,
         name: user.name,
-        role: user.role,
         status: user.status,
         office_ids: (user.offices ?? []).map((office) => office.id),
     });
+    currentRole.value = user.role;
     saveError.value = null;
     submitAttempted.value = false;
     modalOpen.value = true;
@@ -352,14 +406,6 @@ function toggleOffice(id) {
     }
 }
 
-watch(() => form.role, (newRole) => {
-    if (['office_admin', 'service_staff'].includes(newRole) && form.office_ids.length > 1) {
-        form.office_ids = [form.office_ids[0]];
-    }
-    if (!['service_staff', 'office_admin'].includes(newRole)) {
-        form.office_ids = [];
-    }
-});
 async function save() {
     submitAttempted.value = true;
     if (!form.name) return;
@@ -368,9 +414,8 @@ async function save() {
     try {
         await users.updateUser(form.id, {
             name: form.name,
-            role: form.role,
             status: form.status,
-            office_ids: ['service_staff', 'office_admin'].includes(form.role) ? form.office_ids : [],
+            office_ids: ['service_staff', 'office_admin'].includes(currentRole.value) ? form.office_ids : [],
         });
         modalOpen.value = false;
         ui.toastSuccess(t('admin.users.toast.saved', 'User updated successfully'));
@@ -379,6 +424,43 @@ async function save() {
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.users.errors.save'));
         ui.toastError(saveError.value);
+    }
+}
+
+const assignRoleOpen = ref(false);
+const assignRoleSaving = ref(false);
+const assignRoleError = ref(null);
+const assignRoleTarget = ref(null);
+const assignRoleValue = ref('');
+
+function openAssignRole(user) {
+    assignRoleTarget.value = user;
+    assignRoleValue.value = user.role;
+    assignRoleError.value = null;
+    assignRoleOpen.value = true;
+}
+
+async function saveAssignRole() {
+    if (!assignRoleTarget.value) return;
+    if (assignRoleValue.value === assignRoleTarget.value.role) {
+        assignRoleOpen.value = false;
+        return;
+    }
+    assignRoleError.value = null;
+    assignRoleSaving.value = true;
+
+    try {
+        await users.changeUserRole(assignRoleTarget.value.id, { role: assignRoleValue.value });
+        assignRoleOpen.value = false;
+        assignRoleTarget.value = null;
+        ui.toastSuccess(t('admin.users.toast.roleAssigned', { role: roleLabel(assignRoleValue.value) }, 'Role updated to {role}.'));
+        await loadUsers();
+        await auth.fetchMe();
+    } catch (err) {
+        assignRoleError.value = apiErrorMessage(err, t('admin.users.errors.roleAssign'));
+        ui.toastError(assignRoleError.value);
+    } finally {
+        assignRoleSaving.value = false;
     }
 }
 

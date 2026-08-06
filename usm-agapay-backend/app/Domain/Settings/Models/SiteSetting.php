@@ -22,11 +22,15 @@ class SiteSetting extends Model
 
     public static function getInstance(): self
     {
-        $settings = static::firstOrCreate(['id' => 1], [
-            'site_name' => 'USM Agapay',
-            'tagline' => self::DEFAULT_TAGLINE,
-            'footer_text' => self::DEFAULT_FOOTER_TEXT,
-        ]);
+        $settings = static::query()->first();
+
+        if (! $settings) {
+            $settings = static::query()->create([
+                'site_name' => 'USM Agapay',
+                'tagline' => self::DEFAULT_TAGLINE,
+                'footer_text' => self::DEFAULT_FOOTER_TEXT,
+            ]);
+        }
 
         if (blank($settings->site_name)) {
             $settings->site_name = 'USM Agapay';

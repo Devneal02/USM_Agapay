@@ -160,8 +160,51 @@
             class="text-[10px] text-muted-foreground/60 mt-0.5 flex items-center gap-1 px-1"
           >
             <template v-if="item.seen_at">
-              <CheckCheck :size="12" />
-              <span>Seen</span>
+              <span
+                class="relative inline-flex"
+                @mouseenter="openSeenBy(item)"
+                @mouseleave="closeSeenBy"
+              >
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-1 rounded hover:text-foreground/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
+                  :title="t('discussion.seenBy')"
+                  @click.stop="toggleSeenBy(item)"
+                  @focus="openSeenBy(item)"
+                  @blur="closeSeenBy"
+                >
+                  <CheckCheck :size="12" />
+                  <span>Seen</span>
+                </button>
+
+                <div
+                  v-if="seenByOpen === commentIdOf(item)"
+                  role="tooltip"
+                  class="absolute right-full mr-2 top-1/2 -translate-y-1/2 z-20 w-56 rounded-lg border border-border bg-card shadow-lg shadow-black/10 p-2.5"
+                >
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    {{ t('discussion.seenBy') }}
+                  </p>
+                  <template v-if="seenByState[commentIdOf(item)]?.loading">
+                    <p class="text-xs text-muted-foreground">...</p>
+                  </template>
+                  <template v-else-if="seenByState[commentIdOf(item)]?.readers?.length">
+                    <ul class="space-y-1 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+                      <li
+                        v-for="reader in seenByState[commentIdOf(item)].readers"
+                        :key="reader.user_id"
+                        class="flex items-center justify-between gap-2"
+                      >
+                        <span class="text-xs font-medium text-foreground truncate">{{ reader.name }}</span>
+                        <span class="text-[10px] text-muted-foreground shrink-0">{{ formatTime(reader.read_at) }}</span>
+                      </li>
+                    </ul>
+                  </template>
+                  <template v-else>
+                    <p class="text-xs text-muted-foreground">{{ t('discussion.seenByNone') }}</p>
+                  </template>
+                </div>
+              </span>
             </template>
             <template v-else-if="item.delivered_at">
               <Check :size="12" />
@@ -367,6 +410,7 @@ import {
 import { bytes } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
+import { useI18n } from '@/composables/useI18n';
 import { useAttachmentDownload } from '@/composables/useAttachmentDownload';
 import { useFormat } from '@/composables/useFormat';
 import SecureImage from './SecureImage.vue';
@@ -433,9 +477,48 @@ function nextImage() {
 
 const authStore = useAuthStore();
 const ticketsStore = useTicketsStore();
+const { t } = useI18n();
 const { downloadAttachment: _storeDownload } = useAttachmentDownload();
 const currentUser = computed(() => authStore.user);
 const canAttach = computed(() => authStore.hasPermission('tickets.add.attachments'));
+
+// ── Seen By readers ─────────────────────────────────────────────────
+const commentIdOf = (item) => item.id.replace('comment-', '');
+
+const seenByOpen = ref(null);
+const seenByState = ref({});
+
+const openSeenBy = (item) => {
+  if (!props.ticketId) return;
+  const commentId = commentIdOf(item);
+
+  if (!seenByState.value[commentId]) {
+    seenByState.value[commentId] = { loading: true, readers: [] };
+    api
+      .get(`/tickets/${props.ticketId}/comments/${commentId}/seen-by`)
+      .then(({ data }) => {
+        seenByState.value[commentId] = { loading: false, readers: data?.data ?? [] };
+      })
+      .catch(() => {
+        seenByState.value[commentId] = { loading: false, readers: [] };
+      });
+  }
+
+  seenByOpen.value = commentId;
+};
+
+const toggleSeenBy = (item) => {
+  const commentId = commentIdOf(item);
+  if (seenByOpen.value === commentId) {
+    seenByOpen.value = null;
+  } else {
+    openSeenBy(item);
+  }
+};
+
+const closeSeenBy = () => {
+  seenByOpen.value = null;
+};
 
 let dragCounter = 0;
 

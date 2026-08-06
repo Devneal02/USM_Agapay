@@ -46,8 +46,15 @@ class UserManagementApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.id', $client->id);
 
-        $this->patchJson("/api/users/{$client->id}", [
+        // Role changes are a separate permissioned action (roles.assign_role)
+        // gated under the /api/admin/users/{id}/role endpoint, not the profile PATCH.
+        $this->putJson("/api/admin/users/{$client->id}/role", [
             'role' => 'service_staff',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.role', 'service_staff');
+
+        $this->patchJson("/api/users/{$client->id}", [
             'status' => 'suspended',
             'office_ids' => [$office->id],
         ])

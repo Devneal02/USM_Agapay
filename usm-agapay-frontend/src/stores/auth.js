@@ -24,6 +24,8 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import api from '@/services/api';
+import { normalizeProfile } from '@/modules/presentation/profiles';
+import { getFirstAccessibleRoute } from '@/config/navigation';
 
 function readImpersonator() {
     try {
@@ -54,6 +56,12 @@ export const useAuthStore = defineStore('auth', () => {
     const isAdmin  = computed(() => isSystemAdmin.value || isOfficeAdmin.value);
     const isStaff  = computed(() => role.value === 'service_staff');
     const isClient = computed(() => role.value === 'client');
+
+    // Presentation Profile (CLIENT | STAFF | OFFICE | SYSTEM) — frontend
+    // composition metadata only. Permissions still authorize actions.
+    const presentationProfile = computed(() =>
+        normalizeProfile(user.value?.presentation_profile),
+    );
 
     const fullName = computed(() => user.value?.name?.trim() ?? '');
     const permissions = computed(() => user.value?.permissions ?? []);
@@ -305,7 +313,11 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     function safeHome() {
-        return hasPermission('dashboard.view') ? '/dashboard' : '/login';
+        return getFirstAccessibleRoute({
+            role: role.value,
+            hasPermission,
+            userOffices: user.value?.offices ?? [],
+        });
     }
 
     return {
@@ -313,6 +325,7 @@ export const useAuthStore = defineStore('auth', () => {
         user, token, loading, error, warning, impersonator,
         // getters
         isAuthenticated, isImpersonating, role, isSystemAdmin, isOfficeAdmin, isAdmin, isStaff, isClient, fullName, permissions,
+        presentationProfile,
         // actions
         loginWithEmail, loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
         startImpersonation, stopImpersonation,

@@ -35,12 +35,8 @@ export function useAuth() {
     async function loginWithGoogle(code) {
         const data = await store.loginWithGoogle(code);
 
-        // Route to role-appropriate landing page
-        const dest = store.isAdmin ? '/admin'
-                   : store.isStaff ? '/tickets'
-                   : '/dashboard';
-
-        await router.replace(dest);
+        // Route to the first sidebar page the user is allowed to open
+        await router.replace(store.safeHome());
         return data;
     }
 

@@ -55,7 +55,7 @@
       <div
         class="flex items-center justify-between px-3 sm:px-4 md:px-5 py-4 sm:py-5 shrink-0"
       >
-        <RouterLink to="/" class="flex items-center gap-2.5 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <RouterLink :to="authStore.safeHome()" class="flex items-center gap-2.5 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
           <div
             class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden transition-transform group-hover:scale-105 relative"
           >

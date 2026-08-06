@@ -106,12 +106,14 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:tickets.comment');
     Route::post('tickets/{ticket}/comments/{comment}/seen', [CommentController::class, 'markSeen'])
         ->middleware('permission:tickets.comment');
+    Route::get('tickets/{ticket}/comments/{comment}/seen-by', [CommentController::class, 'seenBy'])
+        ->middleware('permission:tickets.comment');
     Route::post('tickets/{ticket}/comments', [TicketController::class, 'comment'])
         ->middleware(['permission:tickets.comment', 'throttle:api-comments']);
     Route::post('tickets/{ticket}/attachments', [TicketController::class, 'attach'])
         ->middleware(['permission:tickets.add.attachments', 'throttle:api-uploads', 'secure.upload']);
     Route::get('tickets/{ticket}/attachments/{attachment}/download', [\App\Http\Controllers\Ticket\AttachmentController::class, 'download'])
-        ->middleware('permission:tickets.add.attachments')
+        ->middleware('permission:tickets.details')
         ->whereNumber('attachment');
     Route::get('tickets/{ticket}/evaluation-template', [EvaluationController::class, 'templateForTicket'])
         ->middleware('permission:tickets.evaluate');
@@ -161,6 +163,14 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::get('staff/tickets', [AssignmentController::class, 'staffIndex'])
         ->middleware('permission:tickets.view');
 
+    // Dashboard (focused, policy-protected endpoints — one question per
+    // endpoint, scoped to the caller's business context via
+    // TicketVisibilityService)
+    Route::prefix('dashboard')->group(function () {
+        Route::get('ticket-summary', [\App\Http\Controllers\Dashboard\DashboardController::class, 'ticketSummary'])
+            ->middleware('permission:tickets.view');
+    });
+
     // User management (permission-gated per route)
     Route::get('users', [UserController::class, 'index'])
         ->middleware('permission:users.view');
@@ -172,10 +182,13 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     // University services
     Route::get('services/available', [ServiceController::class, 'available']);
     Route::apiResource('services', ServiceController::class)->only(['index', 'show'])
-        ->middleware('permission:office.services.view');
-    Route::apiResource('services', ServiceController::class)
-        ->except(['index', 'show'])
+        ->middleware('permission:office.services.view|office.services.view.all');
+    Route::post('services', [ServiceController::class, 'store'])
+        ->middleware('permission:office.services.create');
+    Route::match(['put', 'patch'], 'services/{service}', [ServiceController::class, 'update'])
         ->middleware('permission:office.services.edit');
+    Route::delete('services/{service}', [ServiceController::class, 'destroy'])
+        ->middleware('permission:office.services.delete');
 
     // ARTA Compliance (permission-gated per route)
     Route::prefix('arta')->group(function () {
@@ -205,7 +218,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::patch('evaluation-templates/{evaluation_template}/archive', [EvaluationTemplateController::class, 'archive'])
         ->middleware('permission:evaluations.template.edit');
     Route::patch('evaluation-templates/{evaluation_template}/services', [EvaluationTemplateController::class, 'assignServices'])
-        ->middleware('permission:evaluations.template.edit');
+        ->middleware('permission:evaluations.template.assign');
 
     // Notifications
     Route::prefix('notifications')->group(function () {
@@ -238,7 +251,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
     // FAQ Management (permission-gated per route)
     Route::apiResource('faqs', \App\Http\Controllers\Faq\FaqController::class)->only(['index', 'show'])
-        ->middleware('permission:faq.view');
+        ->middleware('permission:faq.view|faq.view.all');
     Route::post('faqs', [\App\Http\Controllers\Faq\FaqController::class, 'store'])
         ->middleware('permission:faq.create');
     Route::match(['put', 'patch'], 'faqs/{faq}', [\App\Http\Controllers\Faq\FaqController::class, 'update'])
@@ -264,7 +277,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->middleware('permission:users.delete');
         Route::patch('users/{user}/status', [AdminUserController::class, 'updateStatus'])->middleware('permission:users.edit');
         Route::put('users/{user}/role', [AdminUserController::class, 'updateRole'])
-            ->middleware('permission:users.edit');
+            ->middleware('permission:roles.assign_role');
 
         // Per-user direct permission overrides
         Route::post('users/{user}/permissions', [AdminUserController::class, 'grantPermission'])
@@ -274,29 +287,42 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
 
         // Bulk role assignment
         Route::post('users/bulk-role', [AdminUserController::class, 'bulkUpdateRole'])
-            ->middleware('permission:users.edit');
+            ->middleware('permission:roles.assign_role');
 
         // Impersonation (V6 §18.7) — start impersonating another user
         Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])
             ->middleware('permission:users.impersonate');
 
         // Spatie Role Management
+        //   catalog GETs → permissions.view; mutations → roles.* granular
         Route::get('roles/permissions', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'permissions'])
-            ->middleware('permission:permissions.edit');
+            ->middleware('permission:permissions.view');
         Route::get('roles/dependencies', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'dependencies'])
-            ->middleware('permission:permissions.edit');
-        Route::apiResource('roles', \App\Http\Controllers\SystemAdmin\RoleController::class)
-            ->only(['index', 'store', 'show', 'update'])
-            ->middleware('permission:permissions.edit');
+            ->middleware('permission:permissions.view');
+        Route::get('roles', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'index'])
+            ->middleware('permission:permissions.view');
+        Route::get('roles/{role}', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'show'])
+            ->middleware('permission:permissions.view');
+        Route::post('roles', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'store'])
+            ->middleware('permission:roles.create');
+        Route::match(['put', 'patch'], 'roles/{role}', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'update'])
+            ->middleware('permission:roles.edit');
+        Route::delete('roles/{role}', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'destroy'])
+            ->middleware('permission:roles.delete');
         Route::post('roles/{role}/clone', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'clone'])
-            ->middleware('permission:permissions.edit');
+            ->middleware('permission:roles.clone');
         Route::post('roles/{role}/restore-defaults', [\App\Http\Controllers\SystemAdmin\RoleController::class, 'restoreDefaults'])
-            ->middleware('permission:permissions.edit');
+            ->middleware('permission:roles.restore');
 
         // Legal document management
-        Route::apiResource('legal', AdminLegalController::class)
-            ->only(['index', 'store', 'show', 'update'])
+        Route::get('legal', [AdminLegalController::class, 'index'])
             ->middleware('permission:legal.view');
+        Route::get('legal/{legal_document}', [AdminLegalController::class, 'show'])
+            ->middleware('permission:legal.view');
+        Route::post('legal', [AdminLegalController::class, 'store'])
+            ->middleware('permission:legal.create');
+        Route::match(['put', 'patch'], 'legal/{legal_document}', [AdminLegalController::class, 'update'])
+            ->middleware('permission:legal.edit');
         Route::post('legal/{legal_document}/publish', [AdminLegalController::class, 'publish'])
             ->middleware('permission:legal.publish');
         Route::post('legal/{legal_document}/archive', [AdminLegalController::class, 'archive'])

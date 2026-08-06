@@ -41,6 +41,7 @@ class TicketService
         private readonly ARTADateCalculator $artaCalculator,
         private readonly FileUploadSecurity $fileSecurity,
         private readonly OfficeScheduleService $officeSchedule,
+        private readonly TicketReadService $reads,
     ) {}
 
     /**
@@ -128,6 +129,15 @@ class TicketService
                 }
             }
 
+            $startDate = now();
+            $dates = $this->artaCalculator->calculate($service->office_id, $startDate, $service->arta_classification);
+            $ticket->artaMetric()->create([
+                'start_date' => $startDate,
+                'due_date' => $dates->due_date,
+                'remaining_time' => $this->artaCalculator->getRemainingWorkingHours($service->office_id, $startDate, $dates->due_date),
+                'breached' => false,
+            ]);
+
             $this->recordActivity($ticket, $client, 'ticket.created', [
                 'service_id' => $service->id,
                 'office_id' => $service->office_id,
@@ -165,17 +175,23 @@ class TicketService
 
     public function markCommentsAsSeen(User $user, Ticket $ticket): void
     {
-        if ($user->isSystemAdmin()) {
-            return;
+        $now = now();
+        $ids = [];
+
+        foreach ($ticket->comments as $comment) {
+            if ((int) $comment->user_id === (int) $user->id) {
+                continue;
+            }
+
+            $this->reads->markCommentSeen($comment, $user);
+
+            if ($comment->seen_at === null) {
+                $ids[] = $comment->id;
+            }
         }
 
-        $ids = $ticket->comments
-            ->filter(fn ($comment) => (int) $comment->user_id !== (int) $user->id && $comment->seen_at === null)
-            ->pluck('id')
-            ->all();
-
         if ($ids !== []) {
-            TicketComment::whereIn('id', $ids)->update(['seen_at' => now()]);
+            TicketComment::whereIn('id', $ids)->update(['seen_at' => $now]);
             $ticket->refresh();
         }
     }
@@ -591,16 +607,17 @@ class TicketService
             return $query;
         }
 
-        if ($user->hasRole('office_admin')) {
+        if ($user->hasPermissionTo('tickets.assign')) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
                   ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'));
             });
         }
 
-        if ($user->hasRole('service_staff')) {
+        if ($user->hasPermissionTo('tickets.resolve')) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
+                  ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'))
                   ->orWhereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
             });
         }

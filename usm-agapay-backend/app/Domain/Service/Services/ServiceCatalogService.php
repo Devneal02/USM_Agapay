@@ -75,7 +75,7 @@ class ServiceCatalogService
     {
         $isManagementView = filter_var($filters['manage'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        if ($isManagementView && $actor->isSystemAdmin()) {
+        if ($isManagementView && ($actor->isSystemAdmin() || $actor->hasPermissionTo('office.services.view.all'))) {
             return;
         }
 

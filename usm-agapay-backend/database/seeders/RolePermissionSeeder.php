@@ -16,16 +16,20 @@ class RolePermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $roles = [
-            ['slug' => 'system_admin', 'name' => 'System Administrator', 'description' => 'Full access to all system features and settings.'],
-            ['slug' => 'office_admin', 'name' => 'Office Admin', 'description' => 'Oversees office operations, staff, and service configuration.'],
-            ['slug' => 'service_staff', 'name' => 'Service Staff', 'description' => 'Handles and resolves tickets assigned to their office.'],
-            ['slug' => 'client', 'name' => 'Client', 'description' => 'Clients, alumni, and employees who submit service requests.'],
+            ['slug' => 'system_admin', 'name' => 'System Administrator', 'description' => 'Full access to all system features and settings.', 'profile' => 'SYSTEM'],
+            ['slug' => 'office_admin', 'name' => 'Office Admin', 'description' => 'Oversees office operations, staff, and service configuration.', 'profile' => 'OFFICE'],
+            ['slug' => 'service_staff', 'name' => 'Service Staff', 'description' => 'Handles and resolves tickets assigned to their office.', 'profile' => 'STAFF'],
+            ['slug' => 'client', 'name' => 'Client', 'description' => 'Students, alumni, and employees who submit service requests.', 'profile' => 'CLIENT'],
         ];
 
         foreach ($roles as $role) {
             Role::query()->updateOrCreate(
                 ['name' => $role['slug'], 'guard_name' => 'web'],
-                ['display_name' => $role['name'], 'description' => $role['description']],
+                [
+                    'display_name' => $role['name'],
+                    'description' => $role['description'],
+                    'presentation_profile' => $role['profile'],
+                ],
             );
         }
 
@@ -113,18 +117,25 @@ class RolePermissionSeeder extends Seeder
 
             // ── System / Standalone (11) ────────────────────────────────
             ['slug' => 'arta.view', 'name' => 'View ARTA Metrics', 'description' => 'View ARTA metrics.', 'group' => 'system'],
-            ['slug' => 'audit.view', 'name' => 'View Audit Logs', 'description' => 'Read audit log entries.', 'group' => 'system'],
+            ['slug' => 'audit.view', 'name' => 'View Audit Logs', 'description' => 'Read audit log entries.', 'group' => 'reports'],
             ['slug' => 'notifications.view', 'name' => 'View Notifications', 'description' => 'View system notifications.', 'group' => 'system'],
             ['slug' => 'dashboard.view', 'name' => 'View Dashboard', 'description' => 'Access role-specific dashboard pages.', 'group' => 'system'],
             ['slug' => 'settings.view', 'name' => 'View Settings', 'description' => 'Access personal settings.', 'group' => 'system'],
             ['slug' => 'settings.manage', 'name' => 'Manage Site Settings', 'description' => 'Configure system-wide site branding and settings.', 'group' => 'system'],
             ['slug' => 'help.view', 'name' => 'View Help', 'description' => 'Access help and support pages.', 'group' => 'system'],
+            ['slug' => 'about.view', 'name' => 'View About', 'description' => 'Access the about page.', 'group' => 'system'],
             ['slug' => 'health.view', 'name' => 'View Health', 'description' => 'View system health checks.', 'group' => 'system'],
-            ['slug' => 'system.logs.view', 'name' => 'View System Logs', 'description' => 'View backend application error logs.', 'group' => 'system'],
+            ['slug' => 'system.logs.view', 'name' => 'View System Logs', 'description' => 'View backend application error logs.', 'group' => 'reports'],
             ['slug' => 'permissions.view', 'name' => 'View Permissions', 'description' => 'View roles and permissions.', 'group' => 'system'],
             ['slug' => 'profile.view', 'name' => 'View Profile', 'description' => 'View own account profile.', 'group' => 'system'],
             ['slug' => 'profile.edit', 'name' => 'Edit Profile', 'description' => 'Update own profile and avatar.', 'group' => 'system'],
             ['slug' => 'permissions.edit', 'name' => 'Edit Permissions', 'description' => 'Edit permission assignments.', 'group' => 'system'],
+            ['slug' => 'roles.create', 'name' => 'Create Roles', 'description' => 'Create new roles.', 'group' => 'system'],
+            ['slug' => 'roles.edit', 'name' => 'Edit Roles', 'description' => 'Edit role details and permissions.', 'group' => 'system'],
+            ['slug' => 'roles.clone', 'name' => 'Clone Roles', 'description' => 'Clone an existing role.', 'group' => 'system'],
+            ['slug' => 'roles.delete', 'name' => 'Delete Roles', 'description' => 'Delete custom roles.', 'group' => 'system'],
+            ['slug' => 'roles.assign_role', 'name' => 'Assign Role', 'description' => 'Assign users to roles.', 'group' => 'system'],
+            ['slug' => 'roles.restore', 'name' => 'Restore Role Defaults', 'description' => 'Reset a role\'s permissions to the seeder defaults.', 'group' => 'system'],
 
             // ── Legal & Consent (5) ────────────────────────────────
             ['slug' => 'legal.view', 'name' => 'View Legal Documents', 'description' => 'View legal documents and versions.', 'group' => 'system'],
@@ -177,6 +188,7 @@ class RolePermissionSeeder extends Seeder
                 'notifications.view',
                 'settings.view',
                 'help.view',
+                'about.view',
             ],
             'service_staff' => [
                 'tickets.view',
@@ -189,6 +201,7 @@ class RolePermissionSeeder extends Seeder
                 'profile.edit',
                 'notifications.view',
                 'help.view',
+                'about.view',
                 'tickets.resolve',
                 'tickets.cancel',
                 'reports.view',
@@ -206,6 +219,7 @@ class RolePermissionSeeder extends Seeder
                 'profile.edit',
                 'notifications.view',
                 'help.view',
+                'about.view',
                 'tickets.open',
                 'tickets.transfer',
                 'tickets.assign',
@@ -318,6 +332,15 @@ class RolePermissionSeeder extends Seeder
 
             // ── Profile ─────────────────────────────────────────────────
             ['permission' => 'profile.edit', 'depends_on' => 'profile.view'],
+
+            // ── Permissions / Roles ─────────────────────────────────────
+            ['permission' => 'permissions.edit', 'depends_on' => 'permissions.view'],
+            ['permission' => 'roles.create',  'depends_on' => 'permissions.view'],
+            ['permission' => 'roles.edit',    'depends_on' => 'permissions.view'],
+            ['permission' => 'roles.clone',   'depends_on' => 'permissions.view'],
+            ['permission' => 'roles.delete',  'depends_on' => 'permissions.view'],
+            ['permission' => 'roles.assign_role', 'depends_on' => 'permissions.view'],
+            ['permission' => 'roles.restore', 'depends_on' => 'permissions.view'],
 
             // ── Legal & Consent ─────────────────────────────────────────
             ['permission' => 'legal.create',  'depends_on' => 'legal.view'],

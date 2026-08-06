@@ -66,6 +66,7 @@
             <th scope="col">Status</th>
             <th scope="col">Questions</th>
             <th scope="col">Services</th>
+            <th scope="col">Date Created</th>
             <th scope="col" class="text-right">Actions</th>
           </tr>
         </thead>
@@ -91,6 +92,9 @@
                 <Layers :size="14" class="text-primary/70" />
                 <span class="tabular-nums">{{ template.services_count ?? 0 }}</span>
               </div>
+            </td>
+            <td class="text-sm text-muted-foreground align-middle">
+              {{ formatDate(template.created_at) }}
             </td>
             <td class="text-right align-middle">
               <TableActionMenu>
@@ -286,7 +290,7 @@ import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';
 import { useUiStore } from '@/stores/ui';
-import { apiErrorMessage } from '@/utils/format';
+import { apiErrorMessage, formatDate } from '@/utils/format';
 import api from '@/services/api';
 
 const store = useEvaluationTemplatesStore();

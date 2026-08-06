@@ -255,6 +255,7 @@ export const UNIVERSAL_ITEMS = [
     to: "/about",
     icon: Info,
     group: "Support",
+    permission: "about.view",
   },
 ];
 

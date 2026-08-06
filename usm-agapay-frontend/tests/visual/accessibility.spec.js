@@ -15,7 +15,25 @@ const MOCK_USER = {
   name: "A11y Test User",
   email: "a11y@usm.edu.ph",
   role: "client",
+  presentation_profile: "CLIENT",
   warning: false,
+  permissions: [
+    "tickets.view",
+    "tickets.details",
+    "tickets.create",
+    "tickets.comment",
+    "tickets.add.attachments",
+    "tickets.cancel",
+    "tickets.evaluate",
+    "evaluations.submit",
+    "faq.view",
+    "dashboard.view",
+    "profile.view",
+    "profile.edit",
+    "notifications.view",
+    "settings.view",
+    "help.view",
+  ],
 };
 
 async function installApiMocks(context) {
@@ -27,6 +45,16 @@ async function installApiMocks(context) {
         contentType: "application/json",
         headers: { "access-control-allow-origin": "*" },
         body: JSON.stringify(MOCK_USER),
+      });
+    }
+    if (url.includes("/api/dashboard/ticket-summary")) {
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        headers: { "access-control-allow-origin": "*" },
+        body: JSON.stringify({
+          data: { total: 10, open: 2, resolved: 7, closed: 1, cancelled: 0 },
+        }),
       });
     }
     if (url.includes("/api/auth/google/redirect")) {
@@ -147,7 +175,7 @@ test.describe("Accessibility", () => {
     await page.waitForLoadState("networkidle");
 
     const googleButton = page.locator("button", {
-      hasText: /Continue with USM Google/i,
+      hasText: /Continue with Google/i,
     });
     await googleButton.focus();
 

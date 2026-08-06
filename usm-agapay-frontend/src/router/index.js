@@ -211,6 +211,7 @@ const routes = [
     component: AboutView,
     meta: {
       requiresAuth: true,
+      permission: "about.view",
       layout: "app",
       titleKey: "About",
       breadcrumb: [{ label: "About" }],

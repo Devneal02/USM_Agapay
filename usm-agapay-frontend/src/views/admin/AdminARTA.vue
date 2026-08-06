@@ -122,6 +122,7 @@ const TABLE_COLUMNS = [
   "Service",
   "Office",
   "Client",
+  "Date Created",
   "ARTA Class",
   "Hours Used / Target",
   "Status",
@@ -170,13 +171,24 @@ function ticketPct(metric) {
   return Math.min(100, Math.round((hoursUsed(metric) / target) * 100));
 }
 
+function artaLabel(classification) {
+  if (!classification) return "—";
+  return (
+    {
+      simple: "Simple",
+      complex: "Complex",
+      highly_technical: "Highly Technical",
+    }[classification.toLowerCase()] ?? classification
+  );
+}
+
 function artaClasses(classification) {
   const map = {
     simple: "status-pill-emerald",
     complex: "status-pill-amber",
     highly_technical: "status-pill-red",
   };
-  return map[classification?.toLowerCase()] || "status-pill-gray";
+  return `status-pill ${map[classification?.toLowerCase()] || "status-pill-gray"}`;
 }
 
 function rowBgClass(status) {
@@ -529,15 +541,18 @@ onBeforeUnmount(() => {
               </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
+              <dt class="text-muted-foreground">Date Created</dt>
+              <dd class="text-right text-foreground truncate max-w-[60%]">
+                {{ formatDate(metric.ticket?.created_at || metric.created_at) }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">ARTA Class</dt>
               <dd>
                 <span
-                  :class="[
-                    'text-[11px] px-2 py-0.5 rounded-full border font-medium',
-                    artaClasses(metric.ticket?.service?.arta_classification),
-                  ]"
+                  :class="artaClasses(metric.ticket?.service?.arta_classification)"
                 >
-                  {{ metric.ticket?.service?.arta_classification || "—" }}
+                  {{ artaLabel(metric.ticket?.service?.arta_classification) }}
                 </span>
               </dd>
             </div>
@@ -576,12 +591,12 @@ onBeforeUnmount(() => {
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="7" class="p-0">
+              <td :colspan="8" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>
             </tr>
             <tr v-else-if="metrics.length === 0">
-              <td :colspan="7">
+              <td :colspan="8">
                 <EmptyState
                   variant="editorial"
                   title="No ARTA-tracked tickets found"
@@ -620,13 +635,15 @@ onBeforeUnmount(() => {
                 }}</span>
               </td>
               <td>
+                <span class="text-sm text-muted-foreground">{{
+                  formatDate(metric.ticket?.created_at || metric.created_at)
+                }}</span>
+              </td>
+              <td>
                 <span
-                  :class="[
-                    'text-xs px-2 py-0.5 rounded-full border font-medium',
-                    artaClasses(metric.ticket?.service?.arta_classification),
-                  ]"
+                  :class="artaClasses(metric.ticket?.service?.arta_classification)"
                 >
-                  {{ metric.ticket?.service?.arta_classification || "—" }}
+                  {{ artaLabel(metric.ticket?.service?.arta_classification) }}
                 </span>
               </td>
               <td>

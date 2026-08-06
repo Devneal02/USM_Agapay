@@ -188,6 +188,9 @@
               #{{ row.id?.slice(0, 8) }}
             </RouterLink>
           </template>
+          <template #created_at="{ value }">
+            <span class="text-muted-foreground whitespace-nowrap">{{ formatDate(value) }}</span>
+          </template>
           <template #status="{ row }">
             <StatusBadge :status="row.status" />
           </template>
@@ -216,6 +219,7 @@ import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useAuthStore } from '@/stores/auth';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
+import { formatDate } from '@/utils/format';
 
 
 const reports = usePerformanceReportsStore();
@@ -328,6 +332,7 @@ const tableColumns = computed(() => [
   { key: 'id', header: t('reports.columns.ticket'), sortable: true },
   { key: 'category', header: t('performance.staff.table.category'), sortable: true },
   { key: 'student', header: t('performance.staff.table.student'), sortable: true },
+  { key: 'created_at', header: t('common.dateCreated'), sortable: true },
   { key: 'date_assigned', header: t('performance.staff.table.dateAssigned'), sortable: true },
   { key: 'date_resolved', header: t('performance.staff.table.dateResolved'), sortable: true },
   { key: 'processing_time', header: t('performance.staff.table.processingTime'), sortable: true, align: 'right' },

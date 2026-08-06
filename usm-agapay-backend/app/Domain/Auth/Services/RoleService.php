@@ -3,7 +3,9 @@
 namespace App\Domain\Auth\Services;
 
 use App\Domain\Audit\Services\AuditLogger;
+use App\Domain\Auth\Enums\PresentationProfile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -27,21 +29,80 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class RoleService
 {
+    /**
+     * Slugs of the seed-provided roles. These are guarded from deletion,
+     * renaming, and presentation-profile changes because the rest of the
+     * system (auth flows, office-hour checks, channel routing) depends on
+     * them. Their descriptions and permission sets may still be tuned.
+     */
+    public const BUILT_IN_ROLE_SLUGS = ['client', 'service_staff', 'office_admin', 'system_admin'];
+
     public function __construct(
         private readonly PermissionDependencyService $dependencyService,
         private readonly AuditLogger $auditLogger,
     ) {}
 
+    public function isBuiltInRole(Role|string $role): bool
+    {
+        $slug = $role instanceof Role ? $role->name : $role;
+
+        return in_array($slug, self::BUILT_IN_ROLE_SLUGS, true);
+    }
+
     /**
-     * Update a role's display name, description, and/or permission set.
+     * Throw unless the given role may be deleted.
+     */
+    public function assertDeletable(Role $role): void
+    {
+        if ($this->isBuiltInRole($role)) {
+            throw ValidationException::withMessages([
+                'role' => 'Built-in roles cannot be deleted.',
+            ]);
+        }
+
+        $userCount = $role->users()->count();
+        if ($userCount > 0) {
+            $suffix = $userCount === 1
+                ? '1 user is still assigned to this role.'
+                : "{$userCount} users are still assigned to this role.";
+
+            throw ValidationException::withMessages([
+                'role' => "Cannot delete role. {$suffix} Reassign or remove those users first.",
+            ]);
+        }
+    }
+
+    /**
+     * Update a role's display name, description, presentation profile,
+     * and/or permission set.
      *
-     * @param  array{name?: string, description?: string, permissions?: array<string>}  $data
+     * @param  array{name?: string, description?: string, presentation_profile?: string, permissions?: array<string>}  $data
      */
     public function updatePermissions(Role $role, array $data, ?Request $request = null): Role
     {
+        if ($this->isBuiltInRole($role)) {
+            $currentDisplayName = $role->display_name ?: $role->name;
+
+            if (array_key_exists('name', $data) && $data['name'] !== $currentDisplayName) {
+                throw ValidationException::withMessages([
+                    'name' => 'Built-in roles cannot be renamed.',
+                ]);
+            }
+
+            if (
+                array_key_exists('presentation_profile', $data)
+                && $data['presentation_profile'] !== $role->presentation_profile
+            ) {
+                throw ValidationException::withMessages([
+                    'presentation_profile' => 'Built-in roles cannot change their presentation profile.',
+                ]);
+            }
+        }
+
         $role->update([
             'display_name' => array_key_exists('name', $data) ? $data['name'] : $role->display_name,
             'description' => array_key_exists('description', $data) ? $data['description'] : $role->description,
+            'presentation_profile' => array_key_exists('presentation_profile', $data) ? $data['presentation_profile'] : $role->presentation_profile,
         ]);
 
         if (! array_key_exists('permissions', $data)) {
@@ -70,7 +131,7 @@ class RoleService
     /**
      * Create a brand-new role with optional permission assignments.
      *
-     * @param  array{name: string, display_name: string, description?: ?string, permissions?: array<string>}  $data
+     * @param  array{name: string, display_name: string, description?: ?string, presentation_profile?: string, permissions?: array<string>}  $data
      */
     public function createRole(array $data, ?Request $request = null): Role
     {
@@ -79,6 +140,7 @@ class RoleService
             'guard_name' => 'web',
             'display_name' => $data['display_name'],
             'description' => $data['description'] ?? null,
+            'presentation_profile' => $data['presentation_profile'] ?? PresentationProfile::default()->value,
         ]);
 
         if (! empty($data['permissions'])) {
@@ -120,6 +182,7 @@ class RoleService
             'guard_name' => 'web',
             'display_name' => $displayName,
             'description' => $source->description,
+            'presentation_profile' => $source->presentation_profile ?? PresentationProfile::default()->value,
         ]);
 
         $permissionSlugs = $source->permissions()
@@ -151,6 +214,42 @@ class RoleService
         }
 
         return $role;
+    }
+
+    /**
+     * Delete a custom role. Built-in roles are rejected, as are roles that
+     * still have users assigned (to avoid silently leaving users without
+     * any role). Writes an audit-log entry.
+     */
+    public function deleteRole(Role $role, ?Request $request = null): void
+    {
+        $this->assertDeletable($role);
+
+        DB::transaction(function () use ($role, $request): void {
+            $slug = $role->name;
+            $displayName = $role->display_name ?: $slug;
+
+            $role->delete();
+            app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+            try {
+                $this->auditLogger->log(
+                    action: 'role.deleted',
+                    module: 'Access Control',
+                    description: "Deleted role: {$displayName}",
+                    entityType: 'Role',
+                    entityId: (string) $role->id,
+                    payload: [
+                        'role' => $slug,
+                        'role_display_name' => $displayName,
+                    ],
+                    actor: $request?->user(),
+                    request: $request,
+                );
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
     }
 
     /**

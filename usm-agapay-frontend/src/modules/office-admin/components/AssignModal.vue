@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="close">
+  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="close" role="dialog" aria-modal="true">
     <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
       <header class="flex items-center justify-between border-b border-border px-5 py-4">
         <div>
@@ -40,10 +40,9 @@
                 class="flex w-full items-center gap-3 border-b border-border px-3 py-2.5 text-left last:border-b-0 transition-colors"
                 :class="[
                   String(selectedStaffId) === String(member.id) ? 'bg-primary/5' : '',
-                  member.has_active_ticket ? 'cursor-not-allowed opacity-50' : 'hover:bg-muted/40',
+                  'hover:bg-muted/40',
                 ]"
-                :disabled="member.has_active_ticket"
-                @click="!member.has_active_ticket && (selectedStaffId = member.id)"
+                @click="selectedStaffId = member.id"
               >
                 <div class="h-8 w-8 shrink-0 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
                   {{ (member.name || 'U').charAt(0).toUpperCase() }}

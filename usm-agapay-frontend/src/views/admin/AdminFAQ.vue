@@ -65,7 +65,10 @@
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0 flex-1">
             <p class="font-semibold text-foreground">{{ item.question }}</p>
-            <p v-if="item.category" class="text-xs text-muted-foreground mt-0.5">{{ item.category }}</p>
+            <p class="text-xs text-muted-foreground mt-0.5">
+              <span v-if="item.category">{{ item.category }} &bull; </span>
+              {{ formatDate(item.created_at) }}
+            </p>
           </div>
           <span :class="['status-pill shrink-0', item.active ? 'status-pill-emerald' : 'status-pill-gray']">
             {{ item.active ? t('status.active') : t('status.inactive') }}
@@ -111,13 +114,14 @@
             <th>{{ t('admin.faq.table.question') }}</th>
             <th class="w-36">{{ t('admin.faq.table.category') }}</th>
             <th class="w-24">{{ t('common.status') }}</th>
+            <th class="w-32">{{ t('common.dateCreated') }}</th>
             <th class="w-32 text-right">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody>
           <template v-if="faq.loading">
             <tr>
-              <td :colspan="5" class="p-0">
+              <td :colspan="6" class="p-0">
                 <SkeletonLoader type="table-row" :lines="5" />
               </td>
             </tr>
@@ -135,6 +139,7 @@
                   {{ item.active ? t('status.active') : t('status.inactive') }}
                 </span>
               </td>
+              <td><span class="text-sm text-muted-foreground">{{ formatDate(item.created_at) }}</span></td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button v-can="'faq.create'" type="button" @click="openEdit(item); close()">
@@ -291,7 +296,7 @@ import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useFaqStore } from '@/stores/faq';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
-import { apiErrorMessage } from '@/utils/format';
+import { apiErrorMessage, formatDate } from '@/utils/format';
 
 const { t } = useI18n();
 const faq = useFaqStore();
