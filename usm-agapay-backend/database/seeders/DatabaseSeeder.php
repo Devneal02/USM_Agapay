@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             FaqSeeder::class,
             LegalSeeder::class,
             SiteSettingSeeder::class,
-            // TicketSeeder::class,
+            TicketSeeder::class,
             // NotificationSeeder::class,
             // SpamAndRestrictionSeeder::class,
         ]);

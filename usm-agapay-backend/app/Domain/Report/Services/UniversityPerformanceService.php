@@ -262,9 +262,11 @@ class UniversityPerformanceService
     {
         $monthExpr = "CONVERT(VARCHAR(7), created_at, 120)";
         $rows = (clone $baseQuery)
-            ->select(DB::raw("$monthExpr as month"), DB::raw('count(*) as total'))
+            ->select(DB::raw("$monthExpr as month"),
+                DB::raw('count(*) as created'),
+                DB::raw("sum(case when resolved_at is not null then 1 else 0 end) as resolved"))
             ->groupBy(DB::raw($monthExpr))->orderBy(DB::raw($monthExpr))->get();
-        return $rows->map(fn($r) => ['month' => $r->month, 'count' => (int) $r->total])->toArray();
+        return $rows->map(fn($r) => ['month' => $r->month, 'created' => (int) $r->created, 'resolved' => (int) $r->resolved])->toArray();
     }
 
     private function categoryBreakdown($baseQuery): array

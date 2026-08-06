@@ -194,7 +194,7 @@ const statusDataset = computed(() => [{
 
 const volumeByOfficeLabels = computed(() => (d.value.ticket_volume_by_office || []).map(r => r.office_name));
 const volumeByOfficeDataset = computed(() => [{
-  label: 'Tickets', data: (d.value.ticket_volume_by_office || []).map(r => r.total), backgroundColor: '#1B5E20',
+  label: 'Tickets', data: (d.value.ticket_volume_by_office || []).map(r => r.count ?? r.total), backgroundColor: '#1B5E20',
 }]);
 
 const categoryLabels = computed(() => (d.value.ticket_categories || []).map(r => r.category));
@@ -209,7 +209,7 @@ const priorityDataset = computed(() => [{
   backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626'],
 }]);
 
-const peakHourLabels = computed(() => (d.value.peak_hours || []).map(r => `${r.hour}:00`));
+const peakHourLabels = computed(() => (d.value.peak_hours || []).map(r => r.hour.includes(':') ? r.hour : `${r.hour}:00`));
 const peakHourDataset = computed(() => [{
   label: 'Tickets', data: (d.value.peak_hours || []).map(r => r.count), backgroundColor: '#1B5E20',
 }]);

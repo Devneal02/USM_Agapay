@@ -19,6 +19,7 @@ class OfficePerformanceService
         $office = Office::findOrFail($officeId);
 
         $tickets = Ticket::where('current_office_id', $officeId)
+            ->whereNotNull('resolved_at')
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
@@ -51,7 +52,7 @@ class OfficePerformanceService
         $peakHours = $this->peakHours($officeId, $filters);
         $resolutionTrends = $this->resolutionTrends($officeId, $filters);
         $aging = $this->ticketAging($tickets);
-        $workload = $this->officeWorkload($tickets);
+        $workload = $this->officeWorkload($officeId, $filters);
         $staffWorkloadDist = $this->staffWorkloadDistribution($staff, $officeId);
         $escalations = $this->escalations($officeId, $filters);
         $reassignments = $this->reassignments($officeId, $filters);
@@ -216,6 +217,7 @@ class OfficePerformanceService
     {
         $monthExpr = "CONVERT(VARCHAR(7), created_at, 120)";
         $rows = Ticket::where('current_office_id', $officeId)
+            ->whereNotNull('resolved_at')
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
@@ -229,6 +231,7 @@ class OfficePerformanceService
     private function categoryBreakdown(int $officeId, array $filters): array
     {
         $rows = Ticket::where('current_office_id', $officeId)
+            ->whereNotNull('resolved_at')
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('tickets.created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
@@ -242,6 +245,7 @@ class OfficePerformanceService
     {
         $dateExpr = "CONVERT(VARCHAR(10), created_at, 120)";
         $rows = Ticket::where('current_office_id', $officeId)
+            ->whereNotNull('resolved_at')
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
@@ -256,6 +260,7 @@ class OfficePerformanceService
     {
         $hourExpr = "DATEPART(HOUR, created_at)";
         $rows = Ticket::where('current_office_id', $officeId)
+            ->whereNotNull('resolved_at')
             ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
             ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
             ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
@@ -303,11 +308,18 @@ class OfficePerformanceService
         return $ageGroups;
     }
 
-    private function officeWorkload($tickets): array
+    private function officeWorkload(int $officeId, array $filters): array
     {
+        $query = Ticket::where('current_office_id', $officeId)
+            ->when($filters['date_from'] ?? null, fn($q, $v) => $q->where('created_at', '>=', $v))
+            ->when($filters['date_to'] ?? null, fn($q, $v) => $q->where('created_at', '<', Carbon::parse($v)->addDay()))
+            ->when($filters['status'] ?? null, fn($q, $v) => $q->where('status', $v))
+            ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
+            ->when($filters['priority'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('priority_level', $v)));
+        $tickets = $query->get();
         $active = $tickets->whereIn('status', ['open', 'in_progress'])->count();
         $resolved = $tickets->whereIn('status', ['resolved', 'closed'])->count();
-        $submitted = $tickets->whereIn('status', ['submitted'])->count();
+        $submitted = $tickets->where('status', 'submitted')->count();
         $cancelled = $tickets->whereIn('status', ['cancelled_by_client', 'cancelled_by_office'])->count();
         return [
             ['type' => 'active', 'count' => $active],

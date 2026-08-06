@@ -1831,7 +1831,8 @@
       "workload": {
         "active": "Active",
         "resolved": "Resolved",
-        "submitted": "Submitted"
+        "submitted": "Submitted",
+        "cancelled": "Cancelled"
       }
     },
     "university": {
@@ -1843,6 +1844,7 @@
         "total": "Total Tickets",
         "active": "Active Tickets",
         "resolved": "Resolved",
+        "cancelled": "Cancelled",
         "closed": "Closed",
         "offices": "Total Offices",
         "staff": "Total Staff",

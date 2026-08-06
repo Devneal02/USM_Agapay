@@ -219,6 +219,11 @@ const categoryDataset = computed(() => [{
   backgroundColor: ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626'],
 }]);
 
+const staffProductivityLabels = computed(() => (d.value.staff_analytics || []).map(s => s.staff_name));
+const staffProductivityDataset = computed(() => [{
+  label: t('performance.office.charts.staffProductivity'), data: (d.value.staff_analytics || []).map(s => s.tickets_completed), backgroundColor: '#d97706',
+}]);
+
 const staffWorkloadLabels = computed(() => (d.value.staff_workload_distribution || []).map(s => s.staff_name));
 const staffWorkloadDataset = computed(() => [{
   label: t('performance.office.charts.staffWorkload'), data: (d.value.staff_workload_distribution || []).map(s => s.active_tickets), backgroundColor: '#2563eb',
