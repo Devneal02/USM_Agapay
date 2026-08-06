@@ -1,39 +1,5 @@
 <template>
-  <AuthLayout mobileBg="/images/admin.png">
-    <template #slideshow>
-      <div class="hidden lg:flex relative w-[60%] h-screen overflow-hidden bg-zinc-950 flex-col">
-        <img
-          src="/images/admin.png"
-          alt=""
-          class="absolute inset-0 w-full h-full object-cover"
-        />
-        <div class="absolute inset-0 bg-gradient-to-br from-primary/40 via-primary/15 to-black/75" />
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
-
-        <div class="relative z-10 flex items-center gap-4 px-12 xl:px-16 pt-10 xl:pt-14">
-          <div class="w-12 h-12 rounded-lg bg-[#ffffff] flex items-center justify-center overflow-hidden shadow-sm">
-            <img :src="logoLightUrl || '/logo.png'" alt="" class="w-full h-full object-contain p-1" />
-          </div>
-          <div>
-            <p class="text-lg font-semibold text-[#ffffff]/90 tracking-tight">{{ siteName || t('brand.name') }}</p>
-            <p class="text-xs uppercase tracking-[0.14em] text-[#ffffff]/45 mt-0.5 font-medium">{{ tagline || t('brand.tagline') }}</p>
-          </div>
-        </div>
-
-        <div class="relative z-10 mt-auto px-12 xl:px-16 pb-20 xl:pb-24">
-          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-primary-300 mb-4">
-            {{ t('login.slides.0.kicker') }}
-          </p>
-          <h2 class="text-[2rem] xl:text-[2.5rem] font-bold text-[#ffffff] leading-[1.08] tracking-[-0.02em] max-w-xl">
-            {{ t('login.slides.0.heading') }}
-          </h2>
-          <p class="mt-5 text-sm xl:text-base text-[#ffffff]/65 leading-relaxed max-w-lg">
-            {{ t('login.slides.0.description') }}
-          </p>
-        </div>
-      </div>
-    </template>
-
+  <AuthLayout>
     <template #controls>
       <LanguageSwitcher />
       <button
@@ -48,8 +14,7 @@
     </template>
 
     <template #card>
-      <AuthCard>
-
+      <LoginPanel>
         <template #tabs>
           <AuthTabs
             :activeTab="activeTab"
@@ -127,19 +92,13 @@
             </div>
           </div>
         </template>
-      </AuthCard>
-    </template>
-
-    <template #footer>
-      <p class="text-[11px] text-muted-foreground/50 tabular-nums">
-        {{ t("login.copyright", { year: new Date().getFullYear() }) }}
-      </p>
+      </LoginPanel>
     </template>
   </AuthLayout>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   GraduationCap,
@@ -155,11 +114,10 @@ import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
-import { useSiteSettings } from "@/composables/useSiteSettings";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 
 import AuthLayout from "@/components/auth/AuthLayout.vue";
-import AuthCard from "@/components/auth/AuthCard.vue";
+import LoginPanel from "@/components/auth/LoginPanel.vue";
 import AuthTabs from "@/components/auth/AuthTabs.vue";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton.vue";
 
@@ -168,9 +126,6 @@ const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t } = useI18n();
-const { siteName, tagline, logoLightUrl, fetchSettings } = useSiteSettings();
-
-onMounted(fetchSettings);
 
 const showDemoLogin = computed(() => {
   return (
