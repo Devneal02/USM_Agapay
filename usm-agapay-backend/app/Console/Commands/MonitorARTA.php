@@ -118,9 +118,8 @@ class MonitorARTA extends Command
             'created_at' => now(),
         ]);
 
-        $recipientIds = User::query()
+        $recipientIds = User::permission(['tickets.open', 'tickets.resolve'])
             ->where('status', 'active')
-            ->whereIn('role', ['service_staff', 'office_admin'])
             ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
             ->pluck('id')
             ->push($ticket->client_id)

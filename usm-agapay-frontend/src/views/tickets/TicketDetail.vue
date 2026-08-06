@@ -59,7 +59,6 @@
           <button
             v-if="canOpen"
             v-can="'tickets.open'"
-            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -71,7 +70,6 @@
           <button
             v-if="canAssign"
             v-can="'tickets.assign'"
-            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -83,7 +81,6 @@
           <button
             v-if="canReassign"
             v-can="'tickets.assign'"
-            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -95,7 +92,6 @@
           <button
             v-if="canTransfer"
             v-can="'tickets.transfer'"
-            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn bg-orange-500 hover:bg-orange-600 border-none"
             style="color: white !important"
@@ -108,7 +104,6 @@
           <button
             v-if="canResolve"
             v-can="'tickets.resolve'"
-            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-primary"
             :disabled="tickets.loading"
@@ -123,7 +118,6 @@
               !['resolved', 'waiting_for_evaluation'].includes(ticket?.status)
             "
             v-can="'tickets.cancel'"
-            v-can-resource="`ticket:${id}`"
             type="button"
             class="btn btn-danger"
             :disabled="tickets.loading"

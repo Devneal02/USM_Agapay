@@ -61,6 +61,11 @@
               Priority
             </th>
             <th
+              class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
+            >
+              Date Created
+            </th>
+            <th
               class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
               Status
@@ -102,6 +107,9 @@
                 priorityLabel(svc.priority_level)
               }}</span>
             </td>
+            <td class="hidden px-4 py-3 sm:table-cell text-muted-foreground">
+              {{ formatDate(svc.created_at) }}
+            </td>
             <td class="px-4 py-3 text-center">
               <button
                 type="button"
@@ -133,7 +141,6 @@
                 <button
                   type="button"
                   v-can="'office.services.edit'"
-                  v-can-resource="`service:${svc.id}`"
                   @click="
                     openForm(svc);
                     close();
@@ -145,7 +152,6 @@
                 <button
                   type="button"
                   v-can="'office.services.delete'"
-                  v-can-resource="`service:${svc.id}`"
                   class="text-danger"
                   @click="
                     confirmDelete(svc);
@@ -226,7 +232,7 @@ import ServiceFormModal from "./components/ServiceFormModal.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
-import { apiErrorMessage, priorityLabel } from "@/utils/format";
+import { apiErrorMessage, priorityLabel, formatDate } from "@/utils/format";
 
 const auth = useAuthStore();
 const ui = useUiStore();

@@ -25,7 +25,7 @@
 
         <div class="mt-12 pt-8 border-t border-border">
           <router-link
-            :to="auth.isAuthenticated ? '/dashboard' : '/login'"
+            :to="auth.isAuthenticated ? auth.safeHome() : '/login'"
             class="text-sm text-primary hover:underline"
           >
             &larr; {{ auth.isAuthenticated ? 'Back to Dashboard' : 'Back to Login' }}

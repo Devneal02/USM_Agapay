@@ -1,22 +1,99 @@
 // tests/visual/dashboard.spec.js
 //
-// USM Agapay — Visual regression tests for the four role-based dashboards
-// and the dashboard's loading / navigation / reduced-motion behaviour.
+// USM Agapay — Visual regression tests for the registry-driven dashboard.
+//
+// The Dashboard page is a single view (src/views/DashboardView.vue) that
+// composes widgets from the registry (src/modules/dashboard/registry.js).
+// A widget renders only when the user's permissions AND Presentation
+// Profile (CLIENT | STAFF | OFFICE | SYSTEM) AND business context all
+// match — there is no role switch in the page itself.
+//
+// Each mock user below mirrors a built-in role's permission set (from
+// database/seeders/RolePermissionSeeder.php) plus its presentation_profile,
+// so the expected widget set per profile is:
+//
+//   client: ticket-summary, recent-tickets
+//   staff : ticket-summary, recent-tickets, assigned-tickets, arta-alert
+//   office: ticket-summary, office-queue, staff-workload,
+//           office-performance, arta-compliance, evaluation-summary
+//   system: ticket-summary, office-performance-chart, arta-compliance,
+//           evaluation-summary, system-at-a-glance
 //
 // All API calls are mocked with `page.route()` — no backend is required
 // and no real user data ever lands in a screenshot baseline.
 
 import { test, expect } from "@playwright/test";
 
-// ── Fixture: mock data for a single role ────────────────────────
+// ── Fixture: mock user per Presentation Profile ──────────────────
 //
-// Each role has its own user object. The dashboards key off
-// `auth.role` (and the booleans `isClient` / `isStaff` /
-// `isOfficeAdmin` / `isAdmin` derived from it) to choose which
-// variant to render. Keeping the role string explicit avoids any
-// pinia-state drift between tests.
+// The dashboards key off `user.presentation_profile` and
+// `user.permissions` (via usePageContext), never the role string.
+// Keeping every permission explicit avoids any pinia-state drift.
 
-const ROLES = {
+const ALL_PERMISSIONS = [
+  "tickets.view",
+  "tickets.details",
+  "tickets.create",
+  "tickets.open",
+  "tickets.transfer",
+  "tickets.resolve",
+  "tickets.cancel",
+  "tickets.comment",
+  "tickets.add.attachments",
+  "tickets.evaluate",
+  "tickets.assign",
+  "offices.view",
+  "offices.create",
+  "offices.edit",
+  "offices.delete",
+  "offices.schedule.view",
+  "offices.schedule.edit",
+  "office.staff.view",
+  "office.staff.add",
+  "office.staff.remove",
+  "office.services.view",
+  "office.services.create",
+  "office.services.edit",
+  "office.services.delete",
+  "office.services.view.all",
+  "users.view",
+  "users.edit",
+  "users.delete",
+  "users.impersonate",
+  "reports.view",
+  "reports.export",
+  "evaluations.view",
+  "evaluations.template.create",
+  "evaluations.template.edit",
+  "evaluations.template.delete",
+  "evaluations.template.assign",
+  "evaluations.results.view",
+  "evaluations.submit",
+  "faq.view",
+  "faq.create",
+  "faq.delete",
+  "faq.view.all",
+  "arta.view",
+  "audit.view",
+  "notifications.view",
+  "dashboard.view",
+  "settings.view",
+  "settings.manage",
+  "help.view",
+  "health.view",
+  "system.logs.view",
+  "permissions.view",
+  "profile.view",
+  "profile.edit",
+  "permissions.edit",
+  "legal.view",
+  "legal.create",
+  "legal.edit",
+  "legal.publish",
+  "legal.history",
+];
+
+const USERS = {
   client: {
     id: 101,
     first_name: "Maria",
@@ -24,7 +101,25 @@ const ROLES = {
     name: "Maria Santos",
     email: "maria.santos@example.test",
     role: "client",
-    office: null,
+    presentation_profile: "CLIENT",
+    permissions: [
+      "tickets.view",
+      "tickets.details",
+      "tickets.create",
+      "tickets.comment",
+      "tickets.add.attachments",
+      "tickets.cancel",
+      "tickets.evaluate",
+      "evaluations.submit",
+      "faq.view",
+      "dashboard.view",
+      "profile.view",
+      "profile.edit",
+      "notifications.view",
+      "settings.view",
+      "help.view",
+    ],
+    offices: [],
   },
   staff: {
     id: 202,
@@ -33,29 +128,78 @@ const ROLES = {
     name: "Jose Reyes",
     email: "jose.reyes@example.test",
     role: "service_staff",
-    office: { id: 1, name: "Registrar Office" },
+    presentation_profile: "STAFF",
+    permissions: [
+      "tickets.view",
+      "tickets.details",
+      "tickets.comment",
+      "tickets.add.attachments",
+      "tickets.resolve",
+      "tickets.cancel",
+      "faq.view",
+      "dashboard.view",
+      "profile.view",
+      "profile.edit",
+      "notifications.view",
+      "help.view",
+      "reports.view",
+      "settings.view",
+    ],
+    offices: [{ id: 1, name: "Registrar Office" }],
   },
-  office_admin: {
+  office: {
     id: 303,
     first_name: "Ana",
     last_name: "Lim",
     name: "Ana Lim",
     email: "ana.lim@example.test",
     role: "office_admin",
-    office: { id: 1, name: "Registrar Office" },
+    presentation_profile: "OFFICE",
+    permissions: [
+      "tickets.view",
+      "tickets.details",
+      "tickets.comment",
+      "tickets.add.attachments",
+      "tickets.open",
+      "tickets.transfer",
+      "tickets.assign",
+      "tickets.cancel",
+      "faq.view",
+      "dashboard.view",
+      "profile.view",
+      "profile.edit",
+      "notifications.view",
+      "help.view",
+      "reports.view",
+      "reports.export",
+      "arta.view",
+      "settings.view",
+      "offices.schedule.view",
+      "offices.schedule.edit",
+      "office.staff.view",
+      "office.staff.add",
+      "office.staff.remove",
+      "office.services.view",
+      "office.services.create",
+      "office.services.edit",
+      "office.services.delete",
+    ],
+    offices: [{ id: 1, name: "Registrar Office" }],
   },
-  executive: {
+  system: {
     id: 404,
     first_name: "Carlos",
     last_name: "Cruz",
     name: "Carlos Cruz",
     email: "carlos.cruz@example.test",
     role: "system_admin",
-    office: null,
+    presentation_profile: "SYSTEM",
+    permissions: ALL_PERMISSIONS.filter((p) => p !== "tickets.create"),
+    offices: [],
   },
 };
 
-// Generic fake datasets reused across roles. Names are obviously
+// Generic fake datasets reused across profiles. Names are obviously
 // fake so reviewers can spot them in a committed baseline.
 const FAKE_TICKETS = [
   {
@@ -73,12 +217,12 @@ const FAKE_TICKETS = [
     id: 2,
     ticket_number: "TKT-0002",
     title: "Scholarship application follow-up",
-    status: "waiting_for_claim",
+    status: "in_progress",
     priority: "high",
     created_at: "2026-06-11T09:30:00Z",
     service: { id: 22, name: "Scholarship Office" },
     client: { id: 999, name: "Juan Dela Cruz" },
-    arta_metric: { warned_at: "2026-06-12T10:00:00Z", breached: false },
+    arta_metric: { warned_at: "2026-06-12T10:00:00Z", breached: true },
   },
   {
     id: 3,
@@ -157,24 +301,79 @@ const FAKE_OFFICES = [
   },
 ];
 
+const FAKE_OFFICE_STAFF = [
+  {
+    id: 11,
+    name: "Jose Reyes",
+    email: "jose.reyes@example.test",
+    active_ticket_count: 2,
+  },
+  {
+    id: 12,
+    name: "Liza Morales",
+    email: "liza.morales@example.test",
+    active_ticket_count: 0,
+  },
+];
+
+const FAKE_ARTA = {
+  total_tracked: 148,
+  on_track: 132,
+  warning: 9,
+  breached: 7,
+  compliance_rate: 94,
+};
+
+const FAKE_ADMIN_SUMMARY = {
+  total_offices: 5,
+  total_services: 23,
+  avg_resolution_time: "6h 12m",
+  total_users: 1204,
+  active_users: 388,
+};
+
 // ── Helpers ────────────────────────────────────────────────────
 
 /**
- * Install a route handler that mocks every `/api/**` request with
- * a minimal but realistic JSON payload. The shape matches what the
- * real Pinia stores consume.
+ * Install a route handler that mocks every `/api/**` request with a
+ * minimal but realistic JSON payload. The shape matches what the real
+ * widget loaders and Pinia stores consume.
  *
  * @param {import('@playwright/test').Page} page
- * @param {object} user - A role entry from the ROLES map.
+ * @param {object} user - A user entry from the USERS map.
  */
 function mockApi(page, user) {
+  // Hermetic catch-all — registered FIRST so the specific routes below
+  // (registered later, so they win) override it. Without it, any unmocked
+  // call that reaches the real backend could 401 the fake test token and
+  // the global axios interceptor hard-redirects the page to /login.
+  page.route("**/api/**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: [] }),
+    }),
+  );
+
   // Sanctum CSRF cookie — axios with withXSRFToken: true hits this
   // before any state-changing request. Return 204 No Content.
   page.route("**/sanctum/csrf-cookie", (route) =>
     route.fulfill({ status: 204, body: "" }),
   );
 
-  // Authenticated user
+  // Echo private-channel auth — the Office Performance widget subscribes
+  // to `office.{id}`, which triggers a channel-auth POST. A fake signature
+  // keeps Echo happy so no request ever reaches the real backend.
+  page.route("**/api/broadcasting/auth", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ auth: "mock-signature" }),
+    }),
+  );
+
+  // Authenticated user — GET /auth/me returns the user object directly
+  // (the auth store assigns `user.value = data`).
   page.route("**/api/auth/me", (route) =>
     route.fulfill({
       status: 200,
@@ -183,7 +382,19 @@ function mockApi(page, user) {
     }),
   );
 
-  // Paginated tickets — used by ClientDashboard, StaffDashboard, OfficeAdminDashboard
+  // Ticket summary — shared by every profile.
+  page.route("**/api/dashboard/ticket-summary", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: { total: 412, open: 87, resolved: 318, closed: 7, cancelled: 0 },
+      }),
+    }),
+  );
+
+  // Paginated tickets — used by RecentTickets / ArtaAlert / OfficeQueue.
+  // Registered before the specific sub-routes so those can override it.
   page.route("**/api/tickets**", (route) => {
     const url = new URL(route.request().url());
     const statusParam = url.searchParams.get("status");
@@ -207,37 +418,46 @@ function mockApi(page, user) {
     });
   });
 
-  // Notifications
-  page.route("**/api/notifications**", (route) =>
+  // Unread-ticket badge count (AppLayout fetches for non-clients).
+  // Registered last so it overrides the generic `/api/tickets**` rule.
+  page.route("**/api/tickets/new-count", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(FAKE_NOTIFICATIONS),
+      body: JSON.stringify({ count: 0 }),
     }),
   );
 
-  // Reports — tickets / ARTA / offices / evaluations
-  page.route("**/api/reports/tickets", (route) =>
+  // Assigned tickets (staff widget).
+  page.route("**/api/staff/tickets**", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        data: {
-          total: 412,
-          open: 87,
-          by_status: { waiting_for_claim: 14, resolved: 318, closed: 7 },
-        },
+        data: FAKE_TICKETS,
+        current_page: 1,
+        last_page: 1,
+        per_page: 4,
+        total: FAKE_TICKETS.length,
       }),
     }),
   );
 
+  // Staff workload by office (office widget).
+  page.route("**/api/offices/**/staff", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: FAKE_OFFICE_STAFF }),
+    }),
+  );
+
+  // Report endpoints backing the system/office widgets.
   page.route("**/api/reports/arta", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({
-        data: { compliance_rate: 94, warning: 6, breached: 2 },
-      }),
+      body: JSON.stringify({ data: FAKE_ARTA }),
     }),
   );
 
@@ -254,8 +474,25 @@ function mockApi(page, user) {
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
-        data: { total: 256, average_rating: 4.3 },
+        data: { total: 256, average_rating: 4.3, completion_rate: 78 },
       }),
+    }),
+  );
+
+  page.route("**/api/reports/admin-summary", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: FAKE_ADMIN_SUMMARY }),
+    }),
+  );
+
+  // Notifications (AppLayout bell).
+  page.route("**/api/notifications**", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify(FAKE_NOTIFICATIONS),
     }),
   );
 }
@@ -263,7 +500,7 @@ function mockApi(page, user) {
 /**
  * Inject a fake Sanctum token into localStorage before any SPA
  * script runs. The auth store checks `localStorage.getItem('agapay_token')`
- * and short-circuits the login flow when present.
+ * and hydrates the user from /auth/me when present.
  */
 async function seedAuth(context, role) {
   await context.addInitScript((token) => {
@@ -272,13 +509,40 @@ async function seedAuth(context, role) {
 }
 
 /**
- * Wait for all entrance animations (`animate-slide-up`,
- * `animate-slide-down`, `animate-scale-in`) to complete. The
- * keyframe durations in `app.css` top out at ~300ms; we wait
- * a generous 600ms so transition-group + stagger finishes.
+ * Wait for the staggered entrance animations to finish. Widgets use
+ * `animate-slide-up` (0.4s) with per-card delays and the WidgetShell
+ * TransitionGroup is 200ms. We first wait for all web fonts to settle
+ * (a mid-swap font changes text metrics and flips screenshots), then
+ * wait a generous margin so nothing is mid-flight in a baseline.
  */
 async function settleAnimations(page) {
-  await page.waitForTimeout(600);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1000);
+}
+
+/**
+ * Pin the page clock so the time-of-day greeting in DashboardView
+ * ("Good morning / afternoon / evening", derived from `new Date().getHours()`)
+ * is deterministic across snapshot runs. Only `Date.now`/`new Date()` are
+ * faked; timers keep running normally. Call before `goto('/dashboard')`.
+ */
+async function pinDashboardClock(page) {
+  await page.clock.setFixedTime(new Date("2026-06-15T10:00:00"));
+}
+
+/**
+ * Assert the expected widget headings are present for a profile, in
+ * registry order. Headings are the rendered `widgets.*` titles.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string[]} headings - Widget titles, e.g. "Ticket Summary".
+ */
+async function expectWidgetTitles(page, headings) {
+  const headers = page.locator("section header h2");
+  await expect(headers).toHaveCount(headings.length);
+  for (const heading of headings) {
+    await expect(page.locator("section", { hasText: heading })).toHaveCount(1);
+  }
 }
 
 // ── Tests ──────────────────────────────────────────────────────
@@ -291,80 +555,106 @@ test.describe("Dashboard", () => {
     context,
   }) => {
     await seedAuth(context, "client");
-    mockApi(page, ROLES.client);
+    mockApi(page, USERS.client);
 
-    // Block the ticket response so the skeleton placeholder
-    // (`v-if="tickets.loading && tickets.items.length === 0"`)
-    // is visible when we take the first screenshot.
-    await page.route("**/api/tickets**", async (route) => {
-      await new Promise((r) => setTimeout(r, 1500));
+    // Delay the ticket-summary response so the widget's skeleton
+    // (`animate-pulse` bars inside WidgetShell) is visible when we
+    // take the first screenshot.
+    await page.route("**/api/dashboard/ticket-summary", async (route) => {
+      await new Promise((r) => setTimeout(r, 3000));
       await route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({
-          data: FAKE_TICKETS,
-          current_page: 1,
-          last_page: 1,
-          per_page: 50,
-          total: FAKE_TICKETS.length,
+          data: { total: 412, open: 87, resolved: 318, closed: 7, cancelled: 0 },
         }),
       });
     });
 
     await page.goto("/dashboard");
 
-    // Skeleton state — before the delayed tickets response resolves.
-    // We scope the snapshot to the main grid so the test isn't
-    // thrown off by the sidebar or any future chrome.
-    const mainGrid = page.locator("[data-stagger]").first();
-    await expect(mainGrid).toBeVisible();
+    // Skeleton state — before the delayed response resolves. Scope the
+    // snapshot to the Ticket Summary widget.
+    const summaryCard = page
+      .locator("section", { hasText: "Ticket Summary" })
+      .first();
+    await expect(summaryCard.locator(".animate-pulse").first()).toBeVisible();
+
+    // Let the widget-column entrance animation (0.4s slide-up + 200ms
+    // TransitionGroup) settle before capturing. Otherwise the bounding
+    // box is measured mid-transition, and when toHaveScreenshot disables
+    // CSS animations the section snaps to its final position so the clip
+    // misaligns. Fonts are awaited too so the header metrics are stable.
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(800);
+
+    const box = await summaryCard.boundingBox();
     await expect(page).toHaveScreenshot("dashboard-skeleton.png", {
-      fullPage: false,
-      clip: { x: 256, y: 0, width: 1024, height: 400 },
+      clip: box ? { x: box.x, y: box.y, width: box.width, height: box.height } : undefined,
     });
 
     // Now let the data resolve and wait for the staggered card
-    // entrance animations (delays of 0/60/120/180ms) to finish.
+    // entrance animations to finish.
     await settleAnimations(page);
-
-    await expect(page).toHaveScreenshot("dashboard-client-loaded.png", {
-      fullPage: false,
-    });
+    await expect(summaryCard).toContainText("412");
   });
 
   test("client dashboard renders correctly", async ({ page, context }) => {
     await seedAuth(context, "client");
-    mockApi(page, ROLES.client);
+    await pinDashboardClock(page);
+    mockApi(page, USERS.client);
     await page.goto("/dashboard");
     await settleAnimations(page);
+    await expectWidgetTitles(page, [
+      "Ticket Summary",
+      "Recent Tickets",
+    ]);
     await expect(page).toHaveScreenshot("dashboard-client.png");
   });
 
   test("staff dashboard renders correctly", async ({ page, context }) => {
     await seedAuth(context, "staff");
-    mockApi(page, ROLES.staff);
+    mockApi(page, USERS.staff);
     await page.goto("/dashboard");
     await settleAnimations(page);
+    await expectWidgetTitles(page, [
+      "Ticket Summary",
+      "Recent Tickets",
+      "My Assigned Tickets",
+      "Deadline Alert",
+    ]);
     await expect(page).toHaveScreenshot("dashboard-staff.png");
   });
 
-  test("office admin dashboard renders correctly", async ({
-    page,
-    context,
-  }) => {
-    await seedAuth(context, "office_admin");
-    mockApi(page, ROLES.office_admin);
+  test("office dashboard renders correctly", async ({ page, context }) => {
+    await seedAuth(context, "office");
+    mockApi(page, USERS.office);
     await page.goto("/dashboard");
     await settleAnimations(page);
-    await expect(page).toHaveScreenshot("dashboard-office-admin.png");
+    await expectWidgetTitles(page, [
+      "Ticket Summary",
+      "Open Queue",
+      "Staff Workload",
+      "Office Performance",
+      "ARTA Snapshot",
+      "Evaluation Summary",
+    ]);
+    await expect(page).toHaveScreenshot("dashboard-office.png");
   });
 
-  test("executive dashboard renders correctly", async ({ page, context }) => {
-    await seedAuth(context, "executive");
-    mockApi(page, ROLES.executive);
+  test("system dashboard renders correctly", async ({ page, context }) => {
+    await seedAuth(context, "system");
+    mockApi(page, USERS.system);
     await page.goto("/dashboard");
     await settleAnimations(page);
-    await expect(page).toHaveScreenshot("dashboard-executive.png");
+    await expectWidgetTitles(page, [
+      "Ticket Summary",
+      "Office Performance",
+      "ARTA Snapshot",
+      "Evaluation Summary",
+      "At a Glance",
+    ]);
+    await expect(page).toHaveScreenshot("dashboard-system.png");
   });
 
   test("navigation between dashboard and tickets animates", async ({
@@ -372,7 +662,8 @@ test.describe("Dashboard", () => {
     context,
   }) => {
     await seedAuth(context, "client");
-    mockApi(page, ROLES.client);
+    await pinDashboardClock(page);
+    mockApi(page, USERS.client);
 
     await page.goto("/dashboard");
     await settleAnimations(page);
@@ -381,17 +672,23 @@ test.describe("Dashboard", () => {
     // starting point of the transition.
     await expect(page).toHaveScreenshot("nav-start-dashboard.png");
 
-    // Trigger the route change. Vue Router applies the
-    // `role-switch` / page-level transitions on the new view.
-    // The sidebar renders nav items as <button> elements (RouterLink
-    // with v-slot + custom markup) so target by aria-label.
-    await page.locator('button[aria-label="My Tickets"]').first().click();
+    // Trigger the route change. The sidebar renders nav items as
+    // <button> elements (RouterLink with v-slot + custom markup) so
+    // target by aria-label. The tickets nav item is labelled "Tickets".
+    // On mobile the sidebar is off-canvas, so open the hamburger drawer
+    // first; the header badge button is md:hidden on desktop.
+    const menuToggle = page.locator("header button.md\\:hidden").first();
+    if (await menuToggle.isVisible()) {
+      await menuToggle.click();
+      await expect(
+        page.locator('button[aria-label="Tickets"]').first(),
+      ).toBeVisible();
+    }
+    await page.locator('button[aria-label="Tickets"]').first().click();
     await page.waitForURL("**/tickets");
 
-    // Mid-transition snapshot — wait a fraction of the
-    // transition duration so the new view is partially visible.
-    // The role-switch transition is 200ms, so 60ms in we should
-    // still see partial opacity / slide-up on the new view.
+    // Mid-transition snapshot — wait a fraction of the transition
+    // duration so the new view is partially visible.
     await page.waitForTimeout(60);
     await expect(page).toHaveScreenshot("nav-mid-transition.png");
 
@@ -407,34 +704,26 @@ test.describe("Dashboard", () => {
     const page = await context.newPage();
 
     await seedAuth(context, "client");
-    mockApi(page, ROLES.client);
+    await pinDashboardClock(page);
+    mockApi(page, USERS.client);
     await page.goto("/dashboard");
 
-    // With reduced-motion, the entrance animations should be
-    // a no-op. Wait only a tiny slice of the normal animation
-    // window — if any entrance is still running, this test
-    // will fail on screenshot diff.
-    await page.waitForTimeout(50);
+    // With reduced-motion, the entrance animations should be a no-op.
+    // The dashboard widget columns apply `motion-reduce:[animation:none!important]`,
+    // so their computed animation name collapses to "none".
     await settleAnimations(page);
 
-    // Assertion 1 — the rendered content should match the
-    // reduced-motion baseline exactly because the staggered
-    // keyframes collapse to 0.01ms via app.css.
+    // Assertion 1 — the rendered content should match the reduced-motion
+    // baseline exactly.
     await expect(page).toHaveScreenshot("dashboard-reduced-motion.png");
 
-    // Assertion 2 — confirm the CSS variable is in fact
-    // collapsed. app.css defines a global override that sets
-    // animation/transition durations to ~0.01ms under reduced
-    // motion (browsers report this as "1e-05s" or similar).
-    // The StatCard is the first non-skeleton element to appear,
-    // so we check that its animation-duration is sub-millisecond.
-    const cardDuration = await page
-      .locator("[data-stagger] > div")
+    // Assertion 2 — confirm the widget-column animation is in fact
+    // disabled under `prefers-reduced-motion: reduce`.
+    const animationName = await page
+      .locator(".animate-slide-up")
       .first()
-      .evaluate((el) => getComputedStyle(el).animationDuration);
-    const cardDurationMs = parseFloat(cardDuration) * 1000;
-    expect(Number.isFinite(cardDurationMs)).toBe(true);
-    expect(cardDurationMs).toBeLessThan(1);
+      .evaluate((el) => getComputedStyle(el).animationName);
+    expect(animationName).toBe("none");
 
     await context.close();
   });

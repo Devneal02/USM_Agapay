@@ -8,7 +8,6 @@
       <template #actions>
         <button
           v-can="'office.staff.add'"
-          v-can-resource="`office:${resolvedOfficeId}`"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openAddStaff"
@@ -85,6 +84,11 @@
               {{ t("office.staff.table.status") }}
             </th>
             <th
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+            >
+              {{ t("common.dateCreated") }}
+            </th>
+            <th
               class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
               {{ t("common.actions") }}
@@ -121,12 +125,12 @@
                 {{ statusLabel(staff.status) }}
               </div>
             </td>
+            <td class="px-4 py-3 text-muted-foreground">{{ formatDate(staff.created_at) }}</td>
             <td class="px-4 py-3 text-right">
               <TableActionMenu v-slot="{ close }">
                 <button
                   v-can="'office.staff.remove'"
-                  v-can-resource="`office:${resolvedOfficeId}`"
-                  type="button"
+                          type="button"
                   class="text-danger"
                   @click="confirmRemove(staff); close()"
                 >
@@ -273,7 +277,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useOfficesStore } from "@/stores/offices";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
-import { apiErrorMessage, statusLabel } from "@/utils/format";
+import { apiErrorMessage, formatDate, statusLabel } from "@/utils/format";
 
 const props = defineProps({
   officeId: { type: String, default: null },

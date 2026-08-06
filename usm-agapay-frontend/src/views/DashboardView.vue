@@ -1,134 +1,139 @@
 <template>
   <div class="app-page w-full">
-    <!-- Dynamic Component Based on User Role.
-         <Transition> is given a key on the role so Vue treats role
-         changes (e.g. user re-login with a different role) as a
-         real component swap and runs the fade-up animation. -->
-    <Transition name="role-switch" mode="out-in" appear>
-      <div :key="activeRoleKey">
-        <ClientDashboard v-if="auth.isClient" />
-        <StaffDashboard v-else-if="auth.isStaff" />
-        <OfficeAdminDashboard v-else-if="auth.isOfficeAdmin" />
-        <ExecutiveDashboard v-else-if="auth.isAdmin" />
+    <AppPageHeader
+      :is-dashboard="true"
+      :kicker="kicker"
+      :title="t('dashboard.welcomeName', { name })"
+      :subtitle="subtitle"
+    >
+      <template #actions>
+        <RouterLink
+          v-if="context.canCreateTickets"
+          to="/tickets/new"
+          class="btn btn-primary"
+        >
+          <Plus :size="16" aria-hidden="true" />
+          {{ t('dashboard.client.newRequest') }}
+        </RouterLink>
+        <button
+          type="button"
+          class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+          @click="refreshAll"
+        >
+          <RefreshCcw :size="16" aria-hidden="true" />
+          {{ t('common.refresh') }}
+        </button>
+      </template>
+    </AppPageHeader>
 
-        <!-- Fallback if roles aren't properly loaded yet.
-             Skeleton placeholders match the layout footprint of the
-             real dashboards to prevent CLS once content arrives. -->
-        <div v-else class="space-y-5">
-          <div class="flex items-start justify-between flex-wrap gap-3">
-            <div class="space-y-2">
-              <SkeletonLoader type="text" :lines="1" size="lg" />
-              <SkeletonLoader type="text" :lines="1" size="sm" />
-            </div>
-            <SkeletonLoader type="text" :lines="1" size="md" />
-          </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <SkeletonLoader v-for="n in 4" :key="n" type="card" />
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="lg:col-span-2 bg-card border border-border rounded-lg p-4 space-y-3">
-              <SkeletonLoader type="text" :lines="1" size="md" />
-              <SkeletonLoader type="text" :lines="5" />
-            </div>
-            <div class="bg-card border border-border rounded-lg p-4 space-y-3">
-              <SkeletonLoader type="text" :lines="1" size="md" />
-              <SkeletonLoader type="text" :lines="4" />
-            </div>
-          </div>
-        </div>
+    <!-- Registry-driven widget grid. Each widget fetches its own data,
+         so a failed widget never blanks the ones around it. -->
+    <TransitionGroup
+      name="widget"
+      tag="div"
+      class="grid grid-cols-12 gap-4 md:gap-5"
+    >
+      <div
+        v-for="widget in visibleWidgets"
+        :key="widget.id"
+        :class="widget.gridClass"
+        class="min-w-0 motion-reduce:[animation:none!important] animate-slide-up"
+      >
+        <component :is="widget.component" :refresh-key="refreshNonce" />
       </div>
-    </Transition>
+    </TransitionGroup>
 
-    <!-- Error banner — only shown when the initial data fetch fails.
-         Kept outside the transition so it stays visible while the
-         dashboard skeleton re-renders. -->
-    <div v-if="loadError" class="max-w-[1400px] mx-auto px-4 md:px-6 pb-4">
-      <div class="p-4 bg-red-50 dark:bg-red-500/10 text-red-700 rounded-md text-sm animate-slide-down motion-reduce:[animation:none!important]">
-        {{ loadError }}
-      </div>
+    <div
+      v-if="visibleWidgets.length === 0"
+      class="bg-card border border-border rounded-lg p-8 text-center text-sm text-muted-foreground"
+    >
+      {{ t('dashboard.empty') }}
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
-import { useAuthStore } from '@/stores/auth';
-import { useTicketsStore } from '@/stores/tickets';
-import { useReportsStore } from '@/stores/reports';
-import { useNotificationsStore } from '@/stores/notifications';
+import { computed, defineAsyncComponent, ref } from 'vue';
+import { RouterLink } from 'vue-router';
+import { Plus, RefreshCcw } from 'lucide-vue-next';
+import AppPageHeader from '@/components/AppPageHeader.vue';
+import { usePageContext } from '@/composables/usePageContext';
 import { useI18n } from '@/composables/useI18n';
-import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import { visibleDashboardWidgets } from '@/modules/dashboard/registry';
 
-// Import all specific dashboards
-import ClientDashboard from '@/views/dashboards/ClientDashboard.vue';
-import StaffDashboard from '@/views/dashboards/StaffDashboard.vue';
-import OfficeAdminDashboard from '@/modules/office-admin/OfficeDashboardPage.vue';
-import ExecutiveDashboard from '@/views/dashboards/ExecutiveDashboard.vue';
-
-const auth = useAuthStore();
-const tickets = useTicketsStore();
-const reports = useReportsStore();
-const notifications = useNotificationsStore();
+const { auth, can, context } = usePageContext();
 const { t } = useI18n();
-const loadError = ref(null);
 
-// Stable role key so <Transition> only re-runs when the role itself
-// changes — not on every reactive update from the stores.
-const activeRoleKey = computed(() => {
-  if (auth.isClient) return 'client';
-  if (auth.isStaff) return 'staff';
-  if (auth.isOfficeAdmin) return 'office-admin';
-  if (auth.isAdmin) return 'admin';
-  return 'loading';
+const refreshNonce = ref(0);
+
+function refreshAll() {
+  refreshNonce.value += 1;
+}
+
+const greeting = computed(() => {
+  const h = new Date().getHours();
+  if (h < 12) return t('dashboard.client.greetingMorning');
+  if (h < 18) return t('dashboard.client.greetingAfternoon');
+  return t('dashboard.client.greetingEvening');
 });
 
-onMounted(async () => {
-    loadError.value = null;
+const name = computed(
+  () => auth.user?.first_name || auth.user?.name || t('dashboard.client.fallbackName'),
+);
 
-    const jobs = [notifications.fetchNotifications()];
+// Header copy is driven by the user's Presentation Profile (composition
+// metadata), never by role names or capability branching. The profile ids
+// map to existing locale blocks.
+const profileKicker = {
+  system: () => t('dashboard.executive.kicker'),
+  office: () => t('dashboard.office.kicker', 'Office Dashboard'),
+  staff: () => t('dashboard.staff.kicker'),
+  client: () => `${greeting.value},`,
+};
 
-    if (auth.isClient) {
-        jobs.push(tickets.fetchTickets({ per_page: 8 }));
-    } else if (auth.isStaff) {
-        jobs.push(reports.fetchReports());
-        jobs.push(tickets.fetchQueue());
-        jobs.push(tickets.fetchAssignedTickets({ per_page: 4, status: 'open,in_progress' }));
-    } else if (auth.isAdmin) {
-        jobs.push(reports.fetchReports());
-    }
-    // office_admin: OfficeDashboardPage fetches and renders its own data,
-    // so we intentionally send no reports/queue requests from here.
+const profileSubtitle = {
+  system: () => t('dashboard.executive.subtitle'),
+  office: () =>
+    t(
+      'dashboard.office.subtitle',
+      'Monitor your office performance, staff workload, and ticket activity.',
+    ),
+  staff: () => t('dashboard.staff.subtitle'),
+  client: () => t('dashboard.client.subtitle'),
+};
 
-    try {
-        const results = await Promise.allSettled(jobs);
-        const failed = results.find((result) => result.status === 'rejected');
-        if (failed) {
-            loadError.value = t('dashboard.error.someDataFailed');
-        }
-    } catch (err) {
-        loadError.value = t('dashboard.error.loadFailed');
-    }
+const kicker = computed(
+  () => profileKicker[context.value.profileId]?.() ?? `${greeting.value},`,
+);
+
+const subtitle = computed(
+  () => profileSubtitle[context.value.profileId]?.() ?? t('dashboard.client.subtitle'),
+);
+
+// The visible widgets for the current user (permission + context).
+const visibleWidgets = computed(() => {
+  const entries = visibleDashboardWidgets({ can, context: context.value });
+  return entries.map((entry) => ({
+    ...entry,
+    component: defineAsyncComponent(entry.component),
+  }));
 });
 </script>
 
 <style scoped>
 .app-page {
-  /* Let the main app layout handle the background */
   background: transparent;
 }
 
-/* Role-switch transition: fade + slide-up.
- * Respects prefers-reduced-motion via the global override in app.css
- * (all animation/transition durations collapse to 0.01ms). */
-.role-switch-enter-active,
-.role-switch-leave-active {
+.widget-enter-active,
+.widget-leave-active {
   transition: opacity 200ms ease-out, transform 200ms ease-out;
 }
-.role-switch-enter-from {
+.widget-enter-from {
   opacity: 0;
   transform: translateY(8px);
 }
-.role-switch-leave-to {
+.widget-leave-to {
   opacity: 0;
   transform: translateY(-8px);
 }

@@ -1,72 +1,37 @@
 <template>
   <div class="app-page w-full">
-    <Transition name="role-switch" mode="out-in" appear>
-      <div :key="activeRoleKey">
-        <StaffPerformanceView v-if="auth.isStaff" />
-        <OfficeAdminPerformanceView v-else-if="auth.isOfficeAdmin" />
-        <UniversityPerformanceView v-else-if="auth.isAdmin" />
+    <!-- Registry-driven reports. Each visible module is a full analytics
+         section; the page just stacks them, never role-switches. -->
+    <div v-if="visibleModules.length === 0" class="bg-card border border-border rounded-lg p-8 text-center text-sm text-muted-foreground">
+      {{ t('reports.empty.noAccess') }}
+    </div>
 
-        <div v-else class="space-y-5">
-          <div class="flex items-start justify-between flex-wrap gap-3">
-            <div class="space-y-2">
-              <SkeletonLoader type="text" :lines="1" size="lg" />
-              <SkeletonLoader type="text" :lines="1" size="sm" />
-            </div>
-            <SkeletonLoader type="text" :lines="1" size="md" />
-          </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <SkeletonLoader v-for="n in 4" :key="n" type="card" />
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="bg-card border border-border rounded-lg p-4 space-y-3">
-              <SkeletonLoader type="text" :lines="1" size="md" />
-              <SkeletonLoader type="text" :lines="8" />
-            </div>
-            <div class="bg-card border border-border rounded-lg p-4 space-y-3">
-              <SkeletonLoader type="text" :lines="1" size="md" />
-              <SkeletonLoader type="text" :lines="8" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </Transition>
+    <div v-for="module in visibleModules" :key="module.id" class="mb-8">
+      <component :is="module.component" />
+    </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { useAuthStore } from '@/stores/auth';
-import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import { computed, defineAsyncComponent } from 'vue';
+import { usePageContext } from '@/composables/usePageContext';
+import { useI18n } from '@/composables/useI18n';
+import { visibleReportModules } from '@/modules/reports/registry';
 
-import StaffPerformanceView from '@/views/reports/StaffPerformanceView.vue';
-import OfficeAdminPerformanceView from '@/views/reports/OfficeAdminPerformanceView.vue';
-import UniversityPerformanceView from '@/views/reports/UniversityPerformanceView.vue';
+const { can, context } = usePageContext();
+const { t } = useI18n();
 
-const auth = useAuthStore();
-
-const activeRoleKey = computed(() => {
-  if (auth.isStaff) return 'staff';
-  if (auth.isOfficeAdmin) return 'office-admin';
-  if (auth.isAdmin) return 'admin';
-  return 'loading';
+const visibleModules = computed(() => {
+  const entries = visibleReportModules({ can, context: context.value });
+  return entries.map((entry) => ({
+    ...entry,
+    component: defineAsyncComponent(entry.component),
+  }));
 });
 </script>
 
 <style scoped>
 .app-page {
   background: transparent;
-}
-
-.role-switch-enter-active,
-.role-switch-leave-active {
-  transition: opacity 200ms ease-out, transform 200ms ease-out;
-}
-.role-switch-enter-from {
-  opacity: 0;
-  transform: translateY(8px);
-}
-.role-switch-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
 }
 </style>

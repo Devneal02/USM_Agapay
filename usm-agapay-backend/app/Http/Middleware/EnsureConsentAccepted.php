@@ -21,7 +21,7 @@ class EnsureConsentAccepted
             return $next($request);
         }
 
-        if ($user->hasRole('system_admin')) {
+        if ($user->isSystemAdmin()) {
             return $next($request);
         }
 

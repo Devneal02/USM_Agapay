@@ -238,14 +238,17 @@ Open your browser:
 
 ## QA Demo Users
 
-If you seeded the database, these test accounts are available. Use the **QA Demo Access** dropdown on the login page for quick access:
+If you seeded the database, these test accounts are available. Use the **Demo Access** dropdown on the login page for quick access:
 
 | Email                        | Password   | Role          |
 |------------------------------|------------|---------------|
-| `qa.client@usm.test`        | `password` | Client        |
-| `qa.staff@usm.test`         | `password` | Staff         |
-| `qa.office.admin@usm.test`  | `password` | Office Admin  |
-| `qa.system.admin@usm.test`  | `password` | System Admin  |
+| `client1@email.test`        | `password` | Client        |
+| `client2@email.test`        | `password` | Client        |
+| `aro.staff@email.test`      | `password` | ARO Staff     |
+| `icto.staff@email.test`     | `password` | ICTO Staff    |
+| `aro.admin@email.test`      | `password` | ARO Office Admin |
+| `icto.admin@email.test`     | `password` | ICTO Office Admin |
+| `system.admin@email.test`   | `password` | System Admin  |
 
 ---
 

@@ -21,7 +21,7 @@ class OfficeAccessMiddleware
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
-        if ($user->hasRole('system_admin')) {
+        if ($user->isSystemAdmin()) {
             return $next($request);
         }
 

@@ -8,7 +8,7 @@ class StoreEvaluationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'client';
+        return $this->user()?->hasPermissionTo('evaluations.submit') ?? false;
     }
 
     /**

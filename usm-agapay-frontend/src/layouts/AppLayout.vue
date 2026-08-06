@@ -1,5 +1,32 @@
 <template>
-  <div class="flex h-dvh bg-background overflow-hidden font-sans">
+  <div class="flex flex-col h-dvh bg-background overflow-hidden font-sans">
+    <!-- Impersonation Banner -->
+    <div
+      v-if="authStore.isImpersonating"
+      class="relative z-[60] flex items-center gap-2 px-3 sm:px-5 py-2 bg-emerald-500/10 border-b border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0"
+      role="banner"
+    >
+      <UserCog :size="15" class="shrink-0" aria-hidden="true" />
+      <p class="flex-1 min-w-0 truncate text-[13px] font-medium">
+        {{ t("auth.impersonation.banner") }}
+        <span class="font-semibold">{{ authStore.user?.name }}</span>
+      </p>
+      <button
+        type="button"
+        @click="handleStopImpersonation"
+        :disabled="authStore.loading"
+        class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-xs font-semibold transition-colors duration-150 hover:bg-emerald-500/20 disabled:opacity-60 text-emerald-700 dark:text-emerald-400"
+      >
+        <Loader2
+          v-if="authStore.loading"
+          :size="13"
+          class="animate-spin motion-reduce:animate-none"
+        />
+        {{ t("auth.impersonation.stop") }}
+      </button>
+    </div>
+
+    <div class="flex flex-1 overflow-hidden relative">
     <!-- Mobile Sidebar Overlay -->
     <Transition
       enter-active-class="transition-opacity ease-linear duration-300"
@@ -28,7 +55,7 @@
       <div
         class="flex items-center justify-between px-3 sm:px-4 md:px-5 py-4 sm:py-5 shrink-0"
       >
-        <RouterLink to="/" class="flex items-center gap-2.5 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <RouterLink :to="authStore.safeHome()" class="flex items-center gap-2.5 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
           <div
             class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden transition-transform group-hover:scale-105 relative"
           >
@@ -238,32 +265,6 @@
 
     <!-- Main Content Area -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-      <!-- Impersonation Banner -->
-      <div
-        v-if="authStore.isImpersonating"
-        class="relative z-40 flex items-center gap-2 px-3 sm:px-5 py-2 bg-amber-500 text-white shrink-0"
-        role="banner"
-      >
-        <UserCog :size="15" class="shrink-0" aria-hidden="true" />
-        <p class="flex-1 min-w-0 truncate text-[13px] font-medium">
-          {{ t("auth.impersonation.banner") }}
-          <span class="font-semibold">{{ authStore.user?.name }}</span>
-        </p>
-        <button
-          type="button"
-          @click="handleStopImpersonation"
-          :disabled="authStore.loading"
-          class="inline-flex items-center gap-1.5 rounded-md bg-white/15 px-2.5 py-1 text-xs font-semibold transition-colors duration-150 hover:bg-white/25 disabled:opacity-60"
-        >
-          <Loader2
-            v-if="authStore.loading"
-            :size="13"
-            class="animate-spin motion-reduce:animate-none"
-          />
-          {{ t("auth.impersonation.stop") }}
-        </button>
-      </div>
-
       <!-- Header -->
       <header
         class="relative z-40 bg-background/80 backdrop-blur-md border-b border-border flex items-center px-3 sm:px-4 md:px-5 py-3 sm:py-3.5 gap-2 sm:gap-4 shrink-0"
@@ -328,7 +329,7 @@
         <div class="relative" v-click-outside="() => (profileOpen = false)">
           <button
             @click="profileOpen = !profileOpen"
-            class="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted transition-colors duration-150 active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            class="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted transition-colors duration-150 active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             :aria-label="t('common.profile')"
             :aria-expanded="profileOpen"
           >
@@ -336,21 +337,30 @@
               v-if="authStore.user?.avatar_url"
               :src="authStore.user.avatar_url"
               :alt="authStore.user?.name"
-              class="w-7 h-7 rounded-full object-cover"
+              class="w-8 h-8 rounded-full object-cover shrink-0"
               referrerpolicy="no-referrer"
             />
             <div
               v-else
-              class="w-7 h-7 rounded-full bg-primary flex items-center justify-center"
+              class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"
             >
               <span class="text-white text-xs font-semibold">{{
                 avatarInitials
               }}</span>
             </div>
 
+            <div class="hidden sm:flex flex-col text-left max-w-[160px] md:max-w-[200px] overflow-hidden">
+              <span class="font-semibold text-sm text-foreground truncate leading-tight">
+                {{ authStore.fullName }}
+              </span>
+              <span class="text-xs text-muted-foreground truncate leading-tight">
+                {{ authStore.user?.email }}
+              </span>
+            </div>
+
             <ChevronDown
-              size="12"
-              class="text-muted-foreground hidden sm:block"
+              size="14"
+              class="text-muted-foreground hidden sm:block shrink-0 ml-1"
             />
           </button>
 
@@ -366,16 +376,10 @@
               v-if="profileOpen"
               class="absolute right-0 top-10 w-56 bg-popover border border-border rounded-lg shadow-lg py-1 z-50 text-popover-foreground"
             >
-              <div class="px-3 py-2 border-b border-border">
-                <div class="font-medium text-sm truncate">
-                  {{ authStore.fullName }}
-                </div>
-                <div class="text-xs text-muted-foreground truncate">
-                  {{ authStore.user?.email }}
-                </div>
+              <div class="px-3 py-2 border-b border-border block sm:hidden">
                 <span
                   :class="[
-                    'inline-flex sm:hidden items-center gap-1 text-xs rounded-full px-2 py-0.5 mt-1 font-medium',
+                    'inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
                     roleColor,
                   ]"
                 >
@@ -393,14 +397,7 @@
               >
                 <User size="14" /> {{ t("common.profile") }}
               </RouterLink>
-              <RouterLink
-                to="/about"
-                class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-foreground hover:bg-muted active:scale-[0.99] transform-gpu"
-                @click="profileOpen = false"
-              >
-                <Info size="14" /> About USM Agapay
-              </RouterLink>
-              <div class="border-t border-border my-1" />
+
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-[0.99] transform-gpu"
                 @click="handleLogout"
@@ -414,6 +411,7 @@
 
       <!-- Page Content -->
       <main
+        ref="mainContent"
         class="flex-1 flex flex-col overflow-y-auto bg-background px-4 py-3 sm:px-5 md:px-5 md:py-4"
       >
         <slot />
@@ -421,8 +419,7 @@
         <!-- Footer -->
         <footer class="mt-auto pt-8 pb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground shrink-0">
           <span>{{ footerText || defaultFooterText }}</span>
-          <span v-if="footerText" class="hidden sm:inline text-muted-foreground/40">|</span>
-          <RouterLink to="/about" class="hover:text-foreground transition-colors">About USM Agapay</RouterLink>
+
         </footer>
       </main>
 
@@ -435,6 +432,8 @@
         @confirm="onConfirmLeave"
         @cancel="onCancelLeave"
       />
+    </div>
+
     </div>
 
     <!-- Logging out overlay -->
@@ -530,9 +529,10 @@ const openMenus = ref({});
 const dirtyStore = useDirtyStore();
 const confirmLeaveOpen = ref(false);
 const isLoggingOut = ref(false);
+const mainContent = ref(null);
 let pendingNavigation = null;
 
-const defaultFooterText = "USM Agapay v1.0.0 | Developed by BS Computer Science Interns | © 2026 University of Southern Mindanao";
+const defaultFooterText = "© 2026 University of Southern Mindanao";
 
 function handleNav(navigate) {
   if (dirtyStore.scheduleDirty) {
@@ -762,6 +762,9 @@ watch(
   (path) => {
     if (!authStore.isClient && path !== "/tickets") {
       ticketsStore.fetchNewTicketCount();
+    }
+    if (mainContent.value) {
+      mainContent.value.scrollTop = 0;
     }
   },
 );

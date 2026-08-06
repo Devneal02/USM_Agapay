@@ -10,7 +10,7 @@ class StoreTicketRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'client';
+        return $this->user()?->hasPermissionTo('tickets.create') ?? false;
     }
 
     /**

@@ -61,6 +61,7 @@
     "tagline": "Platform sa Serbisyo sa Unibersidad"
   },
   "common": {
+    "dateCreated": "Petsa Gihimo",
     "loading": "Nag-load…",
     "error": "Adunay sayop nga nahitabo.",
     "save": "I-save",
@@ -296,7 +297,12 @@
         "viewQueue": "View Queue"
       }
     },
-    "welcomeName": "Welcome, {name}."
+    "welcomeName": "Welcome, {name}.",
+    "office": {
+      "kicker": "Dashboard sa Opisina",
+      "subtitle": "Bantayan ang pasundayag sa imong opisina, workload sa staff, ug kalihokan sa ticket."
+    },
+    "empty": "Wala magamit nga dashboard widget para sa imong account."
   },
   "ticket": {
     "list": {
@@ -728,6 +734,27 @@
     "office_admin": "Admin sa Opisina",
     "system_admin": "Tigdumala sa Sistema"
   },
+  "presentationProfiles": {
+    "label": "Presentation Profile",
+    "selectPlaceholder": "Pilia ang usa ka presentation profile...",
+    "hint": "Nagkontrol kini kung giunsa pag-compose ang Dashboard ug Reports alang niining role. Ang mga permission gihapon ang nagtugot sa mga aksyon.",
+    "client": {
+      "name": "Kliyente",
+      "description": "Mga hangyo ug pagsubay sa progreso alang sa mga indibidwal nga kliyente."
+    },
+    "staff": {
+      "name": "Staff sa Serbisyo",
+      "description": "Mga gi-assign nga ticket, personal nga workload, ug mga deadline sa ARTA."
+    },
+    "office": {
+      "name": "Admin sa Opisina",
+      "description": "Operasyon sa opisina, workload sa staff, ug pagsunod sa ARTA."
+    },
+    "system": {
+      "name": "Tigdumala sa Sistema",
+      "description": "Mga sukat sa tibuok platform, kahimsog sa sistema, ug mga audit."
+    }
+  },
   "arta": {
     "simple": "Yano",
     "complex": "Komplikado",
@@ -778,6 +805,9 @@
     "fileNameFallback": "file",
     "preview": "I-preview",
     "noPreview": "Walay available nga preview",
+    "seenBy": "Nakita ni",
+    "seenByNone": "Wala pay nakakita sa kini nga mensahe",
+    "seenByEmpty": "Makita dinhi ang mga nagbasa kung maablihan na nila ang diskusyon.",
     "closed": {
       "submitted": "Palihug paghulat nga ablihan sa opisina ang ticket.",
       "notAssigned": "Kinahanglan nga ma-assign ka niini nga ticket aron makaapil sa diskusyon.",
@@ -921,6 +951,7 @@
       "columnIdentifier": "Identifier",
       "columnOffices": "Mga Opisina",
       "changeStatus": "Usba ang Status",
+      "assignRole": "Magtalaga ug Role",
       "emptyTitle": "Walay nakit-an nga user",
       "emptyDescription": "Sulayi ang pag-adjust sa imong pagpangita o filter.",
       "editModal": {
@@ -928,11 +959,16 @@
         "closeAria": "Sirhi ang modal",
         "name": "Ngalan",
         "nameRequired": "Gikinahanglan ang ngalan sa user.",
-        "role": "Role",
         "status": "Status",
         "officeAssignments": "Mga assignment sa opisina",
         "officeAssignmentsHint": "Ang service staff ug office admin lang ang ma-assign sa mga opisina.",
         "save": "I-save ang User"
+      },
+      "assignRoleModal": {
+        "title": "Magtalaga ug Role",
+        "description": "Magtalaga ug bag-ong role kay {name}.",
+        "role": "Role",
+        "save": "Italaga ang Role"
       },
       "statusModal": {
         "title": "Usba ang Status sa Account",
@@ -945,10 +981,12 @@
       "errors": {
         "save": "Dili ma-save ang user.",
         "statusChange": "Dili ma-usab ang status.",
+        "roleAssign": "Dili ma-talaga ang role.",
         "impersonate": "Dili ma-gayahon ang user nga naa."
       },
       "toast": {
         "statusUpdated": "Na-update ang status sa {status}.",
+        "roleAssigned": "Na-update ang role sa {role}.",
         "impersonated": "Karon nagtan-aw isip {name}"
       },
       "impersonate": "Gayahon ang User",
@@ -985,16 +1023,6 @@
         "onTrack": "Naa sa plano",
         "warning": "Adunay pahimangno",
         "breached": "Nalapas sa oras"
-      },
-      "stats": {
-        "totalLabel": "Tibuok nga Ticket",
-        "totalCaption": "Makita nga volume sa ticket",
-        "openLabel": "Abli nga Ticket",
-        "openCaption": "Nanginahanglan aksyon sa opisina",
-        "complianceLabel": "Pagsunod",
-        "complianceCaption": "Rate sa dili paglapas sa ARTA",
-        "evaluationsLabel": "Mga Evaluation",
-        "evaluationsCaption": "Feedback sa naresolba nga ticket"
       }
     }
   },
@@ -1176,8 +1204,7 @@
       "table": {
         "name": "Ngalan",
         "email": "Email",
-        "status": "Status",
-        "otherOffices": "Uban pang mga Opisina"
+        "status": "Status"
       },
       "remove": "Tangtangon",
       "empty": {
@@ -1353,7 +1380,8 @@
       "workload": "Walay workload data pa.",
       "offices": "Walay data sa opisina pa.",
       "staff": "Walay bag-ong ticket alang sa staff member nga ini.",
-      "office": "Walay bag-ong ticket alang sa opisinang ini."
+      "office": "Walay bag-ong ticket alang sa opisinang ini.",
+      "noAccess": "Wala magamit nga module sa report para sa imong account."
     },
     "staff": {
       "myTitle": "Akong mga Report",
@@ -1581,5 +1609,99 @@
   "submit-comment": "Submit Comment",
   "success": "Success",
   "transferred": "Transferred",
-  "warning": "Warning"
+  "warning": "Warning",
+  "widgets": {
+    "ticketSummary": {
+      "kicker": "Overview",
+      "title": "Sumaryo sa Ticket",
+      "stats": {
+        "total": "Kinatibuk-ang mga Ticket",
+        "open": "Bukas",
+        "resolved": "Nasulbad",
+        "closed": "Sarado",
+        "cancelled": "Gi-kansela"
+      },
+      "captions": {
+        "total": "Nakita nimo",
+        "open": "Aktibong pila",
+        "resolved": "Naghulat sa ebalwasyon",
+        "closed": "Natapos ug gi-archive",
+        "cancelled": "Mga kanselasyon sa kliyente + opisina"
+      }
+    },
+    "recentTickets": {
+      "kicker": "Kalihokan",
+      "title": "Bag-o nga mga Ticket",
+      "viewAll": "Tan-awa tanan",
+      "empty": "Wala bag-o nga ticket."
+    },
+    "assignedTickets": {
+      "kicker": "Akong mga buluhaton",
+      "title": "Akong mga Gi-assign nga Ticket",
+      "viewAll": "Tan-awa tanan",
+      "empty": "Wala kay gi-assign nga mga ticket."
+    },
+    "artaAlert": {
+      "kicker": "Pasidaan sa ARTA",
+      "title": "Alerto sa Deadline",
+      "message": "Adunay ka {count} ka ticket nga lapas na sa ilang ARTA deadline.",
+      "viewQueue": "Tan-awa ang Pila"
+    },
+    "officeQueue": {
+      "kicker": "Pila sa opisina",
+      "title": "Bukas nga Pila",
+      "viewAll": "Tan-awa ang tibuok pila",
+      "empty": "Wala bukas nga ticket sa imong opisina."
+    },
+    "staffWorkload": {
+      "kicker": "Team",
+      "title": "Workload sa Staff",
+      "empty": "Wala staff member nga gi-assign sa opisina nga kini.",
+      "count": "staff",
+      "available": "Available",
+      "active": "aktibo"
+    },
+    "officePerformance": {
+      "kicker": "Pagsunod",
+      "title": "Pasundayag sa Opisina",
+      "liveResolution": "Rate sa Resolusyon",
+      "liveAvgTime": "Avg nga Oras sa Resolusyon",
+      "liveBreaches": "Kinatibuk-ang mga Paglapas",
+      "tracked": "Gisubay",
+      "onTrack": "Sakto sa Iskedyul",
+      "warning": "Mga Pasidaan",
+      "breached": "Na-lapas"
+    },
+    "officePerformanceChart": {
+      "kicker": "Pasundayag",
+      "title": "Pasundayag sa Opisina",
+      "resolved": "{count} nasulbad",
+      "empty": "Wala pa data sa report sa opisina."
+    },
+    "artaCompliance": {
+      "kicker": "Pagsunod",
+      "title": "ARTA Snapshot",
+      "tracked": "Mga gisubay nga ticket",
+      "onTrack": "Sakto sa iskedyul",
+      "warning": "Pasidaan",
+      "breached": "Na-lapas"
+    },
+    "evaluationSummary": {
+      "kicker": "Feedback",
+      "title": "Sumaryo sa Ebalwasyon",
+      "completion": "Rate sa Kompleto",
+      "total": "Kinatibuk-ang Ebalwasyon",
+      "rating": "Average nga Rating"
+    },
+    "systemAtAGlance": {
+      "kicker": "Sistema",
+      "title": "Sa usa ka Sulyap",
+      "offices": "Kinatibuk-ang Opisina",
+      "services": "Kinatibuk-ang Serbisyo",
+      "compliance": "ARTA Compliance",
+      "avgTime": "Avg nga Oras sa Resolusyon",
+      "users": "Kinatibuk-ang Gumagamit",
+      "activeUsers": "Aktibong Gumagamit"
+    }
+  }
 }

@@ -20,10 +20,7 @@ class OfficeStaffController extends Controller
 {
     public function index(Request $request, Office $office): JsonResponse
     {
-        $actor = $request->user();
-        if (!$actor->hasRole('system_admin') && !$actor->offices()->whereKey($office->id)->exists()) {
-            abort(403, 'You do not have access to this office.');
-        }
+        $this->authorize('viewStaff', $office);
 
         $query = $office->staff()
             ->where('role', 'service_staff')
@@ -53,10 +50,7 @@ class OfficeStaffController extends Controller
 
     public function search(Request $request, Office $office): JsonResponse
     {
-        $actor = $request->user();
-        if (!$actor->hasRole('system_admin') && !$actor->offices()->whereKey($office->id)->exists()) {
-            abort(403, 'You do not have access to this office.');
-        }
+        $this->authorize('viewStaff', $office);
 
         $query = User::query()
             ->where('role', 'service_staff')
@@ -80,10 +74,7 @@ class OfficeStaffController extends Controller
 
     public function store(StoreOfficeStaffRequest $request, Office $office): JsonResponse
     {
-        $actor = $request->user();
-        if (!$actor->hasRole('system_admin') && !$actor->offices()->whereKey($office->id)->exists()) {
-            abort(403, 'You do not have access to this office.');
-        }
+        $this->authorize('addStaff', $office);
 
         $user = User::findOrFail($request->validated('user_id'));
 
@@ -126,10 +117,7 @@ class OfficeStaffController extends Controller
 
     public function destroy(Request $request, Office $office, User $user): Response
     {
-        $actor = $request->user();
-        if (!$actor->hasRole('system_admin') && !$actor->offices()->whereKey($office->id)->exists()) {
-            abort(403, 'You do not have access to this office.');
-        }
+        $this->authorize('removeStaff', $office);
 
         $office->staff()->detach($user->id);
 

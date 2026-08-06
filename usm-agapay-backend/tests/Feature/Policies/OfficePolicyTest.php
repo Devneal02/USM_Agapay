@@ -4,119 +4,119 @@ namespace Tests\Feature\Policies;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
+/**
+ * Office policy surface:
+ *   view, create, edit/update, delete, viewSchedule, editSchedule,
+ *   viewStaff, addStaff, removeStaff.
+ *
+ * No viewAny ability exists on OfficePolicy. CRUD is system-admin only
+ * (offices.* permissions are granted solely to system_admin). Schedule
+ * and staff management are office-admin only and require membership in
+ * the target office. Users are created with a `role` column and the
+ * UserObserver auto-syncs the Spatie role.
+ */
 class OfficePolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    protected function setUp(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('viewAny', Office::class),
-                "Role [{$role}] should be allowed to viewAny offices."
-            );
-        }
-
-        $this->assertFalse(
-            Gate::allows('viewAny', Office::class),
-            'Unauthenticated guests must not viewAny offices.'
-        );
+        parent::setUp();
+        $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_view_is_allowed_for_every_authenticated_role(): void
+    public function test_view_requires_the_offices_view_permission(): void
     {
         $office = $this->createOffice();
 
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('view', $office),
-                "Role [{$role}] should be allowed to view offices."
-            );
-        }
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('view', $office));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('view', $office));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('view', $office));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('view', $office));
     }
 
-    public function test_create_is_allowed_only_for_system_admin(): void
+    public function test_create_requires_the_offices_create_permission(): void
+    {
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('create', Office::class));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('create', Office::class));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('create', Office::class));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('create', Office::class));
+    }
+
+    public function test_update_requires_the_offices_edit_permission(): void
     {
         $office = $this->createOffice();
 
-        foreach (['office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('create', Office::class),
-                "Role [{$role}] must not create offices."
-            );
-        }
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('create', Office::class),
-            'System admin must be allowed to create offices.'
-        );
+        // Only system admin holds offices.edit.
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('update', $office));
+        // Office admins lack offices.edit even when they manage the office.
+        $this->assertFalse(Gate::forUser($this->user('office_admin', $office))->allows('update', $office));
+        $this->assertFalse(Gate::forUser($this->user('service_staff', $office))->allows('update', $office));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('update', $office));
     }
 
-    public function test_update_is_allowed_for_system_admin_and_managing_office_admin(): void
-    {
-        $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT', 'ICT');
-
-        // system_admin can update any office
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('update', $office),
-            'System admin should be allowed to update any office.'
-        );
-
-        // office_admin who manages the office can update
-        $managingAdmin = User::factory()->create(['role' => 'office_admin']);
-        $managingAdmin->offices()->attach($office);
-        $this->assertTrue(
-            Gate::forUser($managingAdmin)->allows('update', $office),
-            'Office admin assigned to the office should be allowed to update.'
-        );
-
-        // office_admin who does not manage the office cannot
-        $otherAdmin = User::factory()->create(['role' => 'office_admin']);
-        $otherAdmin->offices()->attach($otherOffice);
-        $this->assertFalse(
-            Gate::forUser($otherAdmin)->allows('update', $office),
-            'Office admin not assigned to the office must not update it.'
-        );
-
-        // service_staff and client cannot
-        $staff = User::factory()->create(['role' => 'service_staff']);
-        $staff->offices()->attach($office);
-        $client = User::factory()->create(['role' => 'client']);
-        $this->assertFalse(Gate::forUser($staff)->allows('update', $office));
-        $this->assertFalse(Gate::forUser($client)->allows('update', $office));
-    }
-
-    public function test_delete_is_allowed_only_for_system_admin(): void
+    public function test_delete_requires_the_offices_delete_permission(): void
     {
         $office = $this->createOffice();
 
-        // even an office_admin who manages this office cannot delete
-        $officeAdmin = User::factory()->create(['role' => 'office_admin']);
-        $officeAdmin->offices()->attach($office);
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('delete', $office));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('delete', $office));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('delete', $office));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('delete', $office));
+    }
 
-        foreach (['office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('delete', $office),
-                "Role [{$role}] must not delete offices."
-            );
+    public function test_view_and_edit_schedule_require_the_schedule_permissions(): void
+    {
+        $office = $this->createOffice();
+
+        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('viewSchedule', $office));
+        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('editSchedule', $office));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('viewSchedule', $office));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('editSchedule', $office));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('viewSchedule', $office));
+    }
+
+    public function test_view_staff_requires_the_office_staff_view_permission(): void
+    {
+        $office = $this->createOffice();
+
+        $this->assertTrue(Gate::forUser($this->user('office_admin', $office))->allows('viewStaff', $office));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('viewStaff', $office));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('viewStaff', $office));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('viewStaff', $office));
+    }
+
+    public function test_add_and_remove_staff_require_the_office_staff_permissions(): void
+    {
+        $office = $this->createOffice();
+
+        $this->assertTrue(Gate::forUser($this->user('office_admin', $office))->allows('addStaff', $office));
+        $this->assertTrue(Gate::forUser($this->user('office_admin', $office))->allows('removeStaff', $office));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('addStaff', $office));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('removeStaff', $office));
+    }
+
+    public function test_staff_management_denied_for_office_admin_outside_the_office(): void
+    {
+        $office = $this->createOffice();
+
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('viewStaff', $office));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('addStaff', $office));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('removeStaff', $office));
+    }
+
+    private function user(string $role, ?Office $office = null): User
+    {
+        $user = User::factory()->create(['role' => $role]);
+        if ($office !== null) {
+            $user->offices()->attach($office);
         }
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('delete', $office),
-            'System admin must be allowed to delete offices.'
-        );
+        return $user;
     }
 
     private function createOffice(string $name = 'Registrar', string $code = 'REG'): Office

@@ -3,6 +3,7 @@
 namespace Tests\Feature\SystemAdmin;
 
 use App\Domain\Auth\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -14,6 +15,14 @@ use Tests\TestCase;
 class UserManagementTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Roles/permissions must exist so the UserObserver can auto-sync the
+        // Spatie role and the `permission:` route middleware can pass.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_admin_can_list_users_with_filters(): void
     {

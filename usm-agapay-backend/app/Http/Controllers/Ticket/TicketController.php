@@ -165,10 +165,6 @@ class TicketController extends Controller
         $user = $request->user();
         $model = $this->tickets->findVisible($user, $ticket);
 
-        if ($user->isClient() && $model->client_id !== $user->id) {
-            abort(403, 'You can only delete your own tickets.');
-        }
-
         $this->tickets->deleteTicket($model);
 
         return response()->noContent();

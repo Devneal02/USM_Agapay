@@ -11,8 +11,6 @@ import {
   UserCheck,
   Activity,
   MessageSquare,
-  Calendar,
-  FileText,
   Scale,
   FileWarning,
   Palette,
@@ -46,28 +44,12 @@ export const adminModules = [
     permission: "users.view",
   },
   {
-    name: "admin-faq",
+    name: "faq-management",
     labelKey: "nav.items.faqManagement",
     to: "/admin/faq",
     icon: MessageSquare,
     group: "Management",
     permission: "faq.view.all",
-  },
-  {
-    name: "schedule-management",
-    labelKey: "nav.items.scheduleManagement",
-    to: "/admin/schedules",
-    icon: Calendar,
-    group: "Management",
-    permission: "schedules.view.all",
-  },
-  {
-    name: "ticket-management",
-    labelKey: "nav.items.ticketManagement",
-    to: "/admin/tickets",
-    icon: FileText,
-    group: "Management",
-    permission: "tickets.view.all",
   },
   {
     name: "legal-management",
@@ -84,6 +66,12 @@ export const adminModules = [
     group: "Management",
     permission: "evaluations.view",
     children: [
+      {
+        name: "evaluation-templates",
+        labelKey: "nav.items.evaluationTemplates",
+        to: "/admin/evaluations",
+        permission: "evaluations.view",
+      },
       {
         name: "evaluation-results",
         labelKey: "nav.items.evaluationResults",

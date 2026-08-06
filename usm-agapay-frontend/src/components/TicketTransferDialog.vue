@@ -4,6 +4,7 @@
       <div
         v-if="open"
         class="fixed inset-0 z-[55] flex items-center justify-center px-4"
+        role="dialog" aria-modal="true"
         @mousedown.self="close"
       >
         <div

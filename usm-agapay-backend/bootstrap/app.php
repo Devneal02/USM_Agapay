@@ -6,7 +6,6 @@ use App\Exceptions\ServerException;
 use App\Exceptions\ValidationException as ApiValidationException;
 use App\Http\Middleware\InputSanitization;
 use App\Http\Middleware\OfficeAccessMiddleware;
-use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\AuthenticationException;
@@ -54,13 +53,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(SetLocale::class);
         $middleware->prepend(InputSanitization::class);
         $middleware->alias([
-            'role' => RoleMiddleware::class,
             'office.access' => OfficeAccessMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
 
-            'single.active.ticket' => \App\Http\Middleware\SingleActiveTicket::class,
-            'ticket.owner' => \App\Http\Middleware\TicketOwner::class,
             'secure.upload' => \App\Http\Middleware\SecureUpload::class,
             'arta' => \App\Http\Middleware\ARTA::class,
             'audit.log' => \App\Http\Middleware\AuditLog::class,

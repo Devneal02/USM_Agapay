@@ -6,6 +6,7 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -29,6 +30,10 @@ class SpamGuardMiddlewareTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // POST /api/tickets is gated on tickets.create; roles must be seeded
+        // so the client factory user gets its Spatie role synced.
+        $this->seed(RolePermissionSeeder::class);
 
         $office = Office::create([
             'code' => 'REG',

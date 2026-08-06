@@ -8,7 +8,7 @@ class UpdateUserRoleRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->hasPermissionTo('users.edit') ?? false;
+        return $this->user()?->hasPermissionTo('roles.assign_role') ?? false;
     }
 
     /**

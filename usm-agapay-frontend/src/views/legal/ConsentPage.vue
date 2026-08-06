@@ -82,9 +82,11 @@ import { ref, onMounted } from 'vue';
 import { AlertCircle, Loader2 } from 'lucide-vue-next';
 import { useLegalStore } from '@/stores/legal';
 import { useSiteSettings } from '@/composables/useSiteSettings';
+import { useAuthStore } from '@/stores/auth';
 import router from '@/router';
 
 const legalStore = useLegalStore();
+const auth = useAuthStore();
 const { siteName, tagline, logoLightUrl, fetchSettings } = useSiteSettings();
 
 onMounted(fetchSettings);
@@ -133,7 +135,7 @@ async function handleAccept() {
         if (router.resetConsentCache) {
             router.resetConsentCache();
         }
-        await router.push('/dashboard');
+        await router.push(auth.safeHome());
     } catch (err) {
         saveError.value = legalStore.error || 'Failed to accept documents. Please try again.';
     }

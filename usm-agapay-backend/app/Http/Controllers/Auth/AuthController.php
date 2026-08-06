@@ -270,6 +270,9 @@ class AuthController extends Controller
                 ? \Illuminate\Support\Facades\Storage::url($user->avatar_path)
                 : $user->google_avatar_url,
             'role' => $user->role,
+            'presentation_profile' => $user->roles()
+                ->where('name', $user->role)
+                ->value('presentation_profile') ?? 'CLIENT',
             'status' => $user->status,
             'warning' => $user->isWarning(),
             'roles' => $user->getRoleNames()->values()->all(),

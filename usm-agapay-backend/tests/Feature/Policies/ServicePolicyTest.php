@@ -5,128 +5,82 @@ namespace Tests\Feature\Policies;
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
+/**
+ * Service policy surface:
+ *   view, create, edit/update, delete.
+ *
+ * No viewAny ability exists on ServicePolicy. View is open to office
+ * admins (office.services.view) and clients (tickets.create). Mutation
+ * is office-admin only and scoped to the managing office. Users are
+ * created with a `role` column and the UserObserver auto-syncs the
+ * Spatie role.
+ */
 class ServicePolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    protected function setUp(): void
     {
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('viewAny', Service::class),
-                "Role [{$role}] should be allowed to viewAny services."
-            );
-        }
-
-        $this->assertFalse(
-            Gate::allows('viewAny', Service::class),
-            'Unauthenticated guests must not viewAny services.'
-        );
+        parent::setUp();
+        $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_view_is_allowed_for_every_authenticated_role(): void
+    public function test_view_requires_the_service_view_or_ticket_create_permission(): void
     {
         $service = $this->createService();
 
-        foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('view', $service),
-                "Role [{$role}] should be allowed to view services."
-            );
-        }
+        // Office admin holds office.services.view.
+        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('view', $service));
+        // Client holds tickets.create.
+        $this->assertTrue(Gate::forUser($this->user('client'))->allows('view', $service));
+        // Service staff hold neither.
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('view', $service));
+        // System admin bypasses via the global grant.
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('view', $service));
     }
 
-    public function test_create_is_allowed_only_for_admins(): void
+    public function test_create_requires_the_office_services_create_permission(): void
     {
-        foreach (['service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('create', Service::class),
-                "Role [{$role}] must not create services."
-            );
-        }
-
-        foreach (['system_admin', 'office_admin'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertTrue(
-                Gate::forUser($user)->allows('create', Service::class),
-                "Role [{$role}] should be allowed to create services."
-            );
-        }
+        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('create', Service::class));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('create', Service::class));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('create', Service::class));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('create', Service::class));
     }
 
-    public function test_update_is_allowed_for_system_admin_and_managing_office_admin(): void
+    public function test_update_and_delete_require_managing_the_owning_office(): void
     {
-        $service = $this->createService('Registrar', 'REG');
+        $service = $this->createService();
         $otherService = $this->createService('ICT', 'ICT');
 
-        // system_admin
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('update', $service),
-            'System admin should be allowed to update any service.'
-        );
+        $managingAdmin = $this->user('office_admin', $service->office);
+        $this->assertTrue(Gate::forUser($managingAdmin)->allows('update', $service));
+        $this->assertTrue(Gate::forUser($managingAdmin)->allows('delete', $service));
 
-        // office_admin who manages the owning office
-        $managingAdmin = User::factory()->create(['role' => 'office_admin']);
-        $managingAdmin->offices()->attach($service->office);
-        $this->assertTrue(
-            Gate::forUser($managingAdmin)->allows('update', $service),
-            'Office admin managing the service\'s office should update it.'
-        );
+        $otherAdmin = $this->user('office_admin', $otherService->office);
+        $this->assertFalse(Gate::forUser($otherAdmin)->allows('update', $service));
+        $this->assertFalse(Gate::forUser($otherAdmin)->allows('delete', $service));
 
-        // office_admin not managing the office
-        $otherAdmin = User::factory()->create(['role' => 'office_admin']);
-        $otherAdmin->offices()->attach($otherService->office);
-        $this->assertFalse(
-            Gate::forUser($otherAdmin)->allows('update', $service),
-            'Office admin not managing the service\'s office must not update it.'
-        );
-
-        // service_staff and client cannot
-        $staff = User::factory()->create(['role' => 'service_staff']);
-        $staff->offices()->attach($service->office);
-        $client = User::factory()->create(['role' => 'client']);
+        $staff = $this->user('service_staff', $service->office);
+        $client = $this->user('client');
         $this->assertFalse(Gate::forUser($staff)->allows('update', $service));
-        $this->assertFalse(Gate::forUser($client)->allows('update', $service));
+        $this->assertFalse(Gate::forUser($client)->allows('delete', $service));
+
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('update', $service));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('delete', $service));
     }
 
-    public function test_delete_is_allowed_for_system_admin_and_managing_office_admin(): void
+    private function user(string $role, ?Office $office = null): User
     {
-        $service = $this->createService('Registrar', 'REG');
-        $otherService = $this->createService('ICT', 'ICT');
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('delete', $service),
-            'System admin should be allowed to delete any service.'
-        );
-
-        $managingAdmin = User::factory()->create(['role' => 'office_admin']);
-        $managingAdmin->offices()->attach($service->office);
-        $this->assertTrue(
-            Gate::forUser($managingAdmin)->allows('delete', $service),
-            'Office admin managing the service\'s office should delete it.'
-        );
-
-        $otherAdmin = User::factory()->create(['role' => 'office_admin']);
-        $otherAdmin->offices()->attach($otherService->office);
-        $this->assertFalse(
-            Gate::forUser($otherAdmin)->allows('delete', $service),
-            'Office admin not managing the service\'s office must not delete it.'
-        );
-
-        $staff = User::factory()->create(['role' => 'service_staff']);
-        $staff->offices()->attach($service->office);
-        $client = User::factory()->create(['role' => 'client']);
-        $this->assertFalse(Gate::forUser($staff)->allows('delete', $service));
-        $this->assertFalse(Gate::forUser($client)->allows('delete', $service));
+        $user = User::factory()->create(['role' => $role]);
+        if ($office !== null) {
+            $user->offices()->attach($office);
+        }
+        return $user;
     }
 
     private function createService(string $officeName = 'Registrar', string $officeCode = 'REG'): Service

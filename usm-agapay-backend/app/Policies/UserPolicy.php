@@ -62,7 +62,7 @@ class UserPolicy
             return false;
         }
 
-        if ($targetUser->hasRole('system_admin')) {
+        if ($targetUser->isSystemAdmin()) {
             return false;
         }
 

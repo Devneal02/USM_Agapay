@@ -40,6 +40,16 @@ The `usm-agapay-deploy` repo orchestrates everything through Docker Compose. It 
 | Frontend (Nginx+Vue) | 80            | `http://agapay.localhost:8088`     |
 | Backend API (PHP)    | 8000          | `http://agapay-api.localhost:8088` |
 | Reverb WebSocket     | 8080          | `http://agapay-ws.localhost:8088`  |
+
+**Backend Reverb WebSocket Service**
+
+The `backend-reverb` container runs Laravel Reverb, providing a WebSocket server for real‑time UI updates (e.g., notifications, live ticket feeds). It listens on internal port `8080` and is exposed to the host via the reverse proxy on `agapay-ws.localhost:8088`. The service is started automatically with `docker compose up -d`, but you can also start it manually with:
+```
+# Start the Reverb service only
+docker compose up -d backend-reverb
+```
+Reverb uses the same `.env` configuration for its Redis connection and broadcasting settings as the API.
+
 | SQL Server 2022      | 1433          | `localhost:1433` (direct)          |
 | MinIO (S3-compat)    | 9000 / 9001   | `localhost:9000` / `localhost:9001`|
 
@@ -158,6 +168,73 @@ Run these commands **in order** from the `usm-agapay-deploy` directory:
 docker compose build
 ```
 
+### Step 2 — Start the Database and Object Storage
+
+```bash
+docker compose up -d sqlserver minio
+```
+
+Wait ~15 seconds for SQL Server to finish starting. You can check its status:
+
+```bash
+docker compose logs -f sqlserver
+# Look for: "SQL Server is now ready for client connections"
+# Press Ctrl+C to stop following logs
+```
+
+#### Step 2b — Initialise Database and MinIO Buckets
+
+```bash
+# Create the USM_Agapay database in SQL Server
+docker compose --profile setup run --rm db-init
+
+# Create the MinIO storage bucket
+docker compose --profile setup run --rm minio-init
+```
+
+These one‑off containers run the necessary migrations and bucket creation, then exit.
+
+#### Step 2c — Start the Reverb WebSocket Service (if not already running)
+
+```bash
+docker compose up -d backend-reverb
+```
+
+The Reverb service is required for real‑time features such as live ticket updates.
+
+### Step 3 — Run Database Migrations
+
+```bash
+docker compose run --rm backend-api php artisan migrate --force
+```
+
+This creates all the application tables in SQL Server.
+
+### Step 4 — Seed Demo Users (Optional, Recommended)
+
+```bash
+docker compose run --rm backend-api php artisan db:seed --force
+```
+
+This seeds the QA demo users (see [QA Demo Users](#qa-demo-users) below).
+
+### Step 5 — Start Everything
+
+```bash
+docker compose up -d
+```
+
+This starts all services:
+- `reverse-proxy` — Nginx routing by hostname
+- `frontend` — Vue SPA served by Nginx
+- `backend-api` — Laravel API server
+- `backend-queue` — Laravel queue worker
+- `backend-scheduler` — Laravel task scheduler
+- `backend-reverb` — Laravel Reverb WebSocket server
+- `sqlserver` — Microsoft SQL Server 2022
+- `minio` — MinIO S3‑compatible object storage
+
+
 This builds two images:
 - **usm-agapay-frontend** — Multi-stage: builds the Vue app with Vite, then serves the static bundle with Nginx
 - **usm-agapay-backend** — PHP 8.4 with SQL Server drivers (`pdo_sqlsrv`), Composer dependencies installed
@@ -238,14 +315,17 @@ Open your browser:
 
 ## QA Demo Users
 
-If you seeded the database, these test accounts are available. Use the **QA Demo Access** dropdown on the login page for quick access:
+If you seeded the database, these test accounts are available. Use the **Demo Access** dropdown on the login page for quick access:
 
 | Email                        | Password   | Role          |
 |------------------------------|------------|---------------|
-| `qa.client@usm.test`        | `password` | Client        |
-| `qa.staff@usm.test`         | `password` | Staff         |
-| `qa.office.admin@usm.test`  | `password` | Office Admin  |
-| `qa.system.admin@usm.test`  | `password` | System Admin  |
+| `client1@email.test`        | `password` | Client        |
+| `client2@email.test`        | `password` | Client        |
+| `aro.staff@email.test`      | `password` | ARO Staff     |
+| `icto.staff@email.test`     | `password` | ICTO Staff    |
+| `aro.admin@email.test`      | `password` | ARO Office Admin |
+| `icto.admin@email.test`     | `password` | ICTO Office Admin |
+| `system.admin@email.test`   | `password` | System Admin  |
 
 ---
 

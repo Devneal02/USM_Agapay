@@ -6,6 +6,7 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -14,6 +15,13 @@ use Tests\TestCase;
 class TransferApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_office_admin_can_transfer_ticket_to_another_service(): void
     {
@@ -73,15 +81,16 @@ class TransferApiTest extends TestCase
         ]);
     }
 
-    public function test_transfer_requires_office_admin_role(): void
+    public function test_transfer_requires_transfer_permission(): void
     {
         $client = User::factory()->create(['role' => 'client']);
         $originService = $this->createService('Registrar', 'REG');
         $destinationService = $this->createService('Accounting', 'ACC');
         $ticket = $this->createTicket($client, $originService);
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
+        $staff = User::factory()->create(['role' => 'service_staff']);
+        $staff->offices()->attach($originService->office);
 
-        Sanctum::actingAs($systemAdmin);
+        Sanctum::actingAs($staff);
 
         $this->postJson("/api/office/tickets/{$ticket->id}/transfer", [
             'destination_service_id' => $destinationService->id,

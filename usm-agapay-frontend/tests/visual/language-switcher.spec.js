@@ -25,7 +25,25 @@ const CLIENT_USER = {
   name: "Maria Santos",
   email: "maria.santos@example.test",
   role: "client",
+  presentation_profile: "CLIENT",
   office: null,
+  permissions: [
+    "tickets.view",
+    "tickets.details",
+    "tickets.create",
+    "tickets.comment",
+    "tickets.add.attachments",
+    "tickets.cancel",
+    "tickets.evaluate",
+    "evaluations.submit",
+    "faq.view",
+    "dashboard.view",
+    "profile.view",
+    "profile.edit",
+    "notifications.view",
+    "settings.view",
+    "help.view",
+  ],
 };
 
 const FAKE_TICKETS = [
@@ -121,6 +139,26 @@ function mockApi(page) {
     }),
   );
 
+  // AppLayout site settings.
+  page.route("**/api/site", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: {} }),
+    }),
+  );
+
+  // Dashboard ticket-summary widget (client profile).
+  page.route("**/api/dashboard/ticket-summary", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        data: { total: 4, open: 2, resolved: 1, closed: 1, cancelled: 0 },
+      }),
+    }),
+  );
+
   page.route("**/api/reports/**", (route) =>
     route.fulfill({
       status: 200,
@@ -200,11 +238,12 @@ test.describe("Language switcher", () => {
     await expect(menu).toBeHidden();
 
     // The header role badge uses nav.role.client. In Tagalog that
-    // resolves to "Mag-aaral / Kliyente".
+    // resolves to "Kliyente" (nav.role.client). Note: the badge is
+    // hidden below the sm breakpoint, so assert on text not visibility.
     const roleBadge = page.locator("header span", {
-      hasText: "Mag-aaral / Kliyente",
+      hasText: "Kliyente",
     });
-    await expect(roleBadge).toBeVisible();
+    await expect(roleBadge).toHaveText("Kliyente");
 
     // Open the profile menu and assert the Tagalog "Mag-sign Out"
     // button lives inside the floating panel (not the always-visible
@@ -242,10 +281,10 @@ test.describe("Language switcher", () => {
     await page.waitForTimeout(300);
     await expect(menu).toBeHidden();
 
-    // Role badge in Bisaya → "Estudyante / Kliyente".
+    // Role badge in Bisaya → "Kliyente" (nav.role.client).
     await expect(
-      page.locator("header span", { hasText: "Estudyante / Kliyente" }),
-    ).toBeVisible();
+      page.locator("header span", { hasText: "Kliyente" }),
+    ).toHaveText("Kliyente");
 
     // Snapshot 3 — dashboard after Bisaya selection.
     await page.screenshot({
@@ -269,8 +308,8 @@ test.describe("Language switcher", () => {
     // After reload the role badge should still be in Bisaya,
     // proving the persisted locale is restored on init.
     await expect(
-      page.locator("header span", { hasText: "Estudyante / Kliyente" }),
-    ).toBeVisible();
+      page.locator("header span", { hasText: "Kliyente" }),
+    ).toHaveText("Kliyente");
 
     // And the switcher should mark Bisaya as the active option.
     await page.locator('button[aria-label="Pinulongan"]').first().click();

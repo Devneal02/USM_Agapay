@@ -328,7 +328,7 @@ class PerformanceReportController extends Controller
 
     private function authorizeOfficeAccess($user): void
     {
-        if (!$user->hasRole(['system_admin', 'office_admin'])) {
+        if (!$user->hasPermissionTo('tickets.assign')) {
             abort(403, 'Forbidden.');
         }
     }

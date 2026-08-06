@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -11,6 +12,14 @@ use Tests\TestCase;
 class UserManagementApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Roles/permissions must exist so the UserObserver auto-syncs the
+        // Spatie role and the `permission:` route middleware can pass.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_system_admin_can_list_filter_show_and_update_users(): void
     {
@@ -37,14 +46,21 @@ class UserManagementApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.id', $client->id);
 
-        $this->patchJson("/api/users/{$client->id}", [
+        // Role changes are a separate permissioned action (roles.assign_role)
+        // gated under the /api/admin/users/{id}/role endpoint, not the profile PATCH.
+        $this->putJson("/api/admin/users/{$client->id}/role", [
             'role' => 'service_staff',
-            'status' => 'warning',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.role', 'service_staff');
+
+        $this->patchJson("/api/users/{$client->id}", [
+            'status' => 'suspended',
             'office_ids' => [$office->id],
         ])
             ->assertOk()
             ->assertJsonPath('data.role', 'service_staff')
-            ->assertJsonPath('data.status', 'warning')
+            ->assertJsonPath('data.status', 'suspended')
             ->assertJsonPath('data.offices.0.id', $office->id);
 
         $this->assertDatabaseHas('office_staff', [
@@ -82,8 +98,8 @@ class UserManagementApiTest extends TestCase
             'user_id' => $staff->id,
         ])
             ->assertCreated()
-            ->assertJsonPath('data.id', $staff->id)
-            ->assertJsonPath('data.offices.0.id', $office->id);
+            ->assertJsonPath('data.0.id', $staff->id)
+            ->assertJsonPath('data.0.offices.0.id', $office->id);
 
         $this->getJson("/api/offices/{$office->id}/staff")
             ->assertOk()
@@ -110,7 +126,7 @@ class UserManagementApiTest extends TestCase
 
         $this->assertDatabaseHas('audit_logs', [
             'actor_id' => $officeAdmin->id,
-            'action' => 'office.staff_removed',
+            'action' => 'staff.removed',
             'entity_type' => 'Office',
             'entity_id' => (string) $office->id,
         ]);

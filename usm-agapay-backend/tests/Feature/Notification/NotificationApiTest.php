@@ -5,6 +5,7 @@ namespace Tests\Feature\Notification;
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service as UniversityService;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -12,6 +13,14 @@ use Tests\TestCase;
 class NotificationApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Ticket/notification routes are permission-gated; roles must be
+        // seeded so factory users (role column) get their Spatie roles.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_ticket_actions_create_and_read_notifications(): void
     {
