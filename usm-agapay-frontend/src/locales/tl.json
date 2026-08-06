@@ -12,6 +12,14 @@
     "forgotPassword": "Nakalimutan ang password?",
     "demoLogin": "Magpatuloy gamit ang demo account",
     "continueWithGoogle": "Magpatuloy gamit ang Google",
+    "signUpWithGoogle": "Mag-sign up gamit ang Google",
+    "welcomeBack": "Maligayang pagbabalik",
+    "createAccount": "Gumawa ng Account",
+    "signInToContinue": "Mag-sign in upang magpatuloy sa USM Agapay.",
+    "signUpToStart": "Sumali sa USM Agapay upang makapagsimula.",
+    "tabLogin": "Login",
+    "tabSignUp": "Sign Up",
+    "authToggleLabel": "I-toggle ang mode ng authentication",
     "orContinueWith": "O magpatuloy gamit ang",
     "redirecting": "Ibinabago…",
     "demoRoles": {
@@ -51,10 +59,22 @@
       "kicker": "Itinatag 1952 · Kabacan, Cotabato",
       "headline": "Ang iyong campus,",
       "headlineAccent": "naglilingkod.",
-      "description": "Isang pinag-isang ticketing platform para sa University of Southern Mindanao — ginawa para sa transparency, accountability, at ang pang-araw-araw na gawain ng mga mag-aaral, faculty, at mga opisina.",
+      "description": "Isang pinag-isang ticketing platform para sa University of Southern Mindanao - ginawa para sa transparency, accountability, at ang pang-araw-araw na gawain ng mga mag-aaral, faculty, at mga opisina.",
       "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
-    "copyright": "© {year} University of Southern Mindanao"
+    "copyright": "© {year} University of Southern Mindanao",
+    "hero": {
+      "kicker": "University of Southern Mindanao",
+      "title": "Modernong Digital",
+      "titleAccent": "Serbisyo ng Unibersidad.",
+      "description": "Isang plataporma para sa lahat ng kahilingan sa serbisyo ng unibersidad. Idinisenyo para sa transparency, accountability, at mas mabilis na paghahatid ng serbisyo para sa mga mag-aaral, faculty, kawani at mga kliyente ng USM."
+    },
+    "highlights": {
+      "0": "Pinapabilis ang mga kahilingan sa bawat opisina ng unibersidad",
+      "1": "Buong transparency mula sa pagsusumite hanggang sa pagresolba",
+      "2": "Ligtas na Google sign-in para sa mga mag-aaral, faculty, at kawani",
+      "3": "Ginawa para sa mahusay at nakatuon-sa-mamamayan na serbisyo"
+    }
   },
   "brand": {
     "name": "USM Agapay",
@@ -110,6 +130,7 @@
       "admin": "Admin"
     },
     "items": {
+      "about": "Tungkol",
       "dashboard": "Dashboard",
       "createTicket": "Gumawa ng Ticket",
       "myTickets": "Mga Ticket Ko",
@@ -134,8 +155,7 @@
       "profile": "Profile",
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
-      "legalDocuments": "Legal",
-      "systemLogs": "Mga System Log"
+      "legalDocuments": "Legal"
     },
     "mobile": {
       "home": "Home",
@@ -151,6 +171,7 @@
       "arta": "ARTA"
     },
     "header": {
+      "main": "Pangunahing nabigasyon",
       "searchPlaceholder": "Maghanap ng ticket, opisina, serbisyo...",
       "toggleTheme": "I-toggle ang Tema",
       "selectLanguage": "Wika",

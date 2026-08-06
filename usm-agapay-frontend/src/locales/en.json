@@ -20,9 +20,6 @@
     "tabLogin": "Login",
     "tabSignUp": "Sign Up",
     "authToggleLabel": "Toggle authentication mode",
-    "slideshowLabel": "USM Agapay feature slideshow",
-    "slideshowRole": "slideshow",
-    "paused": "Paused",
     "orContinueWith": "Or continue with",
     "redirecting": "Redirecting…",
     "demoRoles": {
@@ -62,31 +59,21 @@
       "kicker": "Est. 1952 · Kabacan, Cotabato",
       "headline": "Your campus,",
       "headlineAccent": "in service.",
-      "description": "A unified ticketing platform for the University of Southern Mindanao — built for transparency, accountability, and the everyday work of students, faculty, and offices.",
+      "description": "A unified ticketing platform for the University of Southern Mindanao - built for transparency, accountability, and the everyday work of students, faculty, and offices.",
       "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
     "copyright": "© {year} University of Southern Mindanao",
-    "slides": {
-      "0": {
-        "kicker": "Est. 1952 · Kabacan, Cotabato",
-        "heading": "Welcome to USM Agapay",
-        "description": "A centralized platform for faster, more transparent, and efficient university services."
-      },
-      "1": {
-        "kicker": "Integration",
-        "heading": "One Platform. Every Office.",
-        "description": "Connecting students, staff, and university offices through a unified service management system."
-      },
-      "2": {
-        "kicker": "Convenience",
-        "heading": "Submit Requests Anytime",
-        "description": "Access university offices digitally without waiting in long queues."
-      },
-      "3": {
-        "kicker": "Accountability",
-        "heading": "Transparent Public Service",
-        "description": "Track every request from submission to resolution."
-      }
+    "hero": {
+      "kicker": "University of Southern Mindanao",
+      "title": "Modern Digital",
+      "titleAccent": "University Services.",
+      "description": "One platform for every university service request. Designed for transparency, accountability, and faster service delivery for students, faculty, staff and USM clientele."
+    },
+    "highlights": {
+      "0": "Streamlined service requests across every university office",
+      "1": "Full transparency from submission to resolution",
+      "2": "Secure Google sign-in for students, faculty, and staff",
+      "3": "Built to deliver efficient, citizen-centered service"
     }
   },
   "brand": {
@@ -151,6 +138,7 @@
       "system": "System"
     },
     "items": {
+      "about": "About",
       "dashboard": "Dashboard",
       "createTicket": "Create Ticket",
       "myTickets": "Tickets",
@@ -184,11 +172,12 @@
       "universityPerformance": "University Reports",
       "officeMonitor": "Office Monitor",
       "auditLogs": "Audit Logs",
-      "systemLogs": "System Logs",
       "settings": "Settings",
       "systemHealth": "System Health",
-      "faqManagement": "FAQs Management",
+      "faqManagement": "FAQs",
       "serviceManagement": "Services",
+      "scheduleManagement": "Schedules",
+      "ticketManagement": "All Tickets",
       "officeServices": "Office Services",
       "help": "Help & Support",
       "faq": "FAQs",
@@ -209,6 +198,7 @@
       "performance": "Reports"
     },
     "header": {
+      "main": "Main navigation",
       "searchPlaceholder": "Search tickets, offices, services...",
       "toggleTheme": "Toggle Theme",
       "selectLanguage": "Language",
@@ -1588,7 +1578,14 @@
       "5": "Excellent",
       "ariaLabel": "Rate {n} out of 5"
     },
-    "starLabels": ["", "Poor", "Fair", "Good", "Very Good", "Excellent"],
+    "starLabels": [
+      "",
+      "Poor",
+      "Fair",
+      "Good",
+      "Very Good",
+      "Excellent"
+    ],
     "numeric": {
       "verySlow": "Very Slow",
       "veryFast": "Very Fast"
@@ -1747,7 +1744,6 @@
   "success": "Success",
   "transferred": "Transferred",
   "warning": "Warning",
-
   "performance": {
     "filters": {
       "dateFrom": "Date From",
@@ -1783,7 +1779,9 @@
       "kicker": "Performance Reports",
       "title": "Performance Report",
       "subtitle": "Personal ticket handling performance, productivity metrics, and historical trends.",
-      "errors": { "load": "Failed to load staff performance." },
+      "errors": {
+        "load": "Failed to load staff performance."
+      },
       "cards": {
         "assigned": "Assigned Tickets",
         "assignedSub": "Total tickets assigned",
@@ -1839,7 +1837,9 @@
       "kicker": "Performance Reports",
       "title": "Office Reports",
       "subtitle": "Office-wide performance analytics, staff productivity, and operational metrics.",
-      "errors": { "load": "Failed to load office performance." },
+      "errors": {
+        "load": "Failed to load office performance."
+      },
       "cards": {
         "total": "Total Tickets",
         "submitted": "Submitted Tickets",
@@ -1893,7 +1893,9 @@
       "kicker": "Performance Reports",
       "title": "University Reports",
       "subtitle": "University-wide analytics, office comparisons, rankings, and system monitoring.",
-      "errors": { "load": "Failed to load university performance." },
+      "errors": {
+        "load": "Failed to load university performance."
+      },
       "cards": {
         "total": "Total Tickets",
         "active": "Active Tickets",
@@ -1954,7 +1956,9 @@
       "kicker": "Audit & Monitoring",
       "title": "Audit Logs",
       "subtitle": "User activity, ticket history, login events, and security monitoring.",
-      "errors": { "load": "Failed to load audit logs." },
+      "errors": {
+        "load": "Failed to load audit logs."
+      },
       "stats": {
         "totalEvents": "Total Events",
         "uniqueUsers": "Unique Users",
@@ -1980,7 +1984,9 @@
       "kicker": "Office Monitoring",
       "title": "Office Reports",
       "subtitle": "Overview of all registered offices with key performance indicators and drill-down details.",
-      "errors": { "load": "Failed to load office performance data." },
+      "errors": {
+        "load": "Failed to load office performance data."
+      },
       "metrics": {
         "totalTickets": "Total Tickets",
         "completionRate": "Completion",
@@ -2013,7 +2019,6 @@
       }
     }
   },
-
   "evaluations": {
     "pending": {
       "title": "Evaluate Ticket",

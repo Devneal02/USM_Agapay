@@ -12,6 +12,14 @@
     "forgotPassword": "Nakalimot sa password?",
     "demoLogin": "Padayon gamit ang demo account",
     "continueWithGoogle": "Padayon gamit ang Google",
+    "signUpWithGoogle": "Mag-sign up gamit ang Google",
+    "welcomeBack": "Maayong pagbalik",
+    "createAccount": "Paghimo og Account",
+    "signInToContinue": "Sign in aron magpadayon sa USM Agapay.",
+    "signUpToStart": "Apil sa USM Agapay aron makasugod.",
+    "tabLogin": "Login",
+    "tabSignUp": "Sign Up",
+    "authToggleLabel": "I-toggle ang mode sa authentication",
     "orContinueWith": "O padayon gamit ang",
     "redirecting": "Gi-redirect…",
     "demoRoles": {
@@ -51,10 +59,22 @@
       "kicker": "Tinugyan 1952 · Kabacan, Cotabato",
       "headline": "Ang imong campus,",
       "headlineAccent": "naglihok.",
-      "description": "USA ka unified ticketing platform alang sa University of Southern Mindanao — gitukod alang sa transparency, accountability, ug ang inadlaw-adlaw nga trabaho sa mga estudyante, faculty, ug mga opisina.",
+      "description": "USA ka unified ticketing platform alang sa University of Southern Mindanao - gitukod alang sa transparency, accountability, ug ang inadlaw-adlaw nga trabaho sa mga estudyante, faculty, ug mga opisina.",
       "attribution": "University of Southern Mindanao · Kabacan, Cotabato"
     },
-    "copyright": "© {year} University of Southern Mindanao"
+    "copyright": "© {year} University of Southern Mindanao",
+    "hero": {
+      "kicker": "University of Southern Mindanao",
+      "title": "Modernong Digital",
+      "titleAccent": "Serbisyo sa Unibersidad.",
+      "description": "Usa ka plataporma alang sa tanang hangyo sa serbisyo sa unibersidad. Gidesinyo alang sa transparency, accountability, ug mas paspas nga paghatag og serbisyo alang sa mga estudyante, faculty, kawani ug mga kliyente sa USM."
+    },
+    "highlights": {
+      "0": "Gipadali ang mga hangyo sa tanang opisina sa unibersidad",
+      "1": "Bug-os nga transparency sukad sa pagsumite hangtod sa pagresolba",
+      "2": "Luwas nga Google sign-in alang sa mga estudyante, faculty, ug kawani",
+      "3": "Gitukod aron maghatag episyente ug serbisyo nga nakapokus sa mamamayan"
+    }
   },
   "brand": {
     "name": "USM Agapay",
@@ -110,6 +130,7 @@
       "admin": "Admin"
     },
     "items": {
+      "about": "Bahin",
       "dashboard": "Dashboard",
       "createTicket": "Paghimo og Ticket",
       "myTickets": "Akong mga Ticket",
@@ -134,8 +155,7 @@
       "profile": "Profile",
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
-      "legalDocuments": "Legal",
-      "systemLogs": "Mga System Log"
+      "legalDocuments": "Legal"
     },
     "mobile": {
       "home": "Home",
@@ -151,6 +171,7 @@
       "arta": "ARTA"
     },
     "header": {
+      "main": "Pangunang nabigasyon",
       "searchPlaceholder": "Pangitaa ang ticket, opisina, serbisyo...",
       "toggleTheme": "I-toggle ang Tema",
       "selectLanguage": "Pinulongan",
