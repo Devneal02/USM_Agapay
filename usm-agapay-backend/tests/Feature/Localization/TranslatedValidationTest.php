@@ -5,6 +5,7 @@ namespace Tests\Feature\Localization;
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service as UniversityService;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -26,6 +27,14 @@ use Tests\TestCase;
 class TranslatedValidationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // POST /api/tickets is gated on tickets.create; roles must be seeded
+        // so the client factory user gets its Spatie role synced.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_default_response_when_no_locale_header_uses_english(): void
     {

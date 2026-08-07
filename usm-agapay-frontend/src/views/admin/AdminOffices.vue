@@ -44,20 +44,21 @@
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('common.status') }}</th>
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.offices.table.services') }}</th>
             <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.offices.table.staff') }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:table-cell">{{ t('common.dateCreated') }}</th>
             <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
           <template v-if="offices.loading">
             <tr>
-              <td :colspan="6" class="p-0">
+              <td :colspan="7" class="p-0">
                 <SkeletonLoader type="table-row" :lines="5" />
               </td>
             </tr>
           </template>
           <template v-else-if="filteredOffices.length === 0">
             <tr>
-              <td :colspan="6">
+              <td :colspan="7">
                 <EmptyState
                   variant="editorial"
                   :title="t('admin.offices.empty.title')"
@@ -89,8 +90,11 @@
                   {{ office.active ? t('status.active') : t('status.inactive') }}
                 </span>
               </td>
-              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.services_count ?? '-' }}</td>
-              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.staff_count ?? '-' }}</td>
+              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.services_count ?? '—' }}</td>
+              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.staff_count ?? '—' }}</td>
+              <td class="hidden px-4 py-3 xl:table-cell text-muted-foreground whitespace-nowrap">
+                {{ formatDate(office.created_at) }}
+              </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button v-can="'offices.edit'" type="button" @click="openEdit(office); close()">
@@ -237,7 +241,7 @@ import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
-import { apiErrorMessage } from '@/utils/format';
+import { apiErrorMessage, formatDate } from '@/utils/format';
 
 const { t } = useI18n();
 const offices = useOfficesStore();

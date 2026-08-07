@@ -5,125 +5,83 @@ namespace Tests\Feature\Policies;
 use App\Domain\Auth\Models\User;
 use App\Domain\Evaluation\Models\EvaluationTemplate;
 use App\Domain\Office\Models\Office;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
+/**
+ * Evaluation template policy surface:
+ *   view, createTemplate, editTemplate, deleteTemplate, assignTemplate.
+ *
+ * No viewAny/create/update/delete abilities exist on this policy. All
+ * evaluations.* permissions are granted solely to system_admin, so
+ * templates are system-admin managed. Users are created with a `role`
+ * column and the UserObserver auto-syncs the Spatie role.
+ */
 class EvaluationTemplatePolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_system_admin_only(): void
+    protected function setUp(): void
     {
-        foreach (['office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('viewAny', EvaluationTemplate::class),
-                "Role [{$role}] must not viewAny evaluation templates."
-            );
-        }
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('viewAny', EvaluationTemplate::class),
-            'System admin should be allowed to viewAny evaluation templates.'
-        );
-
-        $this->assertFalse(
-            Gate::allows('viewAny', EvaluationTemplate::class),
-            'Unauthenticated guests must not viewAny evaluation templates.'
-        );
+        parent::setUp();
+        $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_view_is_allowed_for_system_admin_only(): void
+    public function test_view_requires_the_evaluations_view_permission(): void
     {
-        $office = $this->createOffice('Registrar', 'REG');
-        $template = $this->createTemplate($office);
+        $template = $this->createTemplate($this->createOffice());
 
-        foreach (['office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('view', $template),
-                "Role [{$role}] must not view evaluation templates."
-            );
-        }
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('view', $template),
-            'System admin should be allowed to view evaluation templates.'
-        );
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('view', $template));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('view', $template));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('view', $template));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('view', $template));
     }
 
-    public function test_create_is_allowed_for_system_admin_only(): void
+    public function test_create_template_requires_the_template_create_permission(): void
     {
-        foreach (['office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('create', EvaluationTemplate::class),
-                "Role [{$role}] must not create evaluation templates."
-            );
-        }
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('create', EvaluationTemplate::class),
-            'System admin should be allowed to create evaluation templates.'
-        );
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('createTemplate', EvaluationTemplate::class));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('createTemplate', EvaluationTemplate::class));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('createTemplate', EvaluationTemplate::class));
     }
 
-    public function test_update_is_allowed_for_system_admin_only(): void
+    public function test_assign_template_requires_the_template_assign_permission(): void
+    {
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('assignTemplate', EvaluationTemplate::class));
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('assignTemplate', EvaluationTemplate::class));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('assignTemplate', EvaluationTemplate::class));
+    }
+
+    public function test_edit_and_delete_template_require_the_template_permissions(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
         $template = $this->createTemplate($office);
 
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('update', $template),
-            'System admin should be allowed to update any evaluation template.'
-        );
+        // Only system admin holds the template edit/delete permissions.
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('editTemplate', $template));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('deleteTemplate', $template));
 
-        // Office admins hold no evaluations.template.edit permission.
-        $managingAdmin = User::factory()->create(['role' => 'office_admin']);
-        $managingAdmin->offices()->attach($office);
-        $this->assertFalse(
-            Gate::forUser($managingAdmin)->allows('update', $template),
-            'Office admin must not update evaluation templates.'
-        );
+        // Office admins lack the permissions even when they manage the office.
+        $managingAdmin = $this->user('office_admin', $office);
+        $this->assertFalse(Gate::forUser($managingAdmin)->allows('editTemplate', $template));
+        $this->assertFalse(Gate::forUser($managingAdmin)->allows('deleteTemplate', $template));
 
-        $staff = User::factory()->create(['role' => 'service_staff']);
-        $staff->offices()->attach($office);
-        $client = User::factory()->create(['role' => 'client']);
-        $this->assertFalse(Gate::forUser($staff)->allows('update', $template));
-        $this->assertFalse(Gate::forUser($client)->allows('update', $template));
+        $staff = $this->user('service_staff', $office);
+        $this->assertFalse(Gate::forUser($staff)->allows('editTemplate', $template));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('editTemplate', $template));
     }
 
-    public function test_delete_is_allowed_for_system_admin_only(): void
+    private function user(string $role, ?Office $office = null): User
     {
-        $office = $this->createOffice('Registrar', 'REG');
-        $template = $this->createTemplate($office);
-
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('delete', $template),
-            'System admin should be allowed to delete any evaluation template.'
-        );
-
-        $managingAdmin = User::factory()->create(['role' => 'office_admin']);
-        $managingAdmin->offices()->attach($office);
-        $this->assertFalse(
-            Gate::forUser($managingAdmin)->allows('delete', $template),
-            'Office admin must not delete evaluation templates.'
-        );
-
-        $staff = User::factory()->create(['role' => 'service_staff']);
-        $staff->offices()->attach($office);
-        $client = User::factory()->create(['role' => 'client']);
-        $this->assertFalse(Gate::forUser($staff)->allows('delete', $template));
-        $this->assertFalse(Gate::forUser($client)->allows('delete', $template));
+        $user = User::factory()->create(['role' => $role]);
+        if ($office !== null) {
+            $user->offices()->attach($office);
+        }
+        return $user;
     }
 
-    private function createOffice(string $name, string $code): Office
+    private function createOffice(string $name = 'Registrar', string $code = 'REG'): Office
     {
         return Office::create([
             'name' => $name,

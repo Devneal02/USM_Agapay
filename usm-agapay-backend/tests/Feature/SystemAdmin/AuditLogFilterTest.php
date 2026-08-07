@@ -4,6 +4,7 @@ namespace Tests\Feature\SystemAdmin;
 
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -17,6 +18,14 @@ use Tests\TestCase;
 class AuditLogFilterTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // GET /api/audit is gated on audit.view; roles must be seeded so the
+        // UserObserver can sync the Spatie role.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_audit_log_filters_by_actor_action_and_date_range(): void
     {

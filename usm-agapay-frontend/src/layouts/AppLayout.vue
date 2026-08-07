@@ -1,5 +1,32 @@
 <template>
-  <div class="flex h-dvh bg-background overflow-hidden font-sans">
+  <div class="flex flex-col h-dvh bg-background overflow-hidden font-sans">
+    <!-- Impersonation Banner -->
+    <div
+      v-if="authStore.isImpersonating"
+      class="relative z-[60] flex items-center gap-2 px-3 sm:px-5 py-2 bg-emerald-500/10 border-b border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0"
+      role="banner"
+    >
+      <UserCog :size="15" class="shrink-0" aria-hidden="true" />
+      <p class="flex-1 min-w-0 truncate text-[13px] font-medium">
+        {{ t("auth.impersonation.banner") }}
+        <span class="font-semibold">{{ authStore.user?.name }}</span>
+      </p>
+      <button
+        type="button"
+        @click="handleStopImpersonation"
+        :disabled="authStore.loading"
+        class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-xs font-semibold transition-colors duration-150 hover:bg-emerald-500/20 disabled:opacity-60 text-emerald-700 dark:text-emerald-400"
+      >
+        <Loader2
+          v-if="authStore.loading"
+          :size="13"
+          class="animate-spin motion-reduce:animate-none"
+        />
+        {{ t("auth.impersonation.stop") }}
+      </button>
+    </div>
+
+    <div class="flex flex-1 overflow-hidden relative">
     <!-- Mobile Sidebar Overlay -->
     <Transition
       enter-active-class="transition-opacity ease-linear duration-300"
@@ -19,7 +46,6 @@
 
     <!-- Sidebar -->
     <aside
-      id="mobile-sidebar"
       :class="[
         'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:relative md:flex md:pt-0 transition-all duration-300',
         ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
@@ -29,12 +55,12 @@
       <div
         class="flex items-center justify-between px-3 sm:px-4 md:px-5 py-4 sm:py-5 shrink-0"
       >
-        <RouterLink to="/" class="flex items-center gap-2.5 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+        <RouterLink :to="authStore.safeHome()" class="flex items-center gap-2.5 overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
           <div
             class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden transition-transform group-hover:scale-105 relative"
           >
             <img
-              src="/logo.png"
+              :src="logoLightUrl || '/logo.png'"
               alt="USM Agapay Logo"
               class="w-full h-full object-contain p-0.5 transition-opacity"
               :class="{ 'group-hover:opacity-0': ui.sidebarCollapsed }"
@@ -50,20 +76,20 @@
             </button>
           </div>
           <div
-            v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
             class="min-w-0 flex-1"
+            :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
           >
             <div
               class="text-sidebar-foreground font-bold tracking-tight leading-none transition-colors"
               style="font-size: 14px"
             >
-              {{ t("brand.name") }}
+              {{ siteName || t("brand.name") }}
             </div>
             <div
-              class="text-sidebar-foreground/60 leading-none mt-0.5 truncate"
+              class="text-sidebar-foreground/60 leading-normal mt-0.5 truncate pb-1"
               style="font-size: 10px"
             >
-              {{ t("brand.tagline") }}
+              {{ tagline || t("brand.tagline") }}
             </div>
           </div>
         </RouterLink>
@@ -88,8 +114,8 @@
       <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-4">
         <div v-for="group in navGroups" :key="group.name">
           <div
-            v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
             class="text-sidebar-foreground/50 px-2 mb-1"
+            :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
             style="
               font-size: 10px;
               font-weight: 600;
@@ -126,27 +152,25 @@
                       class="shrink-0 text-sidebar-foreground/70"
                     />
                     <span
-                      v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
                       class="flex-1 text-left truncate"
+                      :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
                       >{{ item.label }}</span
                     >
                   </div>
                   <ChevronDown
-                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
                     :size="14"
                     :class="[
                       'shrink-0 text-sidebar-foreground/50 transition-transform duration-200',
                       openMenus[item.name] ? 'rotate-180' : '',
+                      ui.sidebarCollapsed ? 'md:hidden' : ''
                     ]"
                   />
                 </button>
                 <!-- Children -->
                 <div
-                  v-show="
-                    (!ui.sidebarCollapsed || ui.sidebarOpen) &&
-                    openMenus[item.name]
-                  "
+                  v-show="openMenus[item.name]"
                   class="pl-7 pr-2 py-1 space-y-0.5"
+                  :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
                 >
                   <RouterLink
                     v-for="child in item.children"
@@ -210,25 +234,23 @@
                     ]"
                   />
                   <span
-                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
                     class="flex-1 text-left truncate"
+                    :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
                     >{{ item.label }}</span
                   >
 
-                  <span
-                    v-if="
-                      (!ui.sidebarCollapsed || ui.sidebarOpen) && item.badge
-                    "
-                    class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
-                  >
-                    {{ item.badge }}
-                  </span>
-                  <span
-                    v-else-if="
-                      ui.sidebarCollapsed && !ui.sidebarOpen && item.badge
-                    "
-                    class="absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full"
-                  />
+                  <template v-if="item.badge">
+                    <span
+                      class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
+                      :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
+                    >
+                      {{ item.badge }}
+                    </span>
+                    <span
+                      class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full"
+                      :class="ui.sidebarCollapsed ? 'md:block' : ''"
+                    />
+                  </template>
                 </button>
               </RouterLink>
             </template>
@@ -245,9 +267,7 @@
       >
         <!-- Mobile Menu Toggle -->
         <button
-          @click="ui.toggleMobileSidebar()"
-          :aria-expanded="ui.sidebarOpen"
-          aria-controls="mobile-sidebar"
+          @click="ui.openMobileSidebar()"
           class="md:hidden p-1.5 -ml-1.5 text-muted-foreground hover:bg-muted rounded-md transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Menu size="20" />
@@ -305,7 +325,7 @@
         <div class="relative" v-click-outside="() => (profileOpen = false)">
           <button
             @click="profileOpen = !profileOpen"
-            class="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted transition-colors duration-150 active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            class="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted transition-colors duration-150 active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             :aria-label="t('common.profile')"
             :aria-expanded="profileOpen"
           >
@@ -313,21 +333,30 @@
               v-if="authStore.user?.avatar_url"
               :src="authStore.user.avatar_url"
               :alt="authStore.user?.name"
-              class="w-7 h-7 rounded-full object-cover"
+              class="w-8 h-8 rounded-full object-cover shrink-0"
               referrerpolicy="no-referrer"
             />
             <div
               v-else
-              class="w-7 h-7 rounded-full bg-primary flex items-center justify-center"
+              class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"
             >
               <span class="text-white text-xs font-semibold">{{
                 avatarInitials
               }}</span>
             </div>
 
+            <div class="hidden sm:flex flex-col text-left max-w-[160px] md:max-w-[200px] overflow-hidden">
+              <span class="font-semibold text-sm text-foreground truncate leading-tight">
+                {{ authStore.fullName }}
+              </span>
+              <span class="text-xs text-muted-foreground truncate leading-tight">
+                {{ authStore.user?.email }}
+              </span>
+            </div>
+
             <ChevronDown
-              size="12"
-              class="text-muted-foreground hidden sm:block"
+              size="14"
+              class="text-muted-foreground hidden sm:block shrink-0 ml-1"
             />
           </button>
 
@@ -343,16 +372,10 @@
               v-if="profileOpen"
               class="absolute right-0 top-10 w-56 bg-popover border border-border rounded-lg shadow-lg py-1 z-50 text-popover-foreground"
             >
-              <div class="px-3 py-2 border-b border-border">
-                <div class="font-medium text-sm truncate">
-                  {{ authStore.fullName }}
-                </div>
-                <div class="text-xs text-muted-foreground truncate">
-                  {{ authStore.user?.email }}
-                </div>
+              <div class="px-3 py-2 border-b border-border block sm:hidden">
                 <span
                   :class="[
-                    'inline-flex sm:hidden items-center gap-1 text-xs rounded-full px-2 py-0.5 mt-1 font-medium',
+                    'inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
                     roleColor,
                   ]"
                 >
@@ -370,14 +393,7 @@
               >
                 <User size="14" /> {{ t("common.profile") }}
               </RouterLink>
-              <RouterLink
-                to="/about"
-                class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-foreground hover:bg-muted active:scale-[0.99] transform-gpu"
-                @click="profileOpen = false"
-              >
-                <Info size="14" /> About USM Agapay
-              </RouterLink>
-              <div class="border-t border-border my-1" />
+
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-[0.99] transform-gpu"
                 @click="handleLogout"
@@ -391,19 +407,15 @@
 
       <!-- Page Content -->
       <main
+        ref="mainContent"
         class="flex-1 flex flex-col overflow-y-auto bg-background px-4 py-3 sm:px-5 md:px-5 md:py-4"
       >
         <slot />
         
         <!-- Footer -->
         <footer class="mt-auto pt-8 pb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground shrink-0">
-          <span>USM Agapay v1.0.0</span>
-          <span class="hidden sm:inline text-muted-foreground/40">|</span>
-          <span>Developed by BS Computer Science Interns</span>
-          <span class="hidden sm:inline text-muted-foreground/40">|</span>
-          <RouterLink to="/about" class="hover:text-foreground transition-colors">About USM Agapay</RouterLink>
-          <span class="hidden sm:inline text-muted-foreground/40">|</span>
-          <span>&copy; 2026 University of Southern Mindanao</span>
+          <span>{{ footerText || defaultFooterText }}</span>
+
         </footer>
       </main>
 
@@ -416,6 +428,8 @@
         @confirm="onConfirmLeave"
         @cancel="onCancelLeave"
       />
+    </div>
+
     </div>
 
     <!-- Logging out overlay -->
@@ -473,12 +487,15 @@ import {
   Moon,
   Loader2,
   PanelLeft,
+  UserCog,
   Info,
 } from "lucide-vue-next";
 import { useUiStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
+import { useTicketsStore } from "@/stores/tickets";
 import { useAuth } from "@/composables/useAuth";
 import { useNotifications } from "@/composables/useNotifications";
+import { useSiteSettings } from "@/composables/useSiteSettings";
 import { useI18n } from "@/composables/useI18n";
 import { useRealtime } from "@/composables/useRealtime";
 import AppNotificationBell from "@/components/AppNotificationBell.vue";
@@ -493,8 +510,11 @@ import { useDirtyStore } from "@/stores/dirty";
 
 const ui = useUiStore();
 const authStore = useAuthStore();
+const ticketsStore = useTicketsStore();
 const { logout } = useAuth();
 const notifications = useNotifications();
+const siteSettings = useSiteSettings();
+const { siteName, tagline, footerText, logoLightUrl } = siteSettings;
 const { t } = useI18n();
 const realtime = useRealtime();
 const route = useRoute();
@@ -505,7 +525,10 @@ const openMenus = ref({});
 const dirtyStore = useDirtyStore();
 const confirmLeaveOpen = ref(false);
 const isLoggingOut = ref(false);
+const mainContent = ref(null);
 let pendingNavigation = null;
+
+const defaultFooterText = "© 2026 University of Southern Mindanao";
 
 function handleNav(navigate) {
   if (dirtyStore.scheduleDirty) {
@@ -600,7 +623,7 @@ const navItems = computed(() => {
   const core = getCoreNavigation(authStore.role).filter(
     (item) => !item.permission || hasPermission(item.permission),
   );
-  const modules = getVisibleModules(hasPermission, authStore.role);
+  const modules = getVisibleModules(hasPermission);
   const universal = UNIVERSAL_ITEMS.filter(
     (item) => !item.permission || hasPermission(item.permission),
   );
@@ -617,6 +640,9 @@ const navItems = computed(() => {
     let badge = item.badge;
     if (item.name === "notifications") {
       badge = null;
+    }
+    if (item.name === "tickets" && !authStore.isClient && ticketsStore.newCount > 0) {
+      badge = ticketsStore.newCount > 99 ? "99+" : String(ticketsStore.newCount);
     }
 
     return {
@@ -674,10 +700,32 @@ async function handleLogout() {
   router.push({ name: 'login' });
 }
 
+async function handleStopImpersonation() {
+  if (authStore.loading) return;
+  realtime.teardown();
+  try {
+    await authStore.stopImpersonation();
+    ui.toastSuccess(t("auth.impersonation.stopped", "Returned to your account"));
+    ticketsStore.fetchNewTicketCount();
+    if (authStore.user?.id) {
+      realtime.subscribeToUserChannel(authStore.user.id);
+    }
+    router.push(authStore.safeHome());
+  } catch (err) {
+    ui.toastError(
+      t("auth.impersonation.stopError", "Could not end impersonation") + ": " + (err.response?.data?.message ?? ""),
+    );
+  }
+}
+
 onMounted(() => {
+  siteSettings.fetchSettings();
   notifications.fetchNotifications();
   if (authStore.user?.id) {
     realtime.subscribeToUserChannel(authStore.user.id);
+  }
+  if (!authStore.isClient) {
+    ticketsStore.fetchNewTicketCount();
   }
 
   // Re-run checking for initial theme (handled by UI store, but kept here for fallback)
@@ -698,6 +746,21 @@ watch(
     if (userId) {
       notifications.fetchNotifications();
       realtime.subscribeToUserChannel(userId);
+      if (!authStore.isClient) {
+        ticketsStore.fetchNewTicketCount();
+      }
+    }
+  },
+);
+
+watch(
+  () => route.path,
+  (path) => {
+    if (!authStore.isClient && path !== "/tickets") {
+      ticketsStore.fetchNewTicketCount();
+    }
+    if (mainContent.value) {
+      mainContent.value.scrollTop = 0;
     }
   },
 );

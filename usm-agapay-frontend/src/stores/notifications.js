@@ -29,7 +29,6 @@ export const useNotificationsStore = defineStore('notifications', () => {
     async function fetchNotifications(reset = true) {
         if (reset) {
             page.value = 1;
-            items.value = [];
         }
         loading.value = true;
         error.value = null;

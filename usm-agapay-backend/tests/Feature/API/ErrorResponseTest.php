@@ -3,8 +3,10 @@
 namespace Tests\Feature\API;
 
 use App\Domain\Auth\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
@@ -23,6 +25,15 @@ use Tests\TestCase;
 class ErrorResponseTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Roles/permissions must exist so the client factory user (created
+        // with just a `role` column) gets its Spatie role synced by the
+        // UserObserver and can pass the `permission:` route middleware.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     // ── 404 Not Found ───────────────────────────────────────────────
 
@@ -96,7 +107,10 @@ class ErrorResponseTest extends TestCase
         );
 
         // Clear the limiter so this test does not leak state into
-        // other tests that hit the same endpoints.
+        // other tests that hit the same endpoints. RateLimiter::clear()
+        // targets the raw key while ThrottleRequests stores a hashed key,
+        // so a full cache flush is the reliable reset.
+        Cache::flush();
         RateLimiter::clear('127.0.0.1');
     }
 

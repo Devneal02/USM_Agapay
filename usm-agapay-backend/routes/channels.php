@@ -20,7 +20,7 @@ Broadcast::channel('tickets.{ticket}', function ($user, string $ticket) {
         return false;
     }
 
-    if ($user->isSystemAdmin()) {
+    if ($user->hasRole('system_admin')) {
         return true;
     }
 
@@ -28,7 +28,7 @@ Broadcast::channel('tickets.{ticket}', function ($user, string $ticket) {
         return (int) $ticket->client_id === (int) $user->id;
     }
 
-    if ($user->isServiceStaff() || $user->isOfficeAdmin()) {
+    if (in_array($user->role, ['service_staff', 'office_admin'], true)) {
         return $user->offices()->whereKey($ticket->current_office_id)->exists();
     }
 
@@ -36,11 +36,11 @@ Broadcast::channel('tickets.{ticket}', function ($user, string $ticket) {
 });
 
 Broadcast::channel('office.{officeId}', function ($user, $officeId) {
-    if ($user->isSystemAdmin()) {
+    if ($user->hasRole('system_admin')) {
         return true;
     }
 
-    if ($user->isServiceStaff() || $user->isOfficeAdmin()) {
+    if (in_array($user->role, ['service_staff', 'office_admin'], true)) {
         return $user->offices()->whereKey($officeId)->exists();
     }
 

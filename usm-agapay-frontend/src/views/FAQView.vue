@@ -46,7 +46,7 @@
     </div>
 
     <!-- Skeletons -->
-    <div v-if="faq.loading" class="space-y-4" aria-busy="true" aria-live="polite">
+    <div v-if="faq.loading && !faq.items.length" class="space-y-4" aria-busy="true" aria-live="polite">
       <div v-for="n in 4" :key="`faq-skel-${n}`" class="panel animate-pulse p-4">
         <div class="flex items-center justify-between">
           <div class="space-y-2 flex-1">

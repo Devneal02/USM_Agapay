@@ -3,7 +3,9 @@
 namespace Tests\Feature\Evaluation;
 
 use App\Domain\Auth\Models\User;
+use App\Domain\Evaluation\Models\EvaluationTemplate;
 use App\Domain\Office\Models\Office;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -12,10 +14,20 @@ class EvaluationTemplateApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_system_admin_can_manage_evaluation_templates(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Template routes are permission-gated; roles must be seeded so
+        // factory users get their Spatie roles.
+        $this->seed(RolePermissionSeeder::class);
+    }
+
+    public function test_system_admin_can_manage_templates(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+        $admin = User::factory()->create(['role' => 'system_admin']);
+
+        Sanctum::actingAs($admin);
 
         $templateId = $this->postJson('/api/evaluation-templates', [
             'office_id' => $office->id,
@@ -69,26 +81,54 @@ class EvaluationTemplateApiTest extends TestCase
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
+            'actor_id' => $admin->id,
             'action' => 'evaluation_template.archived',
             'entity_type' => 'EvaluationTemplate',
             'entity_id' => (string) $templateId,
         ]);
     }
 
-    public function test_office_admin_and_client_cannot_manage_evaluation_templates(): void
+    public function test_office_admin_cannot_manage_evaluation_templates(): void
     {
-        foreach (['office_admin', 'client'] as $role) {
-            Sanctum::actingAs(User::factory()->create(['role' => $role]));
+        $office = $this->createOffice('Registrar', 'REG');
+        $otherTemplate = EvaluationTemplate::create([
+            'office_id' => $office->id,
+            'name' => 'Existing Template',
+            'active' => true,
+        ]);
 
-            $this->getJson('/api/evaluation-templates')
-                ->assertForbidden();
+        $officeAdmin = User::factory()->create(['role' => 'office_admin']);
+        $officeAdmin->offices()->attach($office);
 
-            $this->postJson('/api/evaluation-templates', [
-                'office_id' => 1,
-                'name' => 'Unauthorized template',
-                'questions' => [],
-            ])->assertForbidden();
-        }
+        Sanctum::actingAs($officeAdmin);
+
+        // evaluations.* permissions are system-admin only: office admins can
+        // neither create templates nor edit/delete existing ones, even for
+        // offices they manage.
+        $this->postJson('/api/evaluation-templates', [
+            'office_id' => $office->id,
+            'name' => 'Registrar Service Evaluation',
+            'questions' => [
+                ['question_text' => 'How satisfied are you?', 'question_type' => 'five_star'],
+            ],
+        ])->assertForbidden();
+
+        $this->getJson('/api/evaluation-templates')->assertForbidden();
+
+        $this->patchJson("/api/evaluation-templates/{$otherTemplate->id}", [
+            'name' => 'Unauthorized update',
+        ])->assertForbidden();
+
+        $this->deleteJson("/api/evaluation-templates/{$otherTemplate->id}")
+            ->assertForbidden();
+    }
+
+    public function test_clients_cannot_manage_evaluation_templates(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'client']));
+
+        $this->getJson('/api/evaluation-templates')
+            ->assertForbidden();
     }
 
     private function createOffice(string $name, string $code): Office

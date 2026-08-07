@@ -18,14 +18,46 @@
 
 import { onUnmounted }           from 'vue';
 import echo                      from '@/services/echo';
+import api                      from '@/services/api';
 import { useTicketsStore }       from '@/stores/tickets';
 import { useNotificationsStore } from '@/stores/notifications';
+import { useServicesStore }      from '@/stores/services';
 import { useUiStore }            from '@/stores/ui';
+import { useAuthStore }          from '@/stores/auth';
+
+/**
+ * Notification types whose arrival means the current user's roles or
+ * permissions changed server-side. We refresh the auth snapshot and drop
+ * any permission-sensitive caches so RBAC edits take effect immediately.
+ */
+const RBAC_NOTIFICATION_TYPES = [
+    'rbac.role_permissions_changed',
+    'rbac.role_created',
+    'rbac.role_deleted',
+    'rbac.role_updated',
+    'user.permission_granted',
+    'user.permission_revoked',
+];
 
 export function useRealtime() {
     const ticketsStore       = useTicketsStore();
     const notificationsStore = useNotificationsStore();
+    const servicesStore      = useServicesStore();
     const uiStore            = useUiStore();
+    const authStore          = useAuthStore();
+
+    let rbacRefreshInFlight = false;
+
+    function _handleRbacChange() {
+        ticketsStore.clearCanCreateCache();
+        servicesStore.invalidateAvailableCache();
+
+        if (rbacRefreshInFlight) return;
+        rbacRefreshInFlight = true;
+        authStore.fetchMe().finally(() => {
+            rbacRefreshInFlight = false;
+        });
+    }
 
     const _channels = new Map();
 
@@ -57,7 +89,12 @@ export function useRealtime() {
         const channel = _subscribe(`users.${userId}`);
 
         channel.listen('.NotificationSent', (payload) => {
-            notificationsStore.pushNotification(payload.notification);
+            const n = payload.notification ?? {};
+            const type = String(n.type ?? n.data?.action ?? '').toLowerCase();
+            if (RBAC_NOTIFICATION_TYPES.includes(type)) {
+                _handleRbacChange();
+            }
+            notificationsStore.pushNotification(n);
         });
 
         channel.listen('.TicketAssigned', (payload) => {
@@ -65,6 +102,7 @@ export function useRealtime() {
             ticketsStore.patchTicketFromPush(payload.ticket);
             ticketsStore.fetchAssignedTickets();
             ticketsStore.fetchQueue();
+            ticketsStore.fetchNewTicketCount();
         });
 
         return channel;
@@ -79,6 +117,7 @@ export function useRealtime() {
 
         channel.listen('.TicketUpdated', (payload) => {
             ticketsStore.patchTicketFromPush(payload.ticket);
+            _ackDelivered(payload.ticket);
         });
 
         channel.listen('.TicketStatusChanged', (payload) => {
@@ -89,6 +128,27 @@ export function useRealtime() {
         // TicketCommentAdded is handled by the Discussion tab component directly
         // so we only keep it available via the returned channel object
         return channel;
+    }
+
+    /**
+     * Fire-and-forget delivery acknowledgement for comments that reached this
+     * client via the realtime channel. Only other users' comments are acked.
+     * This is the "Delivered" state in the sent → delivered → seen chain.
+     */
+    function _ackDelivered(ticket) {
+        const me = authStore.user?.id;
+        if (!me || !ticket || !Array.isArray(ticket.comments)) return;
+
+        ticket.comments
+            .filter((c) => c?.user?.id && Number(c.user.id) !== Number(me) && !c.delivered_at)
+            .forEach((c) => {
+                api.post(`/tickets/${ticket.id}/comments/${c.id}/delivered`)
+                    .then(({ data }) => ticketsStore.patchCommentState(ticket.id, c.id, {
+                        delivered_at: data.delivered_at,
+                        seen_at: data.seen_at,
+                    }))
+                    .catch(() => { /* non-critical, ignore */ });
+            });
     }
 
     function unsubscribeFromTicket(ticketId) {

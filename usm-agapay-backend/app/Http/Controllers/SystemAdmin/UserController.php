@@ -44,7 +44,7 @@ class UserController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate([
-            'role' => ['nullable', 'in:client,service_staff,office_admin,system_admin'],
+            'role' => ['nullable', 'string', 'exists:roles,name'],
             'status' => ['nullable', 'in:active,warning,suspended,disabled'],
             'search' => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],

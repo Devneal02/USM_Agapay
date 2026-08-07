@@ -21,6 +21,9 @@ services:
       VITE_REVERB_HOST: ${REVERB_HOST:-127.0.0.1}
       VITE_REVERB_PORT: ${REVERB_PORT:-8088}
       VITE_REVERB_SCHEME: ${REVERB_SCHEME:-http}
+      # Set to your machine's LAN IP (e.g. 192.168.100.17) when accessing
+      # the app from another device; localhost access can leave it unset.
+      VITE_HMR_HOST: ${VITE_HMR_HOST:-127.0.0.1}
       # Polling is required on Windows/Docker because inotify events
       # don't propagate across the WSL2 filesystem boundary.
       CHOKIDAR_USEPOLLING: "true"

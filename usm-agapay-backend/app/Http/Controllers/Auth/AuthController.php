@@ -95,7 +95,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'warning' => $payload['warning'] ?? false,
-            'user' => $this->formatUser($user->load('offices')),
+            'user' => self::formatUser($user->load('offices')),
         ]);
     }
 
@@ -143,7 +143,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $token,
             'warning' => $user->isWarning(),
-            'user' => $this->formatUser($user->load('offices')),
+            'user' => self::formatUser($user->load('offices')),
         ]);
     }
 
@@ -177,7 +177,7 @@ class AuthController extends Controller
         return response()->json([
             'token' => $this->authService->issueToken($user),
             'warning' => false,
-            'user' => $this->formatUser($user->load('offices')),
+            'user' => self::formatUser($user->load('offices')),
             'credentials' => [
                 'email' => $user->email,
                 'password' => DemoAuthService::PASSWORD,
@@ -199,7 +199,7 @@ class AuthController extends Controller
         /** @var User $user */
         $user = $request->user()->load('offices');
 
-        return response()->json($this->formatUser($user));
+        return response()->json(self::formatUser($user));
     }
 
     /**
@@ -220,7 +220,7 @@ class AuthController extends Controller
         $user->update($data);
         $user->load('offices');
 
-        return response()->json($this->formatUser($user));
+        return response()->json(self::formatUser($user));
     }
 
     /**
@@ -246,7 +246,7 @@ class AuthController extends Controller
         $user->update(['avatar_path' => $path]);
         $user->load('offices');
 
-        return response()->json($this->formatUser($user));
+        return response()->json(self::formatUser($user));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────
@@ -255,7 +255,7 @@ class AuthController extends Controller
      * Build the user payload sent to the frontend.
      * Consistent shape between issueToken and me.
      */
-    private function formatUser(User $user): array
+    public static function formatUser(User $user): array
     {
         $rolePermissions = $user->getPermissionsViaRoles()->pluck('name')->values()->all();
         $directPermissions = $user->getDirectPermissions()->pluck('name')->values()->all();
@@ -270,6 +270,9 @@ class AuthController extends Controller
                 ? \Illuminate\Support\Facades\Storage::url($user->avatar_path)
                 : $user->google_avatar_url,
             'role' => $user->role,
+            'presentation_profile' => $user->roles()
+                ->where('name', $user->role)
+                ->value('presentation_profile') ?? 'CLIENT',
             'status' => $user->status,
             'warning' => $user->isWarning(),
             'roles' => $user->getRoleNames()->values()->all(),

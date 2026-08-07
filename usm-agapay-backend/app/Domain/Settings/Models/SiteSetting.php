@@ -18,15 +18,19 @@ class SiteSetting extends Model
 
     public const DEFAULT_TAGLINE = 'University Ticketing System';
 
-    public const DEFAULT_FOOTER_TEXT = 'USM Agapay v1.0.0 | Developed by BS Computer Science Interns | © 2026 University of Southern Mindanao';
+    public const DEFAULT_FOOTER_TEXT = '© 2026 University of Southern Mindanao';
 
     public static function getInstance(): self
     {
-        $settings = static::firstOrCreate(['id' => 1], [
-            'site_name' => 'USM Agapay',
-            'tagline' => self::DEFAULT_TAGLINE,
-            'footer_text' => self::DEFAULT_FOOTER_TEXT,
-        ]);
+        $settings = static::query()->first();
+
+        if (! $settings) {
+            $settings = static::query()->create([
+                'site_name' => 'USM Agapay',
+                'tagline' => self::DEFAULT_TAGLINE,
+                'footer_text' => self::DEFAULT_FOOTER_TEXT,
+            ]);
+        }
 
         if (blank($settings->site_name)) {
             $settings->site_name = 'USM Agapay';

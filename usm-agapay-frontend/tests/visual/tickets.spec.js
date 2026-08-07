@@ -3,10 +3,10 @@
 // Playwright interaction tests for the USM Agapay ticket workflow.
 // Covers the visual feedback paths in CreateTicketView + TicketDetail:
 //
-//   1. CreateTicket — form validation shake animation
+//   1. CreateTicket — form validation shake animation (3-step wizard)
 //   2. CreateTicket — file drag-drop visual feedback
 //   3. CreateTicket — submit button spinner during upload
-//   4. TicketDetail — tab transitions
+//   4. TicketDetail — timeline and discussion panels render
 //   5. TicketDetail — comment list slide-in
 //   6. TicketDetail — status badge color transition
 //
@@ -28,6 +28,24 @@ const FAKE_CLIENT = {
   name: "Test Client",
   email: "client@test.local",
   role: "client",
+  presentation_profile: "CLIENT",
+  permissions: [
+    "tickets.view",
+    "tickets.details",
+    "tickets.create",
+    "tickets.comment",
+    "tickets.add.attachments",
+    "tickets.cancel",
+    "tickets.evaluate",
+    "evaluations.submit",
+    "faq.view",
+    "dashboard.view",
+    "profile.view",
+    "profile.edit",
+    "notifications.view",
+    "settings.view",
+    "help.view",
+  ],
 };
 
 const FAKE_SERVICE = {
@@ -57,14 +75,14 @@ function buildTicket(overrides = {}) {
     activities: [
       {
         id: 1,
-        action: "submitted",
+        action: "ticket.created",
         actor: { name: "Test Client" },
         created_at: "2026-06-10T08:00:00Z",
         payload: {},
       },
       {
         id: 2,
-        action: "claimed",
+        action: "ticket.assigned",
         actor: { name: "Staff Member" },
         created_at: "2026-06-11T10:15:00Z",
         payload: {},
@@ -222,18 +240,19 @@ test.describe("Ticket workflow — visual interactions", () => {
     await page.goto("/tickets/new");
     await page.waitForLoadState("networkidle");
 
-    // Wait for the page to finish its can-create check.
-    const submitButton = page.locator(
-      'button[type="submit"]:has-text("Submit Ticket")',
-    );
-    await expect(submitButton).toBeVisible();
+    // Wizard step 1: pick a service so we can advance to the details step.
+    const serviceButton = page.locator('button:has-text("Transcript Request")');
+    await expect(serviceButton).toBeVisible();
+    await serviceButton.click();
+    await page.locator('button:has-text("Next")').click();
 
-    // Submit the empty form — every field will fail validation.
-    await submitButton.click();
+    // Submit the empty details step — title and description fail
+    // validation (min 5 / min 10 chars), which triggers the shake
+    // animation on the surrounding FeedbackInput wrapper.
+    await page.locator('button:has-text("Next")').click();
 
     // The form is rejected client-side so the title/description fields
-    // should show their error state immediately, which triggers the
-    // shake animation on the surrounding FeedbackInput wrapper.
+    // should show their error state immediately.
     const titleError = page.locator('[role="alert"]').first();
     await expect(titleError).toBeVisible();
 
@@ -247,15 +266,20 @@ test.describe("Ticket workflow — visual interactions", () => {
     await page.waitForTimeout(150);
     await expect(shakingWrapper).toHaveClass(/animate-shake/);
 
-    // Sanity — the submit button is still in idle (no spinner).
-    await expect(submitButton.locator("svg").first()).not.toHaveClass(
-      /animate-spin/,
-    );
+    // Sanity — the Next button is still enabled (validation failure
+    // does not push the form into a loading state).
+    await expect(page.locator('button:has-text("Next")')).toBeEnabled();
   });
 
   test("CreateTicket — file drag-drop visual feedback", async ({ page }) => {
     await page.goto("/tickets/new");
     await page.waitForLoadState("networkidle");
+
+    // Wizard step 1: pick a service so we reach the attachments step.
+    const serviceButton = page.locator('button:has-text("Transcript Request")');
+    await expect(serviceButton).toBeVisible();
+    await serviceButton.click();
+    await page.locator('button:has-text("Next")').click();
 
     const dropZone = page.locator("label.rounded-xl.border-dashed");
     await expect(dropZone).toBeVisible();
@@ -309,11 +333,11 @@ test.describe("Ticket workflow — visual interactions", () => {
     await page.goto("/tickets/new");
     await page.waitForLoadState("networkidle");
 
-    // Search for a service so the result list renders.
-    await page.locator("#service-search").fill("transcript");
+    // Wizard step 1: pick a service so the details form renders.
     const serviceButton = page.locator('button:has-text("Transcript Request")');
     await expect(serviceButton).toBeVisible();
     await serviceButton.click();
+    await page.locator('button:has-text("Next")').click();
 
     // Fill required text fields.
     await page.locator("#ticket-title").fill("Sample ticket title");
@@ -328,6 +352,9 @@ test.describe("Ticket workflow — visual interactions", () => {
       mimeType: "application/pdf",
       buffer: Buffer.from("%PDF-1.4 mock"),
     });
+
+    // Advance to the review step.
+    await page.locator('button:has-text("Next")').click();
 
     // Submit. The POST is delayed 1200ms by our mock — perfect for
     // catching the spinner mid-flight.
@@ -346,35 +373,31 @@ test.describe("Ticket workflow — visual interactions", () => {
     await expect(submitButton).toBeDisabled();
   });
 
-  test("TicketDetail — tab transitions", async ({ page }) => {
+  test("TicketDetail — timeline and discussion panels render", async ({
+    page,
+  }) => {
     await page.goto("/tickets/101");
     await page.waitForLoadState("networkidle");
 
-    // Wait for the ticket to load.
-    const heading = page.locator("h1.page-heading");
+    // Wait for the ticket to load (AppPageHeader h1).
+    const heading = page.locator("h1");
     await expect(heading).toContainText("Need my transcript");
 
-    const timelineTab = page.locator('button.tab-btn:has-text("Timeline")');
-    const detailsTab = page.locator('button.tab-btn:has-text("Details")');
+    // There is no tab interface anymore — the timeline and discussion
+    // panels are always visible, each in its own .panel with a
+    // .panel-title heading.
+    const timelineHeading = page.locator("h2.panel-title", {
+      hasText: "Timeline",
+    });
+    await expect(timelineHeading).toBeVisible();
 
-    // Timeline is the default — assert it is active.
-    await expect(timelineTab).toHaveClass(/active/);
+    const discussionHeading = page.locator("h2.panel-title", {
+      hasText: "Discussion",
+    });
+    await expect(discussionHeading).toBeVisible();
 
-    // Switch to Details.
-    await detailsTab.click();
-
-    // Mid-transition capture (tab-btn transition is 200ms).
-    await page.waitForTimeout(150);
-    await expect(detailsTab).toHaveClass(/active/);
-    await expect(timelineTab).not.toHaveClass(/active/);
-
-    // The details panel rendered — check for the Description heading.
-    await expect(page.locator('h2:has-text("Description")')).toBeVisible();
-
-    // Switch back to Timeline.
-    await timelineTab.click();
-    await expect(timelineTab).toHaveClass(/active/);
-    await expect(detailsTab).not.toHaveClass(/active/);
+    // The timeline renders the creation event for the ticket.
+    await expect(page.locator("text=Ticket created")).toBeVisible();
   });
 
   test("TicketDetail — comment list slide-in", async ({ page }) => {
@@ -414,12 +437,17 @@ test.describe("Ticket workflow — visual interactions", () => {
     await page.goto("/tickets/101");
     await page.waitForLoadState("networkidle");
 
-    // The status pill should be rendered with the in_progress tone
-    // (emerald in this codebase). The component applies a CSS
-    // transition on background-color / color / border-color (300ms).
-    const pill = page.locator(".status-pill").first();
+    // StatusBadge renders with role="status" inside the discussion
+    // panel header. in_progress maps to the amber tone; the component
+    // applies a CSS transition on background-color / color /
+    // border-color (transition-colors duration-300).
+    const pill = page
+      .locator(".panel-header")
+      .filter({ hasText: "Discussion" })
+      .locator('[role="status"]')
+      .first();
     await expect(pill).toBeVisible();
-    await expect(pill).toHaveClass(/status-pill-emerald/);
+    await expect(pill).toHaveClass(/bg-amber-100/);
 
     const beforeColor = await pill.evaluate(
       (el) => getComputedStyle(el).backgroundColor,
@@ -432,12 +460,11 @@ test.describe("Ticket workflow — visual interactions", () => {
     expect(transition).toMatch(/background-color/);
     expect(transition).toMatch(/color/);
 
-    // Status pill mid-transition capture — toggle the parent class to
-    // a different tone and sample color while the 300ms transition
-    // is still running.
+    // Status badge mid-transition capture — swap the tone classes to a
+    // different color and sample while the 300ms transition runs.
     await pill.evaluate((el) => {
-      el.classList.remove("status-pill-emerald");
-      el.classList.add("status-pill-amber");
+      el.classList.remove("bg-amber-100", "text-amber-700", "border-amber-200");
+      el.classList.add("bg-emerald-100", "text-emerald-700", "border-emerald-200");
     });
     await page.waitForTimeout(150);
 
@@ -445,5 +472,94 @@ test.describe("Ticket workflow — visual interactions", () => {
       (el) => getComputedStyle(el).backgroundColor,
     );
     expect(midColor).not.toBe(beforeColor);
+  });
+
+  test("TicketDetail — seen-by popover lists who read the message", async ({
+    page,
+  }) => {
+    // The discussion contains the client's own message (already seen by
+    // the staff) so the "Seen" indicator + seen-by popover render.
+    const ticket = buildTicket({
+      comments: [
+        {
+          id: "c1",
+          body: "We have received your request and will process it shortly.",
+          user: { id: 9, name: "Staff Member", role: "service_staff" },
+          created_at: "2026-06-11T10:20:00Z",
+        },
+        {
+          id: "c2",
+          body: "Thanks! I will wait for your update.",
+          user: { id: 1, name: "Test Client", role: "client" },
+          delivered_at: "2026-06-11T10:25:00Z",
+          seen_at: "2026-06-11T10:30:00Z",
+          created_at: "2026-06-11T10:24:00Z",
+        },
+      ],
+    });
+
+    await page.unroute("**/api/**").catch(() => {});
+    await page.route("**/api/**", async (route) => {
+      const req = route.request();
+      const url = new URL(req.url());
+      const path = url.pathname;
+      const method = req.method();
+
+      const respond = (body, { status = 200 } = {}) =>
+        route.fulfill({
+          status,
+          contentType: "application/json",
+          body: JSON.stringify(body),
+        });
+
+      if (path.endsWith("/api/auth/me") && method === "GET") {
+        return respond(FAKE_CLIENT);
+      }
+
+      const detailMatch = path.match(/^\/api\/tickets\/(\d+)$/);
+      if (detailMatch && method === "GET") {
+        return respond({ data: ticket });
+      }
+
+      const seenByMatch = path.match(
+        /^\/api\/tickets\/(\d+)\/comments\/([\w-]+)\/seen-by$/,
+      );
+      if (seenByMatch && method === "GET") {
+        return respond({
+          data: [
+            {
+              user_id: 9,
+              name: "Staff Member",
+              role: "service_staff",
+              read_at: "2026-06-11T10:30:00Z",
+            },
+          ],
+        });
+      }
+
+      return respond({});
+    });
+
+    await page.goto("/tickets/101");
+    await page.waitForLoadState("networkidle");
+
+    // The client's own bubble renders with a "Seen" indicator.
+    const ownBubble = page
+      .locator(".rounded-2xl")
+      .filter({ hasText: "Thanks! I will wait for your update." });
+    await expect(ownBubble).toBeVisible();
+
+    const seenButton = ownBubble
+      .locator("..")
+      .locator('button:has-text("Seen")');
+    await expect(seenButton).toBeVisible();
+
+    // Hovering the indicator reveals the popover with the reader.
+    await seenButton.hover();
+
+    const popover = page.locator('[role="tooltip"]');
+    await expect(popover).toBeVisible();
+    await expect(popover).toContainText("Seen by");
+    await expect(popover).toContainText("Staff Member");
   });
 });

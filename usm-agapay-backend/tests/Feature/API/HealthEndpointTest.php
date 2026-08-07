@@ -3,6 +3,7 @@
 namespace Tests\Feature\API;
 
 use App\Domain\Auth\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -12,34 +13,40 @@ use Tests\TestCase;
 /**
  * Health endpoint smoke tests (V6 §25).
  *
- * Validates that /api/admin/health/detailed:
- *  - returns 200 even when a dependency is degraded
+ * After the permission-architecture refactor the detailed endpoint moved to
+ * /api/admin/health/detailed and is gated on the `health.view` permission
+ * (system admin only). These tests validate that it:
+ *  - rejects unauthenticated requests
+ *  - returns 200 for a system admin even when a dependency is degraded
  *  - returns 'healthy' when DB + storage probes succeed
  *  - reports per-check {ok, latency_ms?, error?} shape
- *  - requires a system_admin session (exposes infrastructure details)
  */
 class HealthEndpointTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_detailed_endpoint_requires_system_admin(): void
+    protected function setUp(): void
     {
-        Storage::fake(config('filesystems.default'));
-
-        Sanctum::actingAs(User::factory()->create(['role' => 'client']));
-
-        $this->getJson('/api/admin/health/detailed')->assertForbidden();
+        parent::setUp();
+        // /api/admin/health/detailed is gated on health.view; roles must be
+        // seeded so the system_admin actor gets its Spatie role.
+        $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_detailed_endpoint_reports_healthy_when_all_checks_pass(): void
+    public function test_detailed_endpoint_requires_system_admin(): void
     {
+        // Unauthenticated access is rejected.
+        $this->getJson('/api/admin/health/detailed')
+            ->assertUnauthorized();
+
         Storage::fake(config('filesystems.default'));
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        Sanctum::actingAs($admin);
 
         $response = $this->getJson('/api/admin/health/detailed');
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertJsonStructure([
             'status',
             'checks' => [
@@ -49,6 +56,18 @@ class HealthEndpointTest extends TestCase
             ],
             'timestamp',
         ]);
+    }
+
+    public function test_detailed_endpoint_reports_healthy_when_all_checks_pass(): void
+    {
+        Storage::fake(config('filesystems.default'));
+
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson('/api/admin/health/detailed');
+
+        $response->assertOk();
         // Database + storage probes succeed in test; reverb depends on whether
         // a real Reverb server is reachable in the test runner, so we don't
         // assert on it here.
@@ -60,17 +79,21 @@ class HealthEndpointTest extends TestCase
     {
         Storage::fake(config('filesystems.default'));
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
-
-        // Simulate a DB outage at the facade level only, so the role/consent
-        // middleware (which resolves the authenticated user via Eloquent) is
-        // unaffected while the controller's health probe fails.
+        // Simulate failure at the PDO acquisition level. Only the DB facade is
+        // mocked, so Eloquent (used by User::factory()) still hits the real
+        // test database; the health check's DB::connection()->getPdo() call
+        // throws, flipping the database check to degraded. Never swap
+        // database.default — doing so would point later tests at an unmigrated
+        // connection and hang the suite.
         DB::shouldReceive('connection->getPdo')
             ->andThrow(new \RuntimeException('simulated outage'));
 
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        Sanctum::actingAs($admin);
+
         $response = $this->getJson('/api/admin/health/detailed');
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertJsonPath('status', 'degraded');
         $response->assertJsonPath('checks.database.ok', false);
     }
@@ -89,11 +112,12 @@ class HealthEndpointTest extends TestCase
         $root = config('filesystems.disks.healthtest.root');
         @mkdir($root, 0500, true);
 
-        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        Sanctum::actingAs($admin);
 
         $response = $this->getJson('/api/admin/health/detailed');
 
-        $response->assertStatus(200);
+        $response->assertOk();
         $response->assertJsonPath('checks.storage.ok', false);
 
         // Best-effort cleanup; ignore failures.

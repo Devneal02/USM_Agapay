@@ -3,6 +3,12 @@ import { useOfficesStore } from '@/stores/offices'
 
 const ACTIVE_STATUSES = new Set(['open', 'in_progress', 'submitted'])
 
+function unwrap(value) {
+  if (typeof value === 'function') return value()
+  if (value && typeof value === 'object' && 'value' in value) return value.value
+  return value
+}
+
 export function useARTACountdown(getArtaMetric, getOfficeId, getStatus) {
   const remaining = ref(0)
   const offices = useOfficesStore()
@@ -17,10 +23,10 @@ export function useARTACountdown(getArtaMetric, getOfficeId, getStatus) {
   function tick() {
     if (remaining.value <= 0) return
     if (getStatus) {
-      const status = typeof getStatus === 'function' ? getStatus() : (getStatus?.value ?? getStatus)
+      const status = unwrap(getStatus)
       if (!ACTIVE_STATUSES.has(status)) return
     }
-    const officeId = typeof getOfficeId === 'function' ? getOfficeId() : (getOfficeId?.value ?? getOfficeId)
+    const officeId = unwrap(getOfficeId)
     if (!officeId) { remaining.value = Math.max(0, remaining.value - 1 / 3600); return }
     const office = offices.items.find(o => o.id === officeId)
     const schedule = (office?.schedules && Array.isArray(office.schedules) && office.schedules.length > 0) ? office.schedules : null
@@ -39,7 +45,7 @@ export function useARTACountdown(getArtaMetric, getOfficeId, getStatus) {
   }
 
   onMounted(async () => {
-    const officeId = typeof getOfficeId === 'function' ? getOfficeId() : (getOfficeId?.value ?? getOfficeId)
+    const officeId = unwrap(getOfficeId)
     if (officeId && !offices.items.find(o => o.id === officeId)) {
       try { await offices.fetchOffice(officeId) } catch {}
     }

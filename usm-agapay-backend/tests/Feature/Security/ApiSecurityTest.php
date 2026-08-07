@@ -3,6 +3,7 @@
 namespace Tests\Feature\Security;
 
 use App\Domain\Auth\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -10,6 +11,14 @@ use Tests\TestCase;
 class ApiSecurityTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Routes are gated by Spatie `permission:` middleware; roles must be
+        // seeded so factory users get their Spatie roles.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_admin_only_routes_reject_clients(): void
     {

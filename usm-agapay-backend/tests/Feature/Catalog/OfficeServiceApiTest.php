@@ -6,6 +6,7 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -15,15 +16,21 @@ class OfficeServiceApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_authenticated_users_can_list_and_show_offices_and_services(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Office/service routes are permission-gated; roles must be seeded so
+        // factory users get their Spatie roles.
+        $this->seed(RolePermissionSeeder::class);
+    }
+
+    public function test_system_admin_can_list_and_show_offices_and_services(): void
     {
         $registrar = $this->createOffice('Registrar', 'REG');
         $inactive = $this->createOffice('Inactive Office', 'OLD', ['active' => false]);
         $service = $this->createService($registrar);
         $this->createService($inactive, ['name' => 'Inactive Service', 'active' => false]);
 
-        // Office listing and the full service directory are staff/admin-facing
-        // (they require offices.view / office.services.view).
         Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
 
         $this->getJson('/api/offices?active=1')
@@ -42,6 +49,25 @@ class OfficeServiceApiTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $service->id)
             ->assertJsonPath('data.0.office.code', 'REG');
+    }
+
+    public function test_clients_browse_available_services_only(): void
+    {
+        $registrar = $this->createOffice('Registrar', 'REG');
+        $service = $this->createService($registrar);
+        $this->createService($registrar, ['name' => 'Inactive Service', 'active' => false]);
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'client']));
+
+        // The client-facing catalog: only active services in active offices.
+        $this->getJson('/api/services/available')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $service->id);
+
+        // Clients cannot use the staff-facing service directory nor list offices.
+        $this->getJson('/api/services')->assertForbidden();
+        $this->getJson('/api/offices')->assertForbidden();
     }
 
     public function test_admin_can_create_and_update_office_with_schedules(): void
@@ -110,8 +136,7 @@ class OfficeServiceApiTest extends TestCase
             'schedules' => [
                 [
                     'day_of_week' => 1,
-                    'open_time' => '17:00',
-                    'close_time' => '08:00',
+                    'open_time' => '08:00',
                 ],
             ],
         ])
@@ -155,7 +180,7 @@ class OfficeServiceApiTest extends TestCase
     public function test_service_directory_is_searchable_without_selecting_an_office(): void
     {
         $registrar = $this->createOffice('Registrar', 'REG');
-        $ict = $this->createOffice('ICT Office', 'ICT');
+        $ict = $this->createOffice('Other Office', 'OTH');
         $inactiveOffice = $this->createOffice('Inactive Office', 'OLD', ['active' => false]);
         $transcript = $this->createService($registrar, ['name' => 'Transcript Request']);
         $this->createService($ict, ['name' => 'Password Reset']);
@@ -164,23 +189,23 @@ class OfficeServiceApiTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create(['role' => 'client']));
 
-        // Clients browse the catalog through the public available endpoint.
+        // The client-facing catalog endpoint surfaces the directory search.
         $this->getJson('/api/services/available?q=Registrar')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $transcript->id)
             ->assertJsonPath('data.0.office.code', 'REG');
 
-        $this->getJson('/api/services/available?q=ICT')
+        $this->getJson('/api/services/available?q=OTH')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.office.code', 'ICT');
+            ->assertJsonPath('data.0.office.code', 'OTH');
     }
 
     public function test_office_admin_manage_service_list_is_scoped_to_assigned_office(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
         $activeService = $this->createService($office, ['name' => 'Certification Request']);
@@ -219,8 +244,8 @@ class OfficeServiceApiTest extends TestCase
         Sanctum::actingAs(User::factory()->create(['role' => 'client']));
 
         $this->postJson('/api/offices', [
-            'name' => 'ICT Office',
-            'code' => 'ICT',
+            'name' => 'Other Office',
+            'code' => 'OTH',
         ])->assertForbidden();
 
         $this->putJson("/api/services/{$service->id}", [
@@ -228,29 +253,19 @@ class OfficeServiceApiTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_office_admin_can_update_assigned_office_but_not_system_fields(): void
+    public function test_office_admin_cannot_edit_offices_but_can_manage_schedules(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
 
         Sanctum::actingAs($officeAdmin);
 
+        // Office profile edits are system-admin only (offices.edit).
         $this->putJson("/api/offices/{$office->id}", [
             'name' => 'Office of the University Registrar',
-            'description' => 'Updated office profile.',
-            'schedules' => [
-                [
-                    'day_of_week' => 1,
-                    'open_time' => '08:00',
-                    'close_time' => '17:00',
-                ],
-            ],
-        ])
-            ->assertOk()
-            ->assertJsonPath('data.name', 'Office of the University Registrar')
-            ->assertJsonCount(1, 'data.schedules');
+        ])->assertForbidden();
 
         $this->putJson("/api/offices/{$office->id}", [
             'active' => false,
@@ -267,12 +282,28 @@ class OfficeServiceApiTest extends TestCase
 
         $this->deleteJson("/api/offices/{$office->id}")
             ->assertForbidden();
+
+        // Office admins still manage their assigned office's operating schedules.
+        $this->putJson("/api/offices/{$office->id}/schedules", [
+            'schedules' => [
+                ['day_of_week' => 1, 'open_time' => '08:00', 'close_time' => '17:00'],
+            ],
+        ])
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.day_of_week', 1);
+
+        $this->putJson("/api/offices/{$otherOffice->id}/schedules", [
+            'schedules' => [
+                ['day_of_week' => 1, 'open_time' => '08:00', 'close_time' => '17:00'],
+            ],
+        ])->assertForbidden();
     }
 
     public function test_office_admin_can_manage_services_only_in_assigned_office(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
         $otherOfficeService = $this->createService($otherOffice);

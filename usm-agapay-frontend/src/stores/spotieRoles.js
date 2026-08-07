@@ -15,7 +15,30 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
       this.error = null;
       try {
         const response = await api.get("/admin/roles");
-        this.roles = response.data.data;
+        const baseOrder = [
+          "client",
+          "service_staff",
+          "office_admin",
+          "system_admin",
+        ];
+
+        this.roles = response.data.data
+          .map((r) => {
+            if (r.slug === "office_admin") {
+              return { ...r, name: "Office Administrator" };
+            }
+            return r;
+          })
+          .sort((a, b) => {
+            const ia = baseOrder.indexOf(a.slug);
+            const ib = baseOrder.indexOf(b.slug);
+            if (ia !== -1 || ib !== -1) {
+              if (ia === -1) return 1;
+              if (ib === -1) return -1;
+              return ia - ib;
+            }
+            return (a.name || "").localeCompare(b.name || "");
+          });
       } catch (err) {
         this.error = err.response?.data?.message || "Failed to fetch roles";
         console.error("Error fetching roles:", err);
@@ -171,27 +194,12 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
       }
     },
 
-    async deleteRole(roleId) {
-      this.loading = true;
-      this.error = null;
-      try {
-        await api.delete(`/admin/roles/${roleId}`);
-        this.roles = this.roles.filter((r) => r.id !== roleId);
-      } catch (err) {
-        this.error = err.response?.data?.message || "Failed to delete role";
-        console.error("Error deleting role:", err);
-        throw err;
-      } finally {
-        this.loading = false;
-      }
-    },
-
     async createRole(data) {
       this.loading = true;
       this.error = null;
       try {
         const response = await api.post("/admin/roles", data);
-        this.roles.push(response.data.data);
+        await this.fetchRoles();
         return response.data.data;
       } catch (err) {
         this.error = err.response?.data?.message || "Failed to create role";
@@ -202,16 +210,16 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
       }
     },
 
-    async duplicateRole(roleId, data) {
+    async cloneRole(roleId) {
       this.loading = true;
       this.error = null;
       try {
-        const response = await api.post(`/admin/roles/${roleId}/duplicate`, data);
-        this.roles.push(response.data.data);
+        const response = await api.post(`/admin/roles/${roleId}/clone`);
+        await this.fetchRoles();
         return response.data.data;
       } catch (err) {
-        this.error = err.response?.data?.message || "Failed to duplicate role";
-        console.error("Error duplicating role:", err);
+        this.error = err.response?.data?.message || "Failed to clone role";
+        console.error("Error cloning role:", err);
         throw err;
       } finally {
         this.loading = false;
@@ -234,6 +242,22 @@ export const useSpotieRolesStore = defineStore("spotieRoles", {
       } catch (err) {
         this.error = err.response?.data?.message || "Failed to restore defaults";
         console.error("Error restoring defaults:", err);
+        throw err;
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    async deleteRole(roleId) {
+      this.loading = true;
+      this.error = null;
+      try {
+        const response = await api.delete(`/admin/roles/${roleId}`);
+        await this.fetchRoles();
+        return response.data;
+      } catch (err) {
+        this.error = err.response?.data?.message || "Failed to delete role";
+        console.error("Error deleting role:", err);
         throw err;
       } finally {
         this.loading = false;

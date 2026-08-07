@@ -34,36 +34,8 @@ class AttachmentController extends Controller
 
     private function authorizeDownload($user, Ticket $ticket): void
     {
-        // System Admins have global access
-        if ($user->role === 'system_admin') {
-            return;
+        if (! $user->can('downloadAttachment', $ticket)) {
+            abort(Response::HTTP_FORBIDDEN, 'You do not have permission to download this attachment.');
         }
-
-        // Office Admins can access if ticket is currently in their office
-        if ($user->role === 'office_admin') {
-            $officeIds = collect($user->offices)->pluck('id')->toArray();
-            if (in_array($ticket->current_office_id, $officeIds)) {
-                return;
-            }
-        }
-
-        // Service Staff can access if actively assigned or claimed
-        if ($user->role === 'service_staff') {
-            if ($ticket->assignment && (int) $ticket->assignment->staff_id === (int) $user->id) {
-                return;
-            }
-            if ($ticket->claim && (int) $ticket->claim->claimed_by === (int) $user->id) {
-                return;
-            }
-        }
-
-        // Clients can access their own tickets
-        if ($user->role === 'client') {
-            if ((int) $ticket->client_id === (int) $user->id) {
-                return;
-            }
-        }
-
-        abort(Response::HTTP_FORBIDDEN, 'You do not have permission to download this attachment.');
     }
 }

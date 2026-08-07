@@ -45,6 +45,8 @@ COPY docker/php/zz-agapay.ini /usr/local/etc/php/conf.d/zz-agapay.ini
 
 COPY --chown=laravel:laravel . .
 
+COPY --chmod=755 docker/php/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+
 USER laravel
 
 RUN echo "CACHE_STORE=array" > .env && echo "DB_CONNECTION=sqlite" >> .env && mkdir -p database && touch database/database.sqlite \
@@ -54,3 +56,5 @@ RUN echo "CACHE_STORE=array" > .env && echo "DB_CONNECTION=sqlite" >> .env && mk
     composer install --no-dev --prefer-dist --no-progress --optimize-autoloader; \
     fi \
     && mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/testing storage/framework/views storage/logs bootstrap/cache
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

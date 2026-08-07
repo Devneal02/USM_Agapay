@@ -1,20 +1,22 @@
 /**
  * router/index.js
  *
- * Vue Router 4 - SPA routing for USM Agapay.
+ * Vue Router 4 — SPA routing for USM Agapay.
  *
  * Route meta conventions:
- *   requiresAuth  {boolean}   - redirect to /login if not authenticated
- *   roles         {string[]}  - allowed roles; redirect to safeHome if not in list
- *   layout        {string}    - 'app' | 'client' | 'staff' | 'admin' | 'none'
- *   titleKey      {string}    - i18n key (e.g. 'page.dashboard') resolved
+ *   requiresAuth  {boolean}   — redirect to /login if not authenticated
+ *   permission    {string}    — permission slug required; redirect to safeHome if missing
+ *   layout        {string}    — 'app' | 'client' | 'staff' | 'admin' | 'none'
+ *   titleKey      {string}    — i18n key (e.g. 'page.dashboard') resolved
  *                               by the afterEach guard into document.title
  *                               and by AppLayout for the header label.
  */
 
+import { watch } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "@/stores/auth";
 import { useI18nStore } from "@/stores/i18n";
+import { useSiteSettingsStore } from "@/stores/siteSettings";
 import { toBcp47 } from "@/i18n/locale-codes";
 
 // ── Lazy-loaded views ─────────────────────────────────────────
@@ -38,7 +40,6 @@ const SettingsView = () => import("@/views/SettingsView.vue");
 const HelpSupportView = () => import("@/views/HelpSupportView.vue");
 const FAQView = () => import("@/views/FAQView.vue");
 const AboutView = () => import("@/views/AboutView.vue");
-const PublicAboutView = () => import("@/views/PublicAboutView.vue");
 
 // Evaluations
 const EvaluationPage = () => import("@/modules/client/EvaluationPage.vue");
@@ -68,10 +69,9 @@ const AdminServices = () => import("@/views/admin/AdminServices.vue");
 const AdminAudit = () => import("@/views/admin/AdminAudit.vue");
 const AdminARTA = () => import("@/views/admin/AdminARTA.vue");
 const AdminFAQ = () => import("@/views/admin/AdminFAQ.vue");
-const AdminSchedules = () => import("@/views/admin/AdminSchedulesView.vue");
-const AdminTicketManagement = () => import("@/views/admin/AdminTicketManagement.vue");
 const AdminLegalDocuments = () => import("@/views/admin/AdminLegalDocuments.vue");
 const SiteSettingsView = () => import("@/views/admin/SiteSettingsView.vue");
+const SystemLogsView = () => import("@/views/admin/SystemLogsView.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -105,7 +105,7 @@ const routes = [
     meta: { layout: "none", titleKey: "page.login" },
   },
   {
-    // Google OAuth callback - exchanges ?code= for a Sanctum token
+    // Google OAuth callback — exchanges ?code= for a Sanctum token
     path: "/auth/callback",
     name: "auth-callback",
     component: OAuthCallbackView,
@@ -211,17 +211,11 @@ const routes = [
     component: AboutView,
     meta: {
       requiresAuth: true,
+      permission: "about.view",
       layout: "app",
-      titleKey: "About USM Agapay",
+      titleKey: "About",
       breadcrumb: [{ label: "About" }],
     },
-  },
-  {
-    // Public clone of the About page - reachable from the auth / login pages
-    path: "/about-public",
-    name: "about-public",
-    component: PublicAboutView,
-    meta: { layout: "none", public: true, titleKey: "About USM Agapay" },
   },
   {
     path: "/help",
@@ -332,7 +326,7 @@ const routes = [
   {
     path: "/admin/evaluations/:id/assign-services",
     name: "admin-evaluations-assign-services",
-    component: () => import('@/views/admin/evaluations/BulkAssignServicesPage.vue'),
+    component: () => import("@/views/admin/evaluations/BulkAssignServicesPage.vue"),
     meta: {
       requiresAuth: true,
       permission: "evaluations.template.assign",
@@ -373,7 +367,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "offices.schedule.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
       breadcrumb: [{ label: "Office" }, { label: "Schedules" }],
@@ -387,7 +380,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "offices.schedule.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeSchedules",
       breadcrumb: [{ label: "Office" }, { label: "Schedules" }],
@@ -400,7 +392,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "office.staff.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
       breadcrumb: [{ label: "Office" }, { label: "Staff" }],
@@ -414,7 +405,6 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "office.staff.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "page.officeStaff",
       breadcrumb: [{ label: "Office" }, { label: "Staff" }],
@@ -431,13 +421,12 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "reports.view",
-      roles: ["service_staff", "office_admin", "system_admin"],
       layout: "app",
       titleKey: "nav.items.reports",
       breadcrumb: [{ label: "Reports" }],
     },
   },
-  // Legacy redirects - keep old URLs working
+  // Legacy redirects — keep old URLs working
   {
     path: "/reports/performance/staff",
     redirect: "/reports",
@@ -539,37 +528,12 @@ const routes = [
     },
   },
   {
-    path: "/admin/schedules",
-    name: "admin-schedules",
-    component: AdminSchedules,
-    meta: {
-      requiresAuth: true,
-      permission: "schedules.view.all",
-      layout: "app",
-      titleKey: "page.scheduleManagement",
-      breadcrumb: [{ label: "Admin" }, { label: "Schedules" }],
-    },
-  },
-  {
-    path: "/admin/tickets",
-    name: "admin-tickets",
-    component: AdminTicketManagement,
-    meta: {
-      requiresAuth: true,
-      permission: "tickets.view.all",
-      layout: "app",
-      titleKey: "page.ticketManagement",
-      breadcrumb: [{ label: "Admin" }, { label: "Tickets" }],
-    },
-  },
-  {
     path: "/office/services",
     name: "office-services",
     component: OfficeServicesPage,
     meta: {
       requiresAuth: true,
       permission: "office.services.view",
-      roles: ["office_admin"],
       layout: "app",
       titleKey: "page.officeServices",
       breadcrumb: [{ label: "Office" }, { label: "Services" }],
@@ -593,11 +557,22 @@ const routes = [
     component: SiteSettingsView,
     meta: {
       requiresAuth: true,
-      permission: "settings.view",
-      roles: ["system_admin"],
+      permission: "settings.manage",
       layout: "app",
       titleKey: "Site Settings",
       breadcrumb: [{ label: "Admin" }, { label: "Site Settings" }],
+    },
+  },
+  {
+    path: "/admin/system-logs",
+    name: "admin-system-logs",
+    component: SystemLogsView,
+    meta: {
+      requiresAuth: true,
+      permission: "system.logs.view",
+      layout: "app",
+      titleKey: "page.systemLogs",
+      breadcrumb: [{ label: "Admin" }, { label: "System Logs" }],
     },
   },
 
@@ -641,13 +616,13 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore();
 
   // Hydrate user on first navigation if token exists but user not loaded
-  // Skip for auth callback routes - the OAuth flow manages its own auth
+  // Skip for auth callback routes — the OAuth flow manages its own auth
   // and a stale token should not interfere with the token-exchange request.
   if (auth.token && !auth.user && !['auth-callback', 'auth-error', 'login'].includes(to.name)) {
     try {
       await auth.fetchMe();
     } catch {
-      // fetchMe failed (e.g. network error) - let the guard continue
+      // fetchMe failed (e.g. network error) — let the guard continue
       // so navigation is never permanently blocked by a failed request.
     }
   }
@@ -668,13 +643,7 @@ router.beforeEach(async (to) => {
     return { name: "login", query: { redirect: to.fullPath } };
   }
 
-  // Role guard
-  const allowedRoles = to.meta?.roles ?? [];
-  if (allowedRoles.length && !allowedRoles.includes(auth.role)) {
-    return auth.safeHome();
-  }
-
-  // Permission guard - now reads directly from route meta
+  // Permission guard — reads directly from route meta
   const requiredPermission = to.meta?.permission;
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
     return auth.safeHome();
@@ -686,17 +655,35 @@ router.beforeEach(async (to) => {
 
 // Update document.title and <html lang> after every navigation.
 // Pinia is installed before the router, so useI18nStore() is safe here.
+let titleWatcherSetup = false;
+function applyDocumentTitle() {
+  const i18n = useI18nStore();
+  const siteSettings = useSiteSettingsStore();
+  const brandName = siteSettings.siteName || "USM Agapay";
+  const titleKey = router.currentRoute.value.meta?.titleKey;
+  const title = titleKey ? i18n.t(titleKey) : brandName;
+  document.title = title ? `${title} — ${brandName}` : brandName;
+}
+
+// Site settings load asynchronously, so re-apply the title once the brand name
+// arrives (e.g. "Sign In — <site name>" instead of the fallback).
+function setupTitleWatcher() {
+  if (titleWatcherSetup) return;
+  titleWatcherSetup = true;
+  const siteSettings = useSiteSettingsStore();
+  watch(() => siteSettings.siteName, applyDocumentTitle);
+}
+
 router.afterEach((to) => {
   const { done } = useRouteProgress();
   done();
 
-  const i18n = useI18nStore();
-  const titleKey = to.meta?.titleKey;
-  const title = titleKey ? i18n.t(titleKey) : "USM Agapay";
-  document.title = title ? `${title} - USM Agapay` : "USM Agapay";
+  setupTitleWatcher();
+  applyDocumentTitle();
 
   // Re-apply on every nav so locale switches without a route change
   // (e.g. via the language switcher) still take effect on the next nav.
+  const i18n = useI18nStore();
   const tag = toBcp47(i18n.locale);
   if (document.documentElement.lang !== tag) {
     document.documentElement.lang = tag;

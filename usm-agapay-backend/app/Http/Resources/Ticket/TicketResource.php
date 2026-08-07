@@ -46,6 +46,8 @@ class TicketResource extends JsonResource
                 'id' => $comment->id,
                 'body' => $comment->body,
                 'created_at' => $comment->created_at?->toISOString(),
+                'delivered_at' => $comment->delivered_at?->toISOString(),
+                'seen_at' => $comment->seen_at?->toISOString(),
                 'user' => $comment->relationLoaded('user') ? [
                     'id' => $comment->user->id,
                     'name' => $comment->user->name,

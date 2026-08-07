@@ -44,19 +44,26 @@
               <th>Client</th>
               <th>Template</th>
               <th>Service</th>
+              <th>Date Created</th>
               <th>Date Submitted</th>
               <th class="text-right">Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="store.loading && !evaluations.length">
-              <td colspan="6" class="text-center">
+              <td colspan="7" class="text-center">
                 <Loader2 :size="24" class="animate-spin mx-auto text-primary/50" />
               </td>
             </tr>
             <tr v-else-if="!filteredEvaluations.length">
-              <td colspan="6" class="text-center">
-                No feedback found.
+              <td colspan="7">
+                <EmptyState
+                  variant="editorial"
+                  title="No feedback found"
+                  description="There is no feedback matching your current filters."
+                >
+                  <template #icon><MessageSquare :size="22" /></template>
+                </EmptyState>
               </td>
             </tr>
             <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id">
@@ -78,6 +85,9 @@
               </td>
               <td class="text-muted-foreground truncate max-w-[150px]">
                 {{ evaluation.ticket?.service?.name || 'N/A' }}
+              </td>
+              <td class="text-muted-foreground">
+                {{ formatDate(evaluation.created_at) }}
               </td>
               <td class="text-muted-foreground">
                 {{ formatDate(evaluation.submitted_at) }}
@@ -154,11 +164,12 @@
 import { ref, computed, onMounted, watch } from 'vue';
 import { 
   Search, RefreshCcw, AlertCircle, Loader2, Eye, Trash2,
-  ChevronLeft, ChevronRight
+  ChevronLeft, ChevronRight, MessageSquare
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import EmptyState from '@/components/EmptyState.vue';
 import { useEvaluationsStore } from '@/stores/evaluations';
 import { useUiStore } from '@/stores/ui';
 
@@ -198,16 +209,7 @@ onMounted(() => {
   load();
 });
 
-function formatDate(dateString) {
-  if (!dateString) return 'N/A';
-  return new Date(dateString).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-}
+import { formatDate } from '@/utils/format';
 
 function confirmDelete(evaluation) {
   evaluationToDelete.value = evaluation;

@@ -42,10 +42,7 @@
       >
         <header class="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
-              {{ t('notifications.bell.inbox') }}
-            </p>
-            <h2 class="mt-0.5 text-sm font-semibold text-foreground">
+            <h2 class="text-sm font-semibold text-foreground">
               {{ t('notifications.bell.title') }}
               <span
                 v-if="notifications.unreadCount > 0"
@@ -120,7 +117,6 @@
                 </div>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground text-pretty">
                   <span>{{ formatNotification(notification).message }}</span>
-                  <StatusBadge v-if="notification.data?.status" :status="notification.data.status" class="scale-[0.80] origin-left -my-1" />
                 </div>
                 <p class="mt-1 font-mono-tabular text-[11px] text-muted-foreground">
                   {{ relativeTime(notification.created_at) }}
@@ -157,7 +153,6 @@ import { useNotificationsStore } from '@/stores/notifications';
 import { useI18n } from '@/composables/useI18n';
 import { useFormat } from '@/composables/useFormat';
 import { useNotificationFormat } from '@/composables/useNotificationFormat';
-import StatusBadge from '@/components/StatusBadge.vue';
 
 const notifications = useNotificationsStore();
 const { t } = useI18n();

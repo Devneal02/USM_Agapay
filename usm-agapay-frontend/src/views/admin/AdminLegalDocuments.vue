@@ -7,6 +7,7 @@
     >
       <template #actions>
         <button
+          v-if="canCreate"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
@@ -32,7 +33,7 @@
         <option value="archived">Archived</option>
       </select>
 
-      <button type="button" class="btn btn-ghost" :disabled="legal.loading" @click="loadDocuments">
+      <button type="button" class="btn btn-ghost" :disabled="legal.loading" @click="loadDocuments({ force: true })">
         <RefreshCcw :size="15" aria-hidden="true" :class="legal.loading ? 'animate-spin' : ''" />
         Refresh
       </button>
@@ -45,7 +46,7 @@
 
     <!-- Mobile card list -->
     <div class="md:hidden space-y-3">
-      <div v-if="legal.loading" class="space-y-3" aria-busy="true" aria-live="polite">
+      <div v-if="legal.loading && !legal.documents.length" class="space-y-3" aria-busy="true" aria-live="polite">
         <SkeletonLoader v-for="n in 3" :key="`legal-skel-${n}`" type="card" />
       </div>
 
@@ -65,13 +66,13 @@
           </span>
         </div>
 
-        <p v-if="doc.published_at" class="text-xs text-muted-foreground">
-          Published {{ formatDate(doc.published_at) }}
+        <p class="text-xs text-muted-foreground">
+          Created {{ formatDate(doc.created_at) }}<span v-if="doc.published_at"> &middot; Published {{ formatDate(doc.published_at) }}</span>
         </p>
 
         <div class="flex items-center gap-2 pt-1 border-t border-border/60">
           <button
-            v-if="doc.status === 'draft'"
+            v-if="canEdit && doc.status === 'draft'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
             @click="openEdit(doc)"
@@ -79,7 +80,7 @@
             Edit
           </button>
           <button
-            v-if="doc.status === 'draft'"
+            v-if="canPublish && doc.status === 'draft'"
             type="button"
             class="btn btn-primary min-h-[44px] flex-1 sm:flex-none"
             :disabled="legal.saving"
@@ -88,7 +89,7 @@
             Publish
           </button>
           <button
-            v-if="doc.status === 'published'"
+            v-if="canPublish && doc.status === 'published'"
             type="button"
             class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
             :disabled="legal.saving"
@@ -125,14 +126,15 @@
             <th>Title</th>
             <th class="w-20">Version</th>
             <th class="w-28">Status</th>
+            <th class="w-36">Date Created</th>
             <th class="w-36">Published At</th>
             <th class="w-40 text-right">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <template v-if="legal.loading">
+          <template v-if="legal.loading && !legal.documents.length">
             <tr>
-              <td :colspan="6" class="p-0">
+              <td :colspan="7" class="p-0">
                 <SkeletonLoader type="table-row" :lines="5" />
               </td>
             </tr>
@@ -153,12 +155,15 @@
                 </span>
               </td>
               <td class="text-xs text-muted-foreground">
-                {{ doc.published_at ? formatDate(doc.published_at) : '-' }}
+                {{ formatDate(doc.created_at) }}
+              </td>
+              <td class="text-xs text-muted-foreground">
+                {{ doc.published_at ? formatDate(doc.published_at) : '—' }}
               </td>
               <td class="text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button
-                    v-if="doc.status === 'draft'"
+                    v-if="canEdit && doc.status === 'draft'"
                     type="button"
                     @click="openEdit(doc); close()"
                   >
@@ -166,7 +171,7 @@
                     Edit
                   </button>
                   <button
-                    v-if="doc.status === 'draft'"
+                    v-if="canPublish && doc.status === 'draft'"
                     type="button"
                     :disabled="legal.saving"
                     @click="confirmPublish(doc); close()"
@@ -175,7 +180,7 @@
                     Publish
                   </button>
                   <button
-                    v-if="doc.status === 'published'"
+                    v-if="canPublish && doc.status === 'published'"
                     type="button"
                     class="text-danger"
                     :disabled="legal.saving"
@@ -396,11 +401,23 @@ import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useLegalStore } from '@/stores/legal';
 import { useUiStore } from '@/stores/ui';
+import { useAuthStore } from '@/stores/auth';
 import { apiErrorMessage } from '@/utils/format';
 import { formatDate } from '@/utils/format';
 
 const legal = useLegalStore();
 const ui = useUiStore();
+const authStore = useAuthStore();
+
+const canCreate = computed(
+    () => authStore.isSystemAdmin || authStore.hasPermission('legal.create'),
+);
+const canEdit = computed(
+    () => authStore.isSystemAdmin || authStore.hasPermission('legal.edit'),
+);
+const canPublish = computed(
+    () => authStore.isSystemAdmin || authStore.hasPermission('legal.publish'),
+);
 
 const page = ref(1);
 const filters = reactive({ type: '', status: '' });
@@ -453,13 +470,13 @@ watch([() => filters.type, () => filters.status], () => {
 
 onMounted(loadDocuments);
 
-function loadDocuments() {
+function loadDocuments({ force = false } = {}) {
     return legal.fetchDocuments({
         type: filters.type || undefined,
         status: filters.status || undefined,
         page: page.value,
         per_page: 15,
-    });
+    }, { force });
 }
 
 function gotoPage(target) {
@@ -498,7 +515,7 @@ async function save() {
         }
         closeModal();
         ui.toastSuccess(form.id ? 'Document updated successfully' : 'Document created successfully');
-        await loadDocuments();
+        await loadDocuments({ force: true });
     } catch (err) {
         saveError.value = apiErrorMessage(err, 'Failed to save document.');
         ui.toastError(saveError.value);
@@ -515,7 +532,7 @@ async function doPublish() {
     try {
         await legal.publishDocument(publishingDoc.value.id);
         ui.toastSuccess('Document published successfully');
-        await loadDocuments();
+        await loadDocuments({ force: true });
     } catch (err) {
         ui.toastError(apiErrorMessage(err, 'Failed to publish document.'));
     } finally {
@@ -533,7 +550,7 @@ async function doArchive() {
     try {
         await legal.archiveDocument(archivingDoc.value.id);
         ui.toastSuccess('Document archived successfully');
-        await loadDocuments();
+        await loadDocuments({ force: true });
     } catch (err) {
         ui.toastError(apiErrorMessage(err, 'Failed to archive document.'));
     } finally {

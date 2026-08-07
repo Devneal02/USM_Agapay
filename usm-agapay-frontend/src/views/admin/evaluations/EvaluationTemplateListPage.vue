@@ -66,6 +66,7 @@
             <th scope="col">Status</th>
             <th scope="col">Questions</th>
             <th scope="col">Services</th>
+            <th scope="col">Date Created</th>
             <th scope="col" class="text-right">Actions</th>
           </tr>
         </thead>
@@ -92,12 +93,14 @@
                 <span class="tabular-nums">{{ template.services_count ?? 0 }}</span>
               </div>
             </td>
+            <td class="text-sm text-muted-foreground align-middle">
+              {{ formatDate(template.created_at) }}
+            </td>
             <td class="text-right align-middle">
               <TableActionMenu>
                 <template #default="{ close }">
                   <button
                     v-can="'evaluations.template.assign'"
-                    v-can-resource="`evaluation_template:${template.id}`"
                     type="button"
                     class="table-row-action"
                     @click="openAssignPanel(template); close()"
@@ -107,7 +110,6 @@
                   </button>
                   <router-link
                     v-can="'evaluations.template.edit'"
-                    v-can-resource="`evaluation_template:${template.id}`"
                     :to="`/admin/evaluations/${template.id}/edit`"
                     class="table-row-action"
                     @click="close"
@@ -117,7 +119,6 @@
                   </router-link>
                   <button
                     v-can="'evaluations.template.delete'"
-                    v-can-resource="`evaluation_template:${template.id}`"
                     type="button"
                     class="text-danger table-row-action"
                     @click="confirmDelete(template); close()"
@@ -289,7 +290,7 @@ import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';
 import { useUiStore } from '@/stores/ui';
-import { apiErrorMessage } from '@/utils/format';
+import { apiErrorMessage, formatDate } from '@/utils/format';
 import api from '@/services/api';
 
 const store = useEvaluationTemplatesStore();

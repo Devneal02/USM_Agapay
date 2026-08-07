@@ -7,21 +7,25 @@
     />
 
     <div
-      class="flex flex-col lg:flex-row lg:h-[calc(100vh-14rem)] lg:min-h-[600px] rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
+      class="h-[calc(100vh-14rem)] min-h-[600px] flex rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
     >
       <!-- Left Sidebar: Roles List -->
       <aside
-        class="w-full lg:w-72 flex flex-col border-b lg:border-b-0 lg:border-r border-border/50 bg-background/40 shrink-0 z-10 max-h-[40vh] lg:max-h-none"
+        class="w-64 lg:w-72 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
       >
-        <header class="px-5 h-[68px] border-b border-border/50 shrink-0 bg-background/20 flex items-center gap-2">
-          <Shield class="text-muted-foreground" :size="16" />
-          <h2 class="text-lg font-semibold text-foreground flex-1">Roles</h2>
+        <header class="px-5 h-14 border-b border-border/50 shrink-0 bg-background/20 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <Shield class="text-muted-foreground" :size="16" />
+            <h2 class="text-lg font-semibold text-foreground">Roles</h2>
+          </div>
           <button
-            class="btn btn-ghost rounded-full p-2 h-8 w-8 hover:bg-muted/60 transition-all duration-200"
-            title="Create Role"
-            @click="openCreateModal"
+            v-if="canCreate"
+            type="button"
+            class="btn btn-primary rounded-full px-4 h-8 text-xs shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
+            @click="openCreateRole"
           >
-            <Plus :size="16" />
+            <Plus :size="14" aria-hidden="true" class="mr-1.5" />
+            New Role
           </button>
         </header>
 
@@ -40,8 +44,8 @@
               class="w-full text-left px-2.5 py-2 rounded-lg transition-all duration-300 flex flex-col relative overflow-hidden group"
               :class="
                 selectedRole?.id === role.id
-                  ? 'bg-primary shadow-md shadow-primary/20 scale-[1.02]'
-                  : 'hover:bg-muted/60 hover:scale-[1.01] bg-transparent'
+                  ? 'bg-primary shadow-md shadow-primary/20'
+                  : 'hover:bg-muted/60 bg-transparent'
               "
               @click="selectRole(role)"
             >
@@ -51,9 +55,9 @@
                 class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50"
               ></div>
 
-              <div class="relative z-10 flex items-center justify-between">
+              <div class="relative z-10 flex items-center gap-1 h-5">
                 <span
-                  class="font-semibold text-xs tracking-wide"
+                  class="font-semibold text-xs tracking-wide truncate min-w-0 flex-1"
                   :class="
                     selectedRole?.id === role.id
                       ? 'text-primary-foreground'
@@ -61,15 +65,25 @@
                   "
                   >{{ role.name }}</span
                 >
-                <span
-                  class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
-                  :class="
-                    selectedRole?.id === role.id
-                      ? 'bg-primary-foreground/20 text-primary-foreground'
-                      : 'bg-muted text-muted-foreground'
+                <div
+                  v-if="
+                    selectedRole?.id === role.id &&
+                    (canEdit || canClone || canDelete)
                   "
-                  >{{ role.permissions?.length || 0 }}</span
+                  class="absolute -right-1 top-1/2 -translate-y-1/2 role-action-menu-on-primary"
                 >
+                  <TableActionMenu v-slot="{ close }">
+                    <button v-if="canClone" type="button" @click="() => { openCloneConfirm(); close(); }">
+                      <Copy :size="14" class="text-muted-foreground mr-1" /> Clone Role
+                    </button>
+                    <button v-if="canEdit" type="button" @click="() => { openEditRole(); close(); }">
+                      <Pencil :size="14" class="text-muted-foreground mr-1" /> Edit Role
+                    </button>
+                    <button v-if="canDelete && !isSelectedRoleBuiltIn" type="button" @click="() => { openDeleteConfirm(); close(); }" class="text-danger">
+                      <Trash2 :size="14" class="text-danger mr-1" /> Delete Role
+                    </button>
+                  </TableActionMenu>
+                </div>
               </div>
 
               <span
@@ -81,6 +95,20 @@
                 "
                 >{{ role.description || "No description provided." }}</span
               >
+
+              <div class="relative z-10 mt-1 flex items-center justify-between">
+                <span
+                  class="text-[10px] flex items-center gap-1 font-medium"
+                  :class="
+                    selectedRole?.id === role.id
+                      ? 'text-primary-foreground/70'
+                      : 'text-muted-foreground/60'
+                  "
+                >
+                  <Users :size="10" aria-hidden="true" />
+                  {{ role.users_count ?? 0 }}
+                </span>
+              </div>
             </button>
           </div>
         </div>
@@ -104,92 +132,89 @@
         </div>
 
         <template v-if="selectedRole">
-          <!-- Main Header -->
-          <header
-            class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 sm:px-5 sm:h-[68px] border-b border-border/50 bg-card/40 shrink-0 backdrop-blur-sm z-10 group"
-          >
-            <div class="flex items-center gap-2 overflow-hidden">
-              <Key class="text-muted-foreground shrink-0" :size="16" />
-              <div v-if="renaming" class="flex items-center gap-2">
-                <input
-                  v-model="renameValue"
-                  type="text"
-                  class="input h-8 text-sm py-1 min-w-[200px]"
-                  maxlength="255"
-                  ref="renameInputRef"
-                  @keydown.enter.prevent="confirmRename"
-                  @keydown.escape.prevent="cancelRename"
-                  @blur="confirmRename"
-                />
-              </div>
-              <h2
-                v-else
-                class="text-lg font-semibold text-foreground flex items-center whitespace-nowrap overflow-hidden text-ellipsis gap-2"
-              >
-                {{ selectedRole.name }}
-                <button
-                  class="btn btn-ghost rounded-full p-1 h-6 w-6 hover:bg-muted/60 transition-all duration-200 opacity-0 group-hover:opacity-100"
-                  title="Rename"
-                  @click="startRename"
-                >
-                  <Pencil :size="12" />
-                </button>
-                <span class="ml-3 hidden sm:flex items-center">
-                  <span class="bg-muted text-foreground font-medium px-2 py-0.5 rounded-full text-xs"
-                    >{{ selectedPermissionsCount }}/{{
-                      totalPermissionsCount
-                    }}</span
-                  >
+          <!-- Main Header — two-row layout for breathing room -->
+          <header class="border-b border-border/50 bg-card/40 shrink-0 backdrop-blur-sm z-10">
+            <!-- Row 1: Role context + permission count + search -->
+            <div class="flex items-center justify-between gap-4 px-5 h-14">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <Key class="text-primary shrink-0" :size="16" />
+                  <h2 class="text-base font-semibold text-foreground truncate">
+                    Permissions
+                  </h2>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1.5 bg-primary/10 text-primary font-semibold px-2.5 py-1 rounded-full text-xs border border-primary/20">
+                  <Key :size="12" aria-hidden="true" />
+                  {{ selectedPermissionsCount }} / {{ totalPermissionsCount }} permissions
                 </span>
-              </h2>
+
+                <!-- Presentation Profile — frontend composition metadata
+                     (never authorization). Built-in roles ship predefined. -->
+                <div
+                  v-if="false"
+                  class="shrink-0 flex items-center gap-1.5"
+                  :title="profileDescription"
+                >
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hidden xl:block">
+                    {{ t('presentationProfiles.label') }}
+                  </span>
+                  <select
+                    v-model="form.presentationProfile"
+                    :disabled="isSelectedRoleBuiltIn || !canEdit"
+                    aria-label="Presentation profile"
+                    class="h-8 rounded-full bg-muted/40 border border-border/50 pl-3 pr-8 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 disabled:opacity-60 disabled:cursor-not-allowed appearance-none"
+                  >
+                    <option
+                      v-for="p in presentationProfiles"
+                      :key="p.id"
+                      :value="p.id"
+                    >
+                      {{ t(p.labelKey) }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="relative hidden md:block w-64 shrink-0">
+                  <Search
+                    :size="15"
+                    class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
+                    aria-hidden="true"
+                  />
+                  <input
+                    v-model="searchQuery"
+                    type="search"
+                    placeholder="Search permissions..."
+                    class="w-full bg-muted/40 border border-border/50 rounded-full pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
+                  />
+                </div>
+                <button
+                  v-if="canEdit"
+                  class="btn btn-primary rounded-full w-36 h-8 text-xs justify-center shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 shrink-0"
+                  :disabled="rolesStore.loading || !hasChanges"
+                  @click="openSaveConfirm"
+                >
+                  <Save :size="14" class="mr-1.5" /> Save Changes
+                </button>
+              </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto lg:justify-end lg:shrink-0">
-              <div class="relative hidden md:block min-w-[240px]">
-                <Search
-                  :size="15"
-                  class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
-                  aria-hidden="true"
-                />
-                <input
-                  v-model="searchQuery"
-                  type="search"
-                  placeholder="Search permissions..."
-                  class="w-full bg-muted/40 border border-border/50 rounded-full pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
-                />
-              </div>
+            <!-- Row 2: Action toolbar -->
+            <div class="flex items-center justify-end gap-2 px-5 h-11 border-t border-border/30 bg-muted/10">
               <button
-                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
-                @click="openDuplicateModal"
-                title="Duplicate Role"
-              >
-                <Copy :size="15" class="mr-1.5" /> Duplicate
-              </button>
-              <button
-                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
+                v-if="canEdit"
+                class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200"
                 @click="selectAllPermissions"
               >
-                <CheckCheck :size="15" class="mr-1.5" /> Select All
+                <CheckCheck :size="14" class="mr-1.5" /> Select All
               </button>
               <button
-                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium hover:bg-muted/60 transition-all duration-200"
+                v-if="canRestore"
+                class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200"
                 @click="openRestoreDefaultsConfirm"
               >
-                <RotateCcw :size="15" class="mr-1.5" /> Restore Defaults
-              </button>
-              <button
-                class="btn btn-ghost rounded-full px-4 h-9 text-sm font-medium text-destructive hover:bg-destructive/10 transition-all duration-200"
-                title="Delete Role"
-                @click="openDeleteConfirm"
-              >
-                <Trash2 :size="15" class="mr-1.5" /> Delete
-              </button>
-              <button
-                class="btn btn-primary rounded-full px-5 h-9 shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
-                :disabled="rolesStore.loading || !hasChanges"
-                @click="openSaveConfirm"
-              >
-                <Save :size="15" class="mr-1.5" /> Save Changes
+                <RotateCcw :size="14" class="mr-1.5" /> Restore Defaults
               </button>
             </div>
           </header>
@@ -257,6 +282,7 @@
 
                   <button
                     class="mr-3 flex items-center justify-center w-4 h-4 rounded-md border transition-all duration-200"
+                    :disabled="!canEdit"
                     :class="
                       isGroupAllSelected(group)
                         ? 'bg-primary text-primary-foreground border-primary shadow-sm shadow-primary/30'
@@ -324,6 +350,7 @@
                     <input
                       type="checkbox"
                       class="sr-only"
+                      :disabled="!canEdit"
                       :checked="form.permissions.includes(item.slug)"
                       @change="togglePermission(item.slug)"
                     />
@@ -476,65 +503,215 @@
         <p class="mt-2 text-sm text-muted-foreground">You can still review the changes before saving.</p>
       </template>
     </AppConfirmDialog>
-
-    <!-- Create Role Modal -->
     <AppConfirmDialog
-      v-model:open="createModalOpen"
-      title="Create Role"
-      confirm-label="Create"
+      v-model:open="cloneConfirmOpen"
+      title="Clone Role"
+      confirm-label="Clone Role"
       cancel-label="Cancel"
-      @confirm="createRole"
-      @cancel="createModalOpen = false"
+      @confirm="cloneRole"
+      @cancel="cloneConfirmOpen = false"
     >
       <template #description>
-        <div class="space-y-4">
-          <div class="form-field">
-            <label class="form-label" for="create-role-name">Role Name</label>
-            <input id="create-role-name" v-model="createForm.name" type="text" class="input" maxlength="255" placeholder="e.g. Support Staff" />
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="create-role-desc">Description</label>
-            <input id="create-role-desc" v-model="createForm.description" type="text" class="input" maxlength="1000" placeholder="Optional description" />
-          </div>
-        </div>
+        <p>Create a new role copying all permissions from <strong>{{ selectedRole?.name }}</strong>. The new role will have no users assigned.</p>
       </template>
     </AppConfirmDialog>
-
-    <!-- Duplicate Role Modal -->
     <AppConfirmDialog
-      v-model:open="duplicateModalOpen"
-      title="Duplicate Role"
-      confirm-label="Duplicate"
-      cancel-label="Cancel"
-      @confirm="duplicateRole"
-      @cancel="duplicateModalOpen = false"
-    >
-      <template #description>
-        <div class="space-y-4">
-          <p class="text-sm text-muted-foreground">Creating a copy of <strong>{{ selectedRole?.name }}</strong> with all its current permissions.</p>
-          <div class="form-field">
-            <label class="form-label" for="dup-role-name">New Role Name</label>
-            <input id="dup-role-name" v-model="duplicateForm.name" type="text" class="input" maxlength="255" placeholder="e.g. Support Staff" />
-          </div>
-        </div>
-      </template>
-    </AppConfirmDialog>
-
-    <!-- Delete Role Confirmation -->
-    <AppConfirmDialog
-      v-model:open="deleteModalOpen"
+      v-model:open="deleteConfirmOpen"
       title="Delete Role"
-      confirm-label="Delete"
+      confirm-label="Delete Role"
       cancel-label="Cancel"
       tone="destructive"
       @confirm="deleteRole"
-      @cancel="deleteModalOpen = false"
+      @cancel="deleteConfirmOpen = false"
     >
       <template #description>
-        <p class="text-sm">Are you sure you want to delete <strong>{{ selectedRole?.name }}</strong>? This action cannot be undone.</p>
-        <p v-if="selectedRole?.users_count > 0" class="mt-2 text-sm text-destructive font-medium">{{ selectedRole.users_count }} user(s) are currently assigned to this role. Remove or reassign them first.</p>
+        <p>
+          Permanently delete <strong>{{ selectedRole?.name }}</strong>? This
+          cannot be undone.
+        </p>
+        <p class="mt-2 text-sm text-muted-foreground">
+          Roles that still have users assigned cannot be deleted. Reassign or
+          remove those users first.
+        </p>
       </template>
     </AppConfirmDialog>
+
+    <!-- Create Role Modal -->
+    <Teleport to="body">
+      <Transition name="rr-fade">
+        <div
+          v-if="createRoleOpen"
+          class="fixed inset-0 z-[55] flex items-center justify-center px-4"
+          role="dialog" aria-modal="true"
+          @mousedown.self="closeCreateRole"
+        >
+          <div
+            class="absolute inset-0 bg-foreground/40 backdrop-blur-sm motion-reduce:backdrop-blur-0"
+            aria-hidden="true"
+            @click="closeCreateRole"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rr-title"
+            class="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl flex flex-col max-h-[90vh]"
+          >
+            <header class="px-6 pt-6 pb-3 border-b border-border shrink-0">
+              <h2 id="rr-title" class="text-lg font-semibold text-foreground">Create New Role</h2>
+              <p class="mt-1 text-xs text-muted-foreground text-pretty">
+                Define a new role. Permissions can be assigned after creation.
+              </p>
+            </header>
+
+            <form class="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1" @submit.prevent="createRole">
+              <div v-if="createRoleError" class="error-strip" role="alert">
+                <AlertCircle :size="16" />
+                <span>{{ createRoleError }}</span>
+              </div>
+
+
+              <div class="form-field">
+                <label for="rr-display" class="form-label">Role Name <span class="text-red-500">*</span></label>
+                <input
+                  id="rr-display"
+                  v-model.trim="newRole.display_name"
+                  type="text"
+                  class="input"
+                  placeholder="e.g. Registrar Staff"
+                  :disabled="creatingRole"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="rr-desc" class="form-label">Description</label>
+                <textarea
+                  id="rr-desc"
+                  v-model.trim="newRole.description"
+                  class="textarea min-h-[90px]"
+                  placeholder="What does this role do?"
+                  :disabled="creatingRole"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="rr-profile" class="form-label">
+                  {{ t('presentationProfiles.label') }}
+                  <span class="text-red-500">*</span>
+                </label>
+                <select
+                  id="rr-profile"
+                  v-model="newRole.presentation_profile"
+                  class="input"
+                  :disabled="creatingRole"
+                  required
+                >
+                  <option value="" disabled>
+                    {{ t('presentationProfiles.selectPlaceholder') }}
+                  </option>
+                  <option
+                    v-for="p in presentationProfiles"
+                    :key="p.id"
+                    :value="p.id"
+                  >
+                    {{ t(p.labelKey) }} — {{ t(p.descriptionKey) }}
+                  </option>
+                </select>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  {{ t('presentationProfiles.hint') }}
+                </p>
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" class="btn btn-outline" :disabled="creatingRole" @click="closeCreateRole">
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary min-w-[110px]" :disabled="creatingRole">
+                  <Loader2 v-if="creatingRole" :size="16" class="animate-spin" aria-hidden="true" />
+                  <template v-else>{{ creatingRole ? "" : "Create Role" }}</template>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <!-- Edit Role Modal -->
+    <Teleport to="body">
+      <Transition name="rr-fade">
+        <div
+          v-if="editRoleOpen"
+          class="fixed inset-0 z-[55] flex items-center justify-center px-4"
+          role="dialog" aria-modal="true"
+          @mousedown.self="closeEditRole"
+        >
+          <div
+            class="absolute inset-0 bg-foreground/40 backdrop-blur-sm motion-reduce:backdrop-blur-0"
+            aria-hidden="true"
+            @click="closeEditRole"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rr-edit-title"
+            class="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl flex flex-col max-h-[90vh]"
+          >
+            <header class="px-6 pt-6 pb-3 border-b border-border shrink-0">
+              <h2 id="rr-edit-title" class="text-lg font-semibold text-foreground">Edit Role Details</h2>
+              <p class="mt-1 text-xs text-muted-foreground text-pretty">
+                Update the display name and description. Permissions are managed
+                in the main panel.
+              </p>
+            </header>
+
+            <form class="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1" @submit.prevent="saveRoleMetadata">
+              <div v-if="editRoleError" class="error-strip" role="alert">
+                <AlertCircle :size="16" />
+                <span>{{ editRoleError }}</span>
+              </div>
+
+              <div class="form-field">
+                <label for="rr-edit-display" class="form-label">Display Name <span class="text-red-500">*</span></label>
+                <input
+                  id="rr-edit-display"
+                  v-model.trim="form.name"
+                  type="text"
+                  class="input"
+                  :disabled="isSelectedRoleBuiltIn || editingRole"
+                  autocomplete="off"
+                />
+                <p v-if="isSelectedRoleBuiltIn" class="mt-1 text-xs text-muted-foreground">
+                  Built-in roles cannot be renamed.
+                </p>
+              </div>
+
+              <div class="form-field">
+                <label for="rr-edit-desc" class="form-label">Description</label>
+                <textarea
+                  id="rr-edit-desc"
+                  v-model.trim="form.description"
+                  class="textarea min-h-[110px]"
+                  placeholder="What does this role do?"
+                  :disabled="editingRole"
+                />
+              </div>
+
+              <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" class="btn btn-outline" :disabled="editingRole" @click="closeEditRole">
+                  Cancel
+                </button>
+                <button type="submit" class="btn btn-primary min-w-[110px]" :disabled="editingRole">
+                  <Loader2 v-if="editingRole" :size="16" class="animate-spin" aria-hidden="true" />
+                  <template v-else>Save Details</template>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
   </div>
 </template>
 
@@ -559,13 +736,22 @@
 .dark .custom-scrollbar:hover::-webkit-scrollbar-thumb {
   background-color: rgba(255, 255, 255, 0.2);
 }
+.rr-fade-enter-active,
+.rr-fade-leave-active {
+  transition: opacity 0.2s ease;
+}
+.rr-fade-enter-from,
+.rr-fade-leave-to {
+  opacity: 0;
+}
 </style>
 
 <script setup>
-import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { onBeforeRouteLeave } from "vue-router";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
+import TableActionMenu from "@/components/TableActionMenu.vue";
 import {
   Plus,
   Search,
@@ -581,17 +767,47 @@ import {
   Info,
   CheckCheck,
   RotateCcw,
-  Pencil,
   Copy,
+  AlertCircle,
+  Loader2,
+  Users,
+  Pencil,
   Trash2,
 } from "lucide-vue-next";
 import { useSpotieRolesStore } from "@/stores/spotieRoles";
 import { useAuthStore } from "@/stores/auth";
 import { useUiStore } from "@/stores/ui";
+import { useI18n } from "@/composables/useI18n";
+import {
+  PRESENTATION_PROFILES,
+  normalizeProfile,
+  isBuiltInRole,
+  profileById,
+} from "@/modules/presentation/profiles";
+import { apiErrorMessage, roleLabel } from "@/utils/format";
 
 const rolesStore = useSpotieRolesStore();
 const authStore = useAuthStore();
 const ui = useUiStore();
+const { t } = useI18n();
+
+const presentationProfiles = PRESENTATION_PROFILES;
+
+const canCreate = computed(
+  () => authStore.isSystemAdmin || authStore.hasPermission('roles.create'),
+);
+const canEdit = computed(
+  () => authStore.isSystemAdmin || authStore.hasPermission('roles.edit'),
+);
+const canClone = computed(
+  () => authStore.isSystemAdmin || authStore.hasPermission('roles.clone'),
+);
+const canDelete = computed(
+  () => authStore.isSystemAdmin || authStore.hasPermission('roles.delete'),
+);
+const canRestore = computed(
+  () => authStore.isSystemAdmin || authStore.hasPermission('roles.restore'),
+);
 
 const selectedRole = ref(null);
 const saveError = ref(null);
@@ -608,13 +824,19 @@ const permissionsToRemove = ref([]);
 const form = reactive({
   id: null,
   name: "",
+  description: "",
   permissions: [],
+  presentationProfile: "client",
 });
 
 const initialPermissions = ref([]);
 
 const hasChanges = computed(() => {
   if (!selectedRole.value) return false;
+  if (form.presentationProfile !== normalizeProfile(selectedRole.value.presentation_profile)) {
+    return true;
+  }
+  if (form.description !== (selectedRole.value.description || "")) return true;
   if (form.permissions.length !== initialPermissions.value.length) return true;
 
   const sortedForm = [...form.permissions].sort();
@@ -689,6 +911,11 @@ const groupedPermissions = computed(() => {
       key = "staff";
     } else if (permission.slug?.startsWith("office.services.")) {
       key = "services";
+    } else if (
+      permission.slug?.startsWith("audit.") ||
+      permission.slug?.startsWith("system.logs.")
+    ) {
+      key = "reports";
     }
 
     if (!groups.has(key)) {
@@ -806,6 +1033,8 @@ function doSelectRole(role) {
   selectedRole.value = role;
   form.id = role.id;
   form.name = role.name;
+  form.description = role.description || "";
+  form.presentationProfile = normalizeProfile(role.presentation_profile);
   form.permissions = Array.isArray(role.permissions)
     ? role.permissions.map((p) => p.slug)
     : [];
@@ -813,6 +1042,18 @@ function doSelectRole(role) {
   saveError.value = null;
   searchQuery.value = "";
 }
+
+// Built-in roles ship with a predefined Presentation Profile and cannot be
+// changed in the UI (the value is still persisted alongside the role).
+const isSelectedRoleBuiltIn = computed(() =>
+  isBuiltInRole(selectedRole.value?.slug),
+);
+
+const profileDescription = computed(() => {
+  const meta = profileById(form.presentationProfile);
+  if (!meta) return "";
+  return `${t(meta.labelKey)} — ${t(meta.descriptionKey)}`;
+});
 
 function confirmLeave() {
   showUnsavedChangesModal.value = false;
@@ -1157,25 +1398,93 @@ function selectAllPermissions() {
 }
 
 const restoreDefaultsModalOpen = ref(false);
-const createModalOpen = ref(false);
-const duplicateModalOpen = ref(false);
-const deleteModalOpen = ref(false);
-
-const createForm = reactive({
-  name: '',
-  description: '',
-});
-
-const duplicateForm = reactive({
-  name: '',
-});
-
-const renaming = ref(false);
-const renameValue = ref('');
-const renameInputRef = ref(null);
 
 function openRestoreDefaultsConfirm() {
   restoreDefaultsModalOpen.value = true;
+}
+
+const cloneConfirmOpen = ref(false);
+
+function openCloneConfirm() {
+  if (hasChanges.value) {
+    pendingAction.value = openCloneConfirm;
+    showUnsavedChangesModal.value = true;
+    return;
+  }
+  cloneConfirmOpen.value = true;
+}
+
+async function cloneRole() {
+  cloneConfirmOpen.value = false;
+  saveError.value = null;
+  const sourceRole = selectedRole.value;
+  try {
+    const freshRole = await rolesStore.cloneRole(form.id);
+    ui.toastSuccess(`Role "${freshRole.name}" created from "${sourceRole?.name}"`);
+    await authStore.fetchMe();
+    await rolesStore.fetchRoles();
+    const newRole = rolesStore.roles.find((r) => r.id === freshRole.id);
+    if (newRole) {
+      doSelectRole(newRole);
+    }
+  } catch (err) {
+    saveError.value = apiErrorMessage(err, "Failed to clone role");
+    ui.toastError(saveError.value);
+  }
+}
+
+const createRoleOpen = ref(false);
+const creatingRole = ref(false);
+const createRoleError = ref("");
+const newRole = reactive({
+  display_name: "",
+  description: "",
+  presentation_profile: "",
+});
+
+function openCreateRole() {
+  createRoleError.value = "";
+  newRole.display_name = "";
+  newRole.description = "";
+  newRole.presentation_profile = "";
+  createRoleOpen.value = true;
+}
+
+function closeCreateRole() {
+  if (creatingRole.value) return;
+  createRoleOpen.value = false;
+}
+
+async function createRole() {
+  createRoleError.value = "";
+  if (!newRole.display_name.trim()) {
+    createRoleError.value = "Role name is required.";
+    return;
+  }
+  if (!newRole.presentation_profile) {
+    createRoleError.value = "A presentation profile is required.";
+    return;
+  }
+  creatingRole.value = true;
+  try {
+    const freshRole = await rolesStore.createRole({
+      name: newRole.display_name.trim(),
+      display_name: newRole.display_name.trim(),
+      description: newRole.description || null,
+      presentation_profile: newRole.presentation_profile.toUpperCase(),
+    });
+    ui.toastSuccess(`Role "${freshRole.name}" created`);
+    createRoleOpen.value = false;
+    await authStore.fetchMe();
+    const created = rolesStore.roles.find((r) => r.id === freshRole.id);
+    if (created) {
+      doSelectRole(created);
+    }
+  } catch (err) {
+    createRoleError.value = apiErrorMessage(err, "Failed to create role");
+  } finally {
+    creatingRole.value = false;
+  }
 }
 
 async function restoreDefaults() {
@@ -1196,113 +1505,14 @@ async function restoreDefaults() {
   }
 }
 
-function openCreateModal() {
-  createForm.name = '';
-  createForm.description = '';
-  createModalOpen.value = true;
-}
-
-async function createRole() {
-  if (!createForm.name.trim()) return;
-  createModalOpen.value = false;
-  saveError.value = null;
-  try {
-    const newRole = await rolesStore.createRole({
-      name: createForm.name.trim(),
-      description: createForm.description.trim() || undefined,
-    });
-    ui.toastSuccess(`Role "${newRole.name}" created`);
-    selectRole(newRole);
-  } catch (err) {
-    saveError.value = rolesStore.error || 'Failed to create role';
-    ui.toastError(saveError.value);
-  }
-}
-
-function openDuplicateModal() {
-  duplicateForm.name = '';
-  duplicateModalOpen.value = true;
-}
-
-async function duplicateRole() {
-  if (!duplicateForm.name.trim() || !selectedRole.value) return;
-  duplicateModalOpen.value = false;
-  saveError.value = null;
-  try {
-    const newRole = await rolesStore.duplicateRole(selectedRole.value.id, {
-      name: duplicateForm.name.trim(),
-    });
-    ui.toastSuccess(`Role "${newRole.name}" created from duplicate`);
-    selectRole(newRole);
-  } catch (err) {
-    saveError.value = rolesStore.error || 'Failed to duplicate role';
-    ui.toastError(saveError.value);
-  }
-}
-
-function openDeleteConfirm() {
-  deleteModalOpen.value = true;
-}
-
-async function deleteRole() {
-  if (!selectedRole.value) return;
-  deleteModalOpen.value = false;
-  saveError.value = null;
-  try {
-    await rolesStore.deleteRole(selectedRole.value.id);
-    ui.toastSuccess(`Role "${selectedRole.value.name}" deleted`);
-    const remaining = rolesStore.roles;
-    if (remaining.length > 0) {
-      selectRole(remaining[0]);
-    } else {
-      selectedRole.value = null;
-    }
-  } catch (err) {
-    saveError.value = rolesStore.error || 'Failed to delete role';
-    ui.toastError(saveError.value);
-  }
-}
-
-function startRename() {
-  renameValue.value = selectedRole.value.name;
-  renaming.value = true;
-  nextTick(() => {
-    renameInputRef.value?.focus();
-    renameInputRef.value?.select();
-  });
-}
-
-function cancelRename() {
-  renaming.value = false;
-}
-
-async function confirmRename() {
-  if (!renaming.value || !selectedRole.value) return;
-  const newName = renameValue.value.trim();
-  renaming.value = false;
-  if (!newName || newName === selectedRole.value.name) return;
-  saveError.value = null;
-  try {
-    await rolesStore.updateRole(selectedRole.value.id, {
-      name: newName,
-      permissions: form.permissions,
-    });
-    ui.toastSuccess('Role renamed');
-    await rolesStore.fetchRoles();
-    const freshRole = rolesStore.roles.find((r) => r.id === selectedRole.value.id);
-    if (freshRole) selectRole(freshRole);
-  } catch (err) {
-    saveError.value = rolesStore.error || 'Failed to rename role';
-    ui.toastError(saveError.value);
-  }
-}
-
 async function save() {
   saveModalOpen.value = false;
   saveError.value = null;
   try {
     await rolesStore.updateRole(form.id, {
       name: form.name,
+      description: form.description || null,
+      presentation_profile: form.presentationProfile.toUpperCase(),
       permissions: form.permissions,
     });
 
@@ -1323,4 +1533,88 @@ async function save() {
     ui.toastError(saveError.value);
   }
 }
+
+const editRoleOpen = ref(false);
+const editingRole = ref(false);
+const editRoleError = ref("");
+
+function openEditRole() {
+  editRoleError.value = "";
+  editRoleOpen.value = true;
+}
+
+function closeEditRole() {
+  if (editingRole.value) return;
+  editRoleOpen.value = false;
+}
+
+async function saveRoleMetadata() {
+  editRoleError.value = "";
+  if (!form.name.trim()) {
+    editRoleError.value = "Display name is required.";
+    return;
+  }
+  editingRole.value = true;
+  try {
+    await rolesStore.updateRole(form.id, {
+      name: form.name,
+      description: form.description || null,
+      presentation_profile: form.presentationProfile.toUpperCase(),
+      permissions: form.permissions,
+    });
+    ui.toastSuccess("Role details updated");
+    editRoleOpen.value = false;
+    await rolesStore.fetchRoles();
+    await authStore.fetchMe();
+    const freshRole = rolesStore.roles.find((r) => r.id === form.id);
+    if (freshRole) {
+      doSelectRole(freshRole);
+    }
+  } catch (err) {
+    editRoleError.value = rolesStore.error || "Failed to update role";
+  } finally {
+    editingRole.value = false;
+  }
+}
+
+const deleteConfirmOpen = ref(false);
+const deletingRole = ref(false);
+
+function openDeleteConfirm() {
+  if (hasChanges.value) {
+    pendingAction.value = openDeleteConfirm;
+    showUnsavedChangesModal.value = true;
+    return;
+  }
+  deleteConfirmOpen.value = true;
+}
+
+async function deleteRole() {
+  deleteConfirmOpen.value = false;
+  deletingRole.value = true;
+  const removedSlug = selectedRole.value?.slug;
+  try {
+    await rolesStore.deleteRole(form.id);
+    ui.toastSuccess(`Role "${removedSlug}" deleted`);
+    await authStore.fetchMe();
+    selectedRole.value = null;
+    if (rolesStore.roles.length > 0) {
+      selectRole(rolesStore.roles[0]);
+    }
+  } catch (err) {
+    saveError.value = rolesStore.error || "Failed to delete role";
+    ui.toastError(saveError.value);
+  } finally {
+    deletingRole.value = false;
+  }
+}
 </script>
+
+<style scoped>
+@reference "@/styles/app.css";
+
+/* Force the three-dots icon to white when sitting on the primary-colored selected role */
+.role-action-menu-on-primary :deep(button[aria-label="Actions"]) {
+  @apply text-white hover:text-white/80 hover:bg-white/15;
+}
+</style>

@@ -29,12 +29,7 @@
       </RouterLink>
 
       <div class="flex items-center gap-4 sm:gap-5">
-        <RouterLink
-          to="/about-public"
-          class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          {{ t('nav.items.about') }}
-        </RouterLink>
+
 
         <div class="flex items-center gap-1.5 sm:gap-2">
           <slot name="controls" />

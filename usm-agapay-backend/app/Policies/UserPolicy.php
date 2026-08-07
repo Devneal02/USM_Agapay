@@ -45,4 +45,31 @@ class UserPolicy
     {
         return $user->hasPermissionTo('users.delete');
     }
+
+    /**
+     * Determine whether the user can impersonate the target user.
+     *
+     * System admins can never be impersonated, and suspended or
+     * disabled accounts cannot be entered.
+     */
+    public function impersonate(User $user, User $targetUser): bool
+    {
+        if (! $user->hasPermissionTo('users.impersonate')) {
+            return false;
+        }
+
+        if ($user->is($targetUser)) {
+            return false;
+        }
+
+        if ($targetUser->isSystemAdmin()) {
+            return false;
+        }
+
+        if ($targetUser->isSuspended() || $targetUser->isDisabled()) {
+            return false;
+        }
+
+        return true;
+    }
 }

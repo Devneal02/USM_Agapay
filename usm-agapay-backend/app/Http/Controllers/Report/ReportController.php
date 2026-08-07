@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Report;
 use App\Domain\Auth\Models\User;
 use App\Domain\Evaluation\Models\TicketEvaluation;
 use App\Domain\Office\Models\Office;
+use App\Domain\Report\Services\TicketVisibilityService;
 use App\Domain\Ticket\Models\Ticket;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Builder;
@@ -138,27 +139,7 @@ class ReportController extends Controller
 
     private function scopedTickets(Request $request): Builder
     {
-        $query = Ticket::query();
-        $user = $request->user();
-
-        if ($user->hasRole('system_admin')) {
-            // Can see all tickets
-        } elseif ($user->hasAnyPermission(['tickets.transfer', 'tickets.open', 'tickets.resolve'])) {
-            $officeIds = $this->visibleOfficeIds($request);
-            if ($officeIds !== null) {
-                $query->where(function ($q) use ($user, $officeIds) {
-                    $q->where('client_id', $user->id)
-                      ->orWhereIn('current_office_id', $officeIds);
-                });
-            }
-        } else {
-            $query->where(function ($q) use ($user) {
-                $q->where('client_id', $user->id)
-                  ->orWhereHas('assignment', function ($q2) use ($user) {
-                      $q2->where('staff_id', $user->id);
-                  });
-            });
-        }
+        $query = app(TicketVisibilityService::class)->query($request->user());
 
         if ($request->filled('office_id')) {
             $query->where('current_office_id', $request->integer('office_id'));

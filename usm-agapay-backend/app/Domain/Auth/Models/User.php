@@ -45,6 +45,7 @@ class User extends Authenticatable
         'college_program',
         'avatar_path',
         'google_avatar_url',
+        'tickets_last_viewed_at',
     ];
 
     /**
@@ -66,6 +67,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_system_admin' => 'boolean',
+            'tickets_last_viewed_at' => 'datetime',
         ];
     }
 
@@ -131,18 +133,23 @@ class User extends Authenticatable
         return $this->role === self::ROLE_CLIENT;
     }
 
-    public function isOfficeAdmin(): bool
+    /**
+     * Single centralized check for the system_admin role. All in-scope
+     * authorization code asks this helper instead of inspecting the role
+     * directly, so the 'system_admin' role name lives in one place.
+     */
+    public function isSystemAdmin(): bool
     {
-        return $this->role === self::ROLE_OFFICE_ADMIN;
+        return $this->hasRole('system_admin');
     }
 
     public function canManageOffice(Office|int|string $office): bool
     {
-        if ($this->hasPermissionTo('offices.edit')) {
+        if ($this->isSystemAdmin()) {
             return true;
         }
 
-        if (! $this->isOfficeAdmin()) {
+        if (! $this->can('tickets.assign')) {
             return false;
         }
 

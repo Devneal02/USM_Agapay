@@ -17,11 +17,7 @@
         >
           <Monitor :size="16" class="text-muted-foreground" />
           <div>
-            <p
-              class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium"
-            >
-              Appearance
-            </p>
+
             <h3 class="mt-0.5 text-lg font-semibold text-foreground">Theme</h3>
           </div>
         </header>
@@ -69,11 +65,7 @@
         >
           <Globe :size="16" class="text-muted-foreground" />
           <div>
-            <p
-              class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium"
-            >
-              Language
-            </p>
+
             <h3 class="mt-0.5 text-lg font-semibold text-foreground">
               Language & Region
             </h3>
@@ -120,95 +112,7 @@
         </div>
       </section>
 
-      <!-- Admin: Cancellation Flag Settings (system_admin only) -->
-      <section
-        v-if="auth.isSystemAdmin"
-        class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up"
-        style="animation-delay: 160ms"
-      >
-        <header
-          class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-2"
-        >
-          <Shield :size="16" class="text-muted-foreground" />
-          <div>
-            <p
-              class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium"
-            >
-              Administration
-            </p>
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">
-              Cancellation Flag
-            </h3>
-          </div>
-        </header>
-        <div class="p-4 sm:p-6">
-          <p class="text-sm text-muted-foreground mb-4">
-            Configure the threshold and window for office/staff cancellation flagging.
-          </p>
-          <div class="flex flex-col gap-4 max-w-sm">
-            <div class="form-field">
-              <label class="form-label" for="flag-threshold">
-                Rate Threshold (%)
-              </label>
-              <input
-                id="flag-threshold"
-                v-model.number="flagThreshold"
-                type="number"
-                min="1"
-                max="100"
-                class="input"
-              />
-              <p class="text-xs text-muted-foreground mt-1">
-                Offices/staff above this cancellation rate are flagged.
-              </p>
-            </div>
-            <div class="form-field">
-              <label class="form-label" for="flag-window">
-                Rolling Window (days)
-              </label>
-              <input
-                id="flag-window"
-                v-model.number="flagWindow"
-                type="number"
-                min="1"
-                max="365"
-                class="input"
-              />
-              <p class="text-xs text-muted-foreground mt-1">
-                Number of days to look back for the rate calculation.
-              </p>
-            </div>
-            <div class="flex items-center gap-3">
-              <button
-                type="button"
-                class="btn btn-primary"
-                :disabled="settingsStore.saving"
-                @click="saveFlagSettings"
-              >
-                {{ settingsStore.saving ? "Saving..." : "Save" }}
-              </button>
-              <Transition
-                enter-active-class="transition-all duration-300 ease-out motion-reduce:transition-none"
-                enter-from-class="opacity-0 -translate-y-1"
-                enter-to-class="opacity-100 translate-y-0"
-                leave-active-class="transition-all duration-200 ease-in motion-reduce:transition-none"
-                leave-from-class="opacity-100"
-                leave-to-class="opacity-0 -translate-y-1"
-              >
-                <p
-                  v-if="settingsSavedAt"
-                  class="text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5"
-                  role="status"
-                  aria-live="polite"
-                >
-                  <Check :size="12" />
-                  Settings saved.
-                </p>
-              </Transition>
-            </div>
-          </div>
-        </div>
-      </section>
+
     </div>
   </div>
 </template>

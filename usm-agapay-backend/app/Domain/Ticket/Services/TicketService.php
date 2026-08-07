@@ -11,6 +11,7 @@ use App\Domain\Office\Models\OfficeFlag;
 use App\Domain\Office\Services\OfficeScheduleService;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use App\Domain\Ticket\Models\TicketComment;
 use App\Events\NotificationSent;
 use App\Events\TicketStatusChanged;
 use App\Events\TicketUpdated;
@@ -40,6 +41,7 @@ class TicketService
         private readonly ARTADateCalculator $artaCalculator,
         private readonly FileUploadSecurity $fileSecurity,
         private readonly OfficeScheduleService $officeSchedule,
+        private readonly TicketReadService $reads,
     ) {}
 
     /**
@@ -62,7 +64,7 @@ class TicketService
      */
     public function createForClient(User $client, array $data): Ticket
     {
-        if (! $client->hasRole('client')) {
+        if (! $client->hasPermissionTo('tickets.create')) {
             throw ValidationException::withMessages([
                 'role' => 'Only client accounts can create tickets.',
             ]);
@@ -127,6 +129,15 @@ class TicketService
                 }
             }
 
+            $startDate = now();
+            $dates = $this->artaCalculator->calculate($service->office_id, $startDate, $service->arta_classification);
+            $ticket->artaMetric()->create([
+                'start_date' => $startDate,
+                'due_date' => $dates->due_date,
+                'remaining_time' => $this->artaCalculator->getRemainingWorkingHours($service->office_id, $startDate, $dates->due_date),
+                'breached' => false,
+            ]);
+
             $this->recordActivity($ticket, $client, 'ticket.created', [
                 'service_id' => $service->id,
                 'office_id' => $service->office_id,
@@ -160,6 +171,60 @@ class TicketService
                 'activities.actor',
             ])
             ->findOrFail($ticketId);
+    }
+
+    public function markCommentsAsSeen(User $user, Ticket $ticket): void
+    {
+        $now = now();
+        $ids = [];
+
+        foreach ($ticket->comments as $comment) {
+            if ((int) $comment->user_id === (int) $user->id) {
+                continue;
+            }
+
+            $this->reads->markCommentSeen($comment, $user);
+
+            if ($comment->seen_at === null) {
+                $ids[] = $comment->id;
+            }
+        }
+
+        if ($ids !== []) {
+            TicketComment::whereIn('id', $ids)->update(['seen_at' => $now]);
+            $ticket->refresh();
+        }
+    }
+
+    /**
+     * Count tickets the user has not yet seen on the Tickets page.
+     * Only office_admin and service_staff get a meaningful count; other
+     * roles always return 0 (clients see only their own tickets).
+     */
+    public function newTicketCount(User $user): int
+    {
+        $since = $user->tickets_last_viewed_at;
+
+        $query = Ticket::query();
+
+        if ($user->hasPermissionTo('tickets.assign')) {
+            $query->whereIn('current_office_id', $user->offices()->pluck('offices.id'));
+        } elseif ($user->hasPermissionTo('tickets.resolve')) {
+            $query->whereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
+        } else {
+            return 0;
+        }
+
+        if ($since !== null) {
+            $query->where('created_at', '>', $since);
+        }
+
+        return $query->count();
+    }
+
+    public function markTicketsViewed(User $user): void
+    {
+        $user->forceFill(['tickets_last_viewed_at' => now()])->save();
     }
 
     public function openTicket(User $actor, string $ticketId, ?string $note = null): Ticket
@@ -273,7 +338,7 @@ class TicketService
             }
 
             $previousStatus = $ticket->status;
-            $isStaff = ! $actor->hasRole('client');
+            $isStaff = $actor->hasPermissionTo('tickets.open') || $actor->hasPermissionTo('tickets.resolve');
             $newStatus = $isStaff ? 'cancelled_by_office' : 'cancelled_by_client';
 
             if ($isStaff) {
@@ -383,7 +448,8 @@ class TicketService
 
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
 
-            if ($actor->hasRole('service_staff')) {
+            if (! $actor->hasPermissionTo('tickets.assign')
+                && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot comment on this ticket until you have accepted it.');
@@ -421,7 +487,8 @@ class TicketService
 
             $isAssignedStaff = (int) ($ticket->assignment?->staff_id) === (int) $actor->id;
 
-            if ($actor->hasRole('service_staff')) {
+            if (! $actor->hasPermissionTo('tickets.assign')
+                && $actor->offices()->whereKey($ticket->current_office_id)->exists()) {
                 if ($isAssignedStaff) {
                     if (in_array($ticket->status, ['submitted', 'open'], true)) {
                         throw new ConflictHttpException('You cannot add attachments to this ticket until you have accepted it.');
@@ -536,20 +603,21 @@ class TicketService
     {
         $query = Ticket::query();
 
-        if ($user->hasRole('system_admin')) {
+        if ($user->isSystemAdmin()) {
             return $query;
         }
 
-        if ($user->hasRole('office_admin')) {
+        if ($user->hasPermissionTo('tickets.assign')) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
                   ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'));
             });
         }
 
-        if ($user->hasRole('service_staff')) {
+        if ($user->hasPermissionTo('tickets.resolve')) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
+                  ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'))
                   ->orWhereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
             });
         }
@@ -571,7 +639,7 @@ class TicketService
 
     private function ensureCanProcessTicket(User $actor, Ticket $ticket): void
     {
-        if ($actor->hasRole('system_admin')) {
+        if ($actor->isSystemAdmin()) {
             return;
         }
 
@@ -683,7 +751,7 @@ class TicketService
     {
         $recipientIds = collect();
 
-        if ($actor->hasRole('client')) {
+        if (! $actor->hasPermissionTo('tickets.open') && ! $actor->hasPermissionTo('tickets.resolve')) {
             $permission = $action === 'ticket.created' ? 'tickets.transfer' : 'tickets.open';
 
             $recipientIds = clone User::permission($permission)

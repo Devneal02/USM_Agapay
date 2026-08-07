@@ -38,6 +38,8 @@ class TransferService
                 throw new ConflictHttpException('Only submitted tickets can be transferred. A ticket that is already open or in progress must be returned to submitted status first.');
             }
 
+            $this->officeSchedule->ensureOfficeIsOpen((int) $ticket->current_office_id, $transferredBy);
+
             if ((int) $ticket->service_id === $destinationServiceId) {
                 throw ValidationException::withMessages([
                     'destination_service_id' => 'Destination service must be different from the current service.',
@@ -121,7 +123,7 @@ class TransferService
             
             $officeUsers = User::query()
                 ->where('status', 'active')
-                ->whereIn('role', ['service_staff', 'office_admin'])
+                ->permission(['tickets.open', 'tickets.resolve'])
                 ->whereHas('offices', fn (Builder $query) => $query->whereKey($destinationOfficeId))
                 ->pluck('id');
                 

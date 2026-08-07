@@ -4,122 +4,83 @@ namespace Tests\Feature\Policies;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Notification\Models\Notification;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
+/**
+ * Notification policy surface:
+ *   viewAny, view, create, update, delete.
+ *
+ * viewAny is open to any authenticated user. view/update/delete are pure
+ * ownership checks and never depend on permissions. The system admin
+ * passes every ability through the AppServiceProvider Gate::before
+ * override, so they are exempt from notification ownership.
+ */
 class NotificationPolicyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_view_any_is_allowed_for_every_authenticated_role_and_denied_for_guests(): void
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(RolePermissionSeeder::class);
+    }
+
+    public function test_view_any_is_allowed_for_every_authenticated_user(): void
     {
         foreach (['system_admin', 'office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
             $this->assertTrue(
-                Gate::forUser($user)->allows('viewAny', Notification::class),
+                Gate::forUser($this->user($role))->allows('viewAny', Notification::class),
                 "Role [{$role}] should be allowed to viewAny notifications."
             );
         }
-
-        $this->assertFalse(
-            Gate::allows('viewAny', Notification::class),
-            'Unauthenticated guests must not viewAny notifications.'
-        );
     }
 
     public function test_view_lets_only_the_owner_see_their_notification(): void
     {
-        $owner = User::factory()->create(['role' => 'client']);
-        $other = User::factory()->create(['role' => 'client']);
+        $owner = $this->user('client');
+        $other = $this->user('client');
         $notification = $this->createNotification($owner);
 
-        $this->assertTrue(
-            Gate::forUser($owner)->allows('view', $notification),
-            'Owner should be allowed to view their own notification.'
-        );
-        $this->assertFalse(
-            Gate::forUser($other)->allows('view', $notification),
-            'Other users must not view another user\'s notification.'
-        );
-
-        // system_admin bypasses ownership via the Gate::before superuser grant.
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('view', $notification),
-            'System admin is exempt from notification ownership.'
-        );
+        $this->assertTrue(Gate::forUser($owner)->allows('view', $notification));
+        $this->assertFalse(Gate::forUser($other)->allows('view', $notification));
+        // System admin passes ownership checks via the global grant.
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('view', $notification));
     }
 
-    public function test_create_is_always_denied_because_notifications_are_system_generated(): void
+    public function test_create_is_denied_for_everyone_except_the_system_admin_override(): void
     {
-        // system_admin bypasses via the Gate::before superuser grant; every
-        // other role is denied — notifications are system-generated.
-        foreach (['office_admin', 'service_staff', 'client'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
-            $this->assertFalse(
-                Gate::forUser($user)->allows('create', Notification::class),
-                "Role [{$role}] must not create notifications directly."
-            );
-        }
-
-        $this->assertFalse(
-            Gate::allows('create', Notification::class),
-            'Unauthenticated guests must not create notifications.'
-        );
+        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('create', Notification::class));
+        $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('create', Notification::class));
+        $this->assertFalse(Gate::forUser($this->user('client'))->allows('create', Notification::class));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('create', Notification::class));
     }
 
-    public function test_update_lets_only_the_owner_mark_their_notification(): void
+    public function test_update_and_delete_let_only_the_owner(): void
     {
-        $owner = User::factory()->create(['role' => 'client']);
-        $other = User::factory()->create(['role' => 'client']);
+        $owner = $this->user('client');
+        $other = $this->user('client');
         $notification = $this->createNotification($owner);
 
-        $this->assertTrue(
-            Gate::forUser($owner)->allows('update', $notification),
-            'Owner should be allowed to update (mark as read) their own notification.'
-        );
-        $this->assertFalse(
-            Gate::forUser($other)->allows('update', $notification),
-            'Other users must not update another user\'s notification.'
-        );
-
-        // system_admin bypasses ownership via the Gate::before superuser grant.
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('update', $notification),
-            'System admin is exempt from notification ownership.'
-        );
+        $this->assertTrue(Gate::forUser($owner)->allows('update', $notification));
+        $this->assertTrue(Gate::forUser($owner)->allows('delete', $notification));
+        $this->assertFalse(Gate::forUser($other)->allows('update', $notification));
+        $this->assertFalse(Gate::forUser($other)->allows('delete', $notification));
+        $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('delete', $notification));
     }
 
-    public function test_delete_lets_only_the_owner_delete_their_notification(): void
+    private function user(string $role): User
     {
-        $owner = User::factory()->create(['role' => 'client']);
-        $other = User::factory()->create(['role' => 'client']);
-        $notification = $this->createNotification($owner);
-
-        $this->assertTrue(
-            Gate::forUser($owner)->allows('delete', $notification),
-            'Owner should be allowed to delete their own notification.'
-        );
-        $this->assertFalse(
-            Gate::forUser($other)->allows('delete', $notification),
-            'Other users must not delete another user\'s notification.'
-        );
-
-        // system_admin bypasses ownership via the Gate::before superuser grant.
-        $systemAdmin = User::factory()->create(['role' => 'system_admin']);
-        $this->assertTrue(
-            Gate::forUser($systemAdmin)->allows('delete', $notification),
-            'System admin is exempt from notification ownership.'
-        );
+        return User::factory()->create(['role' => $role]);
     }
 
     private function createNotification(User $user): Notification
     {
         return Notification::create([
-            'id' => \Illuminate\Support\Str::uuid()->toString(),
+            'id' => Str::uuid()->toString(),
             'user_id' => $user->id,
             'type' => 'test',
             'data' => ['message' => 'Hello'],

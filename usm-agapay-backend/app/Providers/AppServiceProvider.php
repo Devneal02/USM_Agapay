@@ -81,7 +81,7 @@ class AppServiceProvider extends ServiceProvider
         // This ensures they are never locked out of any functionality,
         // even if the permissions are strictly checked elsewhere.
         Gate::before(function ($user, $ability) {
-            return $user->hasRole('system_admin') ? true : null;
+            return $user->isSystemAdmin() ? true : null;
         });
 
         // ── Dynamic Relationships ──────────────────────────────────────────

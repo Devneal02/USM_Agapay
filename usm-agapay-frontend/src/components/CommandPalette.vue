@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="isOpen" class="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4" @click.self="close">
+      <div v-if="isOpen" class="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4" @click.self="close" role="dialog" aria-modal="true">
         <div class="absolute inset-0 bg-foreground/30 backdrop-blur-sm" aria-hidden="true" />
         <div class="relative w-full max-w-xl bg-card border border-border rounded-xl shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="Search">
           <div class="flex items-center gap-3 px-4 py-3 border-b border-border">

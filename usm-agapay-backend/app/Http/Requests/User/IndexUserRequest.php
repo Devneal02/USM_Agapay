@@ -13,7 +13,7 @@ class IndexUserRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role' => ['nullable', Rule::in(['client', 'service_staff', 'office_admin', 'system_admin'])],
+            'role' => ['nullable', 'string', 'exists:roles,name'],
             'status' => ['nullable', Rule::in(['active', 'warning', 'suspended', 'disabled'])],
             'office_id' => ['nullable', 'integer', 'exists:offices,id'],
             'search' => ['nullable', 'string', 'max:100'],

@@ -11,11 +11,10 @@ import {
   UserCheck,
   Activity,
   MessageSquare,
-  Calendar,
-  FileText,
   Scale,
+  FileWarning,
+  Palette,
 } from "lucide-vue-next";
-import { Roles } from "@/constants/roles";
 
 export const adminModules = [
   // ── Management ─────────────────────────────────────────────
@@ -45,28 +44,12 @@ export const adminModules = [
     permission: "users.view",
   },
   {
-    name: "admin-faq",
+    name: "faq-management",
     labelKey: "nav.items.faqManagement",
     to: "/admin/faq",
     icon: MessageSquare,
     group: "Management",
     permission: "faq.view.all",
-  },
-  {
-    name: "schedule-management",
-    labelKey: "nav.items.scheduleManagement",
-    to: "/admin/schedules",
-    icon: Calendar,
-    group: "Management",
-    permission: "schedules.view.all",
-  },
-  {
-    name: "ticket-management",
-    labelKey: "nav.items.ticketManagement",
-    to: "/admin/tickets",
-    icon: FileText,
-    group: "Management",
-    permission: "tickets.view.all",
   },
   {
     name: "legal-management",
@@ -90,12 +73,6 @@ export const adminModules = [
         permission: "evaluations.view",
       },
       {
-        name: "evaluation-template-builder",
-        labelKey: "nav.items.templateBuilder",
-        to: "/admin/evaluations/create",
-        permission: "evaluations.view",
-      },
-      {
         name: "evaluation-results",
         labelKey: "nav.items.evaluationResults",
         to: "/admin/evaluations/results",
@@ -115,10 +92,9 @@ export const adminModules = [
     name: "site-settings",
     labelKey: "Site Settings",
     to: "/admin/site",
-    icon: FileText,
+    icon: Palette,
     group: "Management",
-    permission: "settings.view",
-    roles: [Roles.SYSTEM_ADMIN],
+    permission: "settings.manage",
   },
 
   // ── Reports ────────────────────────────────────────────────
@@ -137,10 +113,18 @@ export const adminModules = [
     icon: ShieldAlert,
     group: "Reports",
     permission: "audit.view",
+  },
+  {
+    name: "system-logs",
+    labelKey: "nav.items.systemLogs",
+    to: "/admin/system-logs",
+    icon: FileWarning,
+    group: "Reports",
+    permission: "system.logs.view",
   }
 ];
 
-export function getVisibleModules(hasPermission, role) {
+export function getVisibleModules(hasPermission) {
   function filterItems(items) {
     return items
       .map((item) => {
@@ -153,7 +137,6 @@ export function getVisibleModules(hasPermission, role) {
           return cloned;
         }
 
-        if (cloned.roles && role && !cloned.roles.includes(role)) return null;
         if (!cloned.permission) return cloned;
         return hasPermission(cloned.permission) ? cloned : null;
       })

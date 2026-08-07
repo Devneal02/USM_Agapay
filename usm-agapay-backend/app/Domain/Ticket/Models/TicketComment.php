@@ -5,6 +5,7 @@ namespace App\Domain\Ticket\Models;
 use App\Domain\Auth\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TicketComment extends Model
 {
@@ -13,12 +14,14 @@ class TicketComment extends Model
         'user_id',
         'body',
         'seen_at',
+        'delivered_at',
     ];
 
     protected function casts(): array
     {
         return [
             'seen_at' => 'datetime',
+            'delivered_at' => 'datetime',
         ];
     }
 
@@ -30,5 +33,10 @@ class TicketComment extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function reads(): HasMany
+    {
+        return $this->hasMany(TicketCommentRead::class, 'ticket_comment_id');
     }
 }

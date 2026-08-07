@@ -10,6 +10,7 @@ use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
 use Carbon\Carbon;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +25,8 @@ class TicketApiTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->seed(RolePermissionSeeder::class);
 
         Carbon::setTestNow(Carbon::parse('Monday 2026-06-15 02:00:00'));    // PH 10:00 AM
     }
@@ -145,7 +148,7 @@ class TicketApiTest extends TestCase
         $clientA = User::factory()->create(['role' => 'client']);
         $clientB = User::factory()->create(['role' => 'client']);
         $serviceA = $this->createService('Registrar', 'REG');
-        $serviceB = $this->createService('ICT Office', 'ICT');
+        $serviceB = $this->createService('Other Office', 'OTH');
         $ticketA = $this->createTicket($clientA, $serviceA);
         $ticketB = $this->createTicket($clientB, $serviceB);
 
@@ -190,7 +193,7 @@ class TicketApiTest extends TestCase
             ->assertNotFound();
 
         $otherOfficeStaff = User::factory()->create(['role' => 'service_staff']);
-        $otherOfficeStaff->offices()->attach($this->createOffice('ICT Office', 'ICT'));
+        $otherOfficeStaff->offices()->attach($this->createOffice('Other Office', 'OTH'));
 
         Sanctum::actingAs($otherOfficeStaff);
         $this->getJson("/api/tickets/{$ticket->id}")
@@ -252,7 +255,7 @@ class TicketApiTest extends TestCase
         $service = $this->createService('Registrar', 'REG');
         $ticket = $this->createTicket($client, $service);
         $admin = User::factory()->create(['role' => 'office_admin']);
-        $admin->offices()->attach($this->createOffice('ICT Office', 'ICT'));
+        $admin->offices()->attach($this->createOffice('Other Office', 'OTH'));
 
         Sanctum::actingAs($admin);
 

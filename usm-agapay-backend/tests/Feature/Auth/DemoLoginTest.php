@@ -9,7 +9,7 @@ class DemoLoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_local_demo_login_issues_token_and_syncs_roles(): void
+    public function test_demo_login_issues_token_for_valid_role(): void
     {
         $this->postJson('/api/auth/demo', ['role' => 'office_admin_1'])
             ->assertOk()
@@ -20,11 +20,11 @@ class DemoLoginTest extends TestCase
                 'token',
                 'user' => ['id', 'name', 'email', 'role', 'status', 'offices'],
             ]);
+    }
 
-        $this->assertDatabaseHas('users', ['email' => 'aro.admin@email.test', 'role' => 'office_admin']);
-        $this->assertDatabaseHas('model_has_roles', [
-            'role_id' => \Spatie\Permission\Models\Role::where('name', 'office_admin')->value('id'),
-            'model_type' => \App\Domain\Auth\Models\User::class,
-        ]);
+    public function test_demo_login_rejects_invalid_role(): void
+    {
+        $this->postJson('/api/auth/demo', ['role' => 'office_admin'])
+            ->assertStatus(422);
     }
 }

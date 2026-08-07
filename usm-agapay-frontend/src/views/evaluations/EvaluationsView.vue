@@ -74,6 +74,7 @@
                   : 'bg-muted text-muted-foreground cursor-not-allowed',
               ]"
               :disabled="!item.has_template"
+              @click="prefetchTemplate(item.ticket_id)"
             >
               <Star :size="14" />
               {{ item.has_template ? t('evaluations.pending.evaluate') : t('evaluations.pendingCard.noTemplate') }}
@@ -90,6 +91,12 @@
         <p class="text-xs text-muted-foreground">{{ t('evaluations.pending.empty.description') }}</p>
       </div>
     </section>
+
+    <section v-else-if="loading" class="mb-6" aria-busy="true" aria-live="polite">
+      <div class="w-full space-y-4">
+        <SkeletonLoader v-for="n in 2" :key="n" type="card" />
+      </div>
+    </section>
   </div>
 </template>
 
@@ -101,6 +108,7 @@ import {
   Star, CheckCircle2,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 
 import { useEvaluationsStore } from '@/stores/evaluations';
 import { useI18n } from '@/composables/useI18n';
@@ -109,28 +117,32 @@ import { formatDate } from '@/utils/format';
 const store = useEvaluationsStore();
 const { t } = useI18n();
 
-const loading = ref(false);
 const error = ref(null);
-const data = ref(null);
+const data = computed(() => store.my);
+const loading = computed(() => store.loading);
 
 let _unmounted = false;
 onMounted(() => loadData());
 onUnmounted(() => { _unmounted = true; });
 
 async function loadData() {
-  if (_unmounted) return;
-  loading.value = true;
   error.value = null;
   try {
-    const result = await store.fetchMyEvaluations();
-    if (_unmounted) return;
-    data.value = result;
+    await store.fetchMyEvaluations();
+    if (!_unmounted) prefetchFirstPending();
   } catch (err) {
-    if (_unmounted) return;
-    error.value = 'Failed to load evaluations. Please try again.';
-  } finally {
-    if (!_unmounted) loading.value = false;
+    if (!_unmounted) error.value = 'Failed to load evaluations. Please try again.';
   }
+}
+
+function prefetchTemplate(id) {
+  if (!id) return;
+  void store.fetchTicketTemplate(id).catch(() => {});
+}
+
+function prefetchFirstPending() {
+  const first = data.value?.pending?.[0];
+  if (first) prefetchTemplate(first.ticket_id);
 }
 
 const pending = computed(() => data.value?.pending || []);

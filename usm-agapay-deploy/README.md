@@ -49,14 +49,17 @@ docker compose up -d
 | http://agapay-ws.localhost:8088      | Reverb WebSocket |
 | http://localhost:9001                | MinIO Console    |
 
-## QA Demo Users
+## Demo Users
 
 | Email                        | Password   | Role          |
 |------------------------------|------------|---------------|
-| `qa.client@usm.test`        | `password` | Client        |
-| `qa.staff@usm.test`         | `password` | Staff         |
-| `qa.office.admin@usm.test`  | `password` | Office Admin  |
-| `qa.system.admin@usm.test`  | `password` | System Admin  |
+| `client1@email.test`        | `password` | Client        |
+| `client2@email.test`        | `password` | Client        |
+| `aro.staff@email.test`      | `password` | ARO Staff     |
+| `icto.staff@email.test`     | `password` | ICTO Staff    |
+| `aro.admin@email.test`      | `password` | ARO Office Admin |
+| `icto.admin@email.test`     | `password` | ICTO Office Admin |
+| `system.admin@email.test`   | `password` | System Admin  |
 
 ## Operations
 
@@ -76,6 +79,15 @@ cp .env.production.example .env
 # Edit .env with real secrets and domains
 # Update proxy/nginx.conf with production hostnames
 # See docs/DOCKER_SETUP_GUIDE.md for full details
+```
+
+> **Important:** never copy `docker-compose.override.yml` (the Vite dev-server
+> override) to a production server — Docker Compose auto-loads it and would
+> run the slow dev server instead of the optimized production build. On the
+> server, always start the stack explicitly without it:
+
+```bash
+docker compose -f docker-compose.yml up -d --build
 ```
 
 ## Notes

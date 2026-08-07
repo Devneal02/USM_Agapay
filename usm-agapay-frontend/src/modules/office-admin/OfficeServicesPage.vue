@@ -61,6 +61,11 @@
               Priority
             </th>
             <th
+              class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
+            >
+              Date Created
+            </th>
+            <th
               class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
               Status
@@ -102,6 +107,9 @@
                 priorityLabel(svc.priority_level)
               }}</span>
             </td>
+            <td class="hidden px-4 py-3 sm:table-cell text-muted-foreground">
+              {{ formatDate(svc.created_at) }}
+            </td>
             <td class="px-4 py-3 text-center">
               <button
                 type="button"
@@ -133,7 +141,6 @@
                 <button
                   type="button"
                   v-can="'office.services.edit'"
-                  v-can-resource="`service:${svc.id}`"
                   @click="
                     openForm(svc);
                     close();
@@ -145,7 +152,6 @@
                 <button
                   type="button"
                   v-can="'office.services.delete'"
-                  v-can-resource="`service:${svc.id}`"
                   class="text-danger"
                   @click="
                     confirmDelete(svc);
@@ -200,6 +206,15 @@
   </div>
 </template>
 
+<script>
+// Module-level cache shared across page re-mounts (survives navigation,
+// cleared on a full page reload). Keyed by office id.
+const SERVICES_TTL = 60_000;
+let servicesCacheData = [];
+let servicesFetchedAt = 0;
+let servicesCacheKey = '';
+</script>
+
 <script setup>
 import { computed, onMounted, ref } from "vue";
 import {
@@ -217,7 +232,7 @@ import ServiceFormModal from "./components/ServiceFormModal.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
-import { apiErrorMessage, priorityLabel } from "@/utils/format";
+import { apiErrorMessage, priorityLabel, formatDate } from "@/utils/format";
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -235,9 +250,18 @@ const serviceToDelete = ref(null);
 
 const officeId = computed(() => auth.user?.offices?.[0]?.id || null);
 
-async function fetchServices() {
+async function fetchServices({ force = false } = {}) {
   if (!officeId.value) {
     errorMessage.value = "No office is attached to your account.";
+    return;
+  }
+
+  if (
+    !force &&
+    officeId.value === servicesCacheKey &&
+    Date.now() - servicesFetchedAt < SERVICES_TTL
+  ) {
+    services.value = servicesCacheData;
     return;
   }
 
@@ -249,6 +273,9 @@ async function fetchServices() {
       params: { office_id: officeId.value, per_page: 100 },
     });
     services.value = Array.isArray(data.data) ? data.data : [];
+    servicesCacheData = services.value;
+    servicesFetchedAt = Date.now();
+    servicesCacheKey = officeId.value;
   } catch (error) {
     errorMessage.value =
       error.response?.data?.message || "Failed to load services.";
@@ -276,7 +303,7 @@ async function doDelete() {
     deleteModalOpen.value = false;
     ui.toastSuccess("Service deleted successfully");
     serviceToDelete.value = null;
-    fetchServices();
+    fetchServices({ force: true });
   } catch (err) {
     const msg = apiErrorMessage(err, "Failed to delete service.");
     errorMessage.value = msg;
@@ -287,7 +314,7 @@ async function doDelete() {
 function onSaved() {
   isFormOpen.value = false;
   ui.toastSuccess("Service saved successfully");
-  fetchServices();
+  fetchServices({ force: true });
 }
 
 async function toggleActive(svc) {

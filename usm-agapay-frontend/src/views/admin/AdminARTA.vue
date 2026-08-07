@@ -1,3 +1,8 @@
+<script>
+const TREND_TTL = 60_000;
+let trendFetchedAt = 0;
+</script>
+
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import SkeletonLoader from "@/components/animations/SkeletonLoader.vue";
@@ -11,7 +16,9 @@ import {
   TrendingUp,
   ChevronLeft,
   ChevronRight,
+  AlertCircle
 } from "lucide-vue-next";
+import EmptyState from "@/components/EmptyState.vue";
 import api from "@/services/api";
 import { useReportsStore } from "@/stores/reports";
 import { useAuthStore } from "@/stores/auth";
@@ -33,8 +40,6 @@ const pagination = ref({
 });
 const page = ref(1);
 const statusFilter = ref("");
-const officeFilter = ref("");
-const offices = ref([]);
 
 const TICKET_STATUSES = [
   "submitted",
@@ -120,6 +125,7 @@ const TABLE_COLUMNS = [
   "Service",
   "Office",
   "Client",
+  "Date Created",
   "ARTA Class",
   "Hours Used / Target",
   "Status",
@@ -168,13 +174,24 @@ function ticketPct(metric) {
   return Math.min(100, Math.round((hoursUsed(metric) / target) * 100));
 }
 
+function artaLabel(classification) {
+  if (!classification) return "—";
+  return (
+    {
+      simple: "Simple",
+      complex: "Complex",
+      highly_technical: "Highly Technical",
+    }[classification.toLowerCase()] ?? classification
+  );
+}
+
 function artaClasses(classification) {
   const map = {
     simple: "status-pill-emerald",
     complex: "status-pill-amber",
     highly_technical: "status-pill-red",
   };
-  return map[classification?.toLowerCase()] || "status-pill-gray";
+  return `status-pill ${map[classification?.toLowerCase()] || "status-pill-gray"}`;
 }
 
 function rowBgClass(status) {
@@ -200,19 +217,18 @@ async function fetchMetrics() {
   }
 }
 
-async function fetchOffices() {
-  try {
-    const { data } = await api.get("/offices");
-    offices.value = data.data || [];
-  } catch {
-    // non-critical
+async function fetchTrend({ force = false } = {}) {
+  if (
+    !force &&
+    trendData.value.length &&
+    Date.now() - trendFetchedAt < TREND_TTL
+  ) {
+    return;
   }
-}
-
-async function fetchTrend() {
   try {
     const { data } = await api.get("/arta/trend", { params: { months: 12 } });
     trendData.value = data.data || [];
+    trendFetchedAt = Date.now();
   } catch {
     // non-critical
   }
@@ -223,10 +239,9 @@ async function loadAll() {
   error.value = null;
   try {
     await Promise.all([
-      reportsStore.fetchReports(),
+      reportsStore.fetchArta(),
       fetchMetrics(),
       fetchTrend(),
-      fetchOffices(),
     ]);
   } catch {
     // individual handlers set error
@@ -248,7 +263,6 @@ function applyFilters() {
 
 function clearFilters() {
   statusFilter.value = "";
-  officeFilter.value = "";
   page.value = 1;
   fetchMetrics();
 }
@@ -266,7 +280,7 @@ function subscribeToRealtime() {
   for (const office of offices) {
     const channel = window.Echo.private(`office.${office.id}`);
     channel.listen(".OfficeScoreUpdated", () => {
-      reportsStore.fetchReports();
+      reportsStore.fetchArta({ force: true });
       fetchMetrics();
     });
     echoChannel = channel;
@@ -328,18 +342,18 @@ onBeforeUnmount(() => {
         </div>
         
         <div class="flex items-baseline gap-3 mb-4">
-          <div v-if="loading" class="w-16 h-10 rounded bg-muted/50 animate-pulse" />
+          <div v-if="loading && !reportsStore.arta" class="w-16 h-10 rounded bg-muted/50 animate-pulse" />
           <span v-else :class="['text-4xl md:text-5xl font-bold tracking-tight', STATUS_CONFIG[status].text]">
             {{ counts[status] }}
           </span>
           <span class="text-sm text-muted-foreground font-medium">
-            <template v-if="!loading">{{ statusPct(status) }}%</template>
+            <template v-if="!loading || reportsStore.arta">{{ statusPct(status) }}%</template>
           </span>
         </div>
 
         <div class="w-full h-2 bg-muted rounded-full overflow-hidden">
           <div
-            v-if="!loading"
+            v-if="!loading || reportsStore.arta"
             :class="['h-full rounded-full transition-all duration-1000 ease-out', STATUS_CONFIG[status].bar]"
             :style="{ width: statusPct(status) + '%' }"
           />
@@ -369,7 +383,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
       
-      <div v-if="loading" class="h-[240px] flex items-center justify-center">
+      <div v-if="loading && trendData.length === 0" class="h-[240px] flex items-center justify-center">
         <p class="text-sm text-muted-foreground animate-pulse">Loading chart data...</p>
       </div>
       <div v-else-if="monthlyTrend.length === 0" class="h-[240px] flex items-center justify-center border-2 border-dashed border-border rounded-xl">
@@ -379,7 +393,7 @@ onBeforeUnmount(() => {
         <div
           v-for="item in monthlyTrend"
           :key="item.month"
-          class="flex-1 flex flex-col items-center justify-end h-full gap-2 group"
+          class="flex-1 flex flex-col items-center justify-end h-full gap-2 group cursor-pointer"
         >
           <div class="flex items-end justify-center w-full max-w-[40px] h-full bg-muted/20 rounded-lg group-hover:bg-muted/40 transition-colors p-1 pb-0 relative overflow-hidden">
             <!-- Tooltip -->
@@ -451,7 +465,7 @@ onBeforeUnmount(() => {
       <!-- Mobile ticket cards -->
       <div class="md:hidden px-5 py-4 space-y-3">
         <div
-          v-if="loading"
+          v-if="loading && metrics.length === 0"
           class="space-y-3"
           aria-busy="true"
           aria-live="polite"
@@ -516,26 +530,29 @@ onBeforeUnmount(() => {
                 {{
                   metric.ticket?.office?.name ||
                   metric.ticket?.current_office?.name ||
-                  "-"
+                  "—"
                 }}
               </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">Client</dt>
               <dd class="text-right text-foreground truncate max-w-[60%]">
-                {{ metric.ticket?.client?.name || "-" }}
+                {{ metric.ticket?.client?.name || "—" }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-muted-foreground">Date Created</dt>
+              <dd class="text-right text-foreground truncate max-w-[60%]">
+                {{ formatDate(metric.ticket?.created_at || metric.created_at) }}
               </dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">ARTA Class</dt>
               <dd>
                 <span
-                  :class="[
-                    'text-[11px] px-2 py-0.5 rounded-full border font-medium',
-                    artaClasses(metric.ticket?.service?.arta_classification),
-                  ]"
+                  :class="artaClasses(metric.ticket?.service?.arta_classification)"
                 >
-                  {{ metric.ticket?.service?.arta_classification || "-" }}
+                  {{ artaLabel(metric.ticket?.service?.arta_classification) }}
                 </span>
               </dd>
             </div>
@@ -574,16 +591,19 @@ onBeforeUnmount(() => {
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="7" class="p-0">
+              <td :colspan="8" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>
             </tr>
             <tr v-else-if="metrics.length === 0">
-              <td
-                :colspan="7"
-                class="text-center text-sm text-muted-foreground"
-              >
-                No ARTA-tracked tickets found.
+              <td :colspan="8">
+                <EmptyState
+                  variant="editorial"
+                  title="No ARTA-tracked tickets found"
+                  description="There are currently no tickets matching your filters."
+                >
+                  <template #icon><AlertCircle :size="22" /></template>
+                </EmptyState>
               </td>
             </tr>
             <tr
@@ -606,22 +626,24 @@ onBeforeUnmount(() => {
                 <span class="text-sm text-muted-foreground">{{
                   metric.ticket?.office?.name ||
                   metric.ticket?.current_office?.name ||
-                  "-"
+                  "—"
                 }}</span>
               </td>
               <td>
                 <span class="text-sm text-muted-foreground">{{
-                  metric.ticket?.client?.name || "-"
+                  metric.ticket?.client?.name || "—"
+                }}</span>
+              </td>
+              <td>
+                <span class="text-sm text-muted-foreground">{{
+                  formatDate(metric.ticket?.created_at || metric.created_at)
                 }}</span>
               </td>
               <td>
                 <span
-                  :class="[
-                    'text-xs px-2 py-0.5 rounded-full border font-medium',
-                    artaClasses(metric.ticket?.service?.arta_classification),
-                  ]"
+                  :class="artaClasses(metric.ticket?.service?.arta_classification)"
                 >
-                  {{ metric.ticket?.service?.arta_classification || "-" }}
+                  {{ artaLabel(metric.ticket?.service?.arta_classification) }}
                 </span>
               </td>
               <td>

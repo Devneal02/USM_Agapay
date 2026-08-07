@@ -35,7 +35,7 @@ export const coreNavigation = {
       labelKey: "nav.items.createTicket",
       to: "/tickets/new",
       icon: Plus,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.create",
     },
     {
@@ -43,7 +43,7 @@ export const coreNavigation = {
       labelKey: "nav.items.myTickets",
       to: "/tickets",
       icon: FileText,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.view",
     },
     {
@@ -51,7 +51,7 @@ export const coreNavigation = {
       labelKey: "nav.items.evaluations",
       to: "/evaluations",
       icon: ClipboardCheck,
-      group: "Operations",
+      group: "Main",
       permission: "evaluations.submit",
     },
   ],
@@ -73,7 +73,7 @@ export const coreNavigation = {
       labelKey: "nav.items.createTicket",
       to: "/tickets/new",
       icon: Plus,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.create",
     },
     {
@@ -81,7 +81,7 @@ export const coreNavigation = {
       labelKey: "nav.items.tickets",
       to: "/tickets",
       icon: FileText,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.view",
     },
     // Office
@@ -121,7 +121,7 @@ export const coreNavigation = {
       labelKey: "nav.items.createTicket",
       to: "/tickets/new",
       icon: Plus,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.create",
     },
     {
@@ -129,7 +129,7 @@ export const coreNavigation = {
       labelKey: "nav.items.tickets",
       to: "/tickets",
       icon: FileText,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.view",
     },
     // Office
@@ -185,7 +185,7 @@ export const coreNavigation = {
       labelKey: "nav.items.createTicket",
       to: "/tickets/new",
       icon: Plus,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.create",
     },
     {
@@ -193,7 +193,7 @@ export const coreNavigation = {
       labelKey: "nav.items.tickets",
       to: "/tickets",
       icon: FileText,
-      group: "Operations",
+      group: "Main",
       permission: "tickets.view",
     },
     // Reports
@@ -251,10 +251,11 @@ export const UNIVERSAL_ITEMS = [
   },
   {
     name: "about",
-    label: "About USM Agapay",
+    label: "About",
     to: "/about",
     icon: Info,
     group: "Support",
+    permission: "about.view",
   },
 ];
 

@@ -61,10 +61,29 @@ class TicketController extends Controller
         return response()->json($status);
     }
 
+    public function newCount(Request $request): JsonResponse
+    {
+        return response()->json([
+            'count' => $this->tickets->newTicketCount($request->user()),
+        ]);
+    }
+
+    public function markViewed(Request $request): JsonResponse
+    {
+        $this->tickets->markTicketsViewed($request->user());
+
+        return response()->json([
+            'count' => 0,
+            'tickets_last_viewed_at' => $request->user()->tickets_last_viewed_at?->toISOString(),
+        ]);
+    }
+
     public function show(Request $request, string $ticket): JsonResponse
     {
-        return (new TicketResource($this->tickets->findVisible($request->user(), $ticket)))
-            ->response();
+        $ticket = $this->tickets->findVisible($request->user(), $ticket);
+        $this->tickets->markCommentsAsSeen($request->user(), $ticket);
+
+        return (new TicketResource($ticket))->response();
     }
 
     public function open(TicketNoteRequest $request, string $ticket): JsonResponse
@@ -145,10 +164,6 @@ class TicketController extends Controller
     {
         $user = $request->user();
         $model = $this->tickets->findVisible($user, $ticket);
-
-        if ($user->isClient() && $model->client_id !== $user->id) {
-            abort(403, 'You can only delete your own tickets.');
-        }
 
         $this->tickets->deleteTicket($model);
 

@@ -1,132 +1,183 @@
 <template>
   <div class="app-page">
     <AppPageHeader
-      kicker="Administration"
       title="Site Settings"
       subtitle="Manage your site branding, name, and footer."
     />
 
     <div v-if="loading" class="space-y-4 mt-6">
-      <SkeletonLoader v-for="n in 4" :key="n" type="card" />
+      <SkeletonLoader v-for="n in 3" :key="n" type="card" />
     </div>
 
-    <form v-else @submit.prevent="save" class="mt-6 space-y-6 max-w-2xl">
-      <!-- Site Name & Tagline -->
-      <section class="editorial-card overflow-hidden">
-        <header class="px-4 sm:px-5 py-4 border-b border-border">
+    <form v-else @submit.prevent="save" class="mt-6 space-y-6 max-w-none">
+      <!-- Site Identity -->
+      <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 0ms">
+        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-3">
+          <Type :size="16" class="text-muted-foreground shrink-0" />
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Branding</p>
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">Site Identity</h3>
+            <h3 class="text-lg font-semibold text-foreground">Site Identity</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">Set the name and tagline displayed across the platform.</p>
           </div>
         </header>
         <div class="p-4 sm:p-6 space-y-4">
-          <div class="form-field">
+          <div class="form-field max-w-md">
             <label class="form-label" for="site-name">Site Name</label>
             <input id="site-name" v-model="form.site_name" type="text" class="input" maxlength="255" />
+            <p class="text-xs text-muted-foreground mt-1">Appears in the sidebar, browser tab, and footer.</p>
           </div>
-          <div class="form-field">
+          <div class="form-field max-w-md">
             <label class="form-label" for="tagline">Tagline</label>
-            <input id="tagline" v-model="form.tagline" type="text" class="input" maxlength="255" placeholder="Optional" />
+            <input id="tagline" v-model="form.tagline" type="text" class="input" maxlength="255" placeholder="e.g. University Ticketing System" />
           </div>
         </div>
       </section>
 
-      <!-- Logos -->
-      <section class="editorial-card overflow-hidden">
-        <header class="px-4 sm:px-5 py-4 border-b border-border">
+      <!-- Logos & Favicon -->
+      <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 60ms">
+        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-3">
+          <ImageIcon :size="16" class="text-muted-foreground shrink-0" />
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Branding</p>
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">Logos</h3>
-          </div>
-        </header>
-        <div class="p-4 sm:p-6 space-y-6">
-          <div class="form-field">
-            <label class="form-label">Logo (Light Mode)</label>
-            <p class="text-xs text-muted-foreground mb-2">PNG, SVG, or JPG. Max 2MB.</p>
-            <div class="flex items-center gap-4">
-              <div v-if="logoLightPreview" class="w-20 h-20 rounded-lg border border-border bg-white flex items-center justify-center p-2 shadow-xs overflow-hidden">
-                <img :src="logoLightPreview" alt="Logo light preview" class="max-w-full max-h-full object-contain" />
-              </div>
-              <div v-else class="w-20 h-20 rounded-lg border border-border bg-muted/30 flex items-center justify-center text-muted-foreground/40">
-                <ImageIcon :size="28" />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <label class="btn btn-ghost cursor-pointer text-sm">
-                  <Upload :size="14" class="mr-1.5" />
-                  {{ form.logo_light ? form.logo_light.name : 'Choose file' }}
-                  <input type="file" accept="image/png,image/svg+xml,image/jpeg" class="sr-only" @change="onFileChange('logo_light', $event)" />
-                </label>
-                <button v-if="form.logo_light" type="button" class="text-xs text-destructive hover:underline text-left" @click="removeFile('logo_light')">Remove</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="form-field">
-            <label class="form-label">Logo (Dark Mode)</label>
-            <p class="text-xs text-muted-foreground mb-2">PNG, SVG, or JPG. Max 2MB.</p>
-            <div class="flex items-center gap-4">
-              <div v-if="logoDarkPreview" class="w-20 h-20 rounded-lg border border-border bg-gray-900 flex items-center justify-center p-2 shadow-xs overflow-hidden">
-                <img :src="logoDarkPreview" alt="Logo dark preview" class="max-w-full max-h-full object-contain" />
-              </div>
-              <div v-else class="w-20 h-20 rounded-lg border border-border bg-muted/30 flex items-center justify-center text-muted-foreground/40">
-                <ImageIcon :size="28" />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <label class="btn btn-ghost cursor-pointer text-sm">
-                  <Upload :size="14" class="mr-1.5" />
-                  {{ form.logo_dark ? form.logo_dark.name : 'Choose file' }}
-                  <input type="file" accept="image/png,image/svg+xml,image/jpeg" class="sr-only" @change="onFileChange('logo_dark', $event)" />
-                </label>
-                <button v-if="form.logo_dark" type="button" class="text-xs text-destructive hover:underline text-left" @click="removeFile('logo_dark')">Remove</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Favicon -->
-      <section class="editorial-card overflow-hidden">
-        <header class="px-4 sm:px-5 py-4 border-b border-border">
-          <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Branding</p>
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">Favicon</h3>
+            <h3 class="text-lg font-semibold text-foreground">Logos & Favicon</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">Upload your light/dark mode logos and browser favicon.</p>
           </div>
         </header>
         <div class="p-4 sm:p-6">
-          <div class="form-field">
-            <p class="text-xs text-muted-foreground mb-2">ICO, PNG, or SVG. Max 1MB.</p>
-            <div class="flex items-center gap-4">
-              <div v-if="faviconPreview" class="w-10 h-10 rounded-lg border border-border bg-card flex items-center justify-center p-1 shadow-xs overflow-hidden">
-                <img :src="faviconPreview" alt="Favicon preview" class="max-w-full max-h-full object-contain" />
+          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+            <!-- Logo Light -->
+            <div class="rounded-xl border border-border bg-card overflow-hidden">
+              <div class="aspect-[3/2] flex items-center justify-center p-6 bg-muted/20 border-b border-border">
+                <img v-if="logoLightPreview" :src="logoLightPreview" alt="Logo light preview" class="max-w-full max-h-full object-contain" />
+                <div v-else class="flex flex-col items-center gap-2 text-muted-foreground/40">
+                  <ImageIcon :size="32" />
+                  <span class="text-xs">No logo set</span>
+                </div>
               </div>
-              <div v-else class="w-10 h-10 rounded-lg border border-border bg-muted/30 flex items-center justify-center text-muted-foreground/40">
-                <ImageIcon :size="18" />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <label class="btn btn-ghost cursor-pointer text-sm">
-                  <Upload :size="14" class="mr-1.5" />
-                  {{ form.favicon ? form.favicon.name : 'Choose file' }}
-                  <input type="file" accept="image/x-icon,image/png,image/svg+xml" class="sr-only" @change="onFileChange('favicon', $event)" />
-                </label>
-                <button v-if="form.favicon" type="button" class="text-xs text-destructive hover:underline text-left" @click="removeFile('favicon')">Remove</button>
+              <div class="p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-foreground">Light Mode</p>
+                    <p class="text-[11px] text-muted-foreground">PNG, SVG, JPG · Max 2 MB</p>
+                  </div>
+                </div>
+                <div v-if="form.logo_light" class="text-xs text-muted-foreground truncate px-0.5">
+                  <span class="font-medium text-foreground">New:</span> {{ form.logo_light.name }}
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="btn btn-ghost cursor-pointer text-xs flex-1 justify-center">
+                    <RefreshCw :size="12" class="mr-1.5" />
+                    {{ logoLightPreview ? 'Replace' : 'Upload' }}
+                    <input type="file" accept="image/png,image/svg+xml,image/jpeg" class="sr-only" @change="onFileChange('logo_light', $event, 2)" />
+                  </label>
+                  <button
+                    v-if="form.logo_light || existingUrls.logo_light_url"
+                    type="button"
+                    class="btn btn-ghost text-xs text-destructive hover:text-destructive"
+                    @click="clearImage('logo_light')"
+                  >
+                    <Trash2 :size="12" class="mr-1" />
+                    Remove
+                  </button>
+                </div>
               </div>
             </div>
+
+            <!-- Logo Dark -->
+            <div class="rounded-xl border border-border bg-card overflow-hidden">
+              <div class="aspect-[3/2] flex items-center justify-center p-6 bg-muted/20 border-b border-border">
+                <img v-if="logoDarkPreview" :src="logoDarkPreview" alt="Logo dark preview" class="max-w-full max-h-full object-contain" />
+                <div v-else class="flex flex-col items-center gap-2 text-muted-foreground/40">
+                  <ImageIcon :size="32" />
+                  <span class="text-xs">No logo set</span>
+                </div>
+              </div>
+              <div class="p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-foreground">Dark Mode</p>
+                    <p class="text-[11px] text-muted-foreground">PNG, SVG, JPG · Max 2 MB</p>
+                  </div>
+                </div>
+                <div v-if="form.logo_dark" class="text-xs text-muted-foreground truncate px-0.5">
+                  <span class="font-medium text-foreground">New:</span> {{ form.logo_dark.name }}
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="btn btn-ghost cursor-pointer text-xs flex-1 justify-center">
+                    <RefreshCw :size="12" class="mr-1.5" />
+                    {{ logoDarkPreview ? 'Replace' : 'Upload' }}
+                    <input type="file" accept="image/png,image/svg+xml,image/jpeg" class="sr-only" @change="onFileChange('logo_dark', $event, 2)" />
+                  </label>
+                  <button
+                    v-if="form.logo_dark || existingUrls.logo_dark_url"
+                    type="button"
+                    class="btn btn-ghost text-xs text-destructive hover:text-destructive"
+                    @click="clearImage('logo_dark')"
+                  >
+                    <Trash2 :size="12" class="mr-1" />
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Favicon -->
+            <div class="rounded-xl border border-border bg-card overflow-hidden">
+              <div class="aspect-[3/2] flex items-center justify-center p-6 bg-muted/20 border-b border-border">
+                <div v-if="faviconPreview" class="w-16 h-16 rounded-xl border border-border bg-card shadow-sm flex items-center justify-center p-2 overflow-hidden">
+                  <img :src="faviconPreview" alt="Favicon preview" class="max-w-full max-h-full object-contain" />
+                </div>
+                <div v-else class="flex flex-col items-center gap-2 text-muted-foreground/40">
+                  <ImageIcon :size="32" />
+                  <span class="text-xs">No favicon set</span>
+                </div>
+              </div>
+              <div class="p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-sm font-medium text-foreground">Favicon</p>
+                    <p class="text-[11px] text-muted-foreground">ICO, PNG, SVG · Max 1 MB</p>
+                  </div>
+                </div>
+                <div v-if="form.favicon" class="text-xs text-muted-foreground truncate px-0.5">
+                  <span class="font-medium text-foreground">New:</span> {{ form.favicon.name }}
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="btn btn-ghost cursor-pointer text-xs flex-1 justify-center">
+                    <RefreshCw :size="12" class="mr-1.5" />
+                    {{ faviconPreview ? 'Replace' : 'Upload' }}
+                    <input type="file" accept="image/x-icon,image/png,image/svg+xml" class="sr-only" @change="onFileChange('favicon', $event, 1)" />
+                  </label>
+                  <button
+                    v-if="form.favicon || existingUrls.favicon_url"
+                    type="button"
+                    class="btn btn-ghost text-xs text-destructive hover:text-destructive"
+                    @click="clearImage('favicon')"
+                  >
+                    <Trash2 :size="12" class="mr-1" />
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </section>
 
       <!-- Footer -->
-      <section class="editorial-card overflow-hidden">
-        <header class="px-4 sm:px-5 py-4 border-b border-border">
+      <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 120ms">
+        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-3">
+          <PanelBottom :size="16" class="text-muted-foreground shrink-0" />
           <div>
-            <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Content</p>
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">Footer</h3>
+            <h3 class="text-lg font-semibold text-foreground">Footer</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">Customize the text shown at the bottom of every page.</p>
           </div>
         </header>
         <div class="p-4 sm:p-6">
-          <div class="form-field">
+          <div class="form-field max-w-md">
             <label class="form-label" for="footer-text">Footer Text</label>
-            <textarea id="footer-text" v-model="form.footer_text" class="input resize-none" rows="3" maxlength="1000" placeholder="Optional"></textarea>
+            <input type="text" id="footer-text" v-model="form.footer_text" class="input" maxlength="255" placeholder="e.g. © 2026 University of Southern Mindanao" />
+            <p class="text-xs text-muted-foreground mt-1">{{ form.footer_text?.length || 0 }} / 255 characters</p>
           </div>
         </div>
       </section>
@@ -134,6 +185,7 @@
       <!-- Actions -->
       <div class="flex items-center gap-3 pb-8">
         <button type="submit" class="btn btn-primary" :disabled="saving">
+          <Loader2 v-if="saving" :size="14" class="animate-spin mr-1.5" />
           {{ saving ? 'Saving...' : 'Save Changes' }}
         </button>
         <Transition
@@ -156,14 +208,24 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { Image as ImageIcon, Upload, Check } from 'lucide-vue-next';
+import {
+  Image as ImageIcon,
+  RefreshCw,
+  Trash2,
+  Check,
+  Type,
+  PanelBottom,
+  Loader2,
+} from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import { useUiStore } from '@/stores/ui';
 import api from '@/services/api';
+import { useSiteSettings } from '@/composables/useSiteSettings';
 import { apiErrorMessage } from '@/utils/format';
 
 const ui = useUiStore();
+const { fetchSettings: refetchSiteSettings } = useSiteSettings();
 
 const loading = ref(true);
 const saving = ref(false);
@@ -179,6 +241,13 @@ const form = ref({
   favicon: null,
 });
 
+// Track fields where the user explicitly wants to remove an existing image
+const removals = ref({
+  logo_light: false,
+  logo_dark: false,
+  favicon: false,
+});
+
 const existingUrls = ref({
   logo_light_url: null,
   logo_dark_url: null,
@@ -186,16 +255,19 @@ const existingUrls = ref({
 });
 
 const logoLightPreview = computed(() => {
+  if (removals.value.logo_light) return null;
   if (form.value.logo_light) return URL.createObjectURL(form.value.logo_light);
   return existingUrls.value.logo_light_url;
 });
 
 const logoDarkPreview = computed(() => {
+  if (removals.value.logo_dark) return null;
   if (form.value.logo_dark) return URL.createObjectURL(form.value.logo_dark);
   return existingUrls.value.logo_dark_url;
 });
 
 const faviconPreview = computed(() => {
+  if (removals.value.favicon) return null;
   if (form.value.favicon) return URL.createObjectURL(form.value.favicon);
   return existingUrls.value.favicon_url;
 });
@@ -218,15 +290,24 @@ async function fetchSettings() {
   }
 }
 
-function onFileChange(field, event) {
+function onFileChange(field, event, maxMb) {
   const file = event.target.files?.[0];
-  if (file) {
-    form.value[field] = file;
+  if (!file) return;
+
+  const maxBytes = (maxMb || 2) * 1024 * 1024;
+  if (file.size > maxBytes) {
+    ui.toastError(`File is too large. Maximum size is ${maxMb} MB.`);
+    event.target.value = '';
+    return;
   }
+
+  form.value[field] = file;
+  removals.value[field] = false;
 }
 
-function removeFile(field) {
+function clearImage(field) {
   form.value[field] = null;
+  removals.value[field] = true;
 }
 
 async function save() {
@@ -234,11 +315,16 @@ async function save() {
   try {
     const payload = new FormData();
     payload.append('site_name', form.value.site_name);
-    if (form.value.tagline) payload.append('tagline', form.value.tagline);
-    if (form.value.footer_text) payload.append('footer_text', form.value.footer_text);
-    if (form.value.logo_light) payload.append('logo_light', form.value.logo_light);
-    if (form.value.logo_dark) payload.append('logo_dark', form.value.logo_dark);
-    if (form.value.favicon) payload.append('favicon', form.value.favicon);
+    payload.append('tagline', form.value.tagline || '');
+    payload.append('footer_text', form.value.footer_text || '');
+
+    for (const field of ['logo_light', 'logo_dark', 'favicon']) {
+      if (form.value[field]) {
+        payload.append(field, form.value[field]);
+      } else if (removals.value[field]) {
+        payload.append(`remove_${field}`, '1');
+      }
+    }
 
     const { data } = await api.post('/admin/site', payload, {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -251,6 +337,9 @@ async function save() {
     form.value.logo_light = null;
     form.value.logo_dark = null;
     form.value.favicon = null;
+    removals.value = { logo_light: false, logo_dark: false, favicon: false };
+
+    await refetchSiteSettings(true);
 
     savedAt.value = Date.now();
     ui.toastSuccess('Site settings saved.');

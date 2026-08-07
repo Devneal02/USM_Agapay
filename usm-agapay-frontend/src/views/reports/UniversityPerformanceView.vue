@@ -37,15 +37,7 @@
 
     <SkeletonStatsGrid v-if="loading && !data" :count="5" />
 
-    <!-- KPI Cards -->
-    <div v-if="data" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 mb-6">
-      <div v-for="card in kpiCards" :key="card.key" class="panel">
-        <div class="panel-body text-center">
-          <p class="text-2xl font-bold text-foreground">{{ card.value }}</p>
-          <p class="text-xs text-muted-foreground mt-1">{{ card.label }}</p>
-        </div>
-      </div>
-    </div>
+
 
 
     <!-- Charts Row 1 -->

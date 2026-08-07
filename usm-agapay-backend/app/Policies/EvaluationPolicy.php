@@ -4,9 +4,26 @@ namespace App\Policies;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Evaluation\Models\TicketEvaluation;
+use App\Domain\Ticket\Models\Ticket;
+use App\Policies\Support\PolicyGuard;
+use Illuminate\Auth\Access\Response;
 
 class EvaluationPolicy
 {
+    public function submit(User $user, ?Ticket $ticket = null): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.submit'), 'permission_denied')
+            ->response();
+    }
+
+    public function viewResults(User $user): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('evaluations.results.view'), 'permission_denied')
+            ->response();
+    }
+
     /**
      * Determine whether the user can view any evaluations.
      */
@@ -24,11 +41,7 @@ class EvaluationPolicy
             return true;
         }
 
-        if ($user->isClient()) {
-            return $evaluation->client_id === $user->id;
-        }
-
-        return false;
+        return $evaluation->client_id === $user->id;
     }
 
     /**
@@ -44,7 +57,7 @@ class EvaluationPolicy
      */
     public function update(User $user, TicketEvaluation $evaluation): bool
     {
-        return $user->hasPermissionTo('evaluations.results.view') && ! $user->isClient();
+        return $user->hasPermissionTo('evaluations.results.view');
     }
 
     /**

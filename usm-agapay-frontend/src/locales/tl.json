@@ -81,6 +81,7 @@
     "tagline": "Platform ng Serbisyo ng Unibersidad"
   },
   "common": {
+    "dateCreated": "Petsa Ginawa",
     "loading": "Naglo-load…",
     "error": "May nangyaring mali.",
     "save": "I-save",
@@ -154,6 +155,7 @@
       "profile": "Profile",
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
+      "systemLogs": "Mga System Log",
       "legalDocuments": "Legal"
     },
     "mobile": {
@@ -317,7 +319,12 @@
         "viewQueue": "View Queue"
       }
     },
-    "welcomeName": "Welcome, {name}."
+    "welcomeName": "Welcome, {name}.",
+    "office": {
+      "kicker": "Dashboard ng Opisina",
+      "subtitle": "Subaybayan ang pagganap ng iyong opisina, workload ng staff, at aktibidad ng ticket."
+    },
+    "empty": "Walang magagamit na dashboard widget para sa iyong account."
   },
   "ticket": {
     "list": {
@@ -368,19 +375,21 @@
       "sections": {
         "service": "Serbisyo",
         "details": "Mga Detalye ng Ticket",
+        "detailsAttachments": "Mga Detalye",
         "attachments": "Mga Attachment"
       },
       "fields": {
         "searchServices": "Maghanap ng mga serbisyo",
         "serviceHint": "Itinakda ang naka-assign na opisina nang awtomatiko mula sa serbisyo.",
-        "serviceSearchPlaceholder": "Search for service name or office...",
+        "serviceSearchPlaceholder": "hal., Pag-reset ng Password, Pagpalit ng ID, WiFi...",
         "title": "Titulo",
-        "titlePlaceholder": "Maikling ilarawan ang kahilingan",
+        "titlePlaceholder": "hal., Request for ID Replacement, Hindi ma-access ang portal",
         "description": "Deskripsiyon",
-        "descriptionPlaceholder": "Isama ang mga kaugnay na petsa, ID, detalye ng transaksyon, at ang kinakailangang resulta.",
+        "descriptionPlaceholder": "hal., Na-lock ang aking portal account. Ang aking Student ID ay 2021-01234. Pakitulungan akong i-reset ang aking password.",
         "charactersCount": "{count}/5000 na character",
         "loadingServices": "Naglo-load ng mga serbisyo...",
         "allOffices": "Lahat ({count})",
+        "office": "Opisina",
         "showingOf": "Ipinapakita ang {shown} sa {total} serbisyo",
         "typeToFilter": " - mag-type para mag-filter pa",
         "noDescription": "Walang ibinigay na deskripsiyon.",
@@ -702,6 +711,7 @@
     "consent": "Pahintulot",
     "manageOfficeStaff": "Pamahalaan ang Staff ng Opisina",
     "auditLogs": "Mga Audit Log",
+    "systemLogs": "Mga System Log",
     "artaCompliance": "Pagsunod sa ARTA",
     "systemHealth": "Kalusugan ng System",
     "notFound": "404 Hindi Nahanap",
@@ -745,6 +755,27 @@
     "service_staff": "Staff ng Serbisyo",
     "office_admin": "Admin ng Tanggapan",
     "system_admin": "Tagapangasiwa ng Sistema"
+  },
+  "presentationProfiles": {
+    "label": "Presentation Profile",
+    "selectPlaceholder": "Pumili ng presentation profile...",
+    "hint": "Kinokontrol nito kung paano binubuo ang Dashboard at Reports para sa role na ito. Ang mga permission pa rin ang nagbibigay ng pahintulot sa mga aksyon.",
+    "client": {
+      "name": "Kliyente",
+      "description": "Mga kahilingan at pagsubaybay sa progreso para sa mga indibidwal na kliyente."
+    },
+    "staff": {
+      "name": "Staff ng Serbisyo",
+      "description": "Mga nakatalagang ticket, personal na workload, at mga deadline ng ARTA."
+    },
+    "office": {
+      "name": "Admin ng Tanggapan",
+      "description": "Operasyon ng tanggapan, workload ng staff, at pagsunod sa ARTA."
+    },
+    "system": {
+      "name": "Tagapangasiwa ng Sistema",
+      "description": "Mga sukat ng buong platform, kalusugan ng sistema, at mga audit."
+    }
   },
   "arta": {
     "simple": "Simple",
@@ -796,6 +827,9 @@
     "fileNameFallback": "file",
     "preview": "I-preview",
     "noPreview": "Walang available na preview",
+    "seenBy": "Nakita ni",
+    "seenByNone": "Wala pang nakakita sa mensaheng ito",
+    "seenByEmpty": "Lalabas dito ang mga nagbasa kapag nabuksan na nila ang diskusyon.",
     "closed": {
       "submitted": "Mangyaring maghintay na buksan ng opisina ang ticket.",
       "notAssigned": "Kailangan mong ma-assign sa ticket na ito upang makilahok sa diskusyon.",
@@ -813,6 +847,14 @@
     "errors": {
       "onlyOne": "Isang file lang ang pinapayagan.",
       "exceeds": "Lumampas sa {size} limit ang {name}."
+    }
+  },
+  "auth": {
+    "impersonation": {
+      "banner": "Kasalukuyang tinitingnan bilang",
+      "stop": "Itigil ang Paggaya",
+      "stopped": "Bumalik sa iyong account",
+      "stopError": "Hindi matapos ang paggaya"
     }
   },
   "admin": {
@@ -931,6 +973,7 @@
       "columnIdentifier": "Identifier",
       "columnOffices": "Mga Opisina",
       "changeStatus": "Baguhin ang Status",
+      "assignRole": "Magtalaga ng Role",
       "emptyTitle": "Walang nahanap na user",
       "emptyDescription": "Subukang i-adjust ang iyong paghahanap o filter.",
       "editModal": {
@@ -938,11 +981,16 @@
         "closeAria": "Isara ang modal",
         "name": "Pangalan",
         "nameRequired": "Kinakailangan ang pangalan ng user.",
-        "role": "Role",
         "status": "Status",
         "officeAssignments": "Mga assignment sa opisina",
         "officeAssignmentsHint": "Ang service staff at office admin lang ang maaaring i-assign sa mga opisina.",
         "save": "I-save ang User"
+      },
+      "assignRoleModal": {
+        "title": "Magtalaga ng Role",
+        "description": "Magtalaga ng bagong role kay {name}.",
+        "role": "Role",
+        "save": "Italaga ang Role"
       },
       "statusModal": {
         "title": "Baguhin ang Status ng Account",
@@ -954,10 +1002,19 @@
       },
       "errors": {
         "save": "Hindi mai-save ang user.",
-        "statusChange": "Hindi mabago ang status."
+        "statusChange": "Hindi mabago ang status.",
+        "roleAssign": "Hindi maitalaga ang role.",
+        "impersonate": "Hindi magayahin ang user na iyon."
       },
       "toast": {
-        "statusUpdated": "Na-update ang status sa {status}."
+        "statusUpdated": "Na-update ang status sa {status}.",
+        "roleAssigned": "Na-update ang role sa {role}.",
+        "impersonated": "Kasalukuyang tinitingnan bilang {name}"
+      },
+      "impersonate": "Gayahin ang User",
+      "impersonateModal": {
+        "title": "Gayahin ang User",
+        "confirm": "Gayahin"
       }
     },
     "dashboard": {
@@ -988,16 +1045,6 @@
         "onTrack": "Ayon sa iskedyul",
         "warning": "May babala",
         "breached": "Lampas na sa oras"
-      },
-      "stats": {
-        "totalLabel": "Kabuuang Ticket",
-        "totalCaption": "Nakikitang volume ng ticket",
-        "openLabel": "Bukas na Ticket",
-        "openCaption": "Kailangan ng aksyon ng opisina",
-        "complianceLabel": "Pagsunod",
-        "complianceCaption": "Rate ng hindi paglabag sa ARTA",
-        "evaluationsLabel": "Mga Evaluation",
-        "evaluationsCaption": "Feedback mula sa naresolbang ticket"
       }
     }
   },
@@ -1179,8 +1226,7 @@
       "table": {
         "name": "Pangalan",
         "email": "Email",
-        "status": "Status",
-        "otherOffices": "Iba pang mga Opisina"
+        "status": "Status"
       },
       "remove": "Tanggalin",
       "empty": {
@@ -1356,7 +1402,8 @@
       "workload": "Walay workload data pa.",
       "offices": "Walang data ng opisina pa.",
       "staff": "Walang kamakailang ticket para sa staff member na ito.",
-      "office": "Walang kamakailang ticket para sa opisinang ito."
+      "office": "Walang kamakailang ticket para sa opisinang ito.",
+      "noAccess": "Walang magagamit na module ng ulat para sa iyong account."
     },
     "staff": {
       "myTitle": "Mga Ulat Ko",
@@ -1584,5 +1631,99 @@
   "submit-comment": "Submit Comment",
   "success": "Success",
   "transferred": "Transferred",
-  "warning": "Warning"
+  "warning": "Warning",
+  "widgets": {
+    "ticketSummary": {
+      "kicker": "Pangkalahatang-ideya",
+      "title": "Buod ng Ticket",
+      "stats": {
+        "total": "Kabuuang Ticket",
+        "open": "Bukas",
+        "resolved": "Nalutas",
+        "closed": "Sarado",
+        "cancelled": "Kinansela"
+      },
+      "captions": {
+        "total": "Nakikita mo",
+        "open": "Aktibong pila",
+        "resolved": "Naghihintay ng ebalwasyon",
+        "closed": "Tapos at naka-archive",
+        "cancelled": "Mga kanselasyon ng kliyente + opisina"
+      }
+    },
+    "recentTickets": {
+      "kicker": "Aktibidad",
+      "title": "Mga Kamakailang Ticket",
+      "viewAll": "Tingnan lahat",
+      "empty": "Walang kamakailang ticket."
+    },
+    "assignedTickets": {
+      "kicker": "Aking mga gawain",
+      "title": "Aking mga Naka-assign na Ticket",
+      "viewAll": "Tingnan lahat",
+      "empty": "Wala kang naka-assign na mga ticket."
+    },
+    "artaAlert": {
+      "kicker": "Babala ng ARTA",
+      "title": "Alerto sa Deadline",
+      "message": "Mayroon kang {count} ticket na lampas sa kanilang ARTA deadline.",
+      "viewQueue": "Tingnan ang Pila"
+    },
+    "officeQueue": {
+      "kicker": "Pila ng opisina",
+      "title": "Bukas na Pila",
+      "viewAll": "Tingnan ang buong pila",
+      "empty": "Walang bukas na ticket sa iyong opisina."
+    },
+    "staffWorkload": {
+      "kicker": "Team",
+      "title": "Workload ng Staff",
+      "empty": "Walang staff member na naka-assign sa opisinang ito.",
+      "count": "staff",
+      "available": "Available",
+      "active": "aktibo"
+    },
+    "officePerformance": {
+      "kicker": "Pagsunod",
+      "title": "Pagganap ng Opisina",
+      "liveResolution": "Rate ng Resolusyon",
+      "liveAvgTime": "Average na Oras ng Resolusyon",
+      "liveBreaches": "Kabuuang Paglabag",
+      "tracked": "Sinusubaybayan",
+      "onTrack": "Ayon sa Iskedyul",
+      "warning": "Mga Babala",
+      "breached": "Na-Violate"
+    },
+    "officePerformanceChart": {
+      "kicker": "Pagganap",
+      "title": "Pagganap ng Opisina",
+      "resolved": "{count} nalutas",
+      "empty": "Wala pang data ng ulat ng opisina."
+    },
+    "artaCompliance": {
+      "kicker": "Pagsunod",
+      "title": "ARTA Snapshot",
+      "tracked": "Mga sinusubaybayang ticket",
+      "onTrack": "Ayon sa iskedyul",
+      "warning": "Babala",
+      "breached": "Na-violate"
+    },
+    "evaluationSummary": {
+      "kicker": "Feedback",
+      "title": "Buod ng Ebalwasyon",
+      "completion": "Rate ng Kompleto",
+      "total": "Kabuuang Ebalwasyon",
+      "rating": "Average na Rating"
+    },
+    "systemAtAGlance": {
+      "kicker": "Sistema",
+      "title": "Sa Isang Sulyap",
+      "offices": "Kabuuang Opisina",
+      "services": "Kabuuang Serbisyo",
+      "compliance": "ARTA Compliance",
+      "avgTime": "Average na Oras ng Resolusyon",
+      "users": "Kabuuang User",
+      "activeUsers": "Aktibong User"
+    }
+  }
 }

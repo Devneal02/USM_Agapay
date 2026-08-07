@@ -81,6 +81,7 @@
     "tagline": "University Ticketing System"
   },
   "common": {
+    "dateCreated": "Date Created",
     "loading": "Loading…",
     "error": "Something went wrong.",
     "save": "Save",
@@ -171,6 +172,7 @@
       "universityPerformance": "University Reports",
       "officeMonitor": "Office Monitor",
       "auditLogs": "Audit Logs",
+      "systemLogs": "System Logs",
       "settings": "Settings",
       "systemHealth": "System Health",
       "faqManagement": "FAQs",
@@ -214,6 +216,11 @@
   },
   "dashboard": {
     "welcomeName": "Welcome, {name}.",
+    "office": {
+      "kicker": "Office Dashboard",
+      "subtitle": "Monitor your office performance, staff workload, and ticket activity."
+    },
+    "empty": "No dashboard widgets are available for your account.",
     "client": {
       "greetingMorning": "Good morning",
       "greetingAfternoon": "Good afternoon",
@@ -396,19 +403,21 @@
       "sections": {
         "service": "Service",
         "details": "Ticket Details",
+        "detailsAttachments": "Details",
         "attachments": "Attachments"
       },
       "fields": {
         "searchServices": "Search services",
         "serviceHint": "The assigned office is set automatically from the service.",
-        "serviceSearchPlaceholder": "Search for service name or office...",
+        "serviceSearchPlaceholder": "e.g., Password Reset, ID Replacement, WiFi...",
         "title": "Title",
-        "titlePlaceholder": "Briefly describe the request",
+        "titlePlaceholder": "e.g., Request for ID Replacement, Cannot access portal",
         "description": "Description",
-        "descriptionPlaceholder": "Include relevant dates, IDs, transaction details, and what outcome you need.",
+        "descriptionPlaceholder": "e.g., My portal account is locked. My Student ID is 2021-01234. Please help me reset my password.",
         "charactersCount": "{count}/5000 characters",
         "loadingServices": "Loading services...",
         "allOffices": "All ({count})",
+        "office": "Office",
         "showingOf": "Showing {shown} of {total} services",
         "typeToFilter": " - type to filter further",
         "noDescription": "No description provided.",
@@ -734,6 +743,7 @@
     "consent": "Consent",
     "manageOfficeStaff": "Staff",
     "auditLogs": "Audit Logs",
+    "systemLogs": "System Logs",
     "artaCompliance": "ARTA Metrics",
     "systemHealth": "System Health",
     "allTickets": "Tickets",
@@ -742,9 +752,7 @@
     "universityPerformance": "University Reports",
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
-    "faqManagement": "FAQs",
-    "scheduleManagement": "Schedules",
-    "ticketManagement": "All Tickets",
+    "faqManagement": "FAQs Management",
     "officeServices": "Office Services",
     "notFound": "404 Not Found"
   },
@@ -785,6 +793,27 @@
     "service_staff": "Service Staff",
     "office_admin": "Office Administrator",
     "system_admin": "System Administrator"
+  },
+  "presentationProfiles": {
+    "label": "Presentation Profile",
+    "selectPlaceholder": "Select a presentation profile...",
+    "hint": "Controls how the Dashboard and Reports are composed for this role. Permissions still authorize actions.",
+    "client": {
+      "name": "Client",
+      "description": "Requests and progress tracking for individual clients."
+    },
+    "staff": {
+      "name": "Service Staff",
+      "description": "Assigned tickets, personal workload, and ARTA deadlines."
+    },
+    "office": {
+      "name": "Office Administrator",
+      "description": "Office operations, staff workload, and ARTA compliance."
+    },
+    "system": {
+      "name": "System Administrator",
+      "description": "Platform-wide metrics, system health, and audits."
+    }
   },
   "arta": {
     "simple": "Simple",
@@ -836,6 +865,9 @@
     "fileNameFallback": "file",
     "preview": "Preview",
     "noPreview": "No preview available",
+    "seenBy": "Seen by",
+    "seenByNone": "No one has seen this message yet",
+    "seenByEmpty": "Readers will appear here once they open the discussion.",
     "closed": {
       "submitted": "Ticket is not yet open. Discussion is locked.",
       "notAssigned": "You must be assigned to this ticket to participate in the discussion.",
@@ -853,6 +885,14 @@
     "errors": {
       "onlyOne": "Only one file is allowed.",
       "exceeds": "{name} exceeds the {size} limit."
+    }
+  },
+  "auth": {
+    "impersonation": {
+      "banner": "Impersonating as",
+      "stop": "Stop Impersonating",
+      "stopped": "Returned to your account",
+      "stopError": "Could not end impersonation"
     }
   },
   "admin": {
@@ -971,6 +1011,7 @@
       "columnIdentifier": "Identifier",
       "columnOffices": "Offices",
       "changeStatus": "Change Status",
+      "assignRole": "Assign Role",
       "viewPermissions": "View Permissions",
       "createUser": "Create User",
       "emptyTitle": "No users found",
@@ -980,11 +1021,16 @@
         "closeAria": "Close modal",
         "name": "Name",
         "nameRequired": "User name is required.",
-        "role": "Role",
         "status": "Status",
         "officeAssignments": "Office assignments",
         "officeAssignmentsHint": "Only service staff and office administrators can be assigned to offices.",
         "save": "Save User"
+      },
+      "assignRoleModal": {
+        "title": "Assign Role",
+        "description": "Assign a new role to {name}.",
+        "role": "Role",
+        "save": "Assign Role"
       },
       "statusModal": {
         "title": "Change Account Status",
@@ -1016,16 +1062,25 @@
         "title": "Delete User",
         "description": "Are you sure you want to delete {name}? This action cannot be undone."
       },
+      "impersonate": "Impersonate",
+      "impersonateModal": {
+        "title": "Impersonate User",
+        "confirm": "Impersonate"
+      },
       "errors": {
         "save": "User could not be saved.",
         "statusChange": "Status could not be changed.",
+        "roleAssign": "Role could not be assigned.",
         "create": "User could not be created.",
-        "delete": "User could not be deleted."
+        "delete": "User could not be deleted.",
+        "impersonate": "Could not impersonate that user."
       },
       "toast": {
         "statusUpdated": "Status updated to {status}.",
+        "roleAssigned": "Role updated to {role}.",
         "userCreated": "User created successfully.",
-        "userDeleted": "User deleted successfully."
+        "userDeleted": "User deleted successfully.",
+        "impersonated": "Now viewing as {name}"
       }
     },
     "dashboard": {
@@ -1056,16 +1111,6 @@
         "onTrack": "On track",
         "warning": "Warning",
         "breached": "Breached"
-      },
-      "stats": {
-        "totalTicketsLabel": "Total Tickets",
-        "totalTicketsCaption": "All-time ticket volume",
-        "closedTicketsLabel": "Closed Tickets",
-        "closedTicketsCaption": "Successfully resolved",
-        "totalUsersLabel": "Total Users",
-        "totalUsersCaption": "Registered accounts",
-        "activeUsersLabel": "Active Users",
-        "activeUsersCaption": "Accounts with active status"
       }
     },
     "faq": {
@@ -1458,7 +1503,8 @@
       "workload": "No workload data yet.",
       "offices": "No office data yet.",
       "staff": "No recent tickets for this staff member.",
-      "office": "No recent tickets for this office."
+      "office": "No recent tickets for this office.",
+      "noAccess": "No report modules are available for your account."
     },
     "staff": {
       "myTitle": "My Reports",
@@ -1533,7 +1579,14 @@
       "5": "Excellent",
       "ariaLabel": "Rate {n} out of 5"
     },
-    "starLabels": ["", "Poor", "Fair", "Good", "Very Good", "Excellent"],
+    "starLabels": [
+      "",
+      "Poor",
+      "Fair",
+      "Good",
+      "Very Good",
+      "Excellent"
+    ],
     "numeric": {
       "verySlow": "Very Slow",
       "veryFast": "Very Fast"
@@ -1692,7 +1745,6 @@
   "success": "Success",
   "transferred": "Transferred",
   "warning": "Warning",
-
   "performance": {
     "filters": {
       "dateFrom": "Date From",
@@ -1728,7 +1780,9 @@
       "kicker": "Performance Reports",
       "title": "Performance Report",
       "subtitle": "Personal ticket handling performance, productivity metrics, and historical trends.",
-      "errors": { "load": "Failed to load staff performance." },
+      "errors": {
+        "load": "Failed to load staff performance."
+      },
       "cards": {
         "assigned": "Assigned Tickets",
         "assignedSub": "Total tickets assigned",
@@ -1784,7 +1838,9 @@
       "kicker": "Performance Reports",
       "title": "Office Reports",
       "subtitle": "Office-wide performance analytics, staff productivity, and operational metrics.",
-      "errors": { "load": "Failed to load office performance." },
+      "errors": {
+        "load": "Failed to load office performance."
+      },
       "cards": {
         "total": "Total Tickets",
         "submitted": "Submitted Tickets",
@@ -1839,7 +1895,9 @@
       "kicker": "Performance Reports",
       "title": "University Reports",
       "subtitle": "University-wide analytics, office comparisons, rankings, and system monitoring.",
-      "errors": { "load": "Failed to load university performance." },
+      "errors": {
+        "load": "Failed to load university performance."
+      },
       "cards": {
         "total": "Total Tickets",
         "active": "Active Tickets",
@@ -1901,7 +1959,9 @@
       "kicker": "Audit & Monitoring",
       "title": "Audit Logs",
       "subtitle": "User activity, ticket history, login events, and security monitoring.",
-      "errors": { "load": "Failed to load audit logs." },
+      "errors": {
+        "load": "Failed to load audit logs."
+      },
       "stats": {
         "totalEvents": "Total Events",
         "uniqueUsers": "Unique Users",
@@ -1927,7 +1987,9 @@
       "kicker": "Office Monitoring",
       "title": "Office Reports",
       "subtitle": "Overview of all registered offices with key performance indicators and drill-down details.",
-      "errors": { "load": "Failed to load office performance data." },
+      "errors": {
+        "load": "Failed to load office performance data."
+      },
       "metrics": {
         "totalTickets": "Total Tickets",
         "completionRate": "Completion",
@@ -1960,7 +2022,6 @@
       }
     }
   },
-
   "evaluations": {
     "pending": {
       "title": "Evaluate Ticket",
@@ -1992,6 +2053,100 @@
       "questions": "{count} questions",
       "resolvedOn": "Resolved {date}",
       "noTemplate": "No template available"
+    }
+  },
+  "widgets": {
+    "ticketSummary": {
+      "kicker": "Overview",
+      "title": "Ticket Summary",
+      "stats": {
+        "total": "Total Tickets",
+        "open": "Open",
+        "resolved": "Resolved",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      },
+      "captions": {
+        "total": "Visible to you",
+        "open": "Active queue",
+        "resolved": "Awaiting evaluation",
+        "closed": "Finished and archived",
+        "cancelled": "Client + office cancellations"
+      }
+    },
+    "recentTickets": {
+      "kicker": "Activity",
+      "title": "Recent Tickets",
+      "viewAll": "View all",
+      "empty": "No recent tickets."
+    },
+    "assignedTickets": {
+      "kicker": "My tasks",
+      "title": "My Assigned Tickets",
+      "viewAll": "View all",
+      "empty": "You have no assigned tickets."
+    },
+    "artaAlert": {
+      "kicker": "ARTA Warning",
+      "title": "Deadline Alert",
+      "message": "You have {count} tickets past their ARTA deadlines.",
+      "viewQueue": "View Queue"
+    },
+    "officeQueue": {
+      "kicker": "Office queue",
+      "title": "Open Queue",
+      "viewAll": "View full queue",
+      "empty": "No open tickets in your office."
+    },
+    "staffWorkload": {
+      "kicker": "Team",
+      "title": "Staff Workload",
+      "empty": "No staff members assigned to this office.",
+      "count": "staff",
+      "available": "Available",
+      "active": "active"
+    },
+    "officePerformance": {
+      "kicker": "Compliance",
+      "title": "Office Performance",
+      "liveResolution": "Resolution Rate",
+      "liveAvgTime": "Avg Resolution Time",
+      "liveBreaches": "Total Breaches",
+      "tracked": "Tracked",
+      "onTrack": "On Track",
+      "warning": "Warnings",
+      "breached": "Breached"
+    },
+    "officePerformanceChart": {
+      "kicker": "Performance",
+      "title": "Office Performance",
+      "resolved": "{count} resolved",
+      "empty": "No office report data yet."
+    },
+    "artaCompliance": {
+      "kicker": "Compliance",
+      "title": "ARTA Snapshot",
+      "tracked": "Tracked tickets",
+      "onTrack": "On track",
+      "warning": "Warning",
+      "breached": "Breached"
+    },
+    "evaluationSummary": {
+      "kicker": "Feedback",
+      "title": "Evaluation Summary",
+      "completion": "Completion Rate",
+      "total": "Total Evaluations",
+      "rating": "Average Rating"
+    },
+    "systemAtAGlance": {
+      "kicker": "System",
+      "title": "At a Glance",
+      "offices": "Total Offices",
+      "services": "Total Services",
+      "compliance": "ARTA Compliance",
+      "avgTime": "Avg Resolution Time",
+      "users": "Total Users",
+      "activeUsers": "Active Users"
     }
   }
 }

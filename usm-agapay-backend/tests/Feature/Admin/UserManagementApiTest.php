@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -11,6 +12,14 @@ use Tests\TestCase;
 class UserManagementApiTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Roles/permissions must exist so the UserObserver auto-syncs the
+        // Spatie role and the `permission:` route middleware can pass.
+        $this->seed(RolePermissionSeeder::class);
+    }
 
     public function test_system_admin_can_list_filter_show_and_update_users(): void
     {
@@ -28,35 +37,39 @@ class UserManagementApiTest extends TestCase
 
         Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
 
-        $this->getJson('/api/admin/users?role=service_staff&search=Maria')
+        $this->getJson('/api/users?role=service_staff&search=Maria')
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $staff->id);
 
-        $this->getJson("/api/admin/users/{$client->id}")
+        $this->getJson("/api/users/{$client->id}")
             ->assertOk()
             ->assertJsonPath('data.id', $client->id);
 
-        $this->patchJson("/api/admin/users/{$client->id}/status", [
-            'status' => 'warning',
-        ])
-            ->assertOk()
-            ->assertJsonPath('data.status', 'warning');
-
+        // Role changes are a separate permissioned action (roles.assign_role)
+        // gated under the /api/admin/users/{id}/role endpoint, not the profile PATCH.
         $this->putJson("/api/admin/users/{$client->id}/role", [
             'role' => 'service_staff',
         ])
             ->assertOk()
             ->assertJsonPath('data.role', 'service_staff');
 
-        $this->assertDatabaseHas('audit_logs', [
-            'action' => 'user.status_changed',
-            'entity_type' => 'User',
-            'entity_id' => (string) $client->id,
+        $this->patchJson("/api/users/{$client->id}", [
+            'status' => 'suspended',
+            'office_ids' => [$office->id],
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.role', 'service_staff')
+            ->assertJsonPath('data.status', 'suspended')
+            ->assertJsonPath('data.offices.0.id', $office->id);
+
+        $this->assertDatabaseHas('office_staff', [
+            'office_id' => $office->id,
+            'user_id' => $client->id,
         ]);
 
         $this->assertDatabaseHas('audit_logs', [
-            'action' => 'user.role_changed',
+            'action' => 'user.updated',
             'entity_type' => 'User',
             'entity_id' => (string) $client->id,
         ]);
@@ -66,14 +79,14 @@ class UserManagementApiTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'office_admin']));
 
-        $this->getJson('/api/admin/users')
+        $this->getJson('/api/users')
             ->assertForbidden();
     }
 
     public function test_office_admin_can_manage_service_staff_only_for_assigned_office(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
-        $otherOffice = $this->createOffice('ICT Office', 'ICT');
+        $otherOffice = $this->createOffice('Other Office', 'OTH');
         $officeAdmin = User::factory()->create(['role' => 'office_admin']);
         $officeAdmin->offices()->attach($office);
         $staff = User::factory()->create(['role' => 'service_staff', 'status' => 'active']);

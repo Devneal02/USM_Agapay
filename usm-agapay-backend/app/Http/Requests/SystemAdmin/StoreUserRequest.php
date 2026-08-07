@@ -3,6 +3,7 @@
 namespace App\Http\Requests\SystemAdmin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreUserRequest extends FormRequest
 {
@@ -20,7 +21,12 @@ class StoreUserRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['required', 'string', 'in:client,service_staff,office_admin'],
+            'role' => [
+                'required',
+                'string',
+                Rule::exists('roles', 'name')->where('guard_name', 'web'),
+                Rule::notIn(['system_admin']),
+            ],
             'phone' => ['nullable', 'string', 'max:20'],
             'college_program' => ['nullable', 'string', 'max:255'],
         ];

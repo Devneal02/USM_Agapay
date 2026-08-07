@@ -4,6 +4,7 @@
       <div
         v-if="open"
         class="fixed inset-0 z-[60] flex items-center justify-center px-4"
+        role="dialog" aria-modal="true"
       >
         <div
           class="absolute inset-0 bg-foreground/40 backdrop-blur-sm motion-reduce:backdrop-blur-0"

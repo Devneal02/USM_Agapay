@@ -4,54 +4,57 @@ namespace App\Policies;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Service\Models\Service;
+use App\Policies\Concerns\PolicyHelpers;
+use App\Policies\Support\PolicyGuard;
+use Illuminate\Auth\Access\Response;
 
 class ServicePolicy
 {
-    /**
-     * Determine whether the user can view any services.
-     */
-    public function viewAny(User $user): bool
+    use PolicyHelpers;
+
+    public function viewAny(User $user): Response
     {
-        return $user->hasPermissionTo('office.services.view') || $user->hasPermissionTo('tickets.create');
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.services.view')
+                && ! $user->can('office.services.view.all')
+                && ! $user->can('tickets.create'), 'permission_denied')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can view the service.
-     */
-    public function view(User $user, Service $service): bool
+    public function view(User $user, ?Service $service = null): Response
     {
-        return $user->hasPermissionTo('office.services.view') || $user->hasPermissionTo('tickets.create');
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.services.view')
+                && ! $user->can('office.services.view.all')
+                && ! $user->can('tickets.create'), 'permission_denied')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can create a service.
-     */
-    public function create(User $user): bool
+    public function create(User $user, ?Service $service = null): Response
     {
-        return $user->hasPermissionTo('office.services.create');
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.services.create'), 'permission_denied')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can update the service.
-     */
-    public function update(User $user, Service $service): bool
+    public function edit(User $user, ?Service $service = null): Response
     {
-        if ($user->isOfficeAdmin()) {
-            return $user->canManageOffice($service->office_id);
-        }
-
-        return $user->hasPermissionTo('office.services.edit');
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.services.edit'), 'permission_denied')
+            ->denyIf($service && ! $this->managesOffice($user, $service->office_id), 'office_mismatch')
+            ->response();
     }
 
-    /**
-     * Determine whether the user can delete the service.
-     */
-    public function delete(User $user, Service $service): bool
+    public function update(User $user, ?Service $service = null): Response
     {
-        if ($user->isOfficeAdmin()) {
-            return $user->canManageOffice($service->office_id);
-        }
+        return $this->edit($user, $service);
+    }
 
-        return $user->hasPermissionTo('office.services.delete');
+    public function delete(User $user, ?Service $service = null): Response
+    {
+        return (new PolicyGuard)
+            ->denyIf(! $user->can('office.services.delete'), 'permission_denied')
+            ->denyIf($service && ! $this->managesOffice($user, $service->office_id), 'office_mismatch')
+            ->response();
     }
 }
