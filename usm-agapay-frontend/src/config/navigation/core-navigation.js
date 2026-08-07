@@ -1,4 +1,5 @@
 import { Roles } from "@/constants/roles";
+import { normalizeProfile } from "@/modules/presentation/profiles";
 import {
   LayoutDashboard,
   Plus,
@@ -259,6 +260,30 @@ export const UNIVERSAL_ITEMS = [
   },
 ];
 
-export function getCoreNavigation(role) {
-  return coreNavigation[role] ?? [];
+// Presentation Profile → built-in role navigation. Custom roles carry a
+// presentation_profile (client | staff | office | system) which decides
+// which core dashboard/sidebar entries are composed; fall back to that
+// profile's built-in role so a custom role always resolves navigation.
+const PROFILE_BASE_ROLE = {
+  client: Roles.CLIENT,
+  staff: Roles.SERVICE_STAFF,
+  office: Roles.OFFICE_ADMIN,
+  system: Roles.SYSTEM_ADMIN,
+};
+
+/**
+ * Returns the core navigation entries for a role. Built-in role slugs map
+ * directly; custom roles fall back to the navigation of their presentation
+ * profile (entries are still permission-filtered downstream).
+ *
+ * @param {string|null|undefined} role                 — user role slug
+ * @param {string|null|undefined} [presentationProfile] — raw profile value
+ * @returns {Array<object>}
+ */
+export function getCoreNavigation(role, presentationProfile) {
+  const key = coreNavigation[role]
+    ? role
+    : PROFILE_BASE_ROLE[normalizeProfile(presentationProfile)] ?? Roles.CLIENT;
+
+  return coreNavigation[key] ?? [];
 }

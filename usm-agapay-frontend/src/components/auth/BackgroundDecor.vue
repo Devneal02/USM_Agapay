@@ -13,22 +13,7 @@
     <div class="auth-decor-blob auth-float-slow absolute -left-40 top-[20%] h-80 w-80 rounded-full bg-primary/[0.07] dark:bg-primary-400/10" />
     <div class="auth-decor-blob auth-float-slower absolute -right-40 bottom-[16%] h-96 w-96 rounded-full bg-accent-400/[0.13] dark:bg-accent-500/5" />
 
-    <!-- Thin abstract lines -->
-    <div class="absolute left-[10%] top-[34%] h-40 w-px rotate-12 bg-border/80 dark:bg-border" />
-    <div class="absolute right-[12%] top-[24%] h-52 w-px -rotate-6 bg-border/80 dark:bg-border" />
 
-    <!-- Minimal geometric marks -->
-    <div class="absolute bottom-[26%] left-[16%] h-6 w-6 rounded-full border border-primary/25 dark:border-primary-400/20" />
-    <div class="absolute right-[18%] top-[42%] h-2.5 w-2.5 rounded-full bg-primary/20 dark:bg-primary-400/25" />
-    <div class="absolute right-[32%] top-[18%] h-8 w-8 rotate-45 border border-border/80 dark:border-border" />
-
-    <!-- Additional editorial marks -->
-    <div class="absolute left-[30%] top-[12%] h-20 w-20 rounded-full border border-border/50 dark:border-border" />
-    <div class="absolute left-[42%] bottom-[24%] h-36 w-px -rotate-12 bg-border/70 dark:bg-border" />
-    <div class="absolute left-[52%] top-[10%] h-1.5 w-1.5 rounded-full bg-primary/25 dark:bg-primary-400/30" />
-    <div class="absolute left-[14%] top-[30%] h-2 w-2 rounded-full bg-accent-500/40 dark:bg-accent-500/20" />
-    <div class="absolute right-[6%] top-[56%] h-5 w-5 rotate-45 border border-primary/25 dark:border-primary-400/20" />
-    <div class="auth-decor-plus absolute right-[14%] bottom-[38%] h-4 w-4 text-primary/30 dark:text-primary-400/25" />
 
     <!-- Soft film-grain for texture -->
     <div class="grain absolute inset-0 opacity-70" />

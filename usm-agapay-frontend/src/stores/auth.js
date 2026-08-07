@@ -317,6 +317,7 @@ export const useAuthStore = defineStore('auth', () => {
             role: role.value,
             hasPermission,
             userOffices: user.value?.offices ?? [],
+            presentationProfile: user.value?.presentation_profile,
         });
     }
 

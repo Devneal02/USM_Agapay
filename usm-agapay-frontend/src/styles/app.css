@@ -756,16 +756,6 @@
         overflow: hidden;
         transition: background-color 0.3s ease-out, color 0.3s ease-out, border-color 0.3s ease-out;
     }
-    
-    .status-pill::before {
-        content: '';
-        display: inline-block;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        margin-right: 6px;
-        flex-shrink: 0;
-    }
 
     @media (prefers-reduced-motion: reduce) {
         .status-pill { transition: none; }
@@ -773,33 +763,23 @@
 
     /* Emerald */
     .status-pill-emerald { background-color: rgba(16, 185, 129, 0.1); color: #059669; }
-    .status-pill-emerald::before { background-color: #059669; }
     :where(.dark) .status-pill-emerald { background-color: rgba(16, 185, 129, 0.15); color: #10b981; }
-    :where(.dark) .status-pill-emerald::before { background-color: #10b981; }
 
     /* Amber */
     .status-pill-amber { background-color: rgba(245, 158, 11, 0.1); color: #d97706; }
-    .status-pill-amber::before { background-color: #d97706; }
     :where(.dark) .status-pill-amber { background-color: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-    :where(.dark) .status-pill-amber::before { background-color: #fbbf24; }
 
     /* Red */
     .status-pill-red { background-color: rgba(239, 68, 68, 0.1); color: #dc2626; }
-    .status-pill-red::before { background-color: #dc2626; }
     :where(.dark) .status-pill-red { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
-    :where(.dark) .status-pill-red::before { background-color: #ef4444; }
 
     /* Blue */
     .status-pill-blue { background-color: rgba(59, 130, 246, 0.1); color: #2563eb; }
-    .status-pill-blue::before { background-color: #2563eb; }
     :where(.dark) .status-pill-blue { background-color: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-    :where(.dark) .status-pill-blue::before { background-color: #60a5fa; }
 
     /* Gray */
     .status-pill-gray { background-color: rgba(107, 114, 128, 0.1); color: #4b5563; }
-    .status-pill-gray::before { background-color: #4b5563; }
     :where(.dark) .status-pill-gray { background-color: rgba(107, 114, 128, 0.15); color: #9ca3af; }
-    :where(.dark) .status-pill-gray::before { background-color: #9ca3af; }
 
     /* StatusBadge color schemes — explicit hex avoids global slate overrides */
     .sb-slate   { background-color: #475569; color: #f8fafc; border-color: #334155; }

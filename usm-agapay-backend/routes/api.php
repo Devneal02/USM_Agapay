@@ -71,8 +71,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     // Auth
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
-        Route::get('me', [AuthController::class, 'me'])
-            ->middleware('permission:profile.view');
+        Route::get('me', [AuthController::class, 'me']);
         Route::put('me', [AuthController::class, 'updateProfile'])
             ->middleware('permission:profile.edit');
         Route::post('me/avatar', [AuthController::class, 'updateAvatar'])

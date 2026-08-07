@@ -13,10 +13,11 @@ export { coreNavigation, getCoreNavigation, UNIVERSAL_ITEMS, adminModules, getVi
  * @param {string} ctx.role        — user role slug (client, service_staff, ...)
  * @param {(perm: string) => boolean} ctx.hasPermission — permission check
  * @param {Array<{id: number|string}>} [ctx.userOffices] — user's offices for dynamic schedule links
+ * @param {string} [ctx.presentationProfile] — role presentation profile (custom-role navigation fallback)
  * @returns {string} first accessible route path, or '/login' if none
  */
-export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [] }) {
-    const core = getCoreNavigation(role).filter(
+export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [], presentationProfile }) {
+    const core = getCoreNavigation(role, presentationProfile).filter(
         (item) => !item.permission || hasPermission(item.permission),
     );
     const modules = getVisibleModules(hasPermission);

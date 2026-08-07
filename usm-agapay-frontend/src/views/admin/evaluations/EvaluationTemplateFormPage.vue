@@ -33,11 +33,20 @@
                 class="textarea"
               ></textarea>
             </div>
-            <div class="flex items-center mt-2">
-              <label class="flex items-center gap-2 text-sm text-foreground cursor-pointer">
-                <input type="checkbox" v-model="formData.active" class="rounded border-border text-primary focus:ring-primary" />
-                Active (available for use)
-              </label>
+            <div class="flex items-center gap-2 mt-4 py-2 border-t border-border/50 cursor-pointer w-max" @click="formData.active = !formData.active">
+              <button
+                type="button"
+                role="switch"
+                :aria-checked="formData.active"
+                class="relative h-5 w-9 rounded-full transition-colors shrink-0 pointer-events-none"
+                :class="formData.active ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'"
+              >
+                <span
+                  class="block h-4 w-4 rounded-full bg-white shadow-sm transition-transform"
+                  :class="formData.active ? 'translate-x-[18px]' : 'translate-x-[2px]'"
+                />
+              </button>
+              <span class="text-xs font-medium text-foreground">Active (available for use)</span>
             </div>
           </div>
         </div>
@@ -74,10 +83,21 @@
                   </div>
                   
                   <!-- Required Toggle -->
-                  <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer text-muted-foreground hover:text-foreground">
-                    <input type="checkbox" v-model="q.required" class="rounded border-border text-primary focus:ring-primary" />
-                    <span :class="q.required ? 'text-red-500' : ''">{{ t('evaluationBuilder.required') }}</span>
-                  </label>
+                  <div class="flex items-center gap-2 cursor-pointer" @click="q.required = !q.required">
+                    <button
+                      type="button"
+                      role="switch"
+                      :aria-checked="q.required"
+                      class="relative h-4 w-7 rounded-full transition-colors shrink-0"
+                      :class="q.required ? 'bg-red-500' : 'bg-slate-300 dark:bg-slate-700'"
+                    >
+                      <span
+                        class="block h-3 w-3 rounded-full bg-white shadow-sm transition-transform mt-0.5"
+                        :class="q.required ? 'translate-x-[14px]' : 'translate-x-[2px]'"
+                      />
+                    </button>
+                    <span class="text-[11px] font-medium transition-colors" :class="q.required ? 'text-red-500' : 'text-muted-foreground hover:text-foreground'">{{ t('evaluationBuilder.required') }}</span>
+                  </div>
                 </div>
                 
                 <input

@@ -141,19 +141,23 @@
                 </template>
               </FeedbackInput>
 
-              <FeedbackInput
-                :label="t('admin.users.editModal.status')"
-                input-id="user-status"
-              >
-                <template #default="{ inputId }">
-                  <select :id="inputId" v-model="form.status" class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                    <option value="active">{{ t('status.active') }}</option>
-                    <option value="warning">{{ t('status.warning-user') }}</option>
-                    <option value="suspended">{{ t('status.suspended') }}</option>
-                    <option value="disabled">{{ t('status.disabled') }}</option>
-                  </select>
-                </template>
-              </FeedbackInput>
+              <div class="flex items-center gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3">
+                <label for="user-status-toggle" class="flex-1 text-sm font-medium text-foreground">{{ t('admin.users.editModal.activeAccount', 'Active Account') }}</label>
+                <button
+                  id="user-status-toggle"
+                  type="button"
+                  role="switch"
+                  :aria-checked="form.status === 'active'"
+                  class="relative h-6 w-11 rounded-full transition-colors"
+                  :class="form.status === 'active' ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'"
+                  @click="form.status = form.status === 'active' ? 'disabled' : 'active'"
+                >
+                  <span
+                    class="block h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
+                    :class="form.status === 'active' ? 'translate-x-[22px]' : 'translate-x-[2px]'"
+                  />
+                </button>
+              </div>
 
               <FeedbackInput
                 v-show="['service_staff', 'office_admin'].includes(currentRole)"

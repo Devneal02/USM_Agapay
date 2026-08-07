@@ -69,7 +69,9 @@ export function statusLabel(status) {
 export function roleLabel(role) {
   if (!role) return titleCase(role);
 
-  return translate(`role.${role}`, translate("common.unknown", role));
+  // titleCase fallback (same as statusLabel) so custom role slugs render a
+  // capitalized name instead of "Unknown".
+  return translate(`role.${role}`, titleCase(role));
 }
 
 export function artaLabel(value) {

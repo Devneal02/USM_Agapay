@@ -1,5 +1,5 @@
 <template>
-  <div class="relative inline-block" ref="dropdownRef" @click.stop>
+  <div class="relative inline-block" ref="dropdownRef">
     <button
       type="button"
       @click="open = !open"

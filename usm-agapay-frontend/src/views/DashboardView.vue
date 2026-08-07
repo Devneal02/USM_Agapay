@@ -26,22 +26,21 @@
       </template>
     </AppPageHeader>
 
-    <!-- Registry-driven widget grid. Each widget fetches its own data,
-         so a failed widget never blanks the ones around it. -->
-    <TransitionGroup
-      name="widget"
-      tag="div"
-      class="grid grid-cols-12 gap-4 md:gap-5"
-    >
+    <!-- Registry-driven widget grid. The shared layout engine resolves
+         cols/rows/priority from the registry (sorted by priority, merged
+         with the active Presentation Profile's layout), and RegistryGrid
+         turns that metadata into a 12-column grid. Each widget fetches its
+         own data, so a failed widget never blanks the ones around it. -->
+    <RegistryGrid transition-name="widget">
       <div
         v-for="widget in visibleWidgets"
         :key="widget.id"
-        :class="widget.gridClass"
         class="min-w-0 motion-reduce:[animation:none!important] animate-slide-up"
+        :style="{ '--grid-cols': widget.cols, '--grid-rows': widget.rows }"
       >
         <component :is="widget.component" :refresh-key="refreshNonce" />
       </div>
-    </TransitionGroup>
+    </RegistryGrid>
 
     <div
       v-if="visibleWidgets.length === 0"
@@ -57,6 +56,7 @@ import { computed, defineAsyncComponent, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Plus, RefreshCcw } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import RegistryGrid from '@/components/layout/RegistryGrid.vue';
 import { usePageContext } from '@/composables/usePageContext';
 import { useI18n } from '@/composables/useI18n';
 import { visibleDashboardWidgets } from '@/modules/dashboard/registry';

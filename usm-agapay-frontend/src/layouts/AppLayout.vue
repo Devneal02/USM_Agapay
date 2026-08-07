@@ -319,7 +319,7 @@
         </button>
 
         <!-- Notifications -->
-        <AppNotificationBell />
+        <AppNotificationBell v-if="authStore.hasPermission('notifications.view')" />
 
         <!-- User Profile Dropdown -->
         <div class="relative" v-click-outside="() => (profileOpen = false)">
@@ -506,6 +506,7 @@ import {
   getVisibleModules,
   UNIVERSAL_ITEMS,
 } from "@/config/navigation";
+import { titleCase } from "@/utils/format";
 import { useDirtyStore } from "@/stores/dirty";
 
 const ui = useUiStore();
@@ -594,7 +595,7 @@ const roleLabel = computed(() => {
     service_staff: t("nav.role.serviceStaff"),
     client: t("nav.role.client"),
   };
-  return map[authStore.role] ?? t("nav.role.signedIn");
+  return map[authStore.role] ?? titleCase(authStore.role);
 });
 
 const roleColor = computed(() => {
@@ -620,7 +621,7 @@ const firstOfficeId = computed(() => {
 
 const navItems = computed(() => {
   const hasPermission = (perm) => authStore.hasPermission(perm);
-  const core = getCoreNavigation(authStore.role).filter(
+  const core = getCoreNavigation(authStore.role, authStore.presentationProfile).filter(
     (item) => !item.permission || hasPermission(item.permission),
   );
   const modules = getVisibleModules(hasPermission);
@@ -720,11 +721,13 @@ async function handleStopImpersonation() {
 
 onMounted(() => {
   siteSettings.fetchSettings();
-  notifications.fetchNotifications();
+  if (authStore.hasPermission("notifications.view")) {
+    notifications.fetchNotifications();
+  }
   if (authStore.user?.id) {
     realtime.subscribeToUserChannel(authStore.user.id);
   }
-  if (!authStore.isClient) {
+  if (authStore.hasPermission("tickets.view")) {
     ticketsStore.fetchNewTicketCount();
   }
 
@@ -744,9 +747,11 @@ watch(
   () => authStore.user?.id,
   (userId) => {
     if (userId) {
-      notifications.fetchNotifications();
+      if (authStore.hasPermission("notifications.view")) {
+        notifications.fetchNotifications();
+      }
       realtime.subscribeToUserChannel(userId);
-      if (!authStore.isClient) {
+      if (authStore.hasPermission("tickets.view")) {
         ticketsStore.fetchNewTicketCount();
       }
     }
@@ -756,7 +761,7 @@ watch(
 watch(
   () => route.path,
   (path) => {
-    if (!authStore.isClient && path !== "/tickets") {
+    if (authStore.hasPermission("tickets.view") && path !== "/tickets") {
       ticketsStore.fetchNewTicketCount();
     }
     if (mainContent.value) {
