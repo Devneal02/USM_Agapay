@@ -140,7 +140,7 @@
                 <div class="flex items-center gap-2 min-w-0">
                   <Key class="text-primary shrink-0" :size="16" />
                   <h2 class="text-base font-semibold text-foreground truncate">
-                    {{ selectedRole.name }}
+                    Permissions
                   </h2>
                 </div>
                 <span class="shrink-0 inline-flex items-center gap-1.5 bg-primary/10 text-primary font-semibold px-2.5 py-1 rounded-full text-xs border border-primary/20">

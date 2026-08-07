@@ -10,7 +10,7 @@
       >
         {{ t('login.hero.title') }}<br />
         <span
-          class="bg-gradient-to-br from-primary via-primary-700 to-primary-800 bg-clip-text text-transparent dark:from-primary-300 dark:via-primary-400 dark:to-primary-500"
+          class="text-emerald-500 dark:text-emerald-400"
         >
           {{ t('login.hero.titleAccent') }}
         </span>
@@ -29,7 +29,7 @@
           :key="index"
           class="flex items-center gap-3 border-t border-border/70 py-3.5 last:border-b"
         >
-          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-primary dark:bg-primary-400" aria-hidden="true" />
+          <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 dark:bg-emerald-400" aria-hidden="true" />
           <span class="text-sm text-muted-foreground">{{ item }}</span>
         </li>
       </ul>

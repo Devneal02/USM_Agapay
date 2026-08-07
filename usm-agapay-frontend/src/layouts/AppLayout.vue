@@ -76,8 +76,8 @@
             </button>
           </div>
           <div
-            v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
             class="min-w-0 flex-1"
+            :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
           >
             <div
               class="text-sidebar-foreground font-bold tracking-tight leading-none transition-colors"
@@ -114,8 +114,8 @@
       <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-4">
         <div v-for="group in navGroups" :key="group.name">
           <div
-            v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
             class="text-sidebar-foreground/50 px-2 mb-1"
+            :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
             style="
               font-size: 10px;
               font-weight: 600;
@@ -152,27 +152,25 @@
                       class="shrink-0 text-sidebar-foreground/70"
                     />
                     <span
-                      v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
                       class="flex-1 text-left truncate"
+                      :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
                       >{{ item.label }}</span
                     >
                   </div>
                   <ChevronDown
-                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
                     :size="14"
                     :class="[
                       'shrink-0 text-sidebar-foreground/50 transition-transform duration-200',
                       openMenus[item.name] ? 'rotate-180' : '',
+                      ui.sidebarCollapsed ? 'md:hidden' : ''
                     ]"
                   />
                 </button>
                 <!-- Children -->
                 <div
-                  v-show="
-                    (!ui.sidebarCollapsed || ui.sidebarOpen) &&
-                    openMenus[item.name]
-                  "
+                  v-show="openMenus[item.name]"
                   class="pl-7 pr-2 py-1 space-y-0.5"
+                  :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
                 >
                   <RouterLink
                     v-for="child in item.children"
@@ -236,25 +234,23 @@
                     ]"
                   />
                   <span
-                    v-show="!ui.sidebarCollapsed || ui.sidebarOpen"
                     class="flex-1 text-left truncate"
+                    :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
                     >{{ item.label }}</span
                   >
 
-                  <span
-                    v-if="
-                      (!ui.sidebarCollapsed || ui.sidebarOpen) && item.badge
-                    "
-                    class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
-                  >
-                    {{ item.badge }}
-                  </span>
-                  <span
-                    v-else-if="
-                      ui.sidebarCollapsed && !ui.sidebarOpen && item.badge
-                    "
-                    class="absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full"
-                  />
+                  <template v-if="item.badge">
+                    <span
+                      class="bg-primary text-primary-foreground text-xs rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1"
+                      :class="ui.sidebarCollapsed ? 'md:hidden' : ''"
+                    >
+                      {{ item.badge }}
+                    </span>
+                    <span
+                      class="hidden absolute top-0.5 right-0.5 w-2 h-2 bg-primary rounded-full"
+                      :class="ui.sidebarCollapsed ? 'md:block' : ''"
+                    />
+                  </template>
                 </button>
               </RouterLink>
             </template>
