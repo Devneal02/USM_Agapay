@@ -187,15 +187,17 @@
               <FileText :size="14" class="text-primary" />
             </div>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <span class="text-sm font-semibold text-primary">
+              <div class="flex items-center gap-2 min-w-0">
+                <span
+                  class="text-sm font-semibold text-primary truncate min-w-0"
+                >
                   #{{
                     ticket.tracking_number ||
                     ticket.ticket_number ||
                     ticket.id
                   }}
                 </span>
-                <StatusBadge :status="ticket.status" size="sm" />
+                <StatusBadge :status="ticket.status" size="sm" class="shrink-0" />
               </div>
               <p class="mt-0.5 truncate text-xs text-muted-foreground">
                 {{ ticket.service?.name || "Unknown service" }} ·

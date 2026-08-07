@@ -594,6 +594,7 @@ const routes = [
     meta: {
       requiresAuth: true,
       permission: "settings.view",
+      roles: ["system_admin"],
       layout: "app",
       titleKey: "Site Settings",
       breadcrumb: [{ label: "Admin" }, { label: "Site Settings" }],

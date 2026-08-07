@@ -216,9 +216,9 @@
         :to="`/tickets/${ticket.id}`"
         class="block rounded-lg border border-border bg-card p-4 transition-colors duration-200 hover:border-emerald-500/50 motion-reduce:transition-none"
       >
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ ticket.id }}</span>
-          <StatusBadge :status="ticket.status" />
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <span class="font-mono text-xs text-muted-foreground tabular-nums truncate min-w-0">{{ ticket.id }}</span>
+          <StatusBadge :status="ticket.status" class="shrink-0" />
         </div>
         <p class="mt-2 font-semibold text-foreground">{{ ticket.title }}</p>
         <p class="mt-1 text-sm text-muted-foreground">{{ ticket.service?.name ?? '-' }}</p>

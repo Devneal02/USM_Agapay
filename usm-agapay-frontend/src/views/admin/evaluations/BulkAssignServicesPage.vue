@@ -1,5 +1,5 @@
 <template>
-  <div class="p-6 max-w-[1000px] mx-auto">
+  <div class="px-4 py-5 sm:p-6 max-w-[1000px] mx-auto">
     <AppPageHeader
       title="Assign Services to Template"
       :subtitle="template?.name"
@@ -24,10 +24,10 @@
       <Loader2 class="animate-spin text-muted-foreground" :size="24" />
     </div>
 
-    <div v-else-if="template" class="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col md:flex-row h-[600px]">
+    <div v-else-if="template" class="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col md:flex-row md:h-[600px]">
       
       <!-- Available Services -->
-      <div class="flex-1 border-b md:border-b-0 md:border-r border-border flex flex-col">
+      <div class="flex-1 border-b md:border-b-0 md:border-r border-border flex flex-col h-[40vh] md:h-auto">
         <div class="p-4 border-b border-border bg-muted/20">
           <h3 class="font-semibold text-foreground mb-1">Available Services</h3>
           <p class="text-xs text-muted-foreground mb-3">Services in this office without this template.</p>
@@ -59,7 +59,7 @@
       </div>
 
       <!-- Assigned Services -->
-      <div class="flex-1 flex flex-col bg-emerald-50/30 dark:bg-emerald-900/10">
+      <div class="flex-1 flex flex-col bg-emerald-50/30 dark:bg-emerald-900/10 h-[40vh] md:h-auto">
         <div class="p-4 border-b border-border bg-emerald-100/50 dark:bg-emerald-900/30">
           <h3 class="font-semibold text-emerald-900 dark:text-emerald-100 mb-1">Assigned Services</h3>
           <p class="text-xs text-emerald-700/70 dark:text-emerald-300/70 mb-3">Services that will use this template.</p>

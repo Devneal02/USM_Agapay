@@ -7,11 +7,11 @@
     />
 
     <div
-      class="h-[calc(100vh-14rem)] min-h-[600px] flex rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
+      class="flex flex-col lg:flex-row lg:h-[calc(100vh-14rem)] lg:min-h-[600px] rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
     >
       <!-- Left Sidebar: Roles List -->
       <aside
-        class="w-64 lg:w-72 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
+        class="w-full lg:w-72 flex flex-col border-b lg:border-b-0 lg:border-r border-border/50 bg-background/40 shrink-0 z-10 max-h-[40vh] lg:max-h-none"
       >
         <header class="px-5 h-[68px] border-b border-border/50 shrink-0 bg-background/20 flex items-center gap-2">
           <Shield class="text-muted-foreground" :size="16" />
@@ -106,7 +106,7 @@
         <template v-if="selectedRole">
           <!-- Main Header -->
           <header
-            class="flex items-center justify-between px-5 h-[68px] border-b border-border/50 bg-card/40 shrink-0 gap-4 backdrop-blur-sm z-10 group"
+            class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2 sm:px-5 sm:h-[68px] border-b border-border/50 bg-card/40 shrink-0 backdrop-blur-sm z-10 group"
           >
             <div class="flex items-center gap-2 overflow-hidden">
               <Key class="text-muted-foreground shrink-0" :size="16" />
@@ -144,7 +144,7 @@
               </h2>
             </div>
 
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full lg:w-auto lg:justify-end lg:shrink-0">
               <div class="relative hidden md:block min-w-[240px]">
                 <Search
                   :size="15"

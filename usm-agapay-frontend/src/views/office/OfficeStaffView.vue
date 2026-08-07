@@ -75,7 +75,7 @@
               {{ t("office.staff.table.name") }}
             </th>
             <th
-              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
             >
               {{ t("office.staff.table.email") }}
             </th>
@@ -99,8 +99,9 @@
           >
             <td class="px-4 py-3">
               <p class="font-medium text-foreground">{{ staff.name }}</p>
+              <p class="text-xs text-muted-foreground sm:hidden">{{ staff.email }}</p>
             </td>
-            <td class="px-4 py-3 text-muted-foreground">{{ staff.email }}</td>
+            <td class="hidden px-4 py-3 text-muted-foreground sm:table-cell">{{ staff.email }}</td>
             <td class="px-4 py-3 text-center">
               <div
                 class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"

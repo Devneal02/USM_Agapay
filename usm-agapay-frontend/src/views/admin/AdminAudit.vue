@@ -46,10 +46,10 @@
             <option v-for="et in entityTypeOptions" :key="et" :value="et">{{ et }}</option>
           </select>
 
-          <div class="flex items-center gap-1.5">
-            <input v-model="filters.from_date" type="date" class="input max-w-[150px]" aria-label="From date">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input v-model="filters.from_date" type="date" class="input flex-1 min-w-0 max-w-[150px]" aria-label="From date">
             <span class="text-xs text-muted-foreground">–</span>
-            <input v-model="filters.to_date" type="date" class="input max-w-[150px]" aria-label="To date">
+            <input v-model="filters.to_date" type="date" class="input flex-1 min-w-0 max-w-[150px]" aria-label="To date">
           </div>
         </div>
 

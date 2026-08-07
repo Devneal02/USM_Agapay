@@ -15,6 +15,7 @@ import {
   FileText,
   Scale,
 } from "lucide-vue-next";
+import { Roles } from "@/constants/roles";
 
 export const adminModules = [
   // ── Management ─────────────────────────────────────────────
@@ -117,6 +118,7 @@ export const adminModules = [
     icon: FileText,
     group: "Management",
     permission: "settings.view",
+    roles: [Roles.SYSTEM_ADMIN],
   },
 
   // ── Reports ────────────────────────────────────────────────
@@ -138,7 +140,7 @@ export const adminModules = [
   }
 ];
 
-export function getVisibleModules(hasPermission) {
+export function getVisibleModules(hasPermission, role) {
   function filterItems(items) {
     return items
       .map((item) => {
@@ -151,6 +153,7 @@ export function getVisibleModules(hasPermission) {
           return cloned;
         }
 
+        if (cloned.roles && role && !cloned.roles.includes(role)) return null;
         if (!cloned.permission) return cloned;
         return hasPermission(cloned.permission) ? cloned : null;
       })

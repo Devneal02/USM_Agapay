@@ -47,9 +47,13 @@ function closeDropdown() {
 function updatePosition() {
   if (open.value && dropdownRef.value) {
     const rect = dropdownRef.value.getBoundingClientRect();
+    // Keep the menu fully on-screen: floor the right offset at 8px so the
+    // dropdown never clips off the left edge on narrow viewports.
+    const rawRight = window.innerWidth - rect.right;
+    const maxRight = Math.max(8, window.innerWidth - 148);
     position.value = {
       top: `${rect.bottom + 4}px`,
-      right: `${window.innerWidth - rect.right}px`
+      right: `${Math.min(rawRight, maxRight)}px`,
     };
   }
 }

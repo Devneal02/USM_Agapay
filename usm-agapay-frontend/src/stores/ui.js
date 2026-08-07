@@ -93,6 +93,9 @@ export const useUiStore = defineStore("ui", () => {
   function closeMobileSidebar() {
     sidebarOpen.value = false;
   }
+  function toggleMobileSidebar() {
+    sidebarOpen.value = !sidebarOpen.value;
+  }
 
   // Toasts
   /**
@@ -212,6 +215,7 @@ export const useUiStore = defineStore("ui", () => {
     toggleSidebar,
     openMobileSidebar,
     closeMobileSidebar,
+    toggleMobileSidebar,
     // toasts
     toast,
     toastSuccess,

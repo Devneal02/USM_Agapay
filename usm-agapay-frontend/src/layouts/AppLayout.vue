@@ -19,6 +19,7 @@
 
     <!-- Sidebar -->
     <aside
+      id="mobile-sidebar"
       :class="[
         'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:relative md:flex md:pt-0 transition-all duration-300',
         ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
@@ -244,7 +245,9 @@
       >
         <!-- Mobile Menu Toggle -->
         <button
-          @click="ui.openMobileSidebar()"
+          @click="ui.toggleMobileSidebar()"
+          :aria-expanded="ui.sidebarOpen"
+          aria-controls="mobile-sidebar"
           class="md:hidden p-1.5 -ml-1.5 text-muted-foreground hover:bg-muted rounded-md transition-colors duration-150 active:scale-95 transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Menu size="20" />
@@ -597,7 +600,7 @@ const navItems = computed(() => {
   const core = getCoreNavigation(authStore.role).filter(
     (item) => !item.permission || hasPermission(item.permission),
   );
-  const modules = getVisibleModules(hasPermission);
+  const modules = getVisibleModules(hasPermission, authStore.role);
   const universal = UNIVERSAL_ITEMS.filter(
     (item) => !item.permission || hasPermission(item.permission),
   );
