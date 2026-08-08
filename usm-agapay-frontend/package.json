@@ -11,8 +11,8 @@
   "dependencies": {
     "@primevue/themes": "^4.5.4",
     "@u40butch/kanban": "^1.0.1",
+    "apexcharts": "^6.7.0",
     "axios": "^1.7.9",
-    "chart.js": "^4.5.1",
     "docx-preview": "^0.4.0",
     "html2canvas": "^1.4.1",
     "laravel-echo": "^1.17.1",

@@ -28,24 +28,24 @@
               <p class="text-sm text-muted-foreground">Update your account's appearance settings</p>
             </div>
             
-            <div class="inline-flex items-center p-1 bg-muted rounded-xl border border-border w-fit mt-2">
+            <div class="flex w-full flex-wrap items-center p-1 bg-muted rounded-xl border border-border mt-2 sm:w-fit sm:inline-flex">
               <button 
                 @click="ui.setTheme('light')"
-                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex flex-1 items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors sm:flex-none sm:px-5"
                 :class="ui.theme === 'light' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Sun :size="16" /> Light
               </button>
               <button 
                 @click="ui.setTheme('dark')"
-                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex flex-1 items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors sm:flex-none sm:px-5"
                 :class="ui.theme === 'dark' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Moon :size="16" /> Dark
               </button>
               <button 
                 @click="ui.setTheme('system')"
-                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex flex-1 items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors sm:flex-none sm:px-5"
                 :class="ui.theme === 'system' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Monitor :size="16" /> System

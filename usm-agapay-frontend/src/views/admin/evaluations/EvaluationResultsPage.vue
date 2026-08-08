@@ -8,7 +8,7 @@
 
     <!-- Toolbar -->
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative min-w-0 flex-1 w-full sm:w-auto">
         <Search
           :size="16"
           class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"

@@ -5,8 +5,7 @@
         <label class="filter-label">{{ t('performance.filters.dateFrom') }}</label>
         <input
           type="date"
-          :value="filters.date_from"
-          @input="updateFilter('date_from', $event.target.value)"
+          v-model="filters.date_from"
           class="filter-input"
         />
       </div>
@@ -14,16 +13,14 @@
         <label class="filter-label">{{ t('performance.filters.dateTo') }}</label>
         <input
           type="date"
-          :value="filters.date_to"
-          @input="updateFilter('date_to', $event.target.value)"
+          v-model="filters.date_to"
           class="filter-input"
         />
       </div>
       <div v-if="showStatus" class="filter-group">
         <label class="filter-label">{{ t('performance.filters.status') }}</label>
         <select
-          :value="filters.status"
-          @change="updateFilter('status', $event.target.value)"
+          v-model="filters.status"
           class="filter-input"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
@@ -33,8 +30,7 @@
       <div v-if="showCategory" class="filter-group">
         <label class="filter-label">{{ t('performance.filters.category') }}</label>
         <select
-          :value="filters.category"
-          @change="updateFilter('category', $event.target.value)"
+          v-model="filters.category"
           class="filter-input"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
@@ -44,8 +40,7 @@
       <div v-if="showPriority" class="filter-group">
         <label class="filter-label">{{ t('performance.filters.priority') }}</label>
         <select
-          :value="filters.priority"
-          @change="updateFilter('priority', $event.target.value)"
+          v-model="filters.priority"
           class="filter-input"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
@@ -55,8 +50,7 @@
       <div v-if="showOffice" class="filter-group">
         <label class="filter-label">{{ t('performance.filters.office') }}</label>
         <select
-          :value="filters.office_id"
-          @change="updateFilter('office_id', $event.target.value)"
+          v-model="filters.office_id"
           class="filter-input"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
@@ -66,8 +60,7 @@
       <div v-if="showStaff" class="filter-group">
         <label class="filter-label">{{ t('performance.filters.staff') }}</label>
         <select
-          :value="filters.staff_id"
-          @change="updateFilter('staff_id', $event.target.value)"
+          v-model="filters.staff_id"
           class="filter-input"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
@@ -133,10 +126,6 @@ const filters = reactive({
   office_id: '',
   staff_id: '',
 });
-
-function updateFilter(key, value) {
-  filters[key] = value;
-}
 
 function applyFilters() {
   const active = {};

@@ -110,9 +110,7 @@
               <td
                 v-for="c in columns"
                 :key="c.key"
-                :class="[
-                  colWidthClass(c)
-                ]"
+                :style="c.width ? { width: typeof c.width === 'number' ? c.width + 'px' : c.width } : undefined"
               >
                   <div
                     :class="[
@@ -161,7 +159,7 @@
     </div>
 
     <!-- Pagination -->
-    <div v-if="pageCount > 1" class="flex items-center justify-between mt-4 text-xs text-muted-foreground">
+    <div v-if="pageCount > 1" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-4 text-xs text-muted-foreground">
       <span class="tabular-nums">
         Showing {{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, sorted.length) }} of {{ sorted.length }}
       </span>
@@ -231,12 +229,6 @@ watch(q, () => {
 
 const getAccessor = (col, row) => {
   return col.accessor ? col.accessor(row) : row[col.key];
-};
-
-const colWidthClass = (col) => {
-  if (!col.width) return '';
-  if (typeof col.width === 'number') return `w-[${col.width}px]`;
-  return '';
 };
 
 const filtered = computed(() => {

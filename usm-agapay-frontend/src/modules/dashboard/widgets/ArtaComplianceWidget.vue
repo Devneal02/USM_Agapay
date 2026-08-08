@@ -10,10 +10,10 @@
       <div
         v-for="row in rows"
         :key="row.key"
-        class="flex items-center justify-between text-sm"
+        class="flex items-center justify-between gap-3 text-sm"
       >
-        <span class="text-muted-foreground">{{ row.label }}</span>
-        <strong :class="['font-mono-tabular', row.color]">{{ row.value }}</strong>
+        <span class="text-muted-foreground min-w-0">{{ row.label }}</span>
+        <strong :class="['font-mono-tabular shrink-0', row.color]">{{ row.value }}</strong>
       </div>
     </div>
   </WidgetShell>

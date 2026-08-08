@@ -42,6 +42,23 @@
       </div>
     </section>
 
+    <!-- Key Features -->
+    <section>
+      <div class="text-center mb-8">
+        <h2 class="text-xl font-bold text-foreground">Key Features</h2>
+        <p class="text-sm text-muted-foreground mt-1">Core capabilities that power USM Agapay</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div v-for="feature in features" :key="feature.name" class="rounded-xl border border-border/60 bg-card p-5 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300">
+          <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+            <component :is="feature.icon" :size="20" />
+          </div>
+          <h3 class="text-sm font-semibold text-foreground mb-1">{{ feature.name }}</h3>
+          <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">{{ feature.description }}</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Development Team -->
     <section>
       <div class="text-center mb-8">
@@ -98,7 +115,36 @@
       </div>
     </section>
 
+    <!-- Project Information -->
+    <section class="rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-sm">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <FileText :size="20" />
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-foreground">Project Information</h2>
+        </div>
+      </div>
+      <dl class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm">
+        <div v-for="info in projectInfo" :key="info.label" class="flex flex-col gap-0.5">
+          <dt class="text-muted-foreground text-xs font-medium">{{ info.label }}</dt>
+          <dd class="text-foreground font-semibold">{{ info.value }}</dd>
+        </div>
+      </dl>
+    </section>
 
+    <!-- Acknowledgement -->
+    <section class="rounded-2xl border border-border/60 bg-gradient-to-br from-emerald-500/5 to-background p-6 sm:p-8 shadow-sm">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <Heart :size="20" />
+        </div>
+        <h2 class="text-lg font-bold text-foreground">Acknowledgement</h2>
+      </div>
+      <p class="text-sm sm:text-base text-muted-foreground leading-relaxed">
+        The development team extends its sincere gratitude to the University of Southern Mindanao, the College of Engineering and Information Technology, the faculty members, research advisers, and everyone who contributed to the successful development of USM Agapay. This project reflects the team's commitment to leveraging technology to improve transparency, accountability, and service excellence throughout the University.
+      </p>
+    </section>
   </div>
 </template>
 
@@ -107,7 +153,17 @@ import { ref, onMounted } from 'vue';
 import {
   Target,
   Eye,
-
+  Ticket,
+  ClipboardList,
+  Building2,
+  Bell,
+  BarChart3,
+  Activity,
+  Shield,
+  FileSearch,
+  CheckCheck,
+  FileText,
+  Heart,
   Github,
   Linkedin,
 } from 'lucide-vue-next';
@@ -115,6 +171,27 @@ import { useSiteSettings } from "@/composables/useSiteSettings";
 
 const { siteName, logoLightUrl, fetchSettings } = useSiteSettings();
 onMounted(fetchSettings);
+
+const features = [
+  { name: 'Digital Ticket Submission', description: 'Submit service requests online with detailed descriptions and file attachments.', icon: Ticket },
+  { name: 'Ticket Tracking', description: 'Track the real-time status of your service requests from submission to resolution.', icon: ClipboardList },
+  { name: 'Office Assignment', description: 'Tickets are automatically routed to the appropriate office for efficient handling.', icon: Building2 },
+  { name: 'Real-time Notifications', description: 'Receive instant updates on ticket status changes and new assignments.', icon: Bell },
+  { name: 'Reports & Analytics', description: 'Comprehensive analytics and reports for data-driven decision making.', icon: BarChart3 },
+  { name: 'Office Performance Monitoring', description: 'Monitor office performance metrics and service delivery efficiency.', icon: Activity },
+  { name: 'Role-Based Access Control', description: 'Granular permissions ensure secure access based on user roles.', icon: Shield },
+  { name: 'Audit Logs', description: 'Complete audit trail of all system activities for accountability.', icon: FileSearch },
+  { name: 'ARTA-Compliant Workflow', description: 'Built-in compliance with ARTA standards for streamlined government service delivery.', icon: CheckCheck },
+];
+
+const projectInfo = [
+  { label: 'Project', value: 'USM Agapay' },
+  { label: 'Institution', value: 'University of Southern Mindanao' },
+  { label: 'College', value: 'College of Engineering and Information Technology' },
+  { label: 'Program', value: 'Bachelor of Science in Computer Science' },
+  { label: 'Development Team', value: 'BS Computer Science Interns' },
+  { label: 'Version', value: '1.0.0' },
+];
 
 const team = ref([
   {

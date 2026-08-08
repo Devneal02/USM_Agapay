@@ -373,7 +373,7 @@
       </div> <!-- /Main Content Area -->
 
       <!-- Footer Actions -->
-      <div class="px-6 md:px-8 py-4 border-t bg-muted/5 flex items-center justify-between">
+      <div class="px-4 md:px-8 py-4 border-t bg-muted/5 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
         <button 
           v-if="currentStep > 1" 
           type="button" 
@@ -382,9 +382,9 @@
         >
           Previous
         </button>
-        <div v-else></div> <!-- Spacer -->
+        <span v-else></span> <!-- Spacer -->
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
           <RouterLink to="/tickets" class="btn btn-ghost text-muted-foreground">Cancel</RouterLink>
           <button 
             v-if="currentStep < 3" 

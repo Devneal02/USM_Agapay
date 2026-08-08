@@ -41,7 +41,7 @@
     </div>
 
     <!-- Services Table -->
-    <div v-else class="overflow-hidden rounded-lg border border-border bg-card">
+    <div v-else class="overflow-x-auto rounded-lg border border-border bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-border bg-muted/30">
@@ -84,7 +84,7 @@
             class="transition-colors hover:bg-muted/20"
           >
             <td class="px-4 py-3">
-              <p class="font-medium text-foreground">{{ svc.name }}</p>
+              <p class="max-w-[18rem] truncate font-medium text-foreground">{{ svc.name }}</p>
               <p class="mt-0.5 text-xs text-muted-foreground line-clamp-1">
                 {{ svc.description || "No description" }}
               </p>

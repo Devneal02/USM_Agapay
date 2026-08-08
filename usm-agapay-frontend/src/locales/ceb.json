@@ -120,14 +120,22 @@
     "status": "Status",
     "noDescription": "Walay deskripsiyon",
     "disable": "I-disable",
-    "enable": "I-enable"
+    "enable": "I-enable",
+    "remove": "Remove"
   },
   "nav": {
     "groups": {
       "main": "Panguna",
       "staff": "Staff",
       "officeAdmin": "Admin sa Opisina",
-      "admin": "Admin"
+      "admin": "Admin",
+      "operations": "Operations",
+      "office": "Office",
+      "reports": "Reports",
+      "management": "Administration",
+      "account": "Account",
+      "support": "Support",
+      "system": "System"
     },
     "items": {
       "about": "Bahin",
@@ -156,7 +164,25 @@
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
       "systemLogs": "Mga System Log",
-      "legalDocuments": "Legal"
+      "legalDocuments": "Legal",
+      "tickets": "Tickets",
+      "pendingEvaluations": "Pending Evaluation",
+      "staffManagement": "Staff",
+      "roles": "Roles & Permissions",
+      "staffPerformance": "Staff Reports",
+      "officePerformance": "Office Reports",
+      "universityPerformance": "University Reports",
+      "officeMonitor": "Office Monitor",
+      "auditLogs": "Audit Logs",
+      "settings": "Settings",
+      "systemHealth": "System Health",
+      "faqManagement": "FAQs",
+      "serviceManagement": "Services",
+      "scheduleManagement": "Schedules",
+      "ticketManagement": "All Tickets",
+      "officeServices": "Office Services",
+      "help": "Help & Support",
+      "faq": "FAQs"
     },
     "mobile": {
       "home": "Home",
@@ -169,7 +195,8 @@
       "services": "Mga Serbisyo",
       "staff": "Staff",
       "overview": "Kinatibuk-an",
-      "arta": "ARTA"
+      "arta": "ARTA",
+      "performance": "Reports"
     },
     "header": {
       "main": "Pangunang nabigasyon",
@@ -262,7 +289,8 @@
         "users": "Users",
         "offices": "Offices",
         "services": "Services",
-        "arta": "ARTA Compliance"
+        "arta": "ARTA Compliance",
+        "roles": "Roles & Permissions"
       },
       "quickLinks": {
         "kicker": "Management",
@@ -716,7 +744,17 @@
     "systemHealth": "Kahimsog sa System",
     "notFound": "404 Wala Makita",
     "myAssignedTickets": "My Assigned Tickets",
-    "allTickets": "All Tickets"
+    "allTickets": "All Tickets",
+    "tickets": "Tickets",
+    "faq": "Frequently Asked Questions",
+    "evaluationResults": "Results",
+    "staffPerformance": "Performance",
+    "officePerformance": "Office Reports",
+    "universityPerformance": "University Reports",
+    "auditLogsReports": "Audit Logs",
+    "officeMonitor": "Office Monitor",
+    "faqManagement": "FAQs Management",
+    "officeServices": "Office Services"
   },
   "status": {
     "submitted": "Gisumiter",
@@ -1004,17 +1042,45 @@
         "save": "Dili ma-save ang user.",
         "statusChange": "Dili ma-usab ang status.",
         "roleAssign": "Dili ma-talaga ang role.",
-        "impersonate": "Dili ma-gayahon ang user nga naa."
+        "impersonate": "Dili ma-gayahon ang user nga naa.",
+        "create": "User could not be created.",
+        "delete": "User could not be deleted."
       },
       "toast": {
         "statusUpdated": "Na-update ang status sa {status}.",
         "roleAssigned": "Na-update ang role sa {role}.",
-        "impersonated": "Karon nagtan-aw isip {name}"
+        "impersonated": "Karon nagtan-aw isip {name}",
+        "userCreated": "User created successfully.",
+        "userDeleted": "User deleted successfully."
       },
       "impersonate": "Gayahon ang User",
       "impersonateModal": {
         "title": "Gayahon ang User",
         "confirm": "Gayahon"
+      },
+      "viewPermissions": "View Permissions",
+      "createUser": "Create User",
+      "permissionsModal": {
+        "title": "User Permissions",
+        "roleDescription": "Permissions inherited from this role",
+        "permissions": "Permissions",
+        "total": "total",
+        "noPermissions": "No permissions assigned"
+      },
+      "createModal": {
+        "title": "Create User",
+        "name": "Name",
+        "email": "Email",
+        "emailRequired": "Email is required.",
+        "password": "Password",
+        "passwordRequired": "Password is required.",
+        "passwordConfirmation": "Confirm Password",
+        "role": "Role",
+        "submit": "Create User"
+      },
+      "deleteModal": {
+        "title": "Delete User",
+        "description": "Are you sure you want to delete {name}? This action cannot be undone."
       }
     },
     "dashboard": {
@@ -1045,6 +1111,41 @@
         "onTrack": "Naa sa plano",
         "warning": "Adunay pahimangno",
         "breached": "Nalapas sa oras"
+      }
+    },
+    "faq": {
+      "kicker": "Knowledge base",
+      "title": "FAQs",
+      "subtitle": "Frequently asked questions displayed on the Help & Support page.",
+      "newFaq": "New FAQ",
+      "searchPlaceholder": "Search questions",
+      "searchAria": "Search FAQ questions",
+      "filterCategoryAria": "Filter by category",
+      "allCategories": "All categories",
+      "editTitle": "Edit FAQ",
+      "newTitle": "New FAQ",
+      "deleteTitle": "Delete FAQ",
+      "deleteConfirm": "Are you sure you want to delete this FAQ entry? This action cannot be undone.",
+      "table": {
+        "order": "#",
+        "question": "Question",
+        "category": "Category"
+      },
+      "empty": {
+        "title": "No FAQs found",
+        "description": "Create FAQs to help users find answers to common questions."
+      },
+      "form": {
+        "question": "Question",
+        "answer": "Answer",
+        "category": "Category",
+        "categoryPlaceholder": "e.g. Account, Tickets, ARTA",
+        "sortOrder": "Sort Order",
+        "activeLabel": "Visible on the Help & Support page",
+        "submit": "Create FAQ"
+      },
+      "errors": {
+        "save": "FAQ could not be saved."
       }
     }
   },
@@ -1610,7 +1711,19 @@
     "emailSupport": "Email Support",
     "faqLabel": "FAQ",
     "faqTitle": "Frequently Asked Questions",
-    "supportTeam": "Support Team"
+    "supportTeam": "Support Team",
+    "faq": {
+      "kicker": "Knowledge Base",
+      "title": "Frequently Asked Questions",
+      "subtitle": "Browse frequently asked questions to find quick answers.",
+      "searchPlaceholder": "Search questions or answers",
+      "filterCategory": "Filter by category",
+      "allCategories": "All categories",
+      "empty": {
+        "title": "No FAQs found",
+        "description": "There are no frequently asked questions available yet."
+      }
+    }
   },
   "notFound": {
     "message": "The page you are looking for does not exist or has been moved.",
@@ -1724,6 +1837,316 @@
       "avgTime": "Avg nga Oras sa Resolusyon",
       "users": "Kinatibuk-ang Gumagamit",
       "activeUsers": "Aktibong Gumagamit"
+    }
+  },
+  "performance": {
+    "filters": {
+      "dateFrom": "Date From",
+      "dateTo": "Date To",
+      "status": "Status",
+      "category": "Category",
+      "priority": "Priority",
+      "office": "Office",
+      "staff": "Staff",
+      "all": "All",
+      "apply": "Apply Filters",
+      "reset": "Reset",
+      "searchStaff": "Search staff...",
+      "searchOffice": "Search office...",
+      "searchLogs": "Search logs...",
+      "action": "Action",
+      "entityType": "Entity Type",
+      "loadMore": "Load More"
+    },
+    "export": {
+      "export": "Export",
+      "exporting": "Exporting...",
+      "csv": "Export as CSV",
+      "json": "Export as JSON"
+    },
+    "empty": {
+      "staffRankings": "No staff rankings available yet.",
+      "officeRankings": "No office rankings available yet.",
+      "auditLogs": "No audit logs found.",
+      "staffData": "No staff data available."
+    },
+    "staff": {
+      "kicker": "Performance Reports",
+      "title": "Performance Report",
+      "subtitle": "Personal ticket handling performance, productivity metrics, and historical trends.",
+      "errors": {
+        "load": "Failed to load staff performance."
+      },
+      "cards": {
+        "assigned": "Assigned Tickets",
+        "assignedSub": "Total tickets assigned",
+        "open": "Open Tickets",
+        "openSub": "Awaiting action",
+        "inProgress": "In Progress",
+        "inProgressSub": "Currently working on",
+        "resolved": "Resolved Tickets",
+        "resolvedSub": "Successfully completed",
+        "closed": "Closed Tickets",
+        "closedSub": "Fully closed",
+        "overdue": "Overdue Tickets",
+        "overdueSub": "Past ARTA deadline",
+        "avgResponse": "Avg Response Time",
+        "avgResponseSub": "Time to first action",
+        "avgResolution": "Avg Resolution Time",
+        "avgResolutionSub": "Time to resolve",
+        "satisfaction": "Satisfaction Rating",
+        "satisfactionSub": "Customer feedback"
+      },
+      "charts": {
+        "monthly": "Monthly Tickets Handled",
+        "statusDistribution": "Ticket Status Distribution",
+        "resolutionTrend": "Resolution Time Trend",
+        "categories": "Ticket Categories",
+        "dailyProductivity": "Daily Productivity",
+        "weeklyTrend": "Weekly Performance Trend"
+      },
+      "metrics": {
+        "kicker": "Metrics",
+        "title": "Performance Metrics",
+        "totalAssigned": "Total Assigned",
+        "totalCompleted": "Total Completed",
+        "completionRate": "Completion Rate",
+        "avgResolution": "Avg Resolution Time",
+        "avgResponse": "Avg Response Time",
+        "avgPerDay": "Avg Tickets / Day",
+        "mostCommon": "Most Common Category",
+        "satisfaction": "Satisfaction Rating"
+      },
+      "table": {
+        "kicker": "History",
+        "title": "Recent Tickets",
+        "ticketId": "Ticket ID",
+        "category": "Category",
+        "student": "Student",
+        "dateAssigned": "Date Assigned",
+        "dateResolved": "Date Resolved",
+        "processingTime": "Processing Time"
+      }
+    },
+    "office": {
+      "kicker": "Performance Reports",
+      "title": "Office Reports",
+      "subtitle": "Office-wide performance analytics, staff productivity, and operational metrics.",
+      "errors": {
+        "load": "Failed to load office performance."
+      },
+      "cards": {
+        "total": "Total Tickets",
+        "submitted": "Submitted Tickets",
+        "inProgress": "In Progress",
+        "resolved": "Resolved",
+        "closed": "Closed",
+        "avgResolution": "Avg Resolution Time",
+        "avgResponse": "Avg Response Time",
+        "satisfaction": "Satisfaction",
+        "totalStaff": "Total Staff",
+        "activeStaff": "Active Staff"
+      },
+      "staffAnalytics": {
+        "kicker": "Staff Analytics",
+        "title": "Staff Performance Analytics"
+      },
+      "charts": {
+        "ticketsPerMonth": "Tickets per Month",
+        "byCategory": "Tickets by Category",
+        "staffProductivity": "Staff Productivity Comparison",
+        "staffWorkload": "Staff Workload Distribution",
+        "resolutionTrend": "Resolution Trend",
+        "statusDistribution": "Ticket Status Distribution"
+      },
+      "rankings": {
+        "kicker": "Rankings",
+        "title": "Performance Ranking",
+        "byProductivity": "By Productivity Score",
+        "byResolutionSpeed": "By Resolution Speed",
+        "byCompleted": "By Tickets Completed",
+        "bySatisfaction": "By Customer Satisfaction"
+      },
+      "sorting": {
+        "highestProductivity": "Highest Productivity",
+        "fastestResolution": "Fastest Resolution",
+        "mostCompleted": "Most Completed",
+        "highestSatisfaction": "Highest Satisfaction",
+        "lowestSubmitted": "Lowest Submitted"
+      },
+      "table": {
+        "kicker": "Details",
+        "title": "Staff Performance Table"
+      },
+      "workload": {
+        "active": "Active",
+        "resolved": "Resolved",
+        "submitted": "Submitted",
+        "cancelled": "Cancelled"
+      }
+    },
+    "university": {
+      "kicker": "Performance Reports",
+      "title": "University Reports",
+      "subtitle": "University-wide analytics, office comparisons, rankings, and system monitoring.",
+      "errors": {
+        "load": "Failed to load university performance."
+      },
+      "cards": {
+        "total": "Total Tickets",
+        "active": "Active Tickets",
+        "resolved": "Resolved",
+        "cancelled": "Cancelled",
+        "closed": "Closed",
+        "offices": "Total Offices",
+        "staff": "Total Staff",
+        "admins": "Office Administrators",
+        "avgResolution": "Avg Resolution Time",
+        "avgResponse": "Avg Response Time",
+        "satisfaction": "Satisfaction"
+      },
+      "officeComparison": {
+        "kicker": "Comparison",
+        "title": "Office Performance Comparison",
+        "totalTickets": "Total Tickets",
+        "completionRate": "Completion Rate",
+        "avgResolution": "Avg Resolution",
+        "avgResponse": "Avg Response",
+        "pending": "Pending"
+      },
+      "rankings": {
+        "kicker": "Office Rankings",
+        "title": "Office Performance Rankings"
+      },
+      "staffRankings": {
+        "kicker": "Staff Rankings",
+        "title": "University-wide Staff Rankings"
+      },
+      "analytics": {
+        "monthlyTrends": "Monthly Ticket Trends",
+        "statusDistribution": "Status Distribution",
+        "volumeByOffice": "Volume by Office",
+        "priorityDistribution": "Priority Distribution",
+        "categories": "Ticket Categories",
+        "peakHours": "Peak Submission Hours",
+        "userActivity": "User Activity",
+        "systemUsage": "System Usage",
+        "forecasting": "Ticket Forecasting (Next 3 Months)",
+        "historicalTrends": "Historical Performance Trends",
+        "created": "Created",
+        "resolved": "Resolved"
+      },
+      "adminReports": {
+        "kicker": "Generate Reports",
+        "title": "Administrative Reports",
+        "officePerformance": "Office Performance",
+        "staffPerformance": "Staff Performance",
+        "ticketAnalytics": "Ticket Analytics",
+        "userActivity": "User Activity",
+        "satisfaction": "Citizen Satisfaction",
+        "artaCompliance": "ARTA Metrics",
+        "annual": "Annual Report",
+        "monthly": "Monthly Report"
+      }
+    },
+    "audit": {
+      "kicker": "Audit & Monitoring",
+      "title": "Audit Logs",
+      "subtitle": "User activity, ticket history, login events, and security monitoring.",
+      "errors": {
+        "load": "Failed to load audit logs."
+      },
+      "stats": {
+        "totalEvents": "Total Events",
+        "uniqueUsers": "Unique Users",
+        "loginEvents": "Login Events",
+        "ticketActions": "Ticket Actions"
+      },
+      "actions": {
+        "created": "Created",
+        "updated": "Updated",
+        "deleted": "Deleted",
+        "login": "Login",
+        "logout": "Logout"
+      },
+      "entities": {
+        "ticket": "Ticket",
+        "user": "User",
+        "office": "Office",
+        "service": "Service",
+        "evaluation": "Evaluation"
+      }
+    },
+    "officeMonitor": {
+      "kicker": "Office Monitoring",
+      "title": "Office Reports",
+      "subtitle": "Overview of all registered offices with key performance indicators and drill-down details.",
+      "errors": {
+        "load": "Failed to load office performance data."
+      },
+      "metrics": {
+        "totalTickets": "Total Tickets",
+        "completionRate": "Completion",
+        "avgResolution": "Avg Resolution",
+        "avgResponse": "Avg Response",
+        "pending": "Pending",
+        "productivity": "Productivity"
+      },
+      "detail": {
+        "kicker": "Office Details",
+        "monthlyChart": "Monthly Ticket Volume",
+        "categoryChart": "Tickets by Category",
+        "staffProductivity": "Staff Productivity",
+        "productivity": "Productivity Score",
+        "statusDist": "Status Distribution",
+        "cards": {
+          "total": "Total Tickets",
+          "open": "Open",
+          "resolved": "Resolved",
+          "closed": "Closed",
+          "overdue": "Overdue",
+          "avgResolution": "Avg Resolution Time",
+          "avgResponse": "Avg Response Time",
+          "satisfaction": "Satisfaction Rating"
+        }
+      },
+      "rankingTable": {
+        "kicker": "Rankings",
+        "title": "Office Performance Rankings"
+      }
+    }
+  },
+  "evaluations": {
+    "pending": {
+      "title": "Evaluate Ticket",
+      "subtitle": "Awaiting evaluation",
+      "evaluate": "Evaluate",
+      "empty": {
+        "title": "All caught up!",
+        "description": "You have no pending evaluations. Complete your current ticket before creating a new one."
+      }
+    },
+    "completed": {
+      "title": "Completed",
+      "subtitle": "Your submitted evaluations.",
+      "empty": {
+        "title": "No evaluations yet",
+        "description": "You haven't submitted any evaluations yet."
+      },
+      "rating": "Avg. Rating",
+      "responses": "{count} responses"
+    },
+    "page": {
+      "kicker": "Service Quality",
+      "title": "Evaluation",
+      "subtitle": "Submit feedback for your resolved ticket. You may only have one active ticket at a time."
+    },
+    "pendingCard": {
+      "service": "Service",
+      "office": "Office",
+      "questions": "{count} questions",
+      "resolvedOn": "Resolved {date}",
+      "noTemplate": "No template available"
     }
   }
 }

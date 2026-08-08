@@ -64,7 +64,7 @@
     </div>
 
     <!-- Table -->
-    <div v-else class="overflow-hidden rounded-lg border border-border bg-card">
+    <div v-else class="overflow-x-auto rounded-lg border border-border bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-border bg-muted/30">
@@ -103,7 +103,7 @@
           >
             <td class="px-4 py-3">
               <p class="font-medium text-foreground">{{ staff.name }}</p>
-              <p class="text-xs text-muted-foreground sm:hidden">{{ staff.email }}</p>
+              <p class="max-w-[16rem] truncate text-xs text-muted-foreground sm:hidden">{{ staff.email }}</p>
             </td>
             <td class="hidden px-4 py-3 text-muted-foreground sm:table-cell">{{ staff.email }}</td>
             <td class="px-4 py-3 text-center">

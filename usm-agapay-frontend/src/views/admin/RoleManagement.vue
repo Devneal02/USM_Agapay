@@ -7,11 +7,11 @@
     />
 
     <div
-      class="h-[calc(100vh-14rem)] min-h-[600px] flex rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
+      class="flex flex-col lg:flex-row lg:h-[calc(100vh-14rem)] min-h-0 lg:min-h-[600px] rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
     >
       <!-- Left Sidebar: Roles List -->
       <aside
-        class="w-64 lg:w-72 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
+        class="w-full lg:w-64 lg:flex-none xl:w-72 flex flex-col lg:border-r border-b lg:border-b-0 border-border/50 bg-background/40 shrink-0 z-10 max-h-[45vh] lg:max-h-none"
       >
         <header class="px-5 h-14 border-b border-border/50 shrink-0 bg-background/20 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -135,7 +135,7 @@
           <!-- Main Header — two-row layout for breathing room -->
           <header class="border-b border-border/50 bg-card/40 shrink-0 backdrop-blur-sm z-10">
             <!-- Row 1: Role context + permission count + search -->
-            <div class="flex items-center justify-between gap-4 px-5 h-14">
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 sm:px-5 py-3 h-auto sm:h-14">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="flex items-center gap-2 min-w-0">
                   <Key class="text-primary shrink-0" :size="16" />

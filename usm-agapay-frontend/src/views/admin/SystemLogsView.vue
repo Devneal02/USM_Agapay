@@ -19,20 +19,20 @@
     </AppPageHeader>
 
     <div class="flex flex-col">
-      <!-- ── Filter Toolbar ──────────────────────────────────── -->
+      <!-- â”€â”€ Filter Toolbar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
       <div class="toolbar" aria-label="System log filters">
-        <div class="relative min-w-[220px] flex-1">
+        <div class="relative min-w-0 flex-1 w-full sm:w-auto">
           <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             v-model.trim="filters.search"
             type="search"
             class="input pl-9"
-            placeholder="Search messages…"
+            placeholder="Search messagesâ€¦"
           >
         </div>
 
-        <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-          <select v-model="filters.level" class="select flex-1 sm:max-w-[155px]" aria-label="Filter by level">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+          <select v-model="filters.level" class="select flex-1 basis-32 sm:max-w-[155px]" aria-label="Filter by level">
             <option value="">All levels</option>
             <option v-for="lvl in levels" :key="lvl" :value="lvl">{{ lvl }}</option>
           </select>
@@ -154,7 +154,7 @@
                         />
                         {{ expanded[index] ? 'Hide' : 'View' }}
                       </button>
-                      <span v-else class="text-xs text-muted-foreground">—</span>
+                      <span v-else class="text-xs text-muted-foreground">â€”</span>
                     </td>
                   </tr>
                   <tr v-if="expanded[index]">
@@ -185,7 +185,7 @@
         <nav v-if="logs.pagination.last_page > 1" class="mt-4 flex items-center justify-between text-xs text-muted-foreground" aria-label="System log pagination">
           <span>
             Page {{ logs.pagination.current_page }} of {{ logs.pagination.last_page }}
-            · {{ logs.pagination.total }} entries
+            Â· {{ logs.pagination.total }} entries
           </span>
           <div class="flex items-center gap-2">
             <button

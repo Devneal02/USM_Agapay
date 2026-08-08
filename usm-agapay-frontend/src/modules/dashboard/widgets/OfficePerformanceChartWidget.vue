@@ -15,10 +15,10 @@
           :key="office.id"
           class="flex items-center gap-3"
         >
-          <span class="text-sm text-foreground w-32 shrink-0 truncate">
+          <span class="text-sm text-foreground min-w-0 flex-1 truncate" :title="office.name">
             {{ office.name }}
           </span>
-          <div class="flex-1 h-3 bg-muted rounded-full overflow-hidden">
+          <div class="flex-[2] h-3 bg-muted rounded-full overflow-hidden">
             <div
               :class="[
                 'h-full rounded-full',
@@ -33,7 +33,7 @@
               }"
             />
           </div>
-          <span class="font-mono-tabular text-xs font-medium w-24 text-right">
+          <span class="font-mono-tabular text-xs font-medium w-24 shrink-0 text-right">
             {{
               t('widgets.officePerformanceChart.resolved', {
                 count: office.metrics?.resolved_tickets || 0,

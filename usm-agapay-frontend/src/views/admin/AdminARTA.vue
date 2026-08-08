@@ -41,6 +41,22 @@ const pagination = ref({
 const page = ref(1);
 const statusFilter = ref("");
 
+const pageButtons = computed(() => {
+  const last = pagination.value.last_page;
+  const cur = pagination.value.current_page;
+  if (last <= 7) return Array.from({ length: last }, (_, i) => i + 1);
+  const set = new Set([1, last, cur - 1, cur, cur + 1]);
+  const arr = Array.from(set).filter((p) => p >= 1 && p <= last).sort((a, b) => a - b);
+  const out = [];
+  let prev = 0;
+  for (const p of arr) {
+    if (p - prev > 1) out.push("…");
+    out.push(p);
+    prev = p;
+  }
+  return out;
+});
+
 const TICKET_STATUSES = [
   "submitted",
   "waiting_for_assignment",
@@ -363,14 +379,14 @@ onBeforeUnmount(() => {
 
     <!-- Monthly Trend Chart -->
     <section class="editorial-card p-6 rounded-2xl shadow-sm border border-border bg-card">
-      <header class="mb-6 flex items-center justify-between">
+      <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <SectionLabel>Trend</SectionLabel>
           <CardHeading tag="h3" size="lg" class="mt-1 flex items-center gap-2">
             <TrendingUp :size="18" class="text-primary" /> Monthly Compliance Trend
           </CardHeading>
         </div>
-        <div v-if="monthlyTrend.length > 0" class="flex items-center gap-4 text-xs font-medium bg-muted/30 px-3 py-1.5 rounded-full border border-border">
+        <div v-if="monthlyTrend.length > 0" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium bg-muted/30 px-3 py-1.5 rounded-full border border-border">
           <div class="flex items-center gap-1.5 text-muted-foreground">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm" /> Compliant
           </div>
@@ -397,8 +413,8 @@ onBeforeUnmount(() => {
         >
           <div class="flex items-end justify-center w-full max-w-[40px] h-full bg-muted/20 rounded-lg group-hover:bg-muted/40 transition-colors p-1 pb-0 relative overflow-hidden">
             <!-- Tooltip -->
-            <div class="absolute bottom-full mb-2 bg-popover text-popover-foreground text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md border border-border pointer-events-none z-10">
-              <p class="font-bold mb-1">{{ item.month }}</p>
+            <div class="absolute bottom-full mb-2 bg-popover text-popover-foreground text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md border border-border pointer-events-none z-10 max-w-[min(16rem,calc(100vw-1rem))]">
+              <p class="font-bold mb-1 truncate">{{ item.month }}</p>
               <div class="flex items-center gap-2 justify-between"><span class="text-emerald-500 font-medium">Compliant</span><span>{{item.compliant}}%</span></div>
               <div class="flex items-center gap-2 justify-between"><span class="text-amber-500 font-medium">Warning</span><span>{{item.warning}}%</span></div>
               <div class="flex items-center gap-2 justify-between"><span class="text-red-500 font-medium">Breach</span><span>{{item.breach}}%</span></div>
@@ -439,8 +455,8 @@ onBeforeUnmount(() => {
           <SectionLabel>Active</SectionLabel>
           <CardHeading tag="h3" size="lg" class="mt-1">Active Tickets &mdash; Compliance Status</CardHeading>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <div class="flex p-1 bg-muted/50 border border-border rounded-lg">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="flex flex-wrap p-1 bg-muted/50 border border-border rounded-lg">
             <button
               v-for="opt in [
                 { value: '', label: 'All Statuses' },
@@ -450,7 +466,7 @@ onBeforeUnmount(() => {
               ]"
               :key="opt.value"
               @click="statusFilter = opt.value; applyFilters()"
-              class="px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200"
+              class="px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200"
               :class="statusFilter === opt.value ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'"
             >
               {{ opt.label }}
@@ -696,7 +712,7 @@ onBeforeUnmount(() => {
         <span class="text-xs text-muted-foreground">
           Page {{ pagination.current_page }} of {{ pagination.last_page }}
         </span>
-        <div class="flex items-center gap-1">
+        <div class="flex flex-wrap items-center gap-1">
           <button
             :disabled="pagination.current_page <= 1"
             class="p-1.5 rounded-md border border-border disabled:opacity-30 hover:bg-muted"
@@ -704,19 +720,24 @@ onBeforeUnmount(() => {
           >
             <ChevronLeft :size="16" />
           </button>
-          <button
-            v-for="p in pagination.last_page"
-            :key="p"
-            :class="[
-              'px-3 py-1.5 text-xs rounded-md border transition-colors',
-              p === pagination.current_page
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'border-border hover:bg-muted',
-            ]"
-            @click="goToPage(p)"
-          >
-            {{ p }}
-          </button>
+          <template v-for="(p, idx) in pageButtons" :key="idx">
+            <span
+              v-if="p === '…'"
+              class="px-1 py-1.5 text-xs text-muted-foreground select-none"
+            >…</span>
+            <button
+              v-else
+              :class="[
+                'px-3 py-1.5 text-xs rounded-md border transition-colors',
+                p === pagination.current_page
+                  ? 'bg-primary text-primary-foreground border-primary'
+                  : 'border-border hover:bg-muted',
+              ]"
+              @click="goToPage(p)"
+            >
+              {{ p }}
+            </button>
+          </template>
           <button
             :disabled="pagination.current_page >= pagination.last_page"
             class="p-1.5 rounded-md border border-border disabled:opacity-30 hover:bg-muted"

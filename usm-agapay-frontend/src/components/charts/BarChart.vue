@@ -1,5 +1,5 @@
 <template>
-  <div class="relative" :style="{ minHeight: height + 'px' }">
+  <div class="relative" :style="{ height: height + 'px' }">
     <SkeletonChart v-if="loading" :height="height" />
     <EmptyState
       v-else-if="!hasData"
@@ -7,7 +7,7 @@
       :description="emptyDescription"
       variant="editorial"
     />
-    <canvas v-else ref="canvasRef" :height="height"></canvas>
+    <div v-else ref="chartRef" class="w-full h-full"></div>
   </div>
 </template>
 
@@ -15,6 +15,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import EmptyState from '@/components/EmptyState.vue';
 import SkeletonChart from '@/components/charts/SkeletonChart.vue';
+import ApexCharts from 'apexcharts';
 
 const props = defineProps({
   labels: { type: Array, default: () => [] },
@@ -24,84 +25,136 @@ const props = defineProps({
   emptyTitle: { type: String, default: 'No chart data' },
   emptyDescription: { type: String, default: 'There is no data available for this chart yet.' },
   horizontal: { type: Boolean, default: false },
+  rotateLabels: { type: Boolean, default: false },
 });
 
-const canvasRef = ref(null);
+const chartRef = ref(null);
 let chartInstance = null;
+let chartEl = null;
 
 const hasData = computed(() => props.labels.length > 0 && props.datasets.some(d => d.data.length > 0));
 
-function buildConfig() {
-  const colors = ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626', '#8b5cf6', '#ec4899'];
+const palette = ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626', '#8b5cf6', '#ec4899'];
+
+function buildSeries() {
+  return props.datasets.map((d, i) => ({
+    name: d.label,
+    data: d.data,
+    color: d.backgroundColor && Array.isArray(d.backgroundColor)
+      ? d.backgroundColor[0]
+      : (typeof d.backgroundColor === 'string' ? d.backgroundColor : palette[i % palette.length]),
+  }));
+}
+
+function buildOptions() {
+  const multi = props.datasets.length > 1;
+  const colors = props.datasets.map((d, i) =>
+    d.borderColor || (d.backgroundColor && Array.isArray(d.backgroundColor) ? d.backgroundColor[0] : palette[i % palette.length]),
+  );
+  const distributed = !multi;
+  const distributedColors = distributed
+    ? Array.from({ length: props.labels.length }, (_, i) => {
+        const d = props.datasets[0];
+        return d.borderColor
+          ? (Array.isArray(d.borderColor) ? d.borderColor[i % d.borderColor.length] : d.borderColor)
+          : d.backgroundColor && Array.isArray(d.backgroundColor)
+            ? d.backgroundColor[i % d.backgroundColor.length]
+            : palette[i % palette.length];
+      })
+    : colors;
   return {
-    type: 'bar',
-    data: {
-      labels: props.labels,
-      datasets: props.datasets.map((d, i) => ({
-        ...d,
-        backgroundColor: d.backgroundColor || (i === 0 ? '#1B5E20' : colors[i % colors.length]),
-        borderColor: d.borderColor || '#1B5E20',
-        borderWidth: d.borderWidth || 0,
-        borderRadius: d.borderRadius || 4,
-        maxBarThickness: d.maxBarThickness || 40,
-      })),
+    chart: {
+      type: 'bar',
+      stacked: false,
+      toolbar: { show: false },
+      fontFamily: 'inherit',
     },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      indexAxis: props.horizontal ? 'y' : 'x',
-      plugins: {
-        legend: {
-          display: props.datasets.length > 1,
-          position: 'bottom',
-          labels: { usePointStyle: true, padding: 16 },
-        },
-        tooltip: {
-          backgroundColor: '#0f172a',
-          titleColor: '#f8fafc',
-          bodyColor: '#cbd5e1',
-          cornerRadius: 8,
-          padding: 12,
-        },
+    plotOptions: {
+      bar: {
+        horizontal: props.horizontal,
+        columnWidth: '55%',
+        barHeight: '55%',
+        borderRadius: 4,
+        distributed,
       },
-      scales: {
-        x: {
-          grid: { display: false },
-          ticks: { color: '#6b7280', font: { size: 11 } },
-        },
-        y: {
-          beginAtZero: true,
-          grid: { color: '#f1f5f9' },
-          ticks: { color: '#6b7280', font: { size: 11 } },
-        },
+    },
+    dataLabels: { enabled: false },
+    stroke: {
+      width: multi ? 2 : 0,
+      colors: ['transparent'],
+    },
+    colors: distributed ? distributedColors : colors,
+    grid: {
+      borderColor: '#f1f5f9',
+      strokeDashArray: 3,
+    },
+    xaxis: {
+      categories: props.labels,
+      labels: {
+        style: { colors: '#6b7280', fontSize: '11px' },
+        rotate: props.rotateLabels ? -45 : 0,
+        rotateAlways: props.rotateLabels,
+        maxHeight: props.rotateLabels ? 55 : undefined,
       },
+      axisBorder: { show: false },
+      axisTicks: { show: false },
+    },
+    yaxis: {
+      labels: { style: { colors: '#6b7280', fontSize: '11px' } },
+    },
+    legend: {
+      show: multi,
+      position: 'bottom',
+      horizontalAlign: 'center',
+      markers: { size: 4 },
+      itemMargin: { horizontal: 10 },
+      labels: { colors: '#6b7280' },
+    },
+    tooltip: {
+      theme: 'dark',
+      style: { fontSize: '12px' },
     },
   };
 }
 
 function createChart() {
-  if (!canvasRef.value) return;
-  chartInstance = new window.Chart(canvasRef.value, buildConfig());
+  if (!chartRef.value) return;
+  chartEl = chartRef.value;
+  const options = buildOptions();
+  options.chart.height = props.height;
+  options.chart.width = '100%';
+  chartInstance = new ApexCharts(chartRef.value, {
+    series: buildSeries(),
+    ...options,
+  });
+  chartInstance.render();
+}
+
+function destroyChart() {
+  try {
+    if (chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+  } catch (e) {
+    console.warn('Failed to destroy chart:', e);
+  }
+  chartEl = null;
 }
 
 function updateChart() {
-  if (!chartInstance || !canvasRef.value) {
-    if (canvasRef.value) createChart();
-    return;
-  }
-  if (chartInstance.canvas !== canvasRef.value) {
-    chartInstance.destroy();
-    chartInstance = null;
+  if (!chartRef.value) return;
+  if (!chartInstance || chartEl !== chartRef.value) {
+    destroyChart();
     createChart();
     return;
   }
-  const config = buildConfig();
-  chartInstance.data = config.data;
-  chartInstance.options = config.options;
-  chartInstance.update('none');
+  const options = buildOptions();
+  chartInstance.updateOptions(options, false, true);
+  chartInstance.updateSeries(buildSeries());
 }
 
-watch(() => [props.labels, props.datasets, props.loading], () => {
+watch(() => [props.labels, props.datasets, props.loading, props.height, props.horizontal, props.rotateLabels], () => {
   nextTick(updateChart);
 });
 
@@ -110,14 +163,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  const instance = chartInstance;
-  chartInstance = null;
-  setTimeout(() => {
-    try {
-      if (instance) instance.destroy();
-    } catch (e) {
-      console.warn('Failed to destroy chart:', e);
-    }
-  }, 0);
+  destroyChart();
 });
 </script>

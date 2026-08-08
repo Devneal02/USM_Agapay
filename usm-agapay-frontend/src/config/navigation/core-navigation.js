@@ -251,7 +251,7 @@ export const UNIVERSAL_ITEMS = [
   },
   {
     name: "about",
-    label: "About",
+    label: "About USM Agapay",
     to: "/about",
     icon: Info,
     group: "Support",

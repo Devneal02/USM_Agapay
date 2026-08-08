@@ -8,14 +8,14 @@
         {{ ticket.ticket_number || ticket.id }}
       </div>
       <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between gap-4 mb-1.5">
-          <div class="flex items-center gap-2">
-            <StatusBadge :status="ticket.status" size="sm" />
-            <span class="text-xs text-muted-foreground font-medium truncate">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <StatusBadge :status="ticket.status" size="sm" class="shrink-0" />
+            <span class="text-xs text-muted-foreground font-medium truncate min-w-0">
               {{ ticket.service?.name || t("common.serviceFallback") }}
             </span>
           </div>
-          <span class="text-[11px] text-muted-foreground whitespace-nowrap">
+          <span class="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
             {{ formatDateTime(ticket.created_at) }}
           </span>
         </div>

@@ -405,6 +405,10 @@ function priorityClass(priority) {
   overflow: hidden;
 }
 
+.kanban-card-meta-item > span.truncate {
+  min-width: 0;
+}
+
 /* ── Arrow indicator ─────────────────────────────────────────── */
 .kanban-card-arrow {
   position: absolute;

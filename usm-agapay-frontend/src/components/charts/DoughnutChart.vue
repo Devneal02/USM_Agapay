@@ -7,7 +7,35 @@
       :description="emptyDescription"
       variant="editorial"
     />
-    <canvas v-else ref="canvasRef" :height="height"></canvas>
+    <template v-else>
+      <div :style="{ height: chartHeight + 'px' }">
+        <div ref="chartRef" class="w-full h-full"></div>
+      </div>
+      <div
+        v-if="legendItems.length"
+        class="mt-3 max-h-36 overflow-y-auto overflow-x-hidden pr-1.5"
+        role="list"
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-1.5 gap-x-4">
+          <button
+            v-for="(item, index) in legendItems"
+            :key="index"
+            type="button"
+            role="listitem"
+            @click="toggleSlice(index)"
+            class="group flex items-center gap-2 text-left text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm cursor-pointer min-w-0"
+          >
+            <span
+              class="w-2.5 h-2.5 rounded-full shrink-0 transition-opacity"
+              :style="{ backgroundColor: item.color, opacity: item.hidden ? 0.3 : 1 }"
+            ></span>
+            <span class="truncate" :class="item.hidden ? 'line-through opacity-50' : ''">
+              {{ item.label }}
+            </span>
+          </button>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -15,6 +43,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import EmptyState from "@/components/EmptyState.vue";
 import SkeletonChart from "@/components/charts/SkeletonChart.vue";
+import ApexCharts from "apexcharts";
 
 const props = defineProps({
   labels: { type: Array, default: () => [] },
@@ -28,13 +57,10 @@ const props = defineProps({
   },
 });
 
-const canvasRef = ref(null);
+const chartRef = ref(null);
 let chartInstance = null;
-
-const hasData = computed(
-  () =>
-    props.labels.length > 0 && props.datasets.some((d) => d.data.length > 0),
-);
+let chartEl = null;
+const hiddenIndices = new Set();
 
 const defaultColors = [
   "#1B5E20",
@@ -51,68 +77,114 @@ const defaultColors = [
   "#84cc16",
 ];
 
-function buildConfig() {
+const hasData = computed(
+  () =>
+    props.labels.length > 0 && props.datasets.some((d) => d.data.length > 0),
+);
+
+const chartHeight = computed(() => props.height);
+
+const legendItems = computed(() => {
+  const dataset = props.datasets[0];
+  if (!dataset) return [];
+  const colors =
+    Array.isArray(dataset.backgroundColor) && dataset.backgroundColor.length
+      ? dataset.backgroundColor
+      : typeof dataset.backgroundColor === "string"
+        ? props.labels.map(() => dataset.backgroundColor)
+        : defaultColors;
+  return props.labels.map((label, i) => ({
+    label,
+    color: colors[i % colors.length],
+    hidden: hiddenIndices.has(i),
+  }));
+});
+
+function visibleData() {
+  const dataset = props.datasets[0];
+  if (!dataset) return [];
+  return dataset.data.map((value, i) => (hiddenIndices.has(i) ? 0 : value));
+}
+
+function buildOptions() {
   return {
-    type: "doughnut",
-    data: {
-      labels: props.labels,
-      datasets: props.datasets.map((d) => ({
-        ...d,
-        backgroundColor: d.backgroundColor || defaultColors,
-        borderColor: d.borderColor || "#ffffff",
-        borderWidth: d.borderWidth || 2,
-        hoverOffset: d.hoverOffset || 8,
-      })),
+    chart: {
+      type: "donut",
+      height: props.height,
+      width: "100%",
+      toolbar: { show: false },
+      fontFamily: "inherit",
     },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: "65%",
-      plugins: {
-        legend: {
-          position: "bottom",
-          labels: { usePointStyle: true, padding: 16, font: { size: 11 } },
+    series: visibleData(),
+    labels: props.labels,
+    colors:
+      Array.isArray(props.datasets[0]?.backgroundColor) &&
+      props.datasets[0].backgroundColor.length
+        ? props.datasets[0].backgroundColor
+        : defaultColors,
+    legend: { show: false },
+    dataLabels: { enabled: false },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: "65%",
         },
-        tooltip: {
-          backgroundColor: "#0f172a",
-          titleColor: "#f8fafc",
-          bodyColor: "#cbd5e1",
-          cornerRadius: 8,
-          padding: 12,
-          callbacks: {
-            label: (ctx) => {
-              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-              const pct =
-                total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
-              return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
-            },
-          },
-        },
+        borderRadius: 4,
+      },
+    },
+    stroke: {
+      width: 2,
+      colors: ["#ffffff"],
+    },
+    tooltip: {
+      theme: "dark",
+      style: { fontSize: "12px" },
+      y: {
+        formatter: (value) => `${value} tickets`,
       },
     },
   };
 }
 
 function createChart() {
-  if (!canvasRef.value) return;
-  chartInstance = new window.Chart(canvasRef.value, buildConfig());
+  if (!chartRef.value) return;
+  chartEl = chartRef.value;
+  chartInstance = new ApexCharts(chartRef.value, buildOptions());
+  chartInstance.render();
+}
+
+function destroyChart() {
+  const instance = chartInstance;
+  chartInstance = null;
+  chartEl = null;
+  setTimeout(() => {
+    try {
+      if (instance) instance.destroy();
+    } catch (e) {
+      console.warn("Failed to destroy chart:", e);
+    }
+  }, 0);
 }
 
 function updateChart() {
-  if (!chartInstance || !canvasRef.value) {
-    if (canvasRef.value) createChart();
-    return;
-  }
-  if (chartInstance.canvas !== canvasRef.value) {
-    chartInstance.destroy();
-    chartInstance = null;
+  if (!chartRef.value) return;
+  if (!chartInstance || chartEl !== chartRef.value) {
+    destroyChart();
     createChart();
     return;
   }
-  const config = buildConfig();
-  chartInstance.data = config.data;
-  chartInstance.options = config.options;
-  chartInstance.update("none");
+  chartInstance.updateOptions(buildOptions(), false, true);
+}
+
+function toggleSlice(index) {
+  if (hiddenIndices.has(index)) {
+    hiddenIndices.delete(index);
+  } else {
+    hiddenIndices.add(index);
+  }
+  if (chartInstance) {
+    chartInstance.updateSeries(visibleData());
+  }
 }
 
 watch(
@@ -127,14 +199,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  const instance = chartInstance;
-  chartInstance = null;
-  setTimeout(() => {
-    try {
-      if (instance) instance.destroy();
-    } catch (e) {
-      console.warn("Failed to destroy chart:", e);
-    }
-  }, 0);
+  destroyChart();
 });
 </script>

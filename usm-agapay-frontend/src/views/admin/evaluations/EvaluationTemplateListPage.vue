@@ -19,7 +19,7 @@
 
     <!-- Toolbar -->
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative min-w-0 flex-1 w-full sm:w-auto">
         <Search
           :size="16"
           class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -146,7 +146,7 @@
       <template #icon><Star :size="22" /></template>
     </EmptyState>
 
-    <!-- ─── Assign Services Slide-over ─── -->
+    <!-- â”€â”€â”€ Assign Services Slide-over â”€â”€â”€ -->
     <AnimatedTransition variant="slide-left">
       <div v-if="panelOpen" class="modal-backdrop justify-end items-stretch p-0" role="dialog" aria-modal="true" @click.self="closePanel">
         <div class="bg-card w-full max-w-md h-full flex flex-col shadow-2xl border-l border-border">
@@ -313,7 +313,7 @@ const templateToDelete = ref(null);
 let timer = null;
 let assignmentLoadToken = 0;
 
-// ── Computed ──
+// â”€â”€ Computed â”€â”€
 
 const filteredTemplates = computed(() => {
     let list = store.items;
@@ -331,20 +331,20 @@ const panelFilteredServices = computed(() => {
     );
 });
 
-// ── Watchers ──
+// â”€â”€ Watchers â”€â”€
 
 watch(search, () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(load, 250);
 });
 
-// ── Lifecycle ──
+// â”€â”€ Lifecycle â”€â”€
 
 onMounted(() => {
     load();
 });
 
-// ── Actions ──
+// â”€â”€ Actions â”€â”€
 
 function load() {
     return store.fetchTemplates({
@@ -371,7 +371,7 @@ async function executeDelete() {
     }
 }
 
-// ── Assign Panel ──
+// â”€â”€ Assign Panel â”€â”€
 
 async function openAssignPanel(template) {
     const token = ++assignmentLoadToken;

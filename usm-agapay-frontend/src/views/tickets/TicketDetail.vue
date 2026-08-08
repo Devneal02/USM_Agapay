@@ -404,11 +404,11 @@
       <aside
         class="panel flex h-[70dvh] min-h-[28rem] flex-col overflow-hidden xl:sticky xl:top-4 xl:h-[calc(100dvh-7rem)] order-2 xl:order-1 xl:col-span-8"
       >
-        <div class="panel-header shrink-0 flex items-center justify-between">
-          <h2 class="panel-title text-lg font-semibold">
+        <div class="panel-header shrink-0 flex items-center justify-between gap-2">
+          <h2 class="panel-title text-lg font-semibold truncate min-w-0">
             {{ t("ticket.detail.discussion") }}
           </h2>
-          <StatusBadge :status="ticket.status" />
+          <StatusBadge :status="ticket.status" class="shrink-0" />
         </div>
 
         <div

@@ -37,8 +37,15 @@
 
     <SkeletonStatsGrid v-if="loading && !data" :count="5" />
 
-
-
+    <!-- KPI Cards -->
+    <div v-if="data" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 mb-6">
+      <div v-for="card in kpiCards" :key="card.key" class="panel">
+        <div class="panel-body text-center">
+          <p class="text-2xl font-bold text-foreground">{{ card.value }}</p>
+          <p class="text-xs text-muted-foreground mt-1">{{ card.label }}</p>
+        </div>
+      </div>
+    </div>
 
     <!-- Charts Row 1 -->
     <div v-if="data" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-6">
@@ -52,18 +59,22 @@
       </section>
       <section class="panel">
         <div class="panel-header">
-          <p class="panel-kicker">{{ t('performance.university.analytics.statusDistribution') }}</p>
+          <p class="panel-kicker">{{ t('performance.university.analytics.volumeByOffice') }}</p>
         </div>
         <div class="panel-body">
-          <DoughnutChart :labels="statusLabels" :datasets="statusDataset" :loading="loading" :height="200" />
+          <div class="overflow-x-auto md:overflow-x-visible">
+            <div class="min-w-[480px] md:min-w-0">
+              <BarChart :labels="volumeByOfficeLabels" :datasets="volumeByOfficeDataset" :loading="loading" :height="200" rotate-labels />
+            </div>
+          </div>
         </div>
       </section>
       <section class="panel">
         <div class="panel-header">
-          <p class="panel-kicker">{{ t('performance.university.analytics.volumeByOffice') }}</p>
+          <p class="panel-kicker">{{ t('performance.university.analytics.statusDistribution') }}</p>
         </div>
         <div class="panel-body">
-          <BarChart :labels="volumeByOfficeLabels" :datasets="volumeByOfficeDataset" :loading="loading" :height="200" />
+          <DoughnutChart :labels="statusLabels" :datasets="statusDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -109,11 +120,13 @@ import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
+import { useOfficesStore } from '@/stores/offices';
 import { useI18n } from '@/composables/useI18n';
 import { priorityLabel } from '@/utils/format';
 
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
+const officesStore = useOfficesStore();
 const { t } = useI18n();
 
 const loading = ref(false);
@@ -134,6 +147,7 @@ const categoryOptions = computed(() =>
 let _unmounted = false;
 onMounted(async () => {
   if (!servicesStore.items.length) await servicesStore.fetchServices();
+  if (!officesStore.items.length) await officesStore.fetchOffices();
   await loadData();
 });
 onUnmounted(() => { _unmounted = true; });
@@ -184,7 +198,12 @@ const statusDataset = computed(() => [{
   backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#64748b'],
 }]);
 
-const volumeByOfficeLabels = computed(() => (d.value.ticket_volume_by_office || []).map(r => r.office_name));
+function truncateLabel(name, max = 22) {
+  if (!name || name.length <= max) return name;
+  return `${name.slice(0, max).trim()}...`;
+}
+
+const volumeByOfficeLabels = computed(() => (d.value.ticket_volume_by_office || []).map(r => truncateLabel(r.office_name)));
 const volumeByOfficeDataset = computed(() => [{
   label: 'Tickets', data: (d.value.ticket_volume_by_office || []).map(r => r.count ?? r.total), backgroundColor: '#1B5E20',
 }]);

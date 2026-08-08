@@ -39,7 +39,7 @@
 
     <!-- Filter toolbar -->
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative min-w-0 flex-1 w-full sm:w-auto">
         <Search
           class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
           aria-hidden="true"
@@ -53,7 +53,7 @@
         >
       </div>
 
-      <div v-show="viewMode !== 'kanban'" class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+      <div v-show="viewMode !== 'kanban' || isMobile" class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
         <select
           v-model="filters.status"
           class="select flex-1 sm:max-w-[155px]"
@@ -126,26 +126,26 @@
         @click="$router.push(`/tickets/${ticket.id}`)"
       >
         <div class="p-5 flex-1 flex flex-col">
-          <div class="flex justify-between items-center mb-4">
-            <StatusBadge :status="ticket.status" />
-            <span class="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/80">{{ formatDateTimeShort(ticket.updated_at) }}</span>
+          <div class="flex justify-between items-center gap-2 mb-4 min-w-0">
+            <StatusBadge :status="ticket.status" class="shrink-0" />
+            <span class="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/80 truncate min-w-0 text-right">{{ formatDateTimeShort(ticket.updated_at) }}</span>
           </div>
           
           <h3 class="font-semibold text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mb-2">
             {{ ticket.title }}
           </h3>
           
-            <p class="text-sm text-muted-foreground flex items-center gap-1.5 mb-4">
-            <User :size="14" class="opacity-70" />
-            <span class="truncate">{{ ticket.client?.name ?? t('common.currentUser') }}</span>
+            <p class="text-sm text-muted-foreground flex items-center gap-1.5 mb-4 min-w-0">
+            <User :size="14" class="opacity-70 shrink-0" />
+            <span class="truncate min-w-0" :title="ticket.client?.name">{{ ticket.client?.name ?? t('common.currentUser') }}</span>
           </p>
           
-          <div class="mt-auto pt-4 border-t border-border/40">
-            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 mb-1">
-              <FileText :size="14" class="text-muted-foreground" /> 
-              <span class="truncate">{{ ticket.service?.name ?? '-' }}</span>
+          <div class="mt-auto pt-4 border-t border-border/40 min-w-0">
+            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 mb-1 min-w-0">
+              <FileText :size="14" class="text-muted-foreground shrink-0" /> 
+              <span class="truncate min-w-0" :title="ticket.service?.name">{{ ticket.service?.name ?? '-' }}</span>
             </p>
-            <p class="text-xs text-muted-foreground pl-5 truncate">
+            <p class="text-xs text-muted-foreground pl-5 truncate" :title="ticket.current_office?.name ?? ticket.office?.name ?? ''">
               {{ ticket.current_office?.name ?? ticket.office?.name ?? '-' }}
             </p>
           </div>
@@ -215,9 +215,9 @@
         </div>
         <p class="mt-2 font-semibold text-foreground">{{ ticket.title }}</p>
         <p class="mt-1 text-sm text-muted-foreground">{{ ticket.service?.name ?? '-' }}</p>
-        <div class="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{{ formatDate(ticket.created_at) }}</span>
-          <span class="font-semibold text-emerald-700">{{ t('ticket.list.openStatus') }}</span>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <span class="min-w-0 truncate">{{ formatDate(ticket.created_at) }}</span>
+          <span class="shrink-0 font-semibold" :class="mobileStatusClass(ticket.status)">{{ statusLabel(ticket.status) }}</span>
         </div>
       </RouterLink>
       </TransitionGroup>
@@ -235,7 +235,7 @@
     </div>
 
     <!-- Pagination - hidden in kanban mode -->
-    <div v-show="viewMode !== 'kanban'" class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <div v-show="viewMode !== 'kanban' || isMobile" class="mt-4 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-muted-foreground tabular-nums">
         {{ t('ticket.list.showingOf', { count: tickets.items.length, total: tickets.pagination.total }) }}
       </p>
@@ -299,6 +299,18 @@ const { formatDateTime: formatDateTimeLocale } = useFormat();
 
 const viewMode = ref(auth.isClient ? 'grid' : 'kanban');
 
+const isMobile = ref(false);
+let mobileMql = null;
+let onMobileChange = null;
+
+function initIsMobile() {
+    if (typeof window === 'undefined') return;
+    mobileMql = window.matchMedia('(max-width: 767px)');
+    onMobileChange = (e) => { isMobile.value = e.matches; };
+    isMobile.value = mobileMql.matches;
+    mobileMql.addEventListener('change', onMobileChange);
+}
+
 const statuses = computed(() => {
     const list = [
         'submitted',
@@ -341,6 +353,7 @@ watch([
 });
 
 onMounted(async () => {
+    initIsMobile();
     const tasks = [loadTickets()];
     if (!auth.isClient) {
         tasks.push(services.fetchServices({ per_page: 100, manage: 1 }));
@@ -381,6 +394,9 @@ onMounted(async () => {
 })
 
 onUnmounted(() => clearInterval(artaTick))
+onUnmounted(() => {
+    if (mobileMql && onMobileChange) mobileMql.removeEventListener('change', onMobileChange);
+})
 
 function params() {
     let statusParam = filters.status || undefined;
@@ -433,6 +449,23 @@ function artaDueClass(ticket) {
     if (ticket.arta_metric?.breached) return 'text-red-600 dark:text-red-400';
     if (ticket.arta_metric?.warned_at) return 'text-amber-600';
     return 'text-emerald-600';
+}
+
+function mobileStatusClass(status) {
+    const map = {
+        submitted: 'text-sky-600 dark:text-sky-400',
+        open: 'text-blue-600 dark:text-blue-400',
+        in_progress: 'text-amber-600 dark:text-amber-400',
+        pending: 'text-yellow-600 dark:text-yellow-400',
+        resolved: 'text-emerald-600 dark:text-emerald-400',
+        waiting_for_evaluation: 'text-violet-600 dark:text-violet-400',
+        closed: 'text-slate-500 dark:text-slate-400',
+        transferred: 'text-blue-600 dark:text-blue-400',
+        cancelled_by_client: 'text-red-600 dark:text-red-400',
+        cancelled_by_office: 'text-red-600 dark:text-red-400',
+        cancelled: 'text-red-600 dark:text-red-400',
+    };
+    return map[status] ?? 'text-muted-foreground';
 }
 </script>
 

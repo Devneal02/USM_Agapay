@@ -19,15 +19,15 @@
     </AppPageHeader>
 
     <div class="flex flex-col">
-      <!-- ── Filter Toolbar ──────────────────────────────────── -->
+      <!-- â”€â”€ Filter Toolbar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
       <div class="toolbar" aria-label="Audit log filters">
-        <div class="relative min-w-[220px] flex-1">
+        <div class="relative min-w-0 flex-1 w-full sm:w-auto">
           <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             v-model.trim="filters.action"
             type="search"
             class="input pl-9"
-            placeholder="Search action…"
+            placeholder="Search actionâ€¦"
             list="audit-action-suggestions"
           >
           <datalist id="audit-action-suggestions">
@@ -35,20 +35,20 @@
           </datalist>
         </div>
 
-        <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-          <select v-model="filters.module" class="select flex-1 sm:max-w-[155px]" aria-label="Filter by module">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+          <select v-model="filters.module" class="select flex-1 basis-32 sm:max-w-[155px]" aria-label="Filter by module">
             <option value="">All modules</option>
             <option v-for="mod in moduleOptions" :key="mod" :value="mod">{{ mod }}</option>
           </select>
 
-          <select v-model="filters.entity_type" class="select flex-1 sm:max-w-[155px]" aria-label="Filter by entity type">
+          <select v-model="filters.entity_type" class="select flex-1 basis-32 sm:max-w-[155px]" aria-label="Filter by entity type">
             <option value="">All entities</option>
             <option v-for="et in entityTypeOptions" :key="et" :value="et">{{ et }}</option>
           </select>
 
           <div class="flex flex-wrap items-center gap-1.5">
             <input v-model="filters.from_date" type="date" class="input flex-1 min-w-0 max-w-[150px]" aria-label="From date">
-            <span class="text-xs text-muted-foreground">–</span>
+            <span class="text-xs text-muted-foreground">â€“</span>
             <input v-model="filters.to_date" type="date" class="input flex-1 min-w-0 max-w-[150px]" aria-label="To date">
           </div>
         </div>
@@ -87,7 +87,7 @@
             class="rounded-lg border border-border bg-card p-4 space-y-2.5"
           >
             <div class="flex items-start justify-between gap-2">
-              <p class="font-medium text-foreground truncate">{{ log.actor?.name ?? 'System' }}</p>
+              <p class="font-medium text-foreground truncate min-w-0">{{ log.actor?.name ?? 'System' }}</p>
               <span class="text-xs tabular-nums text-muted-foreground shrink-0">{{ formatDateTime(log.created_at) }}</span>
             </div>
             <div class="mt-2 mb-3">
@@ -232,7 +232,7 @@
         <nav v-if="audit.pagination.last_page > 1" class="mt-4 flex items-center justify-between text-xs text-muted-foreground" aria-label="Audit log pagination">
           <span>
             Page {{ audit.pagination.current_page }} of {{ audit.pagination.last_page }}
-            · {{ audit.pagination.total }} entries
+            Â· {{ audit.pagination.total }} entries
           </span>
           <div class="flex items-center gap-2">
             <button
