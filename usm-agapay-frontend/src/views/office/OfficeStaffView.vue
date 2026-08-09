@@ -102,7 +102,22 @@
             class="transition-colors hover:bg-muted/20"
           >
             <td class="px-4 py-3">
-              <p class="font-medium text-foreground">{{ staff.name }}</p>
+              <div class="flex items-center gap-3">
+                <img
+                  v-if="staff.avatar_url"
+                  :src="staff.avatar_url"
+                  :alt="staff.name"
+                  class="h-8 w-8 shrink-0 rounded-full object-cover"
+                  referrerpolicy="no-referrer"
+                />
+                <div
+                  v-else
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary"
+                >
+                  <span class="text-xs font-semibold text-primary-foreground">{{ getAvatarInitials(staff.name, staff.email) }}</span>
+                </div>
+                <p class="font-medium text-foreground">{{ staff.name }}</p>
+              </div>
             </td>
             <td class="px-4 py-3 text-muted-foreground">{{ staff.email }}</td>
             <td class="px-4 py-3 text-center">
@@ -188,15 +203,30 @@
                 :key="user.id"
                 class="flex items-center justify-between gap-3 px-5 py-3 hover:bg-muted/30 transition-colors"
               >
-                <div class="min-w-0">
-                  <p class="text-sm font-medium text-foreground truncate">{{ user.name }}</p>
-                  <p class="text-xs text-muted-foreground truncate">{{ user.email }}</p>
-                  <p v-if="user.offices?.length" class="mt-0.5 text-xs text-muted-foreground">
-                    <span class="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium">
-                      <Building2 :size="10" aria-hidden="true" />
-                      {{ user.offices[0].name }}
-                    </span>
-                  </p>
+                <div class="flex min-w-0 items-center gap-3">
+                  <img
+                    v-if="user.avatar_url"
+                    :src="user.avatar_url"
+                    :alt="user.name"
+                    class="h-8 w-8 shrink-0 rounded-full object-cover"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div
+                    v-else
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary"
+                  >
+                    <span class="text-xs font-semibold text-primary-foreground">{{ getAvatarInitials(user.name, user.email) }}</span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-medium text-foreground">{{ user.name }}</p>
+                    <p class="truncate text-xs text-muted-foreground">{{ user.email }}</p>
+                    <p v-if="user.offices?.length" class="mt-0.5 text-xs text-muted-foreground">
+                      <span class="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium">
+                        <Building2 :size="10" aria-hidden="true" />
+                        {{ user.offices[0].name }}
+                      </span>
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -277,7 +307,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useOfficesStore } from "@/stores/offices";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
-import { apiErrorMessage, formatDate, statusLabel } from "@/utils/format";
+import { apiErrorMessage, formatDate, statusLabel, getAvatarInitials } from "@/utils/format";
 
 const props = defineProps({
   officeId: { type: String, default: null },

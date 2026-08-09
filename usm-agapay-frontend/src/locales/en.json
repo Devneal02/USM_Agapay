@@ -17,7 +17,7 @@
     "createAccount": "Create Account",
     "signInToContinue": "Sign in to continue using USM Agapay.",
     "signUpToStart": "Join USM Agapay to get started.",
-    "tabLogin": "Login",
+    "tabLogin": "Sign In",
     "tabSignUp": "Sign Up",
     "authToggleLabel": "Toggle authentication mode",
     "orContinueWith": "Or continue with",
@@ -2137,15 +2137,17 @@
       "total": "Total Evaluations",
       "rating": "Average Rating"
     },
-    "systemAtAGlance": {
+    "systemUsers": {
       "kicker": "System",
-      "title": "At a Glance",
-      "offices": "Total Offices",
-      "services": "Total Services",
-      "compliance": "ARTA Compliance",
-      "avgTime": "Avg Resolution Time",
-      "users": "Total Users",
-      "activeUsers": "Active Users"
+      "title": "Platform Users",
+      "stats": {
+        "total": "Total Users",
+        "active": "Active Users"
+      },
+      "captions": {
+        "total": "Registered accounts",
+        "active": "Currently using the system"
+      }
     }
   }
 }

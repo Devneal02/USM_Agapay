@@ -19,19 +19,21 @@
         <div v-else class="space-y-4">
           <section>
             <label class="mb-1 block text-sm font-medium text-foreground" for="service-select">Destination service <span class="text-red-500">*</span></label>
-            <select
+            <SearchableSelect
               id="service-select"
               v-model="selectedServiceId"
-              required
-              class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            >
-              <option :value="null" disabled>Select destination service...</option>
-              <optgroup v-for="group in groupedServices" :key="group.office.id" :label="group.office.name">
-                <option v-for="service in group.services" :key="service.id" :value="service.id">
-                  {{ service.name }}
-                </option>
-              </optgroup>
-            </select>
+              :options="serviceOptions"
+              option-value="value"
+              option-label="label"
+              option-group="group"
+              placeholder="Select destination service..."
+              searchable
+              :search-threshold="8"
+              search-placeholder="Search services..."
+              :empty-message="'No matching services.'"
+              :disabled="isSubmitting"
+              aria-label="Destination service"
+            />
           </section>
 
           <section>
@@ -77,6 +79,7 @@
 import { computed, ref, watch } from 'vue';
 import { ArrowRightLeft, Loader2, X } from 'lucide-vue-next';
 import api from '@/services/api';
+import SearchableSelect from '@/components/SearchableSelect.vue';
 
 const props = defineProps({
   isOpen: { type: Boolean, default: false },
@@ -146,6 +149,17 @@ const groupedServices = computed(() => {
     }))
     .sort((a, b) => a.office.name.localeCompare(b.office.name));
 });
+
+// Flat options fed to the reusable SearchableSelect, grouped by office name.
+const serviceOptions = computed(() =>
+  groupedServices.value.flatMap((group) =>
+    group.services.map((service) => ({
+      value: service.id,
+      label: service.name,
+      group: group.office.name,
+    })),
+  ),
+);
 
 const isValid = computed(() => selectedServiceId.value && transferReason.value.trim().length >= 10);
 

@@ -14,7 +14,9 @@
           <slot name="card" />
         </section>
 
-        <LandingPanel class="lg:col-start-1 lg:row-start-1" />
+        <div class="hidden lg:block lg:col-start-1 lg:row-start-1 lg:sticky lg:top-[10dvh] lg:h-[80dvh] lg:self-start">
+          <LandingPanel class="h-full" />
+        </div>
       </div>
     </main>
 

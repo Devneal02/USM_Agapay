@@ -29,7 +29,7 @@ defineOptions({ name: 'BackgroundDecor' })
   --decor-line: rgba(15, 23, 42, 0.04);
 }
 :global(.dark) .auth-decor {
-  --decor-line: rgba(248, 250, 252, 0.055);
+  --decor-line: rgba(255, 255, 255, 0.25);
 }
 
 .auth-decor-grid {

@@ -74,8 +74,18 @@
               </td>
               <td>
                 <div class="flex items-center gap-2">
-                  <div class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-medium shrink-0">
-                    {{ evaluation.client?.name?.charAt(0) || 'U' }}
+                  <img
+                    v-if="evaluation.client?.avatar_url"
+                    :src="evaluation.client.avatar_url"
+                    :alt="evaluation.client.name"
+                    class="w-6 h-6 shrink-0 rounded-full object-cover"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div
+                    v-else
+                    class="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[10px] font-semibold shrink-0"
+                  >
+                    {{ getAvatarInitials(evaluation.client?.name, evaluation.client?.email) }}
                   </div>
                   <span class="text-foreground truncate max-w-[150px]">{{ evaluation.client?.name || 'Unknown' }}</span>
                 </div>
@@ -209,7 +219,7 @@ onMounted(() => {
   load();
 });
 
-import { formatDate } from '@/utils/format';
+import { formatDate, getAvatarInitials } from '@/utils/format';
 
 function confirmDelete(evaluation) {
   evaluationToDelete.value = evaluation;

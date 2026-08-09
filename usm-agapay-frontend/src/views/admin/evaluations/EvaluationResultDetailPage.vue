@@ -41,8 +41,18 @@
             <div>
               <dt class="text-muted-foreground text-xs uppercase tracking-wider mb-1">Client</dt>
               <dd class="font-medium flex items-center gap-2">
-                <div class="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-primary text-[10px] font-medium">
-                  {{ evaluation.client?.name?.charAt(0) || 'U' }}
+                <img
+                  v-if="evaluation.client?.avatar_url"
+                  :src="evaluation.client.avatar_url"
+                  :alt="evaluation.client.name"
+                  class="w-5 h-5 shrink-0 rounded-full object-cover"
+                  referrerpolicy="no-referrer"
+                />
+                <div
+                  v-else
+                  class="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-[9px] font-semibold shrink-0"
+                >
+                  {{ getAvatarInitials(evaluation.client?.name, evaluation.client?.email) }}
                 </div>
                 {{ evaluation.client?.name || 'Unknown' }}
               </dd>
@@ -146,6 +156,7 @@ import { useRoute } from 'vue-router';
 import { AlertCircle, Loader2, ArrowLeft, Star } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useEvaluationsStore } from '@/stores/evaluations';
+import { getAvatarInitials } from '@/utils/format';
 
 const route = useRoute();
 const store = useEvaluationsStore();

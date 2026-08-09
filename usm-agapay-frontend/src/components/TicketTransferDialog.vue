@@ -38,25 +38,21 @@
               <div v-if="loadingServices" class="flex justify-center py-4">
                 <Loader2 :size="20" class="animate-spin text-muted-foreground" />
               </div>
-              <div v-else class="relative">
-                <select
-                  id="tt-service-select"
-                  v-model="selectedServiceId"
-                  class="select"
-                >
-                  <option value="" disabled>Select destination service...</option>
-                  <optgroup v-for="group in filteredGroups" :key="group.office.id" :label="group.office.name">
-                    <option 
-                      v-for="service in group.services" 
-                      :key="service.id" 
-                      :value="service.id"
-                      class="hover:bg-green-100 dark:hover:bg-green-900"
-                    >
-                      {{ service.name }}
-                    </option>
-                  </optgroup>
-                </select>
-              </div>
+              <SearchableSelect
+                v-else
+                v-model="selectedServiceId"
+                :options="serviceOptions"
+                option-value="value"
+                option-label="label"
+                option-group="group"
+                :placeholder="t('transfer.destinationPlaceholder', 'Select destination service...')"
+                searchable
+                :search-threshold="8"
+                :search-placeholder="t('transfer.searchServices', 'Search services...')"
+                :empty-message="t('transfer.noServices', 'No matching services.')"
+                :disabled="submitting"
+                :aria-label="t('transfer.destinationLabel')"
+              />
             </div>
 
             <!-- Transfer Reason -->
@@ -165,10 +161,11 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { AlertCircle, ArrowRightLeft, Building2, Loader2, Search } from 'lucide-vue-next';
+import { AlertCircle, ArrowRightLeft, Building2, Loader2 } from 'lucide-vue-next';
 import api from '@/services/api';
 import { apiErrorMessage } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
+import SearchableSelect from '@/components/SearchableSelect.vue';
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -218,8 +215,16 @@ const groupedServices = computed(() => {
     .sort((a, b) => a.office.name.localeCompare(b.office.name));
 });
 
-// Get filtered services directly without search
-const filteredGroups = computed(() => groupedServices.value);
+// Options fed to the reusable SearchableSelect, grouped by office.
+const serviceOptions = computed(() =>
+    groupedServices.value.flatMap((group) =>
+        group.services.map((service) => ({
+            value: service.id,
+            label: service.name,
+            group: group.office.name,
+        })),
+    ),
+);
 
 const selectedService = computed(() =>
   services.value.find((s) => String(s.id) === String(selectedServiceId.value)) || null

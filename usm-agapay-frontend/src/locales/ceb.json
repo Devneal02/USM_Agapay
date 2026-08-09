@@ -17,7 +17,7 @@
     "createAccount": "Paghimo og Account",
     "signInToContinue": "Sign in aron magpadayon sa USM Agapay.",
     "signUpToStart": "Apil sa USM Agapay aron makasugod.",
-    "tabLogin": "Login",
+    "tabLogin": "Sign In",
     "tabSignUp": "Sign Up",
     "authToggleLabel": "I-toggle ang mode sa authentication",
     "orContinueWith": "O padayon gamit ang",
@@ -1716,15 +1716,17 @@
       "total": "Kinatibuk-ang Ebalwasyon",
       "rating": "Average nga Rating"
     },
-    "systemAtAGlance": {
+    "systemUsers": {
       "kicker": "Sistema",
-      "title": "Sa usa ka Sulyap",
-      "offices": "Kinatibuk-ang Opisina",
-      "services": "Kinatibuk-ang Serbisyo",
-      "compliance": "ARTA Compliance",
-      "avgTime": "Avg nga Oras sa Resolusyon",
-      "users": "Kinatibuk-ang Gumagamit",
-      "activeUsers": "Aktibong Gumagamit"
+      "title": "Mga Gumagamit sa Platform",
+      "stats": {
+        "total": "Kinatibuk-ang Gumagamit",
+        "active": "Aktibong Gumagamit"
+      },
+      "captions": {
+        "total": "Nakarehistro nga account",
+        "active": "Karon nagagamit sa sistema"
+      }
     }
   }
 }

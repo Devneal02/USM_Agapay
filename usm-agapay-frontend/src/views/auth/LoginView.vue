@@ -24,26 +24,48 @@
         </template>
 
         <template #heading>
-          <div class="text-center">
-            <h2 class="text-[26px] font-bold text-foreground leading-tight tracking-[-0.02em]">
-              {{ activeTab === 'login' ? t('login.welcomeBack') : t('login.createAccount') }}
-            </h2>
-            <p class="mt-2.5 text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">
-              {{ activeTab === 'login' ? t('login.signInToContinue') : t('login.signUpToStart') }}
-            </p>
+          <div
+            class="flex items-end justify-between border-b border-border pb-4"
+          >
+            <div>
+              <h2 class="text-3xl font-bold text-foreground tracking-tight">
+                {{
+                  activeTab === "login" ? "Welcome back." : "Create an account."
+                }}
+              </h2>
+              <p class="mt-2 text-sm text-muted-foreground">
+                {{
+                  activeTab === "login"
+                    ? t("login.signInToContinue")
+                    : t("login.signUpToStart")
+                }}
+              </p>
+            </div>
           </div>
         </template>
 
         <template #actions>
-          <div v-if="errorMessage" class="mb-5 flex items-start gap-2.5 p-3.5 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm motion-safe:animate-slide-down" role="alert">
-            <AlertCircle :size="16" class="mt-0.5 shrink-0" aria-hidden="true" />
+          <div
+            v-if="errorMessage"
+            class="mb-5 flex items-start gap-2.5 p-3.5 rounded-lg bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm motion-safe:animate-slide-down"
+            role="alert"
+          >
+            <AlertCircle
+              :size="16"
+              class="mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
             <span>{{ errorMessage }}</span>
           </div>
 
           <GoogleAuthButton
             :loading="isLoading"
             :disabled="isLoading"
-            :label="activeTab === 'login' ? t('login.continueWithGoogle') : t('login.signUpWithGoogle')"
+            :label="
+              activeTab === 'login'
+                ? t('login.continueWithGoogle')
+                : t('login.signUpWithGoogle')
+            "
             @click="handleGoogleSignIn"
           />
 
@@ -56,7 +78,10 @@
               {{ t("login.demoLogin") }}
             </button>
 
-            <div v-if="isDemoVisible" class="grid grid-cols-2 gap-2.5 mt-4 motion-safe:animate-slide-down">
+            <div
+              v-if="isDemoVisible"
+              class="grid grid-cols-2 gap-2.5 mt-4 motion-safe:animate-slide-down"
+            >
               <button
                 v-for="role in ROLES"
                 :key="role.key"
@@ -65,15 +90,35 @@
                 :class="[
                   'group flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0 motion-reduce:transform-none disabled:opacity-50 disabled:cursor-not-allowed',
                   'border-border bg-card hover:border-primary/40 hover:bg-muted',
-                  role.key === 'system_admin' ? 'col-span-2 justify-center' : ''
+                  role.key === 'system_admin'
+                    ? 'col-span-2 justify-center'
+                    : '',
                 ]"
               >
-                <span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary" aria-hidden="true">
+                <span
+                  class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary"
+                  aria-hidden="true"
+                >
                   <component :is="role.icon" :size="14" />
                 </span>
-                <span :class="[role.key === 'system_admin' ? 'flex-none' : 'flex-1', 'min-w-0']">
-                  <span class="block text-foreground text-sm font-semibold leading-tight">{{ role.label || t(`login.demoRoles.${role.key}.label`) }}</span>
-                  <span class="block text-muted-foreground text-[10px] tracking-[0.14em] uppercase mt-0.5">{{ role.tag || t(`login.demoRoles.${role.key}.tag`) }}</span>
+                <span
+                  :class="[
+                    role.key === 'system_admin' ? 'flex-none' : 'flex-1',
+                    'min-w-0',
+                  ]"
+                >
+                  <span
+                    class="block text-foreground text-sm font-semibold leading-tight"
+                    >{{
+                      role.label || t(`login.demoRoles.${role.key}.label`)
+                    }}</span
+                  >
+                  <span
+                    class="block text-muted-foreground text-[10px] tracking-[0.14em] uppercase mt-0.5"
+                    >{{
+                      role.tag || t(`login.demoRoles.${role.key}.tag`)
+                    }}</span
+                  >
                 </span>
               </button>
             </div>
@@ -81,14 +126,27 @@
         </template>
 
         <template #extra>
-          <div class="flex flex-col items-center gap-3">
-            <p class="text-[11px] text-muted-foreground/70 leading-relaxed text-center">
-              {{ t('login.terms') }}
+          <div class="flex flex-col items-center gap-3 mt-4">
+            <p
+              class="text-[11px] text-muted-foreground/70 leading-relaxed text-center"
+            >
+              {{ t("login.terms") }}
             </p>
             <div class="flex items-center gap-3">
-              <RouterLink to="/terms" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.termsOfService') }}</RouterLink>
-              <span class="w-1 h-1 rounded-full bg-muted-foreground/20" aria-hidden="true" />
-              <RouterLink to="/privacy" class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium">{{ t('login.privacyPolicy') }}</RouterLink>
+              <RouterLink
+                to="/terms"
+                class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium"
+                >{{ t("login.termsOfService") }}</RouterLink
+              >
+              <span
+                class="w-1 h-1 rounded-full bg-muted-foreground/20"
+                aria-hidden="true"
+              />
+              <RouterLink
+                to="/privacy"
+                class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium"
+                >{{ t("login.privacyPolicy") }}</RouterLink
+              >
             </div>
           </div>
         </template>
@@ -138,21 +196,46 @@ const showDemoLogin = computed(() => {
 const isLoading = ref(false);
 const localError = ref(null);
 const isDemoVisible = ref(false);
-const activeTab = ref('login');
+const activeTab = ref("login");
 
 const tabs = computed(() => [
-  { label: t('login.tabLogin'), value: 'login' },
-  { label: t('login.tabSignUp'), value: 'signup' }
+  { label: t("login.tabLogin"), value: "login" },
+  { label: t("login.tabSignUp"), value: "signup" },
 ]);
 
 const ROLES = [
   { key: "client_1", icon: Ticket, label: "Client 1", tag: "Client" },
   { key: "client_2", icon: Ticket, label: "Client 2", tag: "Client" },
-  { key: "service_staff_1", icon: Clock, label: "ARO Staff", tag: "Service Staff" },
-  { key: "service_staff_2", icon: Clock, label: "ICTO Staff", tag: "Service Staff" },
-  { key: "office_admin_1", icon: Building2, label: "ARO Office Admin", tag: "Office Administrator" },
-  { key: "office_admin_2", icon: Building2, label: "ICTO Office Admin", tag: "Office Administrator" },
-  { key: "system_admin", icon: Shield, label: " System Admin", tag: "System Administrator" },
+  {
+    key: "service_staff_1",
+    icon: Clock,
+    label: "ARO Staff",
+    tag: "Service Staff",
+  },
+  {
+    key: "service_staff_2",
+    icon: Clock,
+    label: "ICTO Staff",
+    tag: "Service Staff",
+  },
+  {
+    key: "office_admin_1",
+    icon: Building2,
+    label: "ARO Office Admin",
+    tag: "Office Administrator",
+  },
+  {
+    key: "office_admin_2",
+    icon: Building2,
+    label: "ICTO Office Admin",
+    tag: "Office Administrator",
+  },
+  {
+    key: "system_admin",
+    icon: Shield,
+    label: " System Admin",
+    tag: "System Administrator",
+  },
 ];
 
 const errorMessage = computed(() => {
@@ -177,7 +260,7 @@ async function handleGoogleSignIn() {
   isLoading.value = true;
   localError.value = null;
   try {
-    const mode = activeTab.value === 'signup' ? 'signup' : 'login';
+    const mode = activeTab.value === "signup" ? "signup" : "login";
     const { data } = await api.get(`/auth/google/redirect?mode=${mode}`);
     window.location.href = data.redirect_url;
   } catch {

@@ -44,8 +44,18 @@
                 ]"
                 @click="selectedStaffId = member.id"
               >
-                <div class="h-8 w-8 shrink-0 rounded-full bg-muted flex items-center justify-center text-xs font-medium text-muted-foreground">
-                  {{ (member.name || 'U').charAt(0).toUpperCase() }}
+                <img
+                  v-if="member.avatar_url"
+                  :src="member.avatar_url"
+                  :alt="member.name"
+                  class="h-8 w-8 shrink-0 rounded-full object-cover"
+                  referrerpolicy="no-referrer"
+                />
+                <div
+                  v-else
+                  class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary"
+                >
+                  <span class="text-xs font-semibold text-primary-foreground">{{ getAvatarInitials(member.name, member.email) }}</span>
                 </div>
                 <div class="min-w-0 flex-1">
                   <p class="text-sm font-medium text-foreground truncate">{{ member.name }}</p>
@@ -103,6 +113,7 @@
 import { computed, ref, watch } from 'vue';
 import { Check, Loader2, Search, X } from 'lucide-vue-next';
 import api from '@/services/api';
+import { getAvatarInitials } from '@/utils/format';
 
 const props = defineProps({
   isOpen: { type: Boolean, default: false },

@@ -206,6 +206,17 @@
                 </EmptyState>
               </div>
             </div>
+
+            <div v-if="hasMore">
+              <button
+                type="button"
+                class="btn btn-ghost w-full"
+                @click="showMore"
+              >
+                {{ t('ticket.create.fields.showMoreServices', 'Show more services') }}
+                <span class="text-muted-foreground">({{ filteredServices.length - displayedServices.length }})</span>
+              </button>
+            </div>
           </div>
           
           <div
@@ -456,6 +467,7 @@ import { useTicketsStore } from '@/stores/tickets';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
 import { useI18n } from '@/composables/useI18n';
+import { useCollection } from '@/composables/useCollection';
 import { parseTime } from '@/composables/useARTACountdown';
 import { apiErrorMessage } from '@/utils/format';
 
@@ -482,7 +494,6 @@ const isDocumentFile = (file) => {
 // middleware when the composite score is in the 20-39 warning tier.
 const spamWarning = ref(null);
 
-const serviceSearch = ref('');
 const selectedService = ref(null);
 const selectedOffice = ref(null);  // null = "All offices"
 
@@ -500,21 +511,31 @@ const availableOffices = computed(() => {
     );
 });
 
-// Client-side filter: combines office chip + text search
-const filteredServices = computed(() => {
-    const q = serviceSearch.value.trim().toLowerCase();
-    return services.availableItems.filter((s) => {
-        if (selectedOffice.value && s.office?.name !== selectedOffice.value) return false;
-        if (q) {
-            const hay = `${s.name} ${s.description ?? ''} ${s.office?.name ?? ''}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-        }
-        return true;
-    });
-});
-
-const DEFAULT_VISIBLE = 8;
-const searchActive = computed(() => serviceSearch.value.trim().length >= 2);
+// Reusable large-collection pattern (useCollection): the search box + "Show
+// more" progressive disclosure keeps the service grid compact however many
+// services exist. The office filter feeds the source; the composable then
+// searches and pages over what remains.
+const {
+    query: serviceSearch,
+    filtered: filteredServices,
+    visible: displayedServices,
+    hasMore,
+    showMore,
+    searchActive,
+} = useCollection(
+    computed(() => {
+        const office = selectedOffice.value;
+        return office
+            ? services.availableItems.filter((s) => s.office?.name === office)
+            : services.availableItems;
+    }),
+    {
+        pageSize: 8,
+        searchable: true,
+        searchMin: 2,
+        searchKeys: ['name', 'description', 'office.name'],
+    },
+);
 
 const matchingOffices = computed(() => {
     if (!searchActive.value) return [];
@@ -532,11 +553,6 @@ const matchingOffices = computed(() => {
     return Array.from(seen.values()).sort((a, b) =>
         (a.name || '').localeCompare(b.name || '')
     );
-});
-
-const displayedServices = computed(() => {
-    if (searchActive.value) return filteredServices.value;
-    return filteredServices.value.slice(0, DEFAULT_VISIBLE);
 });
 
 const DRAFT_KEY = `agapay_ticket_draft_${auth.user?.id ?? 'anon'}`;

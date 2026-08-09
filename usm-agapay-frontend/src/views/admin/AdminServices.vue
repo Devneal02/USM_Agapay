@@ -34,12 +34,20 @@
         >
       </div>
 
-      <select v-if="availableOffices.length > 1" v-model="officeFilter" class="select max-w-[180px]" aria-label="Filter by office">
-        <option value="">All Offices</option>
-        <option v-for="off in availableOffices" :key="off.id" :value="off.id">
-          {{ off.code || off.name }}
-        </option>
-      </select>
+      <SearchableSelect
+        v-if="availableOffices.length > 1"
+        v-model="officeFilter"
+        :options="officeOptions"
+        option-value="id"
+        option-label="label"
+        placeholder="All Offices"
+        clearable
+        searchable
+        :search-threshold="8"
+        :search-placeholder="t('admin.services.searchOfficePlaceholder', 'Search offices...')"
+        :aria-label="t('admin.services.filterOfficeAria', 'Filter by office')"
+        class="w-full max-w-[180px]"
+      />
 
       <select v-model="activeFilter" class="select max-w-[180px]" :aria-label="t('admin.services.filterAria')">
         <option value="">{{ t('admin.services.allServices') }}</option>
@@ -305,6 +313,7 @@ import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import StatusPill from '@/components/StatusPill.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import SearchableSelect from '@/components/SearchableSelect.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
@@ -348,6 +357,10 @@ const availableOffices = computed(() => {
     if (auth.isSystemAdmin) return offices.items;
     return auth.user?.offices?.length ? auth.user.offices : offices.items;
 });
+
+const officeOptions = computed(() =>
+    availableOffices.value.map((office) => ({ id: office.id, label: office.code || office.name })),
+);
 
 
 

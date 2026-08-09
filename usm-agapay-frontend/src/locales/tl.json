@@ -17,7 +17,7 @@
     "createAccount": "Gumawa ng Account",
     "signInToContinue": "Mag-sign in upang magpatuloy sa USM Agapay.",
     "signUpToStart": "Sumali sa USM Agapay upang makapagsimula.",
-    "tabLogin": "Login",
+    "tabLogin": "Sign In",
     "tabSignUp": "Sign Up",
     "authToggleLabel": "I-toggle ang mode ng authentication",
     "orContinueWith": "O magpatuloy gamit ang",
@@ -1716,15 +1716,17 @@
       "total": "Kabuuang Ebalwasyon",
       "rating": "Average na Rating"
     },
-    "systemAtAGlance": {
+    "systemUsers": {
       "kicker": "Sistema",
-      "title": "Sa Isang Sulyap",
-      "offices": "Kabuuang Opisina",
-      "services": "Kabuuang Serbisyo",
-      "compliance": "ARTA Compliance",
-      "avgTime": "Average na Oras ng Resolusyon",
-      "users": "Kabuuang User",
-      "activeUsers": "Aktibong User"
+      "title": "Mga Gumagamit ng Platform",
+      "stats": {
+        "total": "Kabuuang User",
+        "active": "Aktibong User"
+      },
+      "captions": {
+        "total": "Nakarehistrong account",
+        "active": "Kasalukuyang gumagamit ng sistema"
+      }
     }
   }
 }

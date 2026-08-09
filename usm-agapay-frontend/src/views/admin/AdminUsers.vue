@@ -69,12 +69,29 @@
           <template v-else>
             <tr v-for="user in users.items" :key="user.id" class="transition-colors hover:bg-muted/20">
               <td class="px-4 py-3">
-                <p class="font-medium text-foreground">{{ user.name }}</p>
-                <p class="text-xs text-muted-foreground">{{ user.email }}</p>
-                <!-- Mobile details -->
-                <div class="mt-1 flex flex-wrap gap-1.5 sm:hidden">
-                  <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ roleLabel(user.role) }}</span>
-                  <span :class="['rounded px-1.5 py-0.5 text-[10px] font-medium', user.status === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : user.status === 'warning' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400']">{{ titleCase(user.status) }}</span>
+                <div class="flex items-center gap-3">
+                  <img
+                    v-if="user.avatar_url"
+                    :src="user.avatar_url"
+                    :alt="user.name"
+                    class="h-8 w-8 shrink-0 rounded-full object-cover"
+                    referrerpolicy="no-referrer"
+                  />
+                  <div
+                    v-else
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary"
+                  >
+                    <span class="text-xs font-semibold text-primary-foreground">{{ getAvatarInitials(user.name, user.email) }}</span>
+                  </div>
+                  <div>
+                    <p class="font-medium text-foreground">{{ user.name }}</p>
+                    <p class="text-xs text-muted-foreground">{{ user.email }}</p>
+                    <!-- Mobile details -->
+                    <div class="mt-1 flex flex-wrap gap-1.5 sm:hidden">
+                      <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ roleLabel(user.role) }}</span>
+                      <span :class="['rounded px-1.5 py-0.5 text-[10px] font-medium', user.status === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : user.status === 'warning' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400']">{{ titleCase(user.status) }}</span>
+                    </div>
+                  </div>
                 </div>
               </td>
               <td class="hidden px-4 py-3 sm:table-cell">{{ roleLabel(user.role) }}</td>
@@ -322,7 +339,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
 import { useSpotieRolesStore } from '@/stores/spotieRoles';
-import { apiErrorMessage, roleLabel, titleCase, formatDate } from '@/utils/format';
+import { apiErrorMessage, roleLabel, titleCase, formatDate, getAvatarInitials } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
 
 const { t } = useI18n();

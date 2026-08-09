@@ -151,3 +151,14 @@ export function isOpenTicket(status) {
 export function isClosedTicket(status) {
   return CLOSED_TICKET_STATUSES.includes(status);
 }
+
+export function getAvatarInitials(name, email = "") {
+  const target = name || email || "U";
+  return target
+    .split(/[.\s@_-]+/)
+    .filter(Boolean)
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}

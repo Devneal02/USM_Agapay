@@ -112,25 +112,14 @@ export const dashboardWidgets = [
     priority: 40,
   },
   {
-    id: "office-performance-chart",
-    titleKey: "widgets.officePerformanceChart.title",
-    component: () => import("./widgets/OfficePerformanceChartWidget.vue"),
-    permissions: ["reports.view"],
-    profiles: ["system"],
-    context: (ctx) => ctx.canAdminister,
-    cols: 7,
-    rows: 1,
-    priority: 20,
-  },
-  {
     id: "arta-compliance",
     titleKey: "widgets.artaCompliance.title",
     component: () => import("./widgets/ArtaComplianceWidget.vue"),
     permissions: ["arta.view"],
-    profiles: ["office"],
+    profiles: ["office", "system"],
     // ARTA compliance is office-level summary data; it pairs with the
-    // evaluation readout on the OFFICE dashboard. Removed from SYSTEM —
-    // the platform view focuses on performance + evaluation + at-a-glance.
+    // evaluation readout on the OFFICE dashboard and the platform-wide
+    // user readout on the SYSTEM dashboard.
     context: (ctx) => ctx.canViewReports,
     cols: 5,
     rows: 1,
@@ -141,24 +130,26 @@ export const dashboardWidgets = [
     titleKey: "widgets.evaluationSummary.title",
     component: () => import("./widgets/EvaluationSummaryWidget.vue"),
     permissions: ["reports.view"],
-    profiles: ["office", "system"],
-    // Feedback summary belongs to the OFFICE / SYSTEM dashboard; any role
-    // that can open reports may see it.
+    profiles: ["office"],
+    // Feedback summary belongs to the OFFICE dashboard; any role that can
+    // open reports may see it.
     context: (ctx) => ctx.canViewReports,
     cols: 5,
     rows: 1,
     priority: 40,
   },
   {
-    id: "system-at-a-glance",
-    titleKey: "widgets.systemAtAGlance.title",
-    component: () => import("./widgets/SystemAtAGlanceWidget.vue"),
+    id: "system-users",
+    titleKey: "widgets.systemUsers.title",
+    component: () => import("./widgets/SystemUsersWidget.vue"),
     permissions: ["reports.view"],
     profiles: ["system"],
+    // Platform-wide user readout for the SYSTEM dashboard — pairs with the
+    // restored ARTA Snapshot on the second row.
     context: (ctx) => ctx.canAdminister,
     cols: 7,
     rows: 1,
-    priority: 50,
+    priority: 40,
   },
 ];
 
@@ -190,9 +181,8 @@ export const dashboardLayouts = {
     "evaluation-summary": { cols: 6, priority: 35 },
   },
   system: {
-    // ARTA Snapshot is not part of the SYSTEM dashboard — the Office
-    // Performance chart stretches across the freed row (7 -> 12).
-    "office-performance-chart": { cols: 12 },
+    // ARTA Snapshot + platform user readout share the second row (5 + 7);
+    // the defaults already fill it, so no overrides are needed here.
   },
 };
 

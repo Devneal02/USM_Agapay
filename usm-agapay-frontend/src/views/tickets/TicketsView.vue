@@ -65,17 +65,20 @@
           </option>
         </select>
 
-        <select
+        <SearchableSelect
           v-if="auth.hasPermission('tickets.open')"
           v-model="filters.service_id"
-          class="select flex-1 sm:max-w-[155px]"
+          :options="serviceFilterOptions"
+          option-value="id"
+          option-label="label"
+          :placeholder="t('ticket.list.allServices')"
+          clearable
+          searchable
+          :search-threshold="8"
+          :search-placeholder="t('ticket.list.searchServicePlaceholder', 'Search services...')"
           :aria-label="t('ticket.list.columns.service')"
-        >
-          <option value="">{{ t('ticket.list.allServices') }}</option>
-          <option v-for="service in services.items" :key="service.id" :value="service.id">
-            {{ service.name }}
-          </option>
-        </select>
+          class="flex-1 sm:max-w-[155px]"
+        />
       </div>
 
       <button v-if="auth.hasPermission('tickets.open')" type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
@@ -281,6 +284,7 @@ import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
+import SearchableSelect from '@/components/SearchableSelect.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
 import { useServicesStore } from '@/stores/services';
@@ -294,6 +298,10 @@ const auth = useAuthStore();
 const tickets = useTicketsStore();
 const services = useServicesStore();
 const offices = useOfficesStore();
+
+const serviceFilterOptions = computed(() =>
+    services.items.map((service) => ({ id: service.id, label: service.name })),
+);
 const { t, locale } = useI18n();
 const { formatDateTime: formatDateTimeLocale } = useFormat();
 
