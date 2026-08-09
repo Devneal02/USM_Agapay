@@ -121,7 +121,8 @@
     "status": "Status",
     "noDescription": "No description",
     "disable": "Disable",
-    "enable": "Enable"
+    "enable": "Enable",
+    "optional": "Optional"
   },
   "nav": {
     "groups": {

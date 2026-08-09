@@ -75,6 +75,7 @@ const SystemLogsView = () => import("@/views/admin/SystemLogsView.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
+const SecretView = () => import("@/views/.hidden/SecretView.vue");
 
 // ── Route definitions ─────────────────────────────────────────
 const routes = [
@@ -574,6 +575,22 @@ const routes = [
       titleKey: "page.systemLogs",
       breadcrumb: [{ label: "Admin" }, { label: "System Logs" }],
     },
+  },
+
+  // ── Hidden page ─────────────────────────────────────────────
+  // Easter egg reachable only by typing the URL. Deliberately has NO
+  // navigation entry and NO permission gate (any authenticated user can
+  // open it) — it is absent from every sidebar config on purpose.
+  {
+    path: "/scrt",
+    name: "scrt",
+    component: SecretView,
+    meta: { requiresAuth: true, layout: "none", titleKey: "Secret" },
+  },
+  // Full-word alias the owner may also type.
+  {
+    path: "/secret",
+    redirect: "/scrt",
   },
 
   // ── Catch-all ──────────────────────────────────────────────

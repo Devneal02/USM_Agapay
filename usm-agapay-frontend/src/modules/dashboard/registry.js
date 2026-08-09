@@ -49,9 +49,9 @@ export const dashboardWidgets = [
     titleKey: "widgets.recentTickets.title",
     component: () => import("./widgets/RecentTicketsWidget.vue"),
     permissions: ["tickets.view", "tickets.details"],
-    profiles: ["client", "staff"],
-    // Office managers have their own office-queue widget — skip the
-    // generic list so the page does not show two overlapping lists.
+    profiles: ["client"],
+    // Client-only: staff use My Assigned Tickets, office managers their own
+    // office-queue widget — the generic list is not shown on staff/office.
     context: (ctx) => !ctx.canManageOffice,
     cols: 6,
     rows: 1,
@@ -127,10 +127,10 @@ export const dashboardWidgets = [
     titleKey: "widgets.artaCompliance.title",
     component: () => import("./widgets/ArtaComplianceWidget.vue"),
     permissions: ["arta.view"],
-    profiles: ["office", "system"],
-    // ARTA compliance is office-level and platform-level summary data;
-    // any role that can open reports may see it (profiles already narrow
-    // the audience to OFFICE / SYSTEM).
+    profiles: ["office"],
+    // ARTA compliance is office-level summary data; it pairs with the
+    // evaluation readout on the OFFICE dashboard. Removed from SYSTEM —
+    // the platform view focuses on performance + evaluation + at-a-glance.
     context: (ctx) => ctx.canViewReports,
     cols: 5,
     rows: 1,
@@ -176,7 +176,9 @@ export const dashboardLayouts = {
     "recent-tickets": { cols: 12 },
   },
   staff: {
-    // Matches widget defaults.
+    // No Recent Tickets on the staff dashboard — My Assigned Tickets is
+    // the only list, so it stretches across the full row (6 -> 12).
+    "assigned-tickets": { cols: 12 },
   },
   office: {
     // Compliance + evaluation readouts pair with the half-width queue and
@@ -188,7 +190,9 @@ export const dashboardLayouts = {
     "evaluation-summary": { cols: 6, priority: 35 },
   },
   system: {
-    // Matches widget defaults (7+5 / 5+7 pairs).
+    // ARTA Snapshot is not part of the SYSTEM dashboard — the Office
+    // Performance chart stretches across the freed row (7 -> 12).
+    "office-performance-chart": { cols: 12 },
   },
 };
 

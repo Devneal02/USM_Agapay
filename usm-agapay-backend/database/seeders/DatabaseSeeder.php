@@ -18,8 +18,10 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             OfficeSeeder::class,
             UserSeeder::class,
-            // EvaluationSeeder::class,
             ServiceSeeder::class,
+            // Creates the default evaluation template and assigns every
+            // service to it (runs after ServiceSeeder so all services exist).
+            EvaluationTemplateSeeder::class,
             FaqSeeder::class,
             LegalSeeder::class,
             SiteSettingSeeder::class,

@@ -120,7 +120,8 @@
     "status": "Status",
     "noDescription": "Walang deskripsiyon",
     "disable": "I-disable",
-    "enable": "I-enable"
+    "enable": "I-enable",
+    "optional": "Opsyonal"
   },
   "nav": {
     "groups": {

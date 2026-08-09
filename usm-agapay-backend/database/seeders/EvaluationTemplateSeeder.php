@@ -2,24 +2,27 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use App\Domain\Evaluation\Models\EvaluationTemplate;
-use App\Domain\Evaluation\Models\EvaluationQuestion;
+use App\Domain\Service\Models\Service;
 
 class EvaluationTemplateSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Create the default, system-wide evaluation template, its questions,
+     * and attach every service to it so all tickets can be evaluated out of
+     * the box. Idempotent — safe to run on every seed.
      */
     public function run(): void
     {
-        $template = EvaluationTemplate::create([
-            'office_id' => null, // Default system-wide template
-            'name' => 'Default Service Evaluation',
-            'description' => 'Standard evaluation template for all services',
-            'active' => true,
-        ]);
+        $template = EvaluationTemplate::query()->firstOrCreate(
+            ['name' => 'Default Service Evaluation'],
+            [
+                'office_id' => null, // System-wide default template
+                'description' => 'Standard evaluation template for all services',
+                'active' => true,
+            ],
+        );
 
         $questions = [
             [
@@ -39,7 +42,7 @@ class EvaluationTemplateSeeder extends Seeder
             [
                 'question_text' => 'How quickly was your concern addressed?',
                 'question_type' => 'likert',
-                'options' => json_encode(['Very Slow', 'Slow', 'Neutral', 'Fast', 'Very Fast']),
+                'options' => ['Very Slow', 'Slow', 'Neutral', 'Fast', 'Very Fast'],
                 'sort_order' => 3,
                 'required' => true,
             ],
@@ -49,11 +52,22 @@ class EvaluationTemplateSeeder extends Seeder
                 'options' => null,
                 'sort_order' => 4,
                 'required' => false,
-            ]
+            ],
         ];
 
-        foreach ($questions as $q) {
-            $template->questions()->create($q);
+        foreach ($questions as $question) {
+            $template->questions()->updateOrCreate(
+                ['question_text' => $question['question_text']],
+                [
+                    'question_type' => $question['question_type'],
+                    'options' => $question['options'],
+                    'sort_order' => $question['sort_order'],
+                    'required' => $question['required'],
+                ],
+            );
         }
+
+        // Auto-assign every service to the default template.
+        Service::query()->update(['evaluation_template_id' => $template->id]);
     }
 }
