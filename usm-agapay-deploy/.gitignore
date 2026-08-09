@@ -1,3 +1,5 @@
 .env
 proxy/certs/*
 !proxy/certs/.gitkeep
+# Local Docker Compose development override
+docker-compose.override.yml
