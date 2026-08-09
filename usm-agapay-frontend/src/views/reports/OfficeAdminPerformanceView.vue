@@ -12,7 +12,7 @@
             type="button"
             class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95"
             :disabled="loading"
-            @click="loadData({ force: true })"
+            @click="loadData"
           >
             <RefreshCcw :size="16" aria-hidden="true" :class="loading ? 'animate-spin motion-reduce:animate-none' : ''" />
             {{ t('reports.refresh') }}
@@ -89,7 +89,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.ticketsPerMonth') }}</p>
         </div>
         <div class="panel-body">
-          <BarChart :labels="monthlyLabels" :datasets="monthlyDataset" :loading="loading && !officeData" :height="200" />
+          <BarChart :labels="monthlyLabels" :datasets="monthlyDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -97,7 +97,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.byCategory') }}</p>
         </div>
         <div class="panel-body">
-          <DoughnutChart :labels="categoryLabels" :datasets="categoryDataset" :loading="loading && !officeData" :height="200" />
+          <DoughnutChart :labels="categoryLabels" :datasets="categoryDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -105,7 +105,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.staffProductivity') }}</p>
         </div>
         <div class="panel-body">
-          <BarChart :labels="staffProductivityLabels" :datasets="staffProductivityDataset" :loading="loading && !officeData" :height="200" />
+          <BarChart :labels="staffProductivityLabels" :datasets="staffProductivityDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -113,7 +113,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.staffWorkload') }}</p>
         </div>
         <div class="panel-body">
-          <BarChart :labels="staffWorkloadLabels" :datasets="staffWorkloadDataset" :loading="loading && !officeData" :height="200" />
+          <BarChart :labels="staffWorkloadLabels" :datasets="staffWorkloadDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -121,7 +121,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.resolutionTrend') }}</p>
         </div>
         <div class="panel-body">
-          <LineChart :labels="resolutionTrendLabels" :datasets="resolutionTrendDataset" :loading="loading && !officeData" :height="200" />
+          <LineChart :labels="resolutionTrendLabels" :datasets="resolutionTrendDataset" :loading="loading" :height="200" />
         </div>
       </section>
       <section class="panel">
@@ -129,7 +129,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.statusDistribution') }}</p>
         </div>
         <div class="panel-body">
-          <DoughnutChart :labels="statusDistLabels" :datasets="statusDistDataset" :loading="loading && !officeData" :height="200" />
+          <DoughnutChart :labels="statusDistLabels" :datasets="statusDistDataset" :loading="loading" :height="200" />
         </div>
       </section>
     </div>
@@ -183,12 +183,12 @@ onMounted(async () => {
 });
 onUnmounted(() => { _unmounted = true; });
 
-async function loadData({ force = false } = {}) {
+async function loadData() {
   if (_unmounted) return;
   loading.value = true;
   error.value = null;
   try {
-    const data = await reports.fetchOfficeMetrics(activeFilters.value, { force });
+    const data = await reports.fetchOfficeMetrics(activeFilters.value);
     if (_unmounted) return;
     officeData.value = data;
   } catch (err) {
