@@ -49,7 +49,15 @@
       "noAccount": "Walay account nga naka-link niini nga Google account. Palihog mag-sign up una.",
       "generic": "May wala damha nga sayop nga nahitabo.",
       "googleStartFailed": "Dili masugdan ang Google sign-in. Susiha ang imong backend OAuth configuration.",
-      "signInFailed": "Napakyas ang sign-in. Palihog sulayi pag-usab."
+      "signInFailed": "Napakyas ang sign-in. Palihog sulayi pag-usab.",
+      "required": "Gikinahanglan kini nga field.",
+      "invalidEmail": "Isulod ang balido nga email address."
+    },
+    "admin": {
+      "title": "Pagsulod sa System Administrator",
+      "subtitle": "Limitado nga access — Administrador sa Sistema lamang.",
+      "restrictedNotice": "Kini nga lugar para lamang sa awtorisadong mga Administrador sa Sistema.",
+      "backToPublic": "Balik sa publikong sign-in"
     },
     "terms": "Pagsaad, miuyon ka sa USM nga",
     "termsAnd": "ug",
@@ -679,6 +687,7 @@
   },
   "page": {
     "login": "Sign In",
+    "adminLogin": "System Administrator Sign In",
     "signingIn": "Nag-sign In…",
     "accountError": "Sayop sa Account",
     "dashboard": "Dashboard",

@@ -49,7 +49,15 @@
       "noAccount": "No account is associated with this Google account. Please sign up first.",
       "generic": "An unexpected error occurred.",
       "googleStartFailed": "Unable to start Google sign-in. Check your backend OAuth configuration.",
-      "signInFailed": "Sign-in failed. Please try again."
+      "signInFailed": "Sign-in failed. Please try again.",
+      "required": "This field is required.",
+      "invalidEmail": "Enter a valid email address."
+    },
+    "admin": {
+      "title": "System Administrator Sign In",
+      "subtitle": "Restricted access — System Administrator only.",
+      "restrictedNotice": "This area is restricted to authorized System Administrators.",
+      "backToPublic": "Back to public sign in"
     },
     "terms": "By signing in, you are agreeing to",
     "termsAnd": "and",
@@ -707,6 +715,7 @@
   },
   "page": {
     "login": "Sign In",
+    "adminLogin": "System Administrator Sign In",
     "signingIn": "Signing In…",
     "accountError": "Account Error",
     "dashboard": "Dashboard",

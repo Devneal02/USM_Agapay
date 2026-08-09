@@ -49,7 +49,15 @@
       "noAccount": "Walang account na naka-link sa Google account na ito. Mangyaring mag-sign up muna.",
       "generic": "May hindi inaasahang error na nangyari.",
       "googleStartFailed": "Hindi masimulan ang Google sign-in. Suriin ang iyong backend OAuth configuration.",
-      "signInFailed": "Nabigo ang sign-in. Subukang muli."
+      "signInFailed": "Nabigo ang sign-in. Subukang muli.",
+      "required": "Kinakailangan ang field na ito.",
+      "invalidEmail": "Maglagay ng balidong email address."
+    },
+    "admin": {
+      "title": "Pag-sign In ng System Administrator",
+      "subtitle": "Limitadong access — System Administrator lamang.",
+      "restrictedNotice": "Ang lugar na ito ay para lamang sa mga awtorisadong System Administrator.",
+      "backToPublic": "Bumalik sa pampublikong pag-sign in"
     },
     "terms": "Sa pag-sign in, sumasang-ayon ka sa USM na",
     "termsAnd": "at",
@@ -678,7 +686,8 @@
     }
   },
   "page": {
-    "login": "Mag-sign In",
+    "login": "Sign In",
+    "adminLogin": "System Administrator Sign In",
     "signingIn": "Nagpi-sign In…",
     "accountError": "Error sa Account",
     "dashboard": "Dashboard",

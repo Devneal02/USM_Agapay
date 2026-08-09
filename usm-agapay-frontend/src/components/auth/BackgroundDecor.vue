@@ -3,8 +3,7 @@
     class="auth-decor pointer-events-none absolute inset-0 z-0 overflow-hidden"
     aria-hidden="true"
   >
-    <!-- Faint editorial grid, faded toward the edges -->
-    <div class="auth-decor-grid absolute inset-0" />
+    <!-- Removed grid -->
 
     <!-- Soft radial glow behind the headline -->
     <div class="auth-decor-glow absolute -top-48 left-1/2 h-[34rem] w-[80rem] max-w-none -translate-x-1/2 rounded-full" />
@@ -32,14 +31,7 @@ defineOptions({ name: 'BackgroundDecor' })
   --decor-line: rgba(255, 255, 255, 0.25);
 }
 
-.auth-decor-grid {
-  background-image:
-    linear-gradient(to right, var(--decor-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--decor-line) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 75% 60% at 50% 35%, black 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 60% at 50% 35%, black 35%, transparent 100%);
-}
+
 
 .auth-decor-glow {
   background: radial-gradient(closest-side, rgba(27, 94, 32, 0.06), transparent 72%);

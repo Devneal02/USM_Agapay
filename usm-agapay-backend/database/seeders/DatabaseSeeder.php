@@ -25,6 +25,9 @@ class DatabaseSeeder extends Seeder
             FaqSeeder::class,
             LegalSeeder::class,
             SiteSettingSeeder::class,
+            // Creates/updates the system_admin account used by the
+            // non-Google admin login (skips when env is unset).
+            SystemAdminSeeder::class,
             // TicketSeeder::class,
             // NotificationSeeder::class,
             // SpamAndRestrictionSeeder::class,
