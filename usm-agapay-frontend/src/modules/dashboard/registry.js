@@ -151,6 +151,32 @@ export const dashboardWidgets = [
     rows: 1,
     priority: 40,
   },
+  {
+    id: "office-performance-leaderboard",
+    titleKey: "widgets.officePerformanceChart.title",
+    component: () => import("./widgets/OfficePerformanceLeaderboardWidget.vue"),
+    permissions: ["reports.view"],
+    profiles: ["system"],
+    // Cross-office performance leaderboard for the SYSTEM dashboard. Ranks
+    // every active office by performance score (worst first) so at-risk
+    // ARTA compliance is visible at a glance.
+    context: (ctx) => ctx.canViewReports,
+    cols: 7,
+    rows: 1,
+    priority: 50,
+  },
+  {
+    id: "system-health",
+    titleKey: "widgets.systemHealth.title",
+    component: () => import("./widgets/SystemHealthWidget.vue"),
+    permissions: ["health.view"],
+    profiles: ["system"],
+    // Live dependency liveness (database / storage / reverb) — auto-polls
+    // every 30 seconds. Only the system profile is granted health.view.
+    cols: 5,
+    rows: 1,
+    priority: 51,
+  },
 ];
 
 /**
@@ -181,8 +207,10 @@ export const dashboardLayouts = {
     "evaluation-summary": { cols: 6, priority: 35 },
   },
   system: {
-    // ARTA Snapshot + platform user readout share the second row (5 + 7);
-    // the defaults already fill it, so no overrides are needed here.
+    // Rows sum to 12 with the widget defaults, so no overrides are needed:
+    //   row 1 (12) Ticket Summary
+    //   row 2 (5+7) ARTA Snapshot + Platform Users
+    //   row 3 (7+5) Office Performance Leaderboard + System Health
   },
 };
 

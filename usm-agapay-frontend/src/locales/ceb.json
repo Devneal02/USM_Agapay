@@ -1707,7 +1707,7 @@
     "officePerformanceChart": {
       "kicker": "Pasundayag",
       "title": "Pasundayag sa Opisina",
-      "resolved": "{count} nasulbad",
+      "open": "{count} bukas",
       "empty": "Wala pa data sa report sa opisina."
     },
     "artaCompliance": {
@@ -1733,9 +1733,14 @@
         "active": "Aktibong Gumagamit"
       },
       "captions": {
-        "total": "Nakarehistro nga account",
-        "active": "Karon nagagamit sa sistema"
+        "total": "Narehistro nga mga account",
+        "active": "Karon nagagamit ang sistema"
       }
+    },
+    "systemHealth": {
+      "kicker": "Operasyon",
+      "title": "Kahimsog sa Sistema"
     }
   }
 }
+

@@ -54,7 +54,6 @@
                 v-if="selectedRole?.id === role.id"
                 class="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50"
               ></div>
-
               <div class="relative z-10 flex items-center gap-1 h-5">
                 <span
                   class="font-semibold text-xs tracking-wide truncate min-w-0 flex-1"
@@ -265,20 +264,14 @@
               >
                 <div
                   class="flex items-center px-3 py-2 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer"
-                  @click="
-                    group.items.length > 1
-                      ? toggleGroupExpand(group.key)
-                      : toggleGroupSelect(group)
-                  "
+                  @click="toggleGroupExpand(group.key)"
                 >
                   <button
-                    v-if="group.items.length > 1"
                     class="text-muted-foreground hover:text-foreground transition-transform duration-300 mr-2 flex items-center justify-center w-5 h-5 rounded-full hover:bg-muted/50"
                     :class="{ 'rotate-90': expandedGroups[group.key] }"
                   >
                     <ChevronRight :size="16" />
                   </button>
-                  <div v-else class="w-6"></div>
 
                   <button
                     class="mr-3 flex items-center justify-center w-4 h-4 rounded-md border transition-all duration-200"
@@ -309,7 +302,6 @@
                     >{{ group.label }}</span
                   >
                   <span
-                    v-if="group.items.length > 1"
                     class="text-[10px] font-semibold text-muted-foreground bg-background border border-border/50 px-2 py-0.5 rounded-full shadow-sm"
                     >{{ getGroupSelectedCount(group) }} /
                     {{ group.items.length }}</span
@@ -317,7 +309,6 @@
                 </div>
 
                 <div
-                  v-if="group.items.length > 1"
                   v-show="expandedGroups[group.key]"
                   class="bg-background/30 border-t border-border/30 p-1 space-y-0.5"
                 >
@@ -913,7 +904,8 @@ const groupedPermissions = computed(() => {
       key = "services";
     } else if (
       permission.slug?.startsWith("audit.") ||
-      permission.slug?.startsWith("system.logs.")
+      permission.slug?.startsWith("system.logs.") ||
+      permission.slug?.startsWith("arta.")
     ) {
       key = "reports";
     }

@@ -1707,7 +1707,7 @@
     "officePerformanceChart": {
       "kicker": "Pagganap",
       "title": "Pagganap ng Opisina",
-      "resolved": "{count} nalutas",
+      "open": "{count} bukas",
       "empty": "Wala pang data ng ulat ng opisina."
     },
     "artaCompliance": {
@@ -1736,6 +1736,10 @@
         "total": "Nakarehistrong account",
         "active": "Kasalukuyang gumagamit ng sistema"
       }
+    },
+    "systemHealth": {
+      "kicker": "Operasyon",
+      "title": "Kalusugan ng Sistema"
     }
   }
 }

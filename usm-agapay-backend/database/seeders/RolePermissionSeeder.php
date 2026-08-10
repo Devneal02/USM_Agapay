@@ -94,7 +94,7 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View all users.', 'group' => 'users'],
             ['slug' => 'users.edit', 'name' => 'Edit Users', 'description' => 'Edit a user.', 'group' => 'users'],
             ['slug' => 'users.delete', 'name' => 'Delete Users', 'description' => 'Delete a user.', 'group' => 'users'],
-            ['slug' => 'users.impersonate', 'name' => 'Impersonate Users', 'description' => 'Log in as another user for troubleshooting.', 'group' => 'users'],
+            ['slug' => 'users.impersonate', 'name' => 'Impersonate Users', 'description' => 'Log in and act as another user.', 'group' => 'users'],
 
             // ── Reports (2) ───────────────────────────────────────────────
             ['slug' => 'reports.view', 'name' => 'View Reports', 'description' => 'View analytics reports.', 'group' => 'reports'],

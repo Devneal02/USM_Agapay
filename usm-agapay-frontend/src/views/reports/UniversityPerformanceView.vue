@@ -175,7 +175,6 @@ const kpiCards = computed(() => [
   { key: 'resolved', value: d.value.resolved_tickets ?? 0, label: t('performance.university.cards.resolved') },
   { key: 'cancelled', value: d.value.cancelled_tickets ?? 0, label: t('performance.university.cards.cancelled') },
   { key: 'offices', value: d.value.total_offices ?? 0, label: t('performance.university.cards.offices') },
-  { key: 'satisfaction', value: d.value.overall_satisfaction_rating != null ? `${d.value.overall_satisfaction_rating.toFixed(1)}/5` : 'N/A', label: t('performance.university.cards.satisfaction') },
 ]);
 
 

@@ -13,11 +13,11 @@
 // so the expected widget set per profile is:
 //
 //   client: ticket-summary, recent-tickets
-//   staff : ticket-summary, recent-tickets, assigned-tickets, arta-alert
-//   office: ticket-summary, office-queue, staff-workload,
-//           office-performance, arta-compliance, evaluation-summary
+//   staff : arta-alert, ticket-summary, assigned-tickets
+//   office: ticket-summary, office-queue, staff-workload, arta-compliance,
+//           evaluation-summary, office-performance
 //   system: ticket-summary, office-performance-chart, arta-compliance,
-//           evaluation-summary, system-at-a-glance
+//           system-users, office-performance-leaderboard, system-health
 //
 // All API calls are mocked with `page.route()` — no backend is required
 // and no real user data ever lands in a screenshot baseline.
@@ -618,10 +618,9 @@ test.describe("Dashboard", () => {
     await page.goto("/dashboard");
     await settleAnimations(page);
     await expectWidgetTitles(page, [
-      "Ticket Summary",
-      "Recent Tickets",
-      "My Assigned Tickets",
       "Deadline Alert",
+      "Ticket Summary",
+      "My Assigned Tickets",
     ]);
     await expect(page).toHaveScreenshot("dashboard-staff.png");
   });
@@ -635,9 +634,9 @@ test.describe("Dashboard", () => {
       "Ticket Summary",
       "Open Queue",
       "Staff Workload",
-      "Office Performance",
       "ARTA Snapshot",
       "Evaluation Summary",
+      "Office Performance",
     ]);
     await expect(page).toHaveScreenshot("dashboard-office.png");
   });
@@ -651,8 +650,9 @@ test.describe("Dashboard", () => {
       "Ticket Summary",
       "Office Performance",
       "ARTA Snapshot",
-      "Evaluation Summary",
-      "At a Glance",
+      "System Users",
+      "Office Performance Leaderboard",
+      "System Health",
     ]);
     await expect(page).toHaveScreenshot("dashboard-system.png");
   });

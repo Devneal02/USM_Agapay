@@ -1911,6 +1911,7 @@
         "total": "Total Tickets",
         "active": "Active Tickets",
         "resolved": "Resolved",
+        "cancelled": "Cancelled",
         "closed": "Closed",
         "offices": "Total Offices",
         "staff": "Total Staff",
@@ -2128,7 +2129,7 @@
     "officePerformanceChart": {
       "kicker": "Performance",
       "title": "Office Performance",
-      "resolved": "{count} resolved",
+      "open": "{count} open",
       "empty": "No office report data yet."
     },
     "artaCompliance": {
@@ -2157,6 +2158,10 @@
         "total": "Registered accounts",
         "active": "Currently using the system"
       }
+    },
+    "systemHealth": {
+      "kicker": "Operations",
+      "title": "System Health"
     }
   }
 }
