@@ -121,6 +121,7 @@
         --color-slate-700: #cbd5e1;
     }
     :root {
+        color-scheme: light dark;
         /* Neutral surface tokens */
         --color-surface-50:  #f8f8f8;
         --color-surface-100: #f0f0f0;

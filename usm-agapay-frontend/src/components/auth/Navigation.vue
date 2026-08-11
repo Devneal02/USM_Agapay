@@ -18,11 +18,11 @@
             class="h-7 w-7 object-contain"
           />
         </span>
-        <span class="flex flex-col leading-none">
-          <span class="text-[15px] font-semibold tracking-tight text-foreground">
+        <span class="flex flex-col leading-none min-w-0">
+          <span class="text-[15px] font-semibold tracking-tight text-foreground truncate">
             {{ t('brand.name') }}
           </span>
-          <span class="mt-1 text-[7px] font-medium uppercase tracking-[0.18em] text-muted-foreground sm:text-[8px]">
+          <span class="mt-1 hidden sm:block text-[7px] font-medium uppercase tracking-[0.18em] text-muted-foreground sm:text-[8px] truncate">
             {{ t('brand.tagline') }}
           </span>
         </span>
