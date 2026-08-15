@@ -40,7 +40,7 @@ class ServicePolicyTest extends TestCase
         $this->assertTrue(Gate::forUser($this->user('client'))->allows('view', $service));
         // Service staff hold neither.
         $this->assertFalse(Gate::forUser($this->user('service_staff'))->allows('view', $service));
-        // System admin bypasses via the global grant.
+        // System admin holds office.services.view via the all-permissions grant.
         $this->assertTrue(Gate::forUser($this->user('system_admin'))->allows('view', $service));
     }
 

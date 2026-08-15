@@ -189,7 +189,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     // University services
     Route::get('services/available', [ServiceController::class, 'available']);
     Route::apiResource('services', ServiceController::class)->only(['index', 'show'])
-        ->middleware('permission:office.services.view|office.services.view.all');
+        ->middleware('permission:office.services.view');
     Route::post('services', [ServiceController::class, 'store'])
         ->middleware('permission:office.services.create');
     Route::match(['put', 'patch'], 'services/{service}', [ServiceController::class, 'update'])

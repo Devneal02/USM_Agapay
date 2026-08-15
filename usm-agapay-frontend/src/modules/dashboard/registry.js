@@ -101,17 +101,6 @@ export const dashboardWidgets = [
     priority: 30,
   },
   {
-    id: "office-performance",
-    titleKey: "widgets.officePerformance.title",
-    component: () => import("./widgets/OfficePerformanceWidget.vue"),
-    permissions: ["tickets.assign", "arta.view"],
-    profiles: ["office"],
-    context: (ctx) => ctx.hasOffice,
-    cols: 12,
-    rows: 1,
-    priority: 40,
-  },
-  {
     id: "arta-compliance",
     titleKey: "widgets.artaCompliance.title",
     component: () => import("./widgets/ArtaComplianceWidget.vue"),
@@ -200,17 +189,18 @@ export const dashboardLayouts = {
   office: {
     // Compliance + evaluation readouts pair with the half-width queue and
     // workload cards; 6+6 fills the row where 5+5 left a two-column gap.
-    // Evaluation must also sort BEFORE the 12-wide office-performance card,
-    // otherwise CSS auto-placement strands each 6-wide card in its own
-    // half-empty row.
     "arta-compliance": { cols: 6 },
     "evaluation-summary": { cols: 6, priority: 35 },
   },
   system: {
-    // Rows sum to 12 with the widget defaults, so no overrides are needed:
+    // Reordered widgets and equal widths (6 columns each)
     //   row 1 (12) Ticket Summary
-    //   row 2 (5+7) ARTA Snapshot + Platform Users
-    //   row 3 (7+5) Office Performance Leaderboard + System Health
+    //   row 2 (6+6) Platform Users + System Health
+    //   row 3 (6+6) Office Performance Leaderboard + ARTA Snapshot
+    "system-users": { priority: 30, cols: 6 },
+    "system-health": { priority: 40, cols: 6 },
+    "office-performance-leaderboard": { priority: 50, cols: 6 },
+    "arta-compliance": { priority: 60, cols: 6 },
   },
 };
 

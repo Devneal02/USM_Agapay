@@ -150,7 +150,6 @@
       "reports": "Mga Report",
       "officeOverview": "Kinatibuk-ang tan-aw",
       "schedules": "Mga Iskedyul",
-      "manageServices": "Dumaloa ang mga Serbisyo",
       "officeStaff": "Staff sa Opisina",
       "officeReports": "Mga Report sa Opisina",
       "universityDashboard": "Dashboard sa Unibersidad",
@@ -165,6 +164,7 @@
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
       "systemLogs": "Mga System Log",
+      "systemHealth": "Kahimsog sa System",
       "legalDocuments": "Legal"
     },
     "mobile": {
@@ -713,7 +713,6 @@
     "manageOffices": "Dumaloa ang mga Opisina",
     "manageRoles": "Dumaloa ang mga Role",
     "manageUsers": "Dumaloa ang mga User",
-    "manageServices": "Mga Serbisyo",
     "legalDocuments": "Legal",
     "terms": "Mga Termino",
     "privacy": "Polisiya sa Pribasiya",
@@ -1692,17 +1691,6 @@
       "count": "staff",
       "available": "Available",
       "active": "aktibo"
-    },
-    "officePerformance": {
-      "kicker": "Pagsunod",
-      "title": "Pasundayag sa Opisina",
-      "liveResolution": "Rate sa Resolusyon",
-      "liveAvgTime": "Avg nga Oras sa Resolusyon",
-      "liveBreaches": "Kinatibuk-ang mga Paglapas",
-      "tracked": "Gisubay",
-      "onTrack": "Sakto sa Iskedyul",
-      "warning": "Mga Pasidaan",
-      "breached": "Na-lapas"
     },
     "officePerformanceChart": {
       "kicker": "Pasundayag",

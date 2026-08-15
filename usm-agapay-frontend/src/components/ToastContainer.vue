@@ -1,7 +1,7 @@
 <template>
   <div
     aria-live="polite"
-    class="toast-container fixed top-16 md:top-20 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 p-4 sm:p-6 w-full sm:w-[480px] max-w-full pointer-events-none"
+    class="toast-container fixed top-0 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 p-4 sm:p-6 w-full sm:w-[480px] max-w-full pointer-events-none"
   >
     <TransitionGroup
       tag="div"

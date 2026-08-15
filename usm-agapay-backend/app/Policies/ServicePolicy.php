@@ -16,7 +16,6 @@ class ServicePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.services.view')
-                && ! $user->can('office.services.view.all')
                 && ! $user->can('tickets.create'), 'permission_denied')
             ->response();
     }
@@ -25,7 +24,6 @@ class ServicePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.services.view')
-                && ! $user->can('office.services.view.all')
                 && ! $user->can('tickets.create'), 'permission_denied')
             ->response();
     }

@@ -83,12 +83,11 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'office.staff.add', 'name' => 'Add Staff', 'description' => 'Add staff to offices.', 'group' => 'staff'],
             ['slug' => 'office.staff.remove', 'name' => 'Remove Staff', 'description' => 'Remove staff from offices.', 'group' => 'staff'],
             
-            // ── Services (5) ──────────────────────────────────────────────
+            // ── Services (4) ──────────────────────────────────────────────
             ['slug' => 'office.services.view', 'name' => 'View Office Services', 'description' => 'View office services.', 'group' => 'services'],
             ['slug' => 'office.services.create', 'name' => 'Create Services', 'description' => 'Create new service.', 'group' => 'services'],
             ['slug' => 'office.services.edit', 'name' => 'Edit Services', 'description' => 'Edit a service.', 'group' => 'services'],
             ['slug' => 'office.services.delete', 'name' => 'Delete Services', 'description' => 'Delete a service.', 'group' => 'services'],
-            ['slug' => 'office.services.view.all', 'name' => 'View All Services', 'description' => 'View all services across offices.', 'group' => 'services'],
 
             // ── Users (4) ─────────────────────────────────────────────────
             ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View all users.', 'group' => 'users'],
@@ -265,14 +264,18 @@ class RolePermissionSeeder extends Seeder
         //   `.view` and a global `.view.all` exist, the action requires EITHER
         //   one — modelled as a group_key = 'any' dependency.
         //
-        // Services and FAQ have both a scoped `.view` and a global `.view.all`,
-        // so their action permissions use OR groups.  All other domains use
-        // simple AND dependencies.
+        // FAQ has both a scoped `.view` and a global `.view.all`, so its
+        // action permissions use OR groups.  All other domains use simple AND
+        // dependencies.
         //
         // The system-admin pages for all-tickets (/admin/tickets) and
         // all-schedules (/admin/schedules) were removed, so the tickets.view.all
         // and schedules.view.all permissions no longer exist.  Their action
         // permissions now depend on the scoped .view permission directly.
+        //
+        // The system-admin services page (/admin/services) was removed too, so
+        // office.services.view.all no longer exists and the services actions
+        // depend on the scoped .view permission directly.
 
         $dependencies = [
             // ── Tickets ─────────────────────────────────────────────────
@@ -300,13 +303,10 @@ class RolePermissionSeeder extends Seeder
             ['permission' => 'office.staff.remove', 'depends_on' => 'office.staff.view'],
 
             // ── Office Services ─────────────────────────────────────────
-            // create/edit/delete require office.services.view OR view.all
-            ['permission' => 'office.services.create', 'depends_on' => 'office.services.view',     'type' => 'any', 'group_key' => 'services.view_scope'],
-            ['permission' => 'office.services.create', 'depends_on' => 'office.services.view.all', 'type' => 'any', 'group_key' => 'services.view_scope'],
-            ['permission' => 'office.services.edit',   'depends_on' => 'office.services.view',     'type' => 'any', 'group_key' => 'services.view_scope'],
-            ['permission' => 'office.services.edit',   'depends_on' => 'office.services.view.all', 'type' => 'any', 'group_key' => 'services.view_scope'],
-            ['permission' => 'office.services.delete', 'depends_on' => 'office.services.view',     'type' => 'any', 'group_key' => 'services.view_scope'],
-            ['permission' => 'office.services.delete', 'depends_on' => 'office.services.view.all', 'type' => 'any', 'group_key' => 'services.view_scope'],
+            // create/edit/delete require office.services.view
+            ['permission' => 'office.services.create', 'depends_on' => 'office.services.view'],
+            ['permission' => 'office.services.edit',   'depends_on' => 'office.services.view'],
+            ['permission' => 'office.services.delete', 'depends_on' => 'office.services.view'],
 
             // ── Users ───────────────────────────────────────────────────
             ['permission' => 'users.edit',   'depends_on' => 'users.view'],

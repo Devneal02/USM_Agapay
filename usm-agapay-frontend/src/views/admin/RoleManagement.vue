@@ -21,7 +21,7 @@
           <button
             v-if="canCreate"
             type="button"
-            class="btn btn-primary rounded-full px-4 h-8 text-xs shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300"
+            class="btn btn-primary rounded-full px-4 h-8 text-xs transition-all duration-300"
             @click="openCreateRole"
           >
             <Plus :size="14" aria-hidden="true" class="mr-1.5" />
@@ -190,7 +190,7 @@
                 </div>
                 <button
                   v-if="canEdit"
-                  class="btn btn-primary rounded-full w-36 h-8 text-xs justify-center shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 shrink-0"
+                  class="btn btn-primary rounded-full w-36 h-8 text-xs justify-center transition-all duration-300 shrink-0"
                   :disabled="rolesStore.loading || !hasChanges"
                   @click="openSaveConfirm"
                 >

@@ -184,8 +184,9 @@
 
       <!-- Actions -->
       <div class="flex items-center gap-3 pb-8">
-        <button type="submit" class="btn btn-primary" :disabled="saving">
+        <button type="submit" class="btn btn-primary rounded-full w-36 h-8 text-xs justify-center transition-all duration-300 shrink-0" :disabled="saving">
           <Loader2 v-if="saving" :size="14" class="animate-spin mr-1.5" />
+          <Save v-else :size="14" class="mr-1.5" />
           {{ saving ? 'Saving...' : 'Save Changes' }}
         </button>
         <Transition
@@ -216,6 +217,7 @@ import {
   Type,
   PanelBottom,
   Loader2,
+  Save,
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';

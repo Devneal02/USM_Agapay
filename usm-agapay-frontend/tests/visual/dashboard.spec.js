@@ -15,7 +15,7 @@
 //   client: ticket-summary, recent-tickets
 //   staff : arta-alert, ticket-summary, assigned-tickets
 //   office: ticket-summary, office-queue, staff-workload, arta-compliance,
-//           evaluation-summary, office-performance
+//           evaluation-summary
 //   system: ticket-summary, office-performance-chart, arta-compliance,
 //           system-users, office-performance-leaderboard, system-health
 //
@@ -55,7 +55,6 @@ const ALL_PERMISSIONS = [
   "office.services.create",
   "office.services.edit",
   "office.services.delete",
-  "office.services.view.all",
   "users.view",
   "users.edit",
   "users.delete",
@@ -361,17 +360,6 @@ function mockApi(page, user) {
     route.fulfill({ status: 204, body: "" }),
   );
 
-  // Echo private-channel auth — the Office Performance widget subscribes
-  // to `office.{id}`, which triggers a channel-auth POST. A fake signature
-  // keeps Echo happy so no request ever reaches the real backend.
-  page.route("**/api/broadcasting/auth", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({ auth: "mock-signature" }),
-    }),
-  );
-
   // Authenticated user — GET /auth/me returns the user object directly
   // (the auth store assigns `user.value = data`).
   page.route("**/api/auth/me", (route) =>
@@ -636,7 +624,6 @@ test.describe("Dashboard", () => {
       "Staff Workload",
       "ARTA Snapshot",
       "Evaluation Summary",
-      "Office Performance",
     ]);
     await expect(page).toHaveScreenshot("dashboard-office.png");
   });

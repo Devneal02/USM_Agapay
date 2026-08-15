@@ -45,7 +45,6 @@ const FAKE_ADMIN = {
         'office.services.create',
         'office.services.edit',
         'office.services.delete',
-        'office.services.view.all',
         'users.view',
         'users.edit',
         'users.delete',
@@ -202,7 +201,6 @@ async function setup(page) {
 test.describe('Mobile — admin pages render without overflow', () => {
     const ADMIN_PAGES = [
         { path: '/admin/users',    name: 'AdminUsers' },
-        { path: '/admin/services', name: 'AdminServices' },
         { path: '/admin/offices',  name: 'AdminOffices' },
     ];
 

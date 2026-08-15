@@ -86,7 +86,7 @@
               {{ siteName || t("brand.name") }}
             </div>
             <div
-              class="text-sidebar-foreground/60 leading-normal mt-0.5 truncate pb-1"
+              class="text-sidebar-foreground/60 leading-normal mt-0.5 truncate"
               style="font-size: 10px"
             >
               {{ tagline || t("brand.tagline") }}
@@ -711,7 +711,7 @@ async function handleStopImpersonation() {
     if (authStore.user?.id) {
       realtime.subscribeToUserChannel(authStore.user.id);
     }
-    router.push(authStore.safeHome());
+    router.push({ name: "admin-users" });
   } catch (err) {
     ui.toastError(
       t("auth.impersonation.stopError", "Could not end impersonation") + ": " + (err.response?.data?.message ?? ""),

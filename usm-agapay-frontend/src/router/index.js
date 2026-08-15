@@ -66,13 +66,13 @@ const ReportsView = () => import("@/views/ReportsView.vue");
 const AdminOffices = () => import("@/views/admin/AdminOffices.vue");
 const AdminUsers = () => import("@/views/admin/AdminUsers.vue");
 const RoleManagement = () => import("@/views/admin/RoleManagement.vue");
-const AdminServices = () => import("@/views/admin/AdminServices.vue");
 const AdminAudit = () => import("@/views/admin/AdminAudit.vue");
 const AdminARTA = () => import("@/views/admin/AdminARTA.vue");
 const AdminFAQ = () => import("@/views/admin/AdminFAQ.vue");
 const AdminLegalDocuments = () => import("@/views/admin/AdminLegalDocuments.vue");
 const SiteSettingsView = () => import("@/views/admin/SiteSettingsView.vue");
 const SystemLogsView = () => import("@/views/admin/SystemLogsView.vue");
+const SystemHealthView = () => import("@/views/admin/SystemHealthView.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -490,18 +490,6 @@ const routes = [
     },
   },
   {
-    path: "/admin/services",
-    name: "admin-services",
-    component: AdminServices,
-    meta: {
-      requiresAuth: true,
-      permission: "office.services.view.all",
-      layout: "app",
-      titleKey: "page.manageServices",
-      breadcrumb: [{ label: "Admin" }, { label: "Services" }],
-    },
-  },
-  {
     path: "/admin/audit",
     name: "admin-audit",
     component: AdminAudit,
@@ -583,6 +571,18 @@ const routes = [
       layout: "app",
       titleKey: "page.systemLogs",
       breadcrumb: [{ label: "Admin" }, { label: "System Logs" }],
+    },
+  },
+  {
+    path: "/admin/health",
+    name: "admin-system-health",
+    component: SystemHealthView,
+    meta: {
+      requiresAuth: true,
+      permission: "health.view",
+      layout: "app",
+      titleKey: "page.systemHealth",
+      breadcrumb: [{ label: "Admin" }, { label: "System Health" }],
     },
   },
 

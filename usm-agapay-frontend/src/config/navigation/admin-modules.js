@@ -2,7 +2,6 @@ import {
   Users,
   Shield,
   Building2,
-  Wrench,
   AlertTriangle,
   Star,
   BarChart3,
@@ -27,14 +26,6 @@ export const adminModules = [
     permission: "offices.view",
   },
 
-  {
-    name: "manage-services",
-    labelKey: "nav.items.serviceManagement",
-    to: "/admin/services",
-    icon: Wrench,
-    group: "Management",
-    permission: "office.services.view.all",
-  },
   {
     name: "user-management",
     labelKey: "nav.items.users",
@@ -121,7 +112,15 @@ export const adminModules = [
     icon: FileWarning,
     group: "Reports",
     permission: "system.logs.view",
-  }
+  },
+  {
+    name: "system-health",
+    labelKey: "nav.items.systemHealth",
+    to: "/admin/health",
+    icon: Activity,
+    group: "Reports",
+    permission: "health.view",
+  },
 ];
 
 export function getVisibleModules(hasPermission) {

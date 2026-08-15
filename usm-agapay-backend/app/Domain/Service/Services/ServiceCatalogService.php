@@ -75,10 +75,6 @@ class ServiceCatalogService
     {
         $isManagementView = filter_var($filters['manage'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        if ($isManagementView && ($actor->isSystemAdmin() || $actor->hasPermissionTo('office.services.view.all'))) {
-            return;
-        }
-
         if ($isManagementView && $actor->hasPermissionTo('office.services.edit')) {
             $officeIds = $actor->offices()->pluck('offices.id');
 

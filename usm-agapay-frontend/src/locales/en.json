@@ -165,7 +165,6 @@
       "reports": "Reports",
       "officeOverview": "Dashboard",
       "schedules": "Office Schedule",
-      "manageServices": "Services",
       "officeStaff": "Office Staff",
       "officeReports": "Reports",
       "universityDashboard": "Dashboard",
@@ -184,8 +183,7 @@
       "systemLogs": "System Logs",
       "settings": "Settings",
       "systemHealth": "System Health",
-      "faqManagement": "FAQs",
-      "serviceManagement": "Services",
+      "faqManagement": "FAQs Management",
       "scheduleManagement": "Schedules",
       "ticketManagement": "All Tickets",
       "officeServices": "Office Services",
@@ -745,7 +743,6 @@
     "manageOffices": "Offices",
     "manageRoles": "Manage Roles",
     "manageUsers": "Users",
-    "manageServices": "Services",
     "legalDocuments": "Legal",
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
@@ -1125,7 +1122,7 @@
     },
     "faq": {
       "kicker": "Knowledge base",
-      "title": "FAQs",
+      "title": "FAQs Management",
       "subtitle": "Frequently asked questions displayed on the Help & Support page.",
       "newFaq": "New FAQ",
       "searchPlaceholder": "Search questions",
@@ -2114,17 +2111,6 @@
       "count": "staff",
       "available": "Available",
       "active": "active"
-    },
-    "officePerformance": {
-      "kicker": "Compliance",
-      "title": "Office Performance",
-      "liveResolution": "Resolution Rate",
-      "liveAvgTime": "Avg Resolution Time",
-      "liveBreaches": "Total Breaches",
-      "tracked": "Tracked",
-      "onTrack": "On Track",
-      "warning": "Warnings",
-      "breached": "Breached"
     },
     "officePerformanceChart": {
       "kicker": "Performance",

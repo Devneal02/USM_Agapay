@@ -150,7 +150,6 @@
       "reports": "Mga Ulat",
       "officeOverview": "Pangkalahatang-tanaw",
       "schedules": "Mga Iskedyul",
-      "manageServices": "Pamahalaan ang mga Serbisyo",
       "officeStaff": "Staff ng Opisina",
       "officeReports": "Mga Ulat ng Opisina",
       "universityDashboard": "Dashboard ng Unibersidad",
@@ -165,6 +164,7 @@
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
       "systemLogs": "Mga System Log",
+      "systemHealth": "Kalusugan ng System",
       "legalDocuments": "Legal"
     },
     "mobile": {
@@ -713,7 +713,6 @@
     "manageOffices": "Pamahalaan ang mga Opisina",
     "manageRoles": "Pamahalaan ang mga Role",
     "manageUsers": "Pamahalaan ang mga User",
-    "manageServices": "Mga Serbisyo",
     "legalDocuments": "Legal",
     "terms": "Mga Tuntunin",
     "privacy": "Patakaran sa Privacy",
@@ -1692,17 +1691,6 @@
       "count": "staff",
       "available": "Available",
       "active": "aktibo"
-    },
-    "officePerformance": {
-      "kicker": "Pagsunod",
-      "title": "Pagganap ng Opisina",
-      "liveResolution": "Rate ng Resolusyon",
-      "liveAvgTime": "Average na Oras ng Resolusyon",
-      "liveBreaches": "Kabuuang Paglabag",
-      "tracked": "Sinusubaybayan",
-      "onTrack": "Ayon sa Iskedyul",
-      "warning": "Mga Babala",
-      "breached": "Na-Violate"
     },
     "officePerformanceChart": {
       "kicker": "Pagganap",

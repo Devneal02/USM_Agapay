@@ -93,8 +93,7 @@
             v-if="canTransfer"
             v-can="'tickets.transfer'"
             type="button"
-            class="btn bg-orange-500 hover:bg-orange-600 border-none"
-            style="color: white !important"
+            class="btn btn-warning"
             :disabled="tickets.loading"
             @click="transferDialogOpen = true"
           >
