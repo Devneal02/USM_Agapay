@@ -47,7 +47,7 @@
               id="svc-arta"
               v-model="form.arta_classification"
               required
-              class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              class="select"
             >
               <option value="simple">Simple (3 working days)</option>
               <option value="complex">Complex (7 working days)</option>
@@ -61,7 +61,7 @@
             <select
               id="svc-priority"
               v-model="form.priority_level"
-              class="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              class="select"
             >
               <option value="low">{{ t('priority.low') }}</option>
               <option value="medium">{{ t('priority.medium') }}</option>

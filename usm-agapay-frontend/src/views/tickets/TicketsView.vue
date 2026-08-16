@@ -158,8 +158,8 @@
            <div :class="['flex items-center text-xs text-muted-foreground truncate pr-2', auth.isClient ? 'w-full' : 'w-1/2']">
                <span class="font-mono text-xs truncate bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
            </div>
-           <div v-if="!auth.isClient" class="flex items-center justify-end w-1/2 text-right">
-              <p v-if="ticket.arta_metric?.due_date && ['open', 'in_progress', 'submitted'].includes(ticket.status)" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1">
+           <div v-if="!auth.isClient" class="flex items-center justify-end w-1/2 text-right min-w-0">
+              <p v-if="ticket.arta_metric?.due_date && ['open', 'in_progress', 'submitted'].includes(ticket.status)" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1 truncate min-w-0">
                 <Clock :size="12" />
                 {{ t('ticket.list.due') }}
                 {{ formatDate(ticket.arta_metric.due_date) }}

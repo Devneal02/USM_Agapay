@@ -38,7 +38,7 @@
         v-if="open"
         role="dialog"
         :aria-label="t('notifications.bell.title')"
-        class="absolute right-0 top-10 w-[360px] max-w-[calc(100vw-1.5rem)] z-50 bg-popover border border-border rounded-lg shadow-xl overflow-hidden text-popover-foreground origin-top-right"
+        class="fixed inset-x-3 top-14 z-50 bg-popover border border-border rounded-lg shadow-xl overflow-hidden text-popover-foreground origin-top-right sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-[360px] sm:max-w-[calc(100vw-1.5rem)]"
       >
         <header class="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
           <div class="min-w-0">

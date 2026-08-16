@@ -21,7 +21,7 @@
           v-if="open"
           ref="menuRef"
           :style="{ top: position.top, right: position.right }"
-          class="fixed min-w-[140px] bg-popover border border-border rounded-lg shadow-lg py-1 z-[60] text-popover-foreground flex flex-col overflow-hidden"
+          class="fixed min-w-[140px] max-w-[calc(100vw-1rem)] max-h-[min(80vh,24rem)] overflow-y-auto bg-popover border border-border rounded-lg shadow-lg py-1 z-[60] text-popover-foreground flex flex-col"
           @click.stop
         >
           <slot :close="closeDropdown"></slot>
@@ -47,10 +47,23 @@ function closeDropdown() {
 function updatePosition() {
   if (open.value && dropdownRef.value) {
     const rect = dropdownRef.value.getBoundingClientRect();
-    position.value = {
-      top: `${rect.bottom + 4}px`,
-      right: `${window.innerWidth - rect.right}px`
-    };
+    const menuRect = menuRef.value?.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const margin = 8;
+    const menuW = menuRect?.width || 140;
+    const menuH = menuRect?.height || 0;
+
+    let top = rect.bottom + 4;
+    if (menuH && top + menuH + margin > vh) {
+      top = Math.max(margin, rect.top - menuH - 4);
+    }
+
+    let right = vw - rect.right;
+    const maxRight = vw - menuW - margin;
+    if (right > maxRight) right = Math.max(margin, maxRight);
+
+    position.value = { top: `${top}px`, right: `${right}px` };
   }
 }
 

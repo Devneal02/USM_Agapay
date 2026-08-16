@@ -64,8 +64,8 @@
     </div>
 
     <!-- Table -->
-    <div v-else class="overflow-hidden rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+    <div v-else class="overflow-x-auto rounded-lg border border-border bg-card">
+      <table class="w-full min-w-[640px] text-sm">
         <thead>
           <tr class="border-b border-border bg-muted/30">
             <th

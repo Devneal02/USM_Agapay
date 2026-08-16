@@ -75,11 +75,10 @@
                   <div class="relative inline-block">
                     <select
                       v-model="q.question_type"
-                      class="border border-border rounded px-2 py-1 text-xs bg-background appearance-none pr-6 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary font-medium flex items-center gap-1 text-muted-foreground"
+                      class="select w-auto min-w-0"
                     >
                       <option v-for="t_type in questionTypes" :key="t_type" :value="t_type">{{ typeLabels[t_type] }}</option>
                     </select>
-                    <ChevronDown :size="12" class="absolute right-2 top-1.5 text-muted-foreground pointer-events-none" />
                   </div>
                   
                   <!-- Required Toggle -->
@@ -211,7 +210,7 @@
 import { ref, computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 import { isEqual } from 'lodash-es';
-import { Plus, Trash2, GripVertical, Star, ChevronDown, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X } from 'lucide-vue-next';
+import { Plus, Trash2, GripVertical, Star, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import SectionLabel from '@/components/SectionLabel.vue';

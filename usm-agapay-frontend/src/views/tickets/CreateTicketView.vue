@@ -55,7 +55,7 @@
               <Check v-if="currentStep > step" :size="16" stroke-width="3" />
               <span v-else>{{ step }}</span>
             </div>
-            <span class="text-xs font-medium text-center" :class="currentStep === step ? 'text-foreground font-semibold' : currentStep > step ? 'text-foreground' : 'text-muted-foreground'">
+            <span class="text-xs font-medium text-center leading-tight px-1" :class="currentStep === step ? 'text-foreground font-semibold' : currentStep > step ? 'text-foreground' : 'text-muted-foreground'">
               {{ [t('ticket.create.sections.service'), t('ticket.create.sections.detailsAttachments'), t('ticket.create.review.review')][step - 1] }}
             </span>
           </div>
@@ -87,7 +87,7 @@
                 <select
                   id="office-filter"
                   v-model="selectedOffice"
-                  class="input pl-9 appearance-none pr-9"
+                  class="select pl-9"
                   @change="serviceSearch = ''"
                 >
                   <option :value="null">{{ t('ticket.create.fields.allOffices', { count: availableOffices.length }) }}</option>
@@ -95,11 +95,6 @@
                     {{ office.name }}
                   </option>
                 </select>
-                <ChevronDown
-                  :size="16"
-                  class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                  aria-hidden="true"
-                />
               </div>
             </div>
 
@@ -384,7 +379,7 @@
       </div> <!-- /Main Content Area -->
 
       <!-- Footer Actions -->
-      <div class="px-6 md:px-8 py-4 border-t bg-muted/5 flex items-center justify-between">
+      <div class="px-6 md:px-8 py-4 border-t bg-muted/5 flex flex-wrap items-center justify-between gap-2">
         <button 
           v-if="currentStep > 1" 
           type="button" 
@@ -395,7 +390,7 @@
         </button>
         <div v-else></div> <!-- Spacer -->
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 flex-wrap justify-end">
           <RouterLink to="/tickets" class="btn btn-ghost text-muted-foreground">Cancel</RouterLink>
           <button 
             v-if="currentStep < 3" 
@@ -449,7 +444,6 @@ import {
     Send,
     Building2,
     ChevronRight,
-    ChevronDown,
     Briefcase,
     FileText,
     Paperclip,

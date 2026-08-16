@@ -344,14 +344,14 @@ onBeforeUnmount(() => {
 
     <!-- Monthly Trend Chart -->
     <section class="editorial-card p-6 rounded-2xl shadow-sm border border-border bg-card">
-      <header class="mb-6 flex items-center justify-between">
+      <header class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <SectionLabel>Trend</SectionLabel>
           <CardHeading tag="h3" size="lg" class="mt-1 flex items-center gap-2">
             <TrendingUp :size="18" class="text-primary" /> Monthly Compliance Trend
           </CardHeading>
         </div>
-        <div v-if="monthlyTrend.length > 0" class="flex items-center gap-4 text-xs font-medium bg-muted/30 px-3 py-1.5 rounded-full border border-border">
+        <div v-if="monthlyTrend.length > 0" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium bg-muted/30 px-3 py-1.5 rounded-full border border-border w-fit">
           <div class="flex items-center gap-1.5 text-muted-foreground">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm" /> Compliant
           </div>
@@ -370,11 +370,11 @@ onBeforeUnmount(() => {
       <div v-else-if="monthlyTrend.length === 0" class="h-[240px] flex items-center justify-center border-2 border-dashed border-border rounded-xl">
         <p class="text-sm text-muted-foreground">No data available yet.</p>
       </div>
-      <div v-else class="flex items-end gap-2 md:gap-4 h-[240px] pt-4">
+      <div v-else class="flex items-end gap-1 sm:gap-2 md:gap-4 h-[240px] pt-4">
         <div
           v-for="item in monthlyTrend"
           :key="item.month"
-          class="flex-1 flex flex-col items-center justify-end h-full gap-2 group cursor-pointer"
+          class="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-2 group cursor-pointer"
         >
           <div class="flex items-end justify-center w-full max-w-[40px] h-full bg-muted/20 rounded-lg group-hover:bg-muted/40 transition-colors p-1 pb-0 relative overflow-hidden">
             <!-- Tooltip -->
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
               />
             </div>
           </div>
-          <span class="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{{ item.month }}</span>
+          <span class="max-w-full truncate text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{{ item.month }}</span>
         </div>
       </div>
     </section>
@@ -664,12 +664,12 @@ onBeforeUnmount(() => {
       <!-- Pagination -->
       <div
         v-if="pagination.last_page > 1"
-        class="px-5 py-3 border-t border-border flex items-center justify-between"
+        class="px-5 py-3 border-t border-border flex flex-wrap items-center justify-between gap-2"
       >
         <span class="text-xs text-muted-foreground">
           Page {{ pagination.current_page }} of {{ pagination.last_page }}
         </span>
-        <div class="flex items-center gap-1">
+        <div class="flex flex-wrap items-center gap-1">
           <button
             :disabled="pagination.current_page <= 1"
             class="p-1.5 rounded-md border border-border disabled:opacity-30 hover:bg-muted"

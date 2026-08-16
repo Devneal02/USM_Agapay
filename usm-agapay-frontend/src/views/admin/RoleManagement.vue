@@ -7,11 +7,11 @@
     />
 
     <div
-      class="h-[calc(100vh-14rem)] min-h-[600px] flex rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
+      class="h-[calc(100vh-14rem)] min-h-[600px] flex flex-col lg:flex-row rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
     >
       <!-- Left Sidebar: Roles List -->
       <aside
-        class="w-64 lg:w-72 flex flex-col border-r border-border/50 bg-background/40 shrink-0 z-10"
+        class="w-full lg:w-72 flex flex-col border-b lg:border-b-0 lg:border-r border-border/50 bg-background/40 shrink-0 z-10"
       >
         <header class="px-5 h-14 border-b border-border/50 shrink-0 bg-background/20 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -29,7 +29,29 @@
           </button>
         </header>
 
-        <div class="flex-1 overflow-y-auto custom-scrollbar p-2">
+        <div class="lg:hidden h-14 px-3 border-b border-border/50 shrink-0 min-w-0 flex items-center">
+          <div class="relative w-full min-w-0">
+            <Shield
+              :size="16"
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <select
+              class="select pl-9"
+              :value="selectedRole?.id"
+              aria-label="Select role"
+              :disabled="rolesStore.loading"
+              @change="onMobileRoleSelect"
+            >
+              <option v-if="rolesStore.loading" disabled value="">Loading roles...</option>
+              <option v-for="role in rolesStore.roles" :key="role.id" :value="role.id">
+                {{ role.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-2 hidden lg:block">
           <div v-if="rolesStore.loading" class="space-y-3">
             <div
               v-for="i in 5"
@@ -133,8 +155,8 @@
         <template v-if="selectedRole">
           <!-- Main Header — two-row layout for breathing room -->
           <header class="border-b border-border/50 bg-card/40 shrink-0 backdrop-blur-sm z-10">
-            <!-- Row 1: Role context + permission count + search -->
-            <div class="flex items-center justify-between gap-4 px-5 h-14">
+            <!-- Row 1: Role context + permission count -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-2 sm:h-14">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="flex items-center gap-2 min-w-0">
                   <Key class="text-primary shrink-0" :size="16" />
@@ -173,9 +195,12 @@
                   </select>
                 </div>
               </div>
+            </div>
 
-              <div class="flex items-center gap-2">
-                <div class="relative hidden md:block w-64 shrink-0">
+            <!-- Row 2: Action toolbar — uniform grid on mobile, inline on desktop -->
+            <div class="border-t border-border/30 bg-muted/10 px-5 py-3">
+              <div class="grid grid-cols-2 gap-2 md:flex md:items-center md:justify-end md:gap-2">
+                <div class="relative col-span-2 md:col-span-1 md:w-64 shrink-0">
                   <Search
                     :size="15"
                     class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
@@ -190,31 +215,27 @@
                 </div>
                 <button
                   v-if="canEdit"
-                  class="btn btn-primary rounded-full w-36 h-8 text-xs justify-center transition-all duration-300 shrink-0"
+                  class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200 shrink-0 w-full md:w-auto"
+                  @click="selectAllPermissions"
+                >
+                  <CheckCheck :size="14" class="mr-1.5" /> Select All
+                </button>
+                <button
+                  v-if="canRestore"
+                  class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200 shrink-0 w-full md:w-auto"
+                  @click="openRestoreDefaultsConfirm"
+                >
+                  <RotateCcw :size="14" class="mr-1.5" /> Restore Defaults
+                </button>
+                <button
+                  v-if="canEdit"
+                  class="btn btn-primary rounded-full w-full md:w-36 h-8 text-xs justify-center transition-all duration-300 shrink-0 col-span-2 md:col-span-1"
                   :disabled="rolesStore.loading || !hasChanges"
                   @click="openSaveConfirm"
                 >
                   <Save :size="14" class="mr-1.5" /> Save Changes
                 </button>
               </div>
-            </div>
-
-            <!-- Row 2: Action toolbar -->
-            <div class="flex items-center justify-end gap-2 px-5 h-11 border-t border-border/30 bg-muted/10">
-              <button
-                v-if="canEdit"
-                class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200"
-                @click="selectAllPermissions"
-              >
-                <CheckCheck :size="14" class="mr-1.5" /> Select All
-              </button>
-              <button
-                v-if="canRestore"
-                class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200"
-                @click="openRestoreDefaultsConfirm"
-              >
-                <RotateCcw :size="14" class="mr-1.5" /> Restore Defaults
-              </button>
             </div>
           </header>
 
@@ -558,7 +579,7 @@
                 <select
                   id="rr-profile"
                   v-model="newRole.presentation_profile"
-                  class="input"
+                  class="select"
                   :disabled="creatingRole"
                   required
                 >
@@ -976,6 +997,12 @@ onMounted(async () => {
     selectRole(rolesStore.roles[0]);
   }
 });
+
+function onMobileRoleSelect(event) {
+  const roleId = event.target.value;
+  const role = rolesStore.roles.find((r) => String(r.id) === String(roleId));
+  if (role) selectRole(role);
+}
 
 function selectRole(role) {
   if (hasChanges.value && selectedRole.value?.id !== role.id) {

@@ -35,7 +35,7 @@
           </datalist>
         </div>
 
-        <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+        <div class="flex flex-wrap gap-1.5 sm:gap-2.5 w-full sm:w-auto">
           <select v-model="filters.module" class="select flex-1 sm:max-w-[155px]" aria-label="Filter by module">
             <option value="">All modules</option>
             <option v-for="mod in moduleOptions" :key="mod" :value="mod">{{ mod }}</option>

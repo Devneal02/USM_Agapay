@@ -24,7 +24,7 @@
     <ReportFilters
       :statuses="statusOptions"
       :categories="categoryOptions"
-      :show-staff="auth.isSystemAdmin"
+      :show-staff="false"
       :show-office="false"
       :show-priority="false"
       @apply="handleFilter"
@@ -64,32 +64,39 @@
     <div v-if="officeData" class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5 mb-6">
       <div class="panel">
         <div class="panel-body text-center">
-          <p class="text-2xl font-bold text-foreground">{{ d.total_tickets }}</p>
+          <p class="text-2xl font-bold text-foreground">{{ d.total_tickets ?? 0 }}</p>
           <p class="text-xs text-muted-foreground mt-1">Tickets Received</p>
         </div>
       </div>
       <div class="panel">
         <div class="panel-body text-center">
-          <p class="text-2xl font-bold text-foreground">{{ d.resolved_tickets }}</p>
+          <p class="text-2xl font-bold text-foreground">{{ d.resolved_tickets ?? 0 }}</p>
           <p class="text-xs text-muted-foreground mt-1">Tickets Resolved</p>
         </div>
       </div>
       <div class="panel">
         <div class="panel-body text-center">
-          <p class="text-2xl font-bold text-foreground">{{ d.cancelled_tickets }}</p>
+          <p class="text-2xl font-bold text-foreground">{{ d.cancelled_tickets ?? 0 }}</p>
           <p class="text-xs text-muted-foreground mt-1">Tickets Cancelled</p>
         </div>
       </div>
     </div>
-
     <!-- Analytics Charts -->
     <div v-if="officeData" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-5 mb-6">
       <section class="panel">
         <div class="panel-header">
           <p class="panel-kicker">{{ t('performance.office.charts.ticketsPerMonth') }}</p>
+          <select
+            v-model="selectedTrendYear"
+            aria-label="Filter monthly trend by year"
+            class="h-7 rounded-full bg-muted/40 border border-border/50 px-2.5 text-[11px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50"
+          >
+            <option v-for="yr in [...trendYears].reverse()" :key="yr" :value="yr">{{ yr }}</option>
+            <option value="">All Years</option>
+          </select>
         </div>
         <div class="panel-body">
-          <BarChart :labels="monthlyLabels" :datasets="monthlyDataset" :loading="loading" :height="200" />
+          <ScatterLineChart :labels="monthlyLabels" :datasets="monthlyDataset" :loading="loading" :height="220" />
         </div>
       </section>
       <section class="panel">
@@ -97,7 +104,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.byCategory') }}</p>
         </div>
         <div class="panel-body">
-          <DoughnutChart :labels="categoryLabels" :datasets="categoryDataset" :loading="loading" :height="200" />
+          <DoughnutChart :labels="categoryLabels" :datasets="categoryDataset" :loading="loading" :height="280" />
         </div>
       </section>
       <section class="panel">
@@ -129,7 +136,7 @@
           <p class="panel-kicker">{{ t('performance.office.charts.statusDistribution') }}</p>
         </div>
         <div class="panel-body">
-          <DoughnutChart :labels="statusDistLabels" :datasets="statusDistDataset" :loading="loading" :height="200" />
+          <DoughnutChart :labels="statusDistLabels" :datasets="statusDistDataset" :loading="loading" :height="280" />
         </div>
       </section>
     </div>
@@ -139,7 +146,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import {
   AlertCircle, RefreshCcw, Flag,
 } from 'lucide-vue-next';
@@ -149,16 +156,16 @@ import ReportFilters from '@/components/reports/ReportFilters.vue';
 import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import LineChart from '@/components/charts/LineChart.vue';
+import ScatterLineChart from '@/components/charts/ScatterLineChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
-import { useAuthStore } from '@/stores/auth';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
+import { titleCase } from '@/utils/format';
 
 
 const reports = usePerformanceReportsStore();
-const auth = useAuthStore();
 const servicesStore = useServicesStore();
 const { t } = useI18n();
 
@@ -208,33 +215,59 @@ const d = computed(() => officeData.value || {});
 
 const cancellationFlag = computed(() => d.value.cancellation_flag || null);
 
-const monthlyLabels = computed(() => (d.value.monthly_ticket_volume || []).map(r => r.month));
+const trendRows = computed(() => d.value.monthly_ticket_volume || []);
+const trendYears = computed(() => {
+  const years = new Set(trendRows.value.map((r) => String(r.month).slice(0, 4)));
+  return [...years].sort();
+});
+const selectedTrendYear = ref('');
+watch(
+  trendYears,
+  (years) => {
+    if (!years.includes(selectedTrendYear.value)) {
+      selectedTrendYear.value = years[years.length - 1] || '';
+    }
+  },
+  { immediate: true }
+);
+const filteredTrendRows = computed(() =>
+  selectedTrendYear.value
+    ? trendRows.value.filter((r) => String(r.month).startsWith(selectedTrendYear.value))
+    : trendRows.value
+);
+
+const monthlyLabels = computed(() => filteredTrendRows.value.map(r => r.month));
 const monthlyDataset = computed(() => [{
-  label: t('performance.office.charts.ticketsPerMonth'), data: (d.value.monthly_ticket_volume || []).map(r => r.total), backgroundColor: '#1B5E20',
+  label: t('performance.office.charts.ticketsPerMonth'), data: filteredTrendRows.value.map(r => r.total ?? 0), borderColor: '#1B5E20', backgroundColor: 'rgba(27, 94, 32, 0.1)',
 }]);
 
 const categoryLabels = computed(() => (d.value.ticket_categories || []).map(r => r.category));
 const categoryDataset = computed(() => [{
-  data: (d.value.ticket_categories || []).map(r => r.count),
+  data: (d.value.ticket_categories || []).map(r => r.count ?? 0),
   backgroundColor: ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626'],
+}]);
+
+const staffProductivityLabels = computed(() => (d.value.staff_analytics || []).map(s => s.staff_name));
+const staffProductivityDataset = computed(() => [{
+  label: t('performance.office.charts.staffProductivity'), data: (d.value.staff_analytics || []).map(s => s.completion_rate ?? 0), backgroundColor: '#059669',
 }]);
 
 const staffWorkloadLabels = computed(() => (d.value.staff_workload_distribution || []).map(s => s.staff_name));
 const staffWorkloadDataset = computed(() => [{
-  label: t('performance.office.charts.staffWorkload'), data: (d.value.staff_workload_distribution || []).map(s => s.active_tickets), backgroundColor: '#2563eb',
+  label: t('performance.office.charts.staffWorkload'), data: (d.value.staff_workload_distribution || []).map(s => s.active_tickets ?? 0), backgroundColor: '#2563eb',
 }]);
 
 const resolutionTrendLabels = computed(() => (d.value.resolution_trends || []).map(r => r.month));
 const resolutionTrendDataset = computed(() => [{
-  label: t('performance.office.charts.resolutionTrend'), data: (d.value.resolution_trends || []).map(r => r.count), borderColor: '#059669', backgroundColor: 'rgba(5, 150, 105, 0.1)',
+  label: t('performance.office.charts.resolutionTrend'), data: (d.value.resolution_trends || []).map(r => r.count ?? 0), borderColor: '#059669', backgroundColor: 'rgba(5, 150, 105, 0.1)',
 }]);
 
 const statusDistLabels = computed(() => {
   const w = d.value.office_workload || [];
-  return w.map(r => t(`performance.office.workload.${r.type}`));
+  return w.map(r => t(`performance.office.workload.${r.type}`, titleCase(r.type)));
 });
 const statusDistDataset = computed(() => [{
-  data: (d.value.office_workload || []).map(r => r.count),
+  data: (d.value.office_workload || []).map(r => r.count ?? 0),
   backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626'],
 }]);
 

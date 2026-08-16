@@ -9,13 +9,13 @@
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-center justify-between gap-4 mb-1.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <StatusBadge :status="ticket.status" size="sm" />
             <span class="text-xs text-muted-foreground font-medium truncate">
               {{ ticket.service?.name || t("common.serviceFallback") }}
             </span>
           </div>
-          <span class="text-[11px] text-muted-foreground whitespace-nowrap">
+          <span class="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
             {{ formatDateTime(ticket.created_at) }}
           </span>
         </div>
