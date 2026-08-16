@@ -164,8 +164,8 @@
       "ticketWorkspace": "Ticket Workspace",
       "reports": "Reports",
       "officeOverview": "Dashboard",
-      "schedules": "Office Schedule",
-      "officeStaff": "Office Staff",
+      "schedules": "Schedule",
+      "officeStaff": "Staff",
       "officeReports": "Reports",
       "universityDashboard": "Dashboard",
       "offices": "Offices",
@@ -186,7 +186,7 @@
       "faqManagement": "FAQs Management",
       "scheduleManagement": "Schedules",
       "ticketManagement": "All Tickets",
-      "officeServices": "Office Services",
+      "officeServices": "Services",
       "help": "Help & Support",
       "faq": "FAQs",
       "legalDocuments": "Legal"
@@ -736,7 +736,7 @@
     "ticketQueue": "Ticket Queue",
     "officeReports": "Office Reports",
     "officeSchedules": "Schedules",
-    "officeStaff": "Office Staff",
+    "officeStaff": "Staff",
     "staffReports": "Staff Reports",
     "universityDashboard": "University Dashboard",
     "adminOverview": "Admin Overview",
@@ -760,7 +760,7 @@
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
     "faqManagement": "FAQs Management",
-    "officeServices": "Office Services",
+    "officeServices": "Services",
     "notFound": "404 Not Found"
   },
   "status": {

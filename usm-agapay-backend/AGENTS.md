@@ -15,4 +15,5 @@
 - No schedule = open by default
 - Scheduled day with `is_closed=true` = closed
 - `createForClient` checks the service's office; runtime actions check `current_office_id`
+- **Ticket transfers check only the destination office** (`TransferService::transfer`); a closed source office never blocks a transfer out
 - Clients can always cancel their own tickets (bypassed)

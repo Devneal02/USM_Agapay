@@ -323,40 +323,14 @@ class TicketApiTest extends TestCase
         $service = $this->createService();
         $destinationService = $this->createService('Accounting', 'ACC');
         $destinationOffice = $destinationService->office;
-        $ticket = $this->createTicket($client, $service, ['status' => 'in_progress']);
-        $staff = User::factory()->create(['role' => 'service_staff']);
-        $staff->offices()->attach($service->office);
-        
-        $ticket->assignment()->create([
-            'staff_id' => $staff->id,
-            'assigned_by' => $staff->id,
-            'assigned_at' => now(),
-        ]);
+        $ticket = $this->createTicket($client, $service, ['status' => 'submitted']);
 
-        Sanctum::actingAs($staff);
-
-        $this->postJson("/api/tickets/{$ticket->id}/comments", [
-            'body' => 'Please attach a clear copy of your valid ID.',
-        ])
-            ->assertOk()
-            ->assertJsonPath('data.comments.0.body', 'Please attach a clear copy of your valid ID.');
-
-        $this->post("/api/tickets/{$ticket->id}/attachments", [
-            'files' => [
-                UploadedFile::fake()->image('valid-id.jpg'),
-            ],
-        ])->assertOk()
-            ->assertJsonPath('data.attachments.0.original_name', 'valid-id.jpg')
-            ->assertJsonPath('data.attachments.0.user.id', $staff->id)
-            ->assertJsonPath('data.attachments.0.user.name', $staff->name)
-            ->assertJsonPath('data.attachments.0.user.role', $staff->role);
-
-        // Transfer requires office_admin (per V6 §10).
+        // Transfer requires office_admin (per V6 §10) and happens while the ticket is submitted.
         $admin = User::factory()->create(['role' => 'office_admin']);
         $admin->offices()->attach($service->office);
         Sanctum::actingAs($admin);
 
-        $this->postJson("/api/tickets/{$ticket->id}/transfer", [
+        $this->postJson("/api/office/tickets/{$ticket->id}/transfer", [
             'destination_service_id' => $destinationService->id,
             'transfer_reason' => 'Accounting must verify the payment record first.',
         ])
@@ -378,6 +352,23 @@ class TicketApiTest extends TestCase
         ])->assertOk();
 
         Sanctum::actingAs($destinationStaff);
+
+        $this->postJson("/api/tickets/{$ticket->id}/comments", [
+            'body' => 'Please attach a clear copy of your valid ID.',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.comments.0.body', 'Please attach a clear copy of your valid ID.');
+
+        $this->post("/api/tickets/{$ticket->id}/attachments", [
+            'files' => [
+                UploadedFile::fake()->image('valid-id.jpg'),
+            ],
+        ])->assertOk()
+            ->assertJsonPath('data.attachments.0.original_name', 'valid-id.jpg')
+            ->assertJsonPath('data.attachments.0.user.id', $destinationStaff->id)
+            ->assertJsonPath('data.attachments.0.user.name', $destinationStaff->name)
+            ->assertJsonPath('data.attachments.0.user.role', $destinationStaff->role);
+
         $this->postJson("/api/tickets/{$ticket->id}/resolve", [
             'resolution_note' => 'The request is complete.',
         ])
