@@ -61,9 +61,7 @@
             <p class="font-semibold text-foreground">{{ doc.title }}</p>
             <p class="text-xs text-muted-foreground mt-0.5">{{ typeLabel(doc.type) }} &middot; v{{ doc.version }}</p>
           </div>
-          <span :class="['status-pill shrink-0', statusClass(doc.status)]">
-            {{ doc.status }}
-          </span>
+          <StatusBadge :status="doc.status" />
         </div>
 
         <p class="text-xs text-muted-foreground">
@@ -150,9 +148,7 @@
               </td>
               <td class="font-mono-tabular text-muted-foreground text-xs">v{{ doc.version }}</td>
               <td>
-                <span :class="['status-pill', statusClass(doc.status)]">
-                  {{ doc.status }}
-                </span>
+                <StatusBadge :status="doc.status" />
               </td>
               <td class="text-xs text-muted-foreground">
                 {{ formatDate(doc.created_at) }}
@@ -361,9 +357,7 @@
                     Published {{ formatDate(item.published_at) }}
                   </p>
                 </div>
-                <span :class="['status-pill shrink-0', statusClass(item.status)]">
-                  {{ item.status }}
-                </span>
+                <StatusBadge :status="item.status" />
               </div>
             </div>
           </div>
@@ -399,6 +393,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { useLegalStore } from '@/stores/legal';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
@@ -449,15 +444,6 @@ const typeLabels = {
 
 function typeLabel(type) {
     return typeLabels[type] || type;
-}
-
-function statusClass(status) {
-    const map = {
-        draft: 'status-pill-gray',
-        published: 'status-pill-emerald',
-        archived: 'status-pill-amber',
-    };
-    return map[status] || 'status-pill-gray';
 }
 
 let timer = null;

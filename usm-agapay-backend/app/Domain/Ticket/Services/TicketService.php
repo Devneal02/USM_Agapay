@@ -442,7 +442,8 @@ class TicketService
                 ->lockForUpdate()
                 ->findOrFail($ticketId);
 
-            if (in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
+            if (! $actor->isSystemAdmin()
+                && in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
                 throw new ConflictHttpException('Ticket discussion is closed.');
             }
 
@@ -481,7 +482,8 @@ class TicketService
                 ->lockForUpdate()
                 ->findOrFail($ticketId);
 
-            if (in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
+            if (! $actor->isSystemAdmin()
+                && in_array($ticket->status, ['closed', 'cancelled_by_client', 'cancelled_by_office'], true)) {
                 throw new ConflictHttpException('Ticket attachments are closed.');
             }
 

@@ -103,7 +103,7 @@
           </button>
           <button
             type="submit"
-            class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+            class="btn btn-primary"
             :disabled="isSaving"
           >
             <Loader2 v-if="isSaving" :size="16" class="animate-spin" />

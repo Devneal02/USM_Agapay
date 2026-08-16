@@ -88,17 +88,21 @@
                     <p class="text-xs text-muted-foreground">{{ user.email }}</p>
                     <!-- Mobile details -->
                     <div class="mt-1 flex flex-wrap gap-1.5 sm:hidden">
-                      <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ roleLabel(user.role) }}</span>
-                      <span :class="['rounded px-1.5 py-0.5 text-[10px] font-medium', user.status === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : user.status === 'warning' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400']">{{ titleCase(user.status) }}</span>
+                      <span :class="['inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium', roleColor(user.role)]">
+                        {{ roleLabel(user.role) }}
+                      </span>
+                      <StatusBadge :status="user.status" size="sm" />
                     </div>
                   </div>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 sm:table-cell">{{ roleLabel(user.role) }}</td>
-              <td class="hidden px-4 py-3 md:table-cell">
-                <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', user.status === 'active' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : user.status === 'warning' ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400' : 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400']">
-                  {{ titleCase(user.status) }}
+              <td class="hidden px-4 py-3 sm:table-cell">
+                <span :class="['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium', roleColor(user.role)]">
+                  {{ roleLabel(user.role) }}
                 </span>
+              </td>
+              <td class="hidden px-4 py-3 md:table-cell">
+                <StatusBadge :status="user.status" />
               </td>
               <td class="hidden px-4 py-3 lg:table-cell text-muted-foreground">
                 {{ (user.offices ?? []).map((office) => office.code).join(', ') || '—' }}
@@ -208,7 +212,7 @@
               <button type="button" class="rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent" @click="modalOpen = false">
                 {{ t('common.cancel') }}
               </button>
-              <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" :disabled="users.saving">
+              <button type="submit" class="btn btn-primary" :disabled="users.saving">
                 <Loader2 v-if="users.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
                 {{ t('admin.users.editModal.save') }}
               </button>
@@ -264,7 +268,7 @@
               <button type="button" class="rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent" @click="assignRoleOpen = false">
                 {{ t('common.cancel') }}
               </button>
-              <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" :disabled="assignRoleSaving">
+              <button type="submit" class="btn btn-primary" :disabled="assignRoleSaving">
                 <Loader2 v-if="assignRoleSaving" :size="14" class="animate-spin motion-reduce:animate-none" />
                 {{ t('admin.users.assignRoleModal.save') }}
               </button>
@@ -334,12 +338,13 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
 import { useSpotieRolesStore } from '@/stores/spotieRoles';
-import { apiErrorMessage, roleLabel, titleCase, formatDate, getAvatarInitials } from '@/utils/format';
+import { apiErrorMessage, roleLabel, roleColor, formatDate, getAvatarInitials } from '@/utils/format';
 import { useI18n } from '@/composables/useI18n';
 
 const { t } = useI18n();

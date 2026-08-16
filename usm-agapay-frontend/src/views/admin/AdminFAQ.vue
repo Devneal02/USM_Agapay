@@ -70,9 +70,7 @@
               {{ formatDate(item.created_at) }}
             </p>
           </div>
-          <span :class="['status-pill shrink-0', item.active ? 'status-pill-emerald' : 'status-pill-gray']">
-            {{ item.active ? t('status.active') : t('status.inactive') }}
-          </span>
+          <StatusBadge :status="item.active" />
         </div>
 
         <p class="text-sm text-muted-foreground line-clamp-3">{{ item.answer }}</p>
@@ -135,9 +133,7 @@
               </td>
               <td><span class="text-sm text-muted-foreground">{{ item.category || '—' }}</span></td>
               <td>
-                <span :class="['status-pill', item.active ? 'status-pill-emerald' : 'status-pill-gray']">
-                  {{ item.active ? t('status.active') : t('status.inactive') }}
-                </span>
+                <StatusBadge :status="item.active" />
               </td>
               <td><span class="text-sm text-muted-foreground">{{ formatDate(item.created_at) }}</span></td>
               <td class="text-right">
@@ -293,6 +289,7 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { useFaqStore } from '@/stores/faq';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';

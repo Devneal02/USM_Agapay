@@ -159,9 +159,6 @@
 
           <!-- Form Actions -->
           <div class="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-border">
-            <button type="button" @click="previewOpen = true" class="px-4 py-2 border border-border rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors">
-              {{ t('evaluationBuilder.preview') }}
-            </button>
             <button type="button" @click="handleSave" :disabled="loading || saving" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
               <Loader2 v-if="saving" :size="16" class="animate-spin" />
               {{ saving ? 'Saving...' : (isEdit ? t('evaluationBuilder.save') : 'Create Template') }}
@@ -169,8 +166,6 @@
           </div>
         </template>
       </div>
-
-    <TemplatePreviewModal v-if="previewOpen" :template="{ name: formData.name, description: formData.description, questions }" @close="previewOpen = false" />
 
     <AppConfirmDialog
       v-model:open="confirmLeaveOpen"
@@ -220,7 +215,6 @@ import { Plus, Trash2, GripVertical, Star, ChevronDown, List, AlignLeft, Hash, C
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import SectionLabel from '@/components/SectionLabel.vue';
-import TemplatePreviewModal from './TemplatePreviewModal.vue';
 import { useI18n } from '@/composables/useI18n';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useAuthStore } from '@/stores/auth';
@@ -239,7 +233,6 @@ const isEdit = computed(() => !!templateId.value);
 const errorMessage = ref(null);
 const loading = ref(false);
 const saving = ref(false);
-const previewOpen = ref(false);
 const saved = ref(false);
 const originalFormData = ref(null);
 const originalQuestions = ref(null);

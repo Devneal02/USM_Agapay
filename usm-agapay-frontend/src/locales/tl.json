@@ -770,20 +770,16 @@
     "selectPlaceholder": "Pumili ng presentation profile...",
     "hint": "Kinokontrol nito kung paano binubuo ang Dashboard at Reports para sa role na ito. Ang mga permission pa rin ang nagbibigay ng pahintulot sa mga aksyon.",
     "client": {
-      "name": "Kliyente",
-      "description": "Mga kahilingan at pagsubaybay sa progreso para sa mga indibidwal na kliyente."
+      "name": "Kliyente"
     },
     "staff": {
-      "name": "Staff ng Serbisyo",
-      "description": "Mga nakatalagang ticket, personal na workload, at mga deadline ng ARTA."
+      "name": "Staff"
     },
     "office": {
-      "name": "Admin ng Tanggapan",
-      "description": "Operasyon ng tanggapan, workload ng staff, at pagsunod sa ARTA."
+      "name": "Opisina"
     },
     "system": {
-      "name": "Tagapangasiwa ng Sistema",
-      "description": "Mga sukat ng buong platform, kalusugan ng sistema, at mga audit."
+      "name": "Sistema"
     }
   },
   "arta": {
@@ -1543,7 +1539,6 @@
   "evaluationBuilder": {
     "title": "Evaluation Template Builder",
     "subtitle": "Magdisenyo ng mga template ng survey para sa evaluation ng kalidad ng serbisyo.",
-    "preview": "Preview",
     "save": "I-save ang Template",
     "saved": "✓ Nai-save!",
     "questionTypesLabel": "Mga Uri ng Tanong",

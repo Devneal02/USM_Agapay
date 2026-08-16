@@ -74,6 +74,16 @@ export function roleLabel(role) {
   return translate(`role.${role}`, titleCase(role));
 }
 
+export function roleColor(role) {
+  const map = {
+    client: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
+    service_staff: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
+    office_admin: "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
+    system_admin: "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400",
+  };
+  return map[role] || "bg-muted text-muted-foreground dark:bg-slate-500/15 dark:text-muted-foreground";
+}
+
 export function artaLabel(value) {
   if (!value) return titleCase(value);
 

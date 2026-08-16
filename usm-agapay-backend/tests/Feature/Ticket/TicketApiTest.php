@@ -285,6 +285,36 @@ class TicketApiTest extends TestCase
             ->assertJsonValidationErrors('status');
     }
 
+    public function test_system_admin_can_comment_on_closed_ticket_but_staff_cannot(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service, ['status' => 'closed']);
+
+        $staff = User::factory()->create(['role' => 'service_staff']);
+        $staff->offices()->attach($service->office);
+        Sanctum::actingAs($staff);
+
+        $this->postJson("/api/tickets/{$ticket->id}/comments", [
+            'body' => 'Blocked attempt.',
+        ])->assertConflict();
+
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        $admin->assignRole('system_admin');
+        Sanctum::actingAs($admin);
+
+        $this->postJson("/api/tickets/{$ticket->id}/comments", [
+            'body' => 'System admin follow-up note.',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.comments.0.body', 'System admin follow-up note.');
+
+        $this->assertDatabaseHas('ticket_comments', [
+            'ticket_id' => $ticket->id,
+            'body' => 'System admin follow-up note.',
+        ]);
+    }
+
     public function test_staff_can_process_discuss_attach_and_resolve_ticket(): void
     {
         Storage::fake(config('filesystems.default'));
@@ -721,7 +751,7 @@ class TicketApiTest extends TestCase
             ->assertJsonPath('data.status', 'cancelled_by_client');
     }
 
-    public function test_office_admin_cannot_transfer_ticket_when_office_is_closed(): void
+    public function test_office_admin_can_transfer_ticket_when_source_office_is_closed(): void
     {
         $client = User::factory()->create(['role' => 'client']);
         $service = $this->createService();
@@ -739,7 +769,32 @@ class TicketApiTest extends TestCase
 
         $this->postJson("/api/office/tickets/{$ticket->id}/transfer", [
             'destination_service_id' => $destinationService->id,
-            'transfer_reason' => 'Transferring while closed.',
+            'transfer_reason' => 'Transferring while the source office is closed.',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'submitted')
+            ->assertJsonPath('data.current_office.id', $destinationService->office_id);
+    }
+
+    public function test_office_admin_cannot_transfer_ticket_when_destination_office_is_closed(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $destinationService = $this->createService('Accounting', 'ACC');
+        $ticket = $this->createTicket($client, $service);
+
+        OfficeSchedule::where('office_id', $destinationService->office_id)
+            ->where('day_of_week', (int) now()->dayOfWeek)
+            ->update(['is_closed' => true]);
+
+        $admin = User::factory()->create(['role' => 'office_admin']);
+        $admin->offices()->attach($service->office);
+
+        Sanctum::actingAs($admin);
+
+        $this->postJson("/api/office/tickets/{$ticket->id}/transfer", [
+            'destination_service_id' => $destinationService->id,
+            'transfer_reason' => 'Transferring into a closed office.',
         ])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('office');

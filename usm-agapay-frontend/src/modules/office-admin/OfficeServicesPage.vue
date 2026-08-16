@@ -8,7 +8,7 @@
       <template #actions>
         <button
           type="button"
-          class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          class="btn btn-primary rounded-full transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openForm(null)"
         >
           <Plus :size="16" />
@@ -89,23 +89,15 @@
                 {{ svc.description || "No description" }}
               </p>
               <div class="flex flex-wrap gap-1.5 mt-1 md:hidden">
-                <span :class="artaBadgeClass(svc.arta_classification)">{{
-                  artaLabel(svc.arta_classification)
-                }}</span>
-                <span :class="priorityBadgeClass(svc.priority_level)">{{
-                  priorityLabel(svc.priority_level)
-                }}</span>
+                <StatusBadge type="arta" :status="svc.arta_classification" />
+                <StatusBadge type="priority" :status="svc.priority_level" />
               </div>
             </td>
             <td class="hidden px-4 py-3 md:table-cell">
-              <span :class="artaBadgeClass(svc.arta_classification)">{{
-                artaLabel(svc.arta_classification)
-              }}</span>
+              <StatusBadge type="arta" :status="svc.arta_classification" />
             </td>
             <td class="hidden px-4 py-3 sm:table-cell">
-              <span :class="priorityBadgeClass(svc.priority_level)">{{
-                priorityLabel(svc.priority_level)
-              }}</span>
+              <StatusBadge type="priority" :status="svc.priority_level" />
             </td>
             <td class="hidden px-4 py-3 sm:table-cell text-muted-foreground">
               {{ formatDate(svc.created_at) }}
@@ -232,7 +224,8 @@ import ServiceFormModal from "./components/ServiceFormModal.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
-import { apiErrorMessage, priorityLabel, formatDate } from "@/utils/format";
+import StatusBadge from "@/components/StatusBadge.vue";
+import { apiErrorMessage, formatDate } from "@/utils/format";
 
 const auth = useAuthStore();
 const ui = useUiStore();
@@ -330,36 +323,5 @@ async function toggleActive(svc) {
   } finally {
     toggling.value = null;
   }
-}
-
-function artaLabel(classification) {
-  return (
-    {
-      simple: "Simple",
-      complex: "Complex",
-      highly_technical: "Highly Technical",
-    }[classification] ?? classification
-  );
-}
-
-function artaBadgeClass(classification) {
-  const artaConfig = {
-    simple: "status-pill-emerald",
-    complex: "status-pill-amber",
-    highly_technical: "status-pill-red",
-  };
-
-  return `status-pill ${artaConfig[classification] || "status-pill-gray"}`;
-}
-
-function priorityBadgeClass(priority) {
-  const priorityConfig = {
-    low: "status-pill-blue",
-    medium: "status-pill-gray",
-    high: "status-pill-amber",
-    critical: "status-pill-red",
-  };
-
-  return `status-pill ${priorityConfig[priority] || "status-pill-gray"}`;
 }
 </script>

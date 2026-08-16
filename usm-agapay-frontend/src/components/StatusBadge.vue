@@ -1,15 +1,17 @@
 <template>
-    <span
-        role="status"
-        :aria-label="`Status: ${config.label}`"
-        :class="[
-            'inline-flex items-center gap-1 border rounded-full font-medium whitespace-nowrap tabular-nums transition-colors duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0',
-            config.className,
-            size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-0.5'
-        ]"
-        :style="{ fontSize: size === 'sm' ? '11px' : '12px' }"
-    >
+  <span
+    v-if="status !== null && status !== undefined && status !== ''"
+    role="status"
+    :aria-label="`Status: ${config.label}`"
+    :class="[
+      'inline-flex items-center gap-1 border rounded-full font-medium whitespace-nowrap tabular-nums transition-colors duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0',
+      config.className,
+      size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-0.5'
+    ]"
+    :style="{ fontSize: size === 'sm' ? '11px' : '12px' }"
+  >
     <component
+      v-if="config.Icon"
       :is="config.Icon"
       :size="iconSize"
       :class="['shrink-0', spinningClass]"
@@ -23,65 +25,108 @@
 import { computed } from 'vue';
 import {
   Circle, Clock, Loader2, CheckCircle2, XCircle, ArrowRightCircle, Inbox,
-  Hand, UserCheck2, MessageCircleQuestion, AlertTriangle, ShieldAlert,
-  ShieldCheck, UserCheck, UserMinus, Ban
+  UserCheck2, MessageCircleQuestion, AlertTriangle, ShieldAlert,
+  ShieldCheck, UserMinus, Ban, ArrowDown, ArrowUp, Archive,
+  FileText, Layers, MinusCircle, Cpu
 } from 'lucide-vue-next';
-import { useI18n } from '@/composables/useI18n';
-
-const { t } = useI18n();
+import { artaLabel, priorityLabel, statusLabel } from '@/utils/format';
 
 const props = defineProps({
   status: {
+    type: [String, Boolean],
+    default: null,
+  },
+  type: {
     type: String,
-    required: true
+    default: 'status',
+    validator: (v) => ['status', 'arta', 'priority'].includes(v),
   },
   size: {
     type: String,
     default: 'md',
-    validator: (v) => ['sm', 'md'].includes(v)
-  }
+    validator: (v) => ['sm', 'md'].includes(v),
+  },
+});
+
+const status = computed(() => {
+  if (props.status === true) return 'active';
+  if (props.status === false) return 'inactive';
+  return props.status;
 });
 
 const STATUS_CONFIG = {
   // Ticket lifecycle
-  "submitted":         { className: "text-sky-700 bg-sky-100 border-sky-200 dark:text-sky-900 dark:bg-sky-200 dark:border-sky-300", Icon: Inbox },
-  "open":              { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-900 dark:bg-blue-200 dark:border-blue-300", Icon: Circle },
-  "in_progress":       { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-900 dark:bg-amber-200 dark:border-amber-300", Icon: Loader2 },
-  "pending":           { className: "text-yellow-700 bg-yellow-100 border-yellow-200 dark:text-yellow-900 dark:bg-yellow-200 dark:border-yellow-300", Icon: Clock },
-  "resolved":          { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-900 dark:bg-emerald-200 dark:border-emerald-300", Icon: CheckCircle2 },
-  "waiting_for_evaluation": { className: "text-violet-700 bg-violet-100 border-violet-200 dark:text-violet-900 dark:bg-violet-200 dark:border-violet-300", Icon: MessageCircleQuestion },
-  "closed":            { className: "text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-900 dark:bg-slate-200 dark:border-slate-300", Icon: XCircle },
-  "transferred":       { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-900 dark:bg-blue-200 dark:border-blue-300", Icon: ArrowRightCircle },
-  "cancelled_by_client": { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: XCircle },
-  "cancelled_by_office": { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: XCircle },
-  "cancelled":         { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: XCircle },
-  
-  // ARTA Status
-  "on-track":          { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-900 dark:bg-emerald-200 dark:border-emerald-300", Icon: ShieldCheck },
-  "warning":           { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-900 dark:bg-amber-100 dark:border-amber-200", Icon: AlertTriangle },
-  "breached":          { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: ShieldAlert },
-  "compliant":         { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-900 dark:bg-emerald-200 dark:border-emerald-300", Icon: ShieldCheck },
-  "breach":            { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: ShieldAlert },
-  
-  // User Status
-  "active":            { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-900 dark:bg-emerald-200 dark:border-emerald-300", Icon: UserCheck },
-  "warning-user":      { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-900 dark:bg-amber-200 dark:border-amber-300", Icon: AlertTriangle },
-  "suspended":         { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-900 dark:bg-amber-200 dark:border-amber-300", Icon: UserMinus },
-  "disabled":          { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-900 dark:bg-red-200 dark:border-red-300", Icon: Ban },
+  "submitted":              { className: "text-sky-700 bg-sky-100 border-sky-200 dark:text-sky-400 dark:bg-sky-500/15 dark:border-sky-500/30", Icon: Inbox },
+  "open":                   { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: Circle },
+  "in_progress":            { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30", Icon: Loader2 },
+  "in-progress":            { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30", Icon: Loader2 },
+  "pending":                { className: "text-yellow-700 bg-yellow-100 border-yellow-200 dark:text-yellow-400 dark:bg-yellow-500/15 dark:border-yellow-500/30", Icon: Clock },
+  "pending_client_response":{ className: "text-yellow-700 bg-yellow-100 border-yellow-200 dark:text-yellow-400 dark:bg-yellow-500/15 dark:border-yellow-500/30", Icon: Clock },
+  "pending-client":         { className: "text-yellow-700 bg-yellow-100 border-yellow-200 dark:text-yellow-400 dark:bg-yellow-500/15 dark:border-yellow-500/30", Icon: Clock },
+  "waiting_for_claim":      { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: Inbox },
+  "waiting-claim":          { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: Inbox },
+  "waiting_for_assignment": { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: Inbox },
+  "claimed":                { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: UserCheck2 },
+  "assigned":               { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: UserCheck2 },
+  "resolved":               { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30", Icon: CheckCircle2 },
+  "waiting_for_evaluation": { className: "text-violet-700 bg-violet-100 border-violet-200 dark:text-violet-400 dark:bg-violet-500/15 dark:border-violet-500/30", Icon: MessageCircleQuestion },
+  "closed":                 { className: "text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-400 dark:bg-slate-500/15 dark:border-slate-500/30", Icon: XCircle },
+  "transferred":            { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: ArrowRightCircle },
+  "cancelled_by_client":    { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: XCircle },
+  "cancelled_by_office":    { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: XCircle },
+  "cancelled-client":       { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: XCircle },
+  "cancelled-office":       { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: XCircle },
+  "cancelled":              { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: XCircle },
+
+  // ARTA status
+  "on-track":               { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30", Icon: ShieldCheck },
+  "warning":                { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30", Icon: AlertTriangle },
+  "breached":               { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: ShieldAlert },
+  "compliant":              { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30", Icon: ShieldCheck },
+  "breach":                 { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: ShieldAlert },
+
+  // User / generic status
+  "active":                 { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30", Icon: null },
+  "inactive":               { className: "text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-400 dark:bg-slate-500/15 dark:border-slate-500/30", Icon: MinusCircle },
+  "suspended":              { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30", Icon: UserMinus },
+  "disabled":               { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: Ban },
+
+  // ARTA classification
+  "simple":                 { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30", Icon: CheckCircle2 },
+  "complex":                { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30", Icon: Layers },
+  "highly_technical":       { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: Cpu },
+
+  // Priority
+  "low":                    { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: ArrowDown },
+  "medium":                 { className: "text-indigo-700 bg-indigo-100 border-indigo-200 dark:text-indigo-400 dark:bg-indigo-500/15 dark:border-indigo-500/30", Icon: Circle },
+  "high":                   { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30", Icon: ArrowUp },
+  "critical":               { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: AlertTriangle },
+
+  // Legal document status
+  "draft":                  { className: "text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-400 dark:bg-slate-500/15 dark:border-slate-500/30", Icon: FileText },
+  "published":              { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30", Icon: CheckCircle2 },
+  "archived":               { className: "text-amber-700 bg-amber-100 border-amber-200 dark:text-amber-400 dark:bg-amber-500/15 dark:border-amber-500/30", Icon: Archive },
 };
 
+const label = computed(() => {
+  if (props.type === 'priority') return priorityLabel(status.value);
+  if (props.type === 'arta') return artaLabel(status.value);
+  return statusLabel(status.value);
+});
+
 const config = computed(() => {
-  const entry = STATUS_CONFIG[props.status];
+  const normalizedStatus = status.value ? String(status.value).toLowerCase() : '';
+  const entry = STATUS_CONFIG[normalizedStatus];
   if (entry) {
-    return { ...entry, label: t('status.' + props.status) };
+    return { ...entry, label: label.value };
   }
   return {
-    label: t('common.unknown', String(props.status)),
-    className: "bg-gray-100 text-gray-600 border-gray-200",
-    Icon: Circle
+    label: label.value,
+    className: "bg-gray-100 text-gray-600 border-gray-200 dark:bg-gray-500/15 dark:text-gray-400 dark:border-gray-500/30",
+    Icon: Circle,
   };
 });
 
 const iconSize = computed(() => props.size === 'sm' ? 10 : 12);
-const spinningClass = computed(() => props.status === 'in-progress' || props.status === 'in_progress' ? 'animate-spin' : '');
+const spinningClass = computed(() => status.value === 'in-progress' || status.value === 'in_progress' ? 'animate-spin' : '');
 </script>

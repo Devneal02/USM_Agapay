@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { User, Mail, Phone, GraduationCap, Shield, Camera, Check, Loader2, Building2, Calendar, AlertCircle } from 'lucide-vue-next'
+import { User, Mail, Phone, GraduationCap, Shield, Camera, Check, Loader2, Building2, Calendar, AlertCircle, Save } from 'lucide-vue-next'
 import AppPageHeader from '@/components/AppPageHeader.vue'
 import { useI18n } from '@/composables/useI18n'
 import { useAuthStore } from '@/stores/auth'
@@ -399,6 +399,7 @@ const officeNames = computed(() => {
           {{ saveButtonLabel }}
         </template>
         <template v-else>
+          <Save :size="14" aria-hidden="true" />
           {{ saveButtonLabel }}
         </template>
       </button>

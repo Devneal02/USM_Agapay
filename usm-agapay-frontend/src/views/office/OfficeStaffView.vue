@@ -121,24 +121,7 @@
             </td>
             <td class="px-4 py-3 text-muted-foreground">{{ staff.email }}</td>
             <td class="px-4 py-3 text-center">
-              <div
-                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium"
-                :class="
-                  staff.status === 'active'
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400'
-                    : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
-                "
-              >
-                <span
-                  class="h-1.5 w-1.5 rounded-full"
-                  :class="
-                    staff.status === 'active'
-                      ? 'bg-emerald-500'
-                      : 'bg-slate-400'
-                  "
-                />
-                {{ statusLabel(staff.status) }}
-              </div>
+              <StatusBadge :status="staff.status" />
             </td>
             <td class="px-4 py-3 text-muted-foreground">{{ formatDate(staff.created_at) }}</td>
             <td class="px-4 py-3 text-right">
@@ -230,7 +213,7 @@
                 </div>
                 <button
                   type="button"
-                  class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                  class="shrink-0 btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   :disabled="addingUserId === user.id"
                   @click="addStaff(user)"
                 >
@@ -302,12 +285,13 @@ import AnimatedTransition from "@/components/animations/AnimatedTransition.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
+import StatusBadge from "@/components/StatusBadge.vue";
 import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
 import { useOfficesStore } from "@/stores/offices";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
-import { apiErrorMessage, formatDate, statusLabel, getAvatarInitials } from "@/utils/format";
+import { apiErrorMessage, formatDate, getAvatarInitials } from "@/utils/format";
 
 const props = defineProps({
   officeId: { type: String, default: null },

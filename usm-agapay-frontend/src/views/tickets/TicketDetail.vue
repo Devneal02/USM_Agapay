@@ -712,6 +712,8 @@ const { remaining: artaRemaining } = useARTACountdown(
 
 const discussionClosedMessage = computed(() => {
   if (!ticket.value) return "";
+  // System administrator can always participate, even on closed/cancelled tickets
+  if (auth.isSystemAdmin) return "";
   if (isClosedTicket(ticket.value?.status)) {
     if (ticket.value?.status?.includes("cancelled")) {
       return t("discussion.closed.cancelled", "This ticket is cancelled. Discussion is locked.");

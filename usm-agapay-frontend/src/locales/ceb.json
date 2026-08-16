@@ -770,20 +770,16 @@
     "selectPlaceholder": "Pilia ang usa ka presentation profile...",
     "hint": "Nagkontrol kini kung giunsa pag-compose ang Dashboard ug Reports alang niining role. Ang mga permission gihapon ang nagtugot sa mga aksyon.",
     "client": {
-      "name": "Kliyente",
-      "description": "Mga hangyo ug pagsubay sa progreso alang sa mga indibidwal nga kliyente."
+      "name": "Kliyente"
     },
     "staff": {
-      "name": "Staff sa Serbisyo",
-      "description": "Mga gi-assign nga ticket, personal nga workload, ug mga deadline sa ARTA."
+      "name": "Staff"
     },
     "office": {
-      "name": "Admin sa Opisina",
-      "description": "Operasyon sa opisina, workload sa staff, ug pagsunod sa ARTA."
+      "name": "Opisina"
     },
     "system": {
-      "name": "Tigdumala sa Sistema",
-      "description": "Mga sukat sa tibuok platform, kahimsog sa sistema, ug mga audit."
+      "name": "Sistema"
     }
   },
   "arta": {
@@ -1543,7 +1539,6 @@
   "evaluationBuilder": {
     "title": "Evaluation Template Builder",
     "subtitle": "Pagdesinyo og mga template sa survey alang sa evaluation sa kalidad sa serbisyo.",
-    "preview": "Preview",
     "save": "I-save ang Template",
     "saved": "✓ Na-save!",
     "questionTypesLabel": "Mga Matang sa Pangutana",

@@ -132,6 +132,45 @@ class UserManagementApiTest extends TestCase
         ]);
     }
 
+    public function test_system_admin_can_disable_and_warn_user_via_profile_patch(): void
+    {
+        $client = User::factory()->create([
+            'role' => 'client',
+            'status' => 'active',
+        ]);
+
+        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+
+        $this->patchJson("/api/users/{$client->id}", [
+            'status' => 'disabled',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'disabled');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $client->id,
+            'status' => 'disabled',
+        ]);
+
+        $this->patchJson("/api/users/{$client->id}", [
+            'status' => 'warning',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'warning');
+    }
+
+    public function test_system_admin_cannot_restrict_own_account_via_profile_patch(): void
+    {
+        $admin = User::factory()->create(['role' => 'system_admin', 'status' => 'active']);
+
+        Sanctum::actingAs($admin);
+
+        $this->patchJson("/api/users/{$admin->id}", [
+            'status' => 'disabled',
+        ])
+            ->assertStatus(409);
+    }
+
     private function createOffice(string $name, string $code): Office
     {
         return Office::create([

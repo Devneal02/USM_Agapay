@@ -9,6 +9,7 @@ import SkeletonLoader from "@/components/animations/SkeletonLoader.vue";
 import AppPageHeader from "@/components/AppPageHeader.vue";
 import SectionLabel from "@/components/SectionLabel.vue";
 import CardHeading from "@/components/CardHeading.vue";
+import StatusBadge from "@/components/StatusBadge.vue";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -172,26 +173,6 @@ function ticketPct(metric) {
   const target = targetHours(metric);
   if (target <= 0) return 0;
   return Math.min(100, Math.round((hoursUsed(metric) / target) * 100));
-}
-
-function artaLabel(classification) {
-  if (!classification) return "—";
-  return (
-    {
-      simple: "Simple",
-      complex: "Complex",
-      highly_technical: "Highly Technical",
-    }[classification.toLowerCase()] ?? classification
-  );
-}
-
-function artaClasses(classification) {
-  const map = {
-    simple: "status-pill-emerald",
-    complex: "status-pill-amber",
-    highly_technical: "status-pill-red",
-  };
-  return `status-pill ${map[classification?.toLowerCase()] || "status-pill-gray"}`;
 }
 
 function rowBgClass(status) {
@@ -549,11 +530,7 @@ onBeforeUnmount(() => {
             <div class="flex items-center justify-between gap-2">
               <dt class="text-muted-foreground">ARTA Class</dt>
               <dd>
-                <span
-                  :class="artaClasses(metric.ticket?.service?.arta_classification)"
-                >
-                  {{ artaLabel(metric.ticket?.service?.arta_classification) }}
-                </span>
+                <StatusBadge type="arta" :status="metric.ticket?.service?.arta_classification" />
               </dd>
             </div>
           </dl>
@@ -640,11 +617,7 @@ onBeforeUnmount(() => {
                 }}</span>
               </td>
               <td>
-                <span
-                  :class="artaClasses(metric.ticket?.service?.arta_classification)"
-                >
-                  {{ artaLabel(metric.ticket?.service?.arta_classification) }}
-                </span>
+                <StatusBadge type="arta" :status="metric.ticket?.service?.arta_classification" />
               </td>
               <td>
                 <div class="flex items-center gap-2">

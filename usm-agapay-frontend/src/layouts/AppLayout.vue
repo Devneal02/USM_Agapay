@@ -282,18 +282,14 @@
         <div class="hidden md:block flex-1" />
 
         <!-- Role Badge -->
-        <span
-          :class="[
-            'hidden sm:inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
-            roleColor,
-          ]"
-        >
-          <Shield
-            size="10"
-            v-if="authStore.isAdmin || authStore.isOfficeAdmin"
-          />
-          {{ roleLabel }}
-        </span>
+          <span
+            :class="[
+              'hidden sm:inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
+              roleColor,
+            ]"
+          >
+            {{ roleLabel }}
+          </span>
 
         <!-- Office Badge -->
         <span
@@ -379,10 +375,6 @@
                     roleColor,
                   ]"
                 >
-                  <Shield
-                    size="10"
-                    v-if="authStore.isAdmin || authStore.isOfficeAdmin"
-                  />
                   {{ roleLabel }}
                 </span>
               </div>
@@ -471,7 +463,6 @@ import {
   Plus,
   Inbox,
   Search,
-  Shield,
   Menu,
   Command,
   User,

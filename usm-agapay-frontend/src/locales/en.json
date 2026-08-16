@@ -806,20 +806,16 @@
     "selectPlaceholder": "Select a presentation profile...",
     "hint": "Controls how the Dashboard and Reports are composed for this role. Permissions still authorize actions.",
     "client": {
-      "name": "Client",
-      "description": "Requests and progress tracking for individual clients."
+      "name": "Client"
     },
     "staff": {
-      "name": "Service Staff",
-      "description": "Assigned tickets, personal workload, and ARTA deadlines."
+      "name": "Staff"
     },
     "office": {
-      "name": "Office Administrator",
-      "description": "Office operations, staff workload, and ARTA compliance."
+      "name": "Office"
     },
     "system": {
-      "name": "System Administrator",
-      "description": "Platform-wide metrics, system health, and audits."
+      "name": "System"
     }
   },
   "arta": {
@@ -1642,7 +1638,6 @@
   "evaluationBuilder": {
     "title": "Evaluation Builder",
     "subtitle": "Survey templates for service quality evaluation.",
-    "preview": "Preview",
     "save": "Save Template",
     "saved": "✓ Saved!",
     "questionTypesLabel": "Question Types",

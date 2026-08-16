@@ -117,14 +117,14 @@
             <template v-if="step === 1">
               <button
                 type="button"
-                class="btn btn-ghost focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                class="btn btn-ghost rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 @click="close"
               >
                 {{ t('common.cancel') }}
               </button>
               <button
                 type="button"
-                class="btn btn-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                class="btn btn-primary rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 :disabled="!canSubmit"
                 @click="submit"
               >
@@ -135,7 +135,7 @@
             <template v-else-if="step === 2">
               <button
                 type="button"
-                class="btn btn-ghost focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                class="btn btn-ghost rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 :disabled="submitting"
                 @click="step = 1"
               >
@@ -143,7 +143,7 @@
               </button>
               <button
                 type="button"
-                class="btn btn-primary bg-emerald-600 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                class="btn btn-primary rounded-full transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 :disabled="submitting"
                 @click="submit"
               >

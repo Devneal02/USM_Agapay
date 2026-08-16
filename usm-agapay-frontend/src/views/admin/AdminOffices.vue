@@ -79,16 +79,12 @@
                 <!-- Mobile details -->
                 <div class="mt-1 flex flex-wrap gap-1.5 sm:hidden">
                   <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ office.code }}</span>
-                  <span :class="['rounded px-1.5 py-0.5 text-[10px] font-medium', office.active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400']">
-                    {{ office.active ? t('status.active') : t('status.inactive') }}
-                  </span>
+                  <StatusBadge :status="office.active" size="sm" />
                 </div>
               </td>
               <td class="hidden px-4 py-3 font-mono text-xs tabular-nums sm:table-cell">{{ office.code }}</td>
               <td class="hidden px-4 py-3 md:table-cell">
-                <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', office.active ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400']">
-                  {{ office.active ? t('status.active') : t('status.inactive') }}
-                </span>
+                <StatusBadge :status="office.active" />
               </td>
               <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.services_count ?? '—' }}</td>
               <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.staff_count ?? '—' }}</td>
@@ -190,7 +186,7 @@
               <button type="button" class="rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent" @click="modalOpen = false">
                 {{ t('common.cancel') }}
               </button>
-              <button type="submit" class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50" :disabled="saving">
+              <button type="submit" class="btn btn-primary" :disabled="saving">
                 <Loader2 v-if="saving" :size="14" class="animate-spin motion-reduce:animate-none" />
                 {{ t('admin.offices.form.submit') }}
               </button>
@@ -238,6 +234,7 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';

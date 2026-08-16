@@ -220,42 +220,7 @@
 
           <!-- Permissions Content -->
           <div class="flex-1 overflow-y-auto custom-scrollbar relative">
-            <!-- Dependency Summary Banner -->
-            <div
-              v-if="dependencySummary.autoAdded.length > 0"
-              class="mx-3 mt-3 p-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg"
-            >
-              <div class="flex items-start gap-2">
-                <Link2
-                  :size="14"
-                  class="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0"
-                />
-                <div class="text-xs">
-                  <p class="font-semibold text-amber-700 dark:text-amber-300">
-                    Dependencies Auto-Selected
-                  </p>
-                  <p class="text-amber-600/80 dark:text-amber-400/80 mt-1">
-                    {{ dependencySummary.autoAdded.length }} prerequisite
-                    permission(s) were automatically added to maintain
-                    consistency.
-                  </p>
-                  <div class="flex flex-wrap gap-1 mt-2">
-                    <span
-                      v-for="dep in dependencySummary.autoAdded.slice(0, 5)"
-                      :key="dep"
-                      class="inline-flex items-center px-1.5 py-0.5 bg-amber-100 dark:bg-amber-800/30 rounded text-[10px] font-medium text-amber-700 dark:text-amber-300"
-                    >
-                      {{ getPermissionName(dep) }}
-                    </span>
-                    <span
-                      v-if="dependencySummary.autoAdded.length > 5"
-                      class="text-[10px] text-amber-600 dark:text-amber-400"
-                      >+{{ dependencySummary.autoAdded.length - 5 }} more</span
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
+
             <div class="p-3 space-y-3 pb-8">
               <div
                 v-for="group in filteredGroups"
@@ -605,7 +570,7 @@
                     :key="p.id"
                     :value="p.id"
                   >
-                    {{ t(p.labelKey) }} — {{ t(p.descriptionKey) }}
+                    {{ t(p.labelKey) }}
                   </option>
                 </select>
                 <p class="mt-1 text-xs text-muted-foreground">

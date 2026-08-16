@@ -77,9 +77,7 @@
               <div class="text-xs text-muted-foreground mt-0.5 max-w-[300px] truncate">{{ template.description || 'No description provided' }}</div>
             </td>
             <td class="align-middle">
-              <span :class="['status-pill shrink-0', template.active ? 'status-pill-emerald' : 'status-pill-gray']">
-                {{ template.active ? 'Active' : 'Inactive' }}
-              </span>
+              <StatusBadge :status="template.active" />
             </td>
             <td class="text-muted-foreground align-middle">
               <div class="flex items-center gap-1.5">
@@ -99,6 +97,14 @@
             <td class="text-right align-middle">
               <TableActionMenu>
                 <template #default="{ close }">
+                  <button
+                    type="button"
+                    class="table-row-action"
+                    @click="openPreview(template); close()"
+                  >
+                    <Eye :size="14" />
+                    Preview
+                  </button>
                   <button
                     v-can="'evaluations.template.assign'"
                     type="button"
@@ -213,11 +219,7 @@
                   <p class="text-sm font-medium text-foreground truncate">{{ service.name }}</p>
                   <p class="text-xs text-muted-foreground truncate">{{ service.office?.name || 'No office' }}</p>
                 </div>
-                <span
-                  :class="['status-pill shrink-0', service.active ? 'status-pill-emerald' : 'status-pill-gray']"
-                >
-                  {{ service.active ? 'Active' : 'Inactive' }}
-                </span>
+                <StatusBadge :status="service.active" />
               </li>
             </ul>
 
@@ -250,6 +252,13 @@
       </div>
     </AnimatedTransition>
 
+    <!-- Template Preview Modal -->
+    <TemplatePreviewModal
+      v-if="previewOpen"
+      :template="previewTemplate"
+      @close="previewOpen = false"
+    />
+
     <!-- Confirm Delete Modal -->
     <AppConfirmDialog
       v-model:open="deleteModalOpen"
@@ -271,6 +280,7 @@ import {
     AlertCircle,
     Check,
     ClipboardList,
+    Eye,
     Layers,
     Link2,
     Pencil,
@@ -287,6 +297,8 @@ import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import StatusBadge from '@/components/StatusBadge.vue';
+import TemplatePreviewModal from './TemplatePreviewModal.vue';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';
 import { useUiStore } from '@/stores/ui';
@@ -309,6 +321,9 @@ const serviceSearch = ref('');
 
 const deleteModalOpen = ref(false);
 const templateToDelete = ref(null);
+
+const previewOpen = ref(false);
+const previewTemplate = ref(null);
 
 let timer = null;
 let assignmentLoadToken = 0;
@@ -356,6 +371,11 @@ function load() {
 function confirmDelete(template) {
     templateToDelete.value = template;
     deleteModalOpen.value = true;
+}
+
+function openPreview(template) {
+    previewTemplate.value = template;
+    previewOpen.value = true;
 }
 
 async function executeDelete() {
