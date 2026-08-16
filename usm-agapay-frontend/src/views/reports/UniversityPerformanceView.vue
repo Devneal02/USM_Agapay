@@ -53,17 +53,17 @@
       <section class="panel">
         <div class="panel-header">
           <p class="panel-kicker">{{ t('performance.university.analytics.monthlyTrends') }}</p>
+          <select
+            v-model="selectedTrendYear"
+            aria-label="Filter monthly trend by year"
+            class="h-7 rounded-full bg-muted/40 border border-border/50 px-2.5 text-[11px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50"
+          >
+            <option v-for="yr in [...trendYears].reverse()" :key="yr" :value="yr">{{ yr }}</option>
+            <option value="">All Years</option>
+          </select>
         </div>
         <div class="panel-body">
-          <LineChart :labels="monthlyLabels" :datasets="monthlyDatasets" :loading="loading" :height="200" />
-        </div>
-      </section>
-      <section class="panel">
-        <div class="panel-header">
-          <p class="panel-kicker">{{ t('performance.university.analytics.statusDistribution') }}</p>
-        </div>
-        <div class="panel-body">
-          <DoughnutChart :labels="statusLabels" :datasets="statusDataset" :loading="loading" :height="200" />
+          <ScatterLineChart :labels="monthlyLabels" :datasets="monthlyDatasets" :loading="loading" :height="220" />
         </div>
       </section>
       <section class="panel">
@@ -71,7 +71,15 @@
           <p class="panel-kicker">{{ t('performance.university.analytics.volumeByOffice') }}</p>
         </div>
         <div class="panel-body">
-          <BarChart :labels="volumeByOfficeLabels" :datasets="volumeByOfficeDataset" :loading="loading" :height="200" />
+          <BarChart :labels="volumeByOfficeLabels" :datasets="volumeByOfficeDataset" :loading="loading" :height="220" column-width="28%" />
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-header">
+          <p class="panel-kicker">{{ t('performance.university.analytics.statusDistribution') }}</p>
+        </div>
+        <div class="panel-body">
+          <DoughnutChart :labels="statusLabels" :datasets="statusDataset" :loading="loading" :height="280" />
         </div>
       </section>
       <section class="panel">
@@ -79,7 +87,7 @@
           <p class="panel-kicker">{{ t('performance.university.analytics.categories') }}</p>
         </div>
         <div class="panel-body">
-          <DoughnutChart :labels="categoryLabels" :datasets="categoryDataset" :loading="loading" :height="200" />
+          <DoughnutChart :labels="categoryLabels" :datasets="categoryDataset" :loading="loading" :height="280" />
         </div>
       </section>
       <section class="panel">
@@ -105,23 +113,25 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { AlertCircle, RefreshCcw } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
 import ReportFilters from '@/components/reports/ReportFilters.vue';
 import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue';
 import BarChart from '@/components/charts/BarChart.vue';
-import LineChart from '@/components/charts/LineChart.vue';
+import ScatterLineChart from '@/components/charts/ScatterLineChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
+import { useOfficesStore } from '@/stores/offices';
 import { useI18n } from '@/composables/useI18n';
-import { priorityLabel } from '@/utils/format';
+import { priorityLabel, statusLabel } from '@/utils/format';
 
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
+const officesStore = useOfficesStore();
 const { t } = useI18n();
 
 const loading = ref(false);
@@ -142,6 +152,7 @@ const categoryOptions = computed(() =>
 let _unmounted = false;
 onMounted(async () => {
   if (!servicesStore.items.length) await servicesStore.fetchServices();
+  await officesStore.fetchOffices();
   await loadData();
 });
 onUnmounted(() => { _unmounted = true; });
@@ -179,37 +190,57 @@ const kpiCards = computed(() => [
 
 
 
-const monthlyLabels = computed(() => (d.value.monthly_trends || []).map(r => r.month));
+const trendRows = computed(() => d.value.monthly_trends || []);
+const trendYears = computed(() => {
+  const years = new Set(trendRows.value.map((r) => String(r.month).slice(0, 4)));
+  return [...years].sort();
+});
+const selectedTrendYear = ref('');
+watch(
+  trendYears,
+  (years) => {
+    if (!years.includes(selectedTrendYear.value)) {
+      selectedTrendYear.value = years[years.length - 1] || '';
+    }
+  },
+  { immediate: true }
+);
+const filteredTrendRows = computed(() =>
+  selectedTrendYear.value
+    ? trendRows.value.filter((r) => String(r.month).startsWith(selectedTrendYear.value))
+    : trendRows.value
+);
+
+const monthlyLabels = computed(() => filteredTrendRows.value.map(r => r.month));
 const monthlyDatasets = computed(() => [
-  { label: 'Created', data: (d.value.monthly_trends || []).map(r => r.created ?? 0), borderColor: '#1B5E20', backgroundColor: 'rgba(27, 94, 32, 0.1)' },
-  { label: 'Resolved', data: (d.value.monthly_trends || []).map(r => r.resolved ?? 0), borderColor: '#2563eb', backgroundColor: 'rgba(37, 99, 235, 0.1)' },
+  { label: t('performance.university.analytics.monthlyTrends'), data: filteredTrendRows.value.map(r => r.count ?? 0), borderColor: '#1B5E20', backgroundColor: 'rgba(27, 94, 32, 0.1)' },
 ]);
 
-const statusLabels = computed(() => (d.value.status_distribution || []).map(r => t(`status.${r.status}`)));
+const statusLabels = computed(() => (d.value.status_distribution || []).map(r => statusLabel(r.status)));
 const statusDataset = computed(() => [{
-  data: (d.value.status_distribution || []).map(r => r.count),
+  data: (d.value.status_distribution || []).map(r => r.count ?? 0),
   backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#64748b'],
 }]);
 
 const volumeByOfficeLabels = computed(() => (d.value.ticket_volume_by_office || []).map(r => r.office_name));
 const volumeByOfficeDataset = computed(() => [{
-  label: 'Tickets', data: (d.value.ticket_volume_by_office || []).map(r => r.total), backgroundColor: '#1B5E20',
+  label: 'Tickets', data: (d.value.ticket_volume_by_office || []).map(r => r.count ?? 0), backgroundColor: '#1B5E20',
 }]);
 
 const categoryLabels = computed(() => (d.value.ticket_categories || []).map(r => r.category));
 const categoryDataset = computed(() => [{
-  data: (d.value.ticket_categories || []).map(r => r.count),
+  data: (d.value.ticket_categories || []).map(r => r.count ?? 0),
   backgroundColor: ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626'],
 }]);
 
 const priorityLabels = computed(() => (d.value.priority_distribution || []).map(r => priorityLabel(r.priority)));
 const priorityDataset = computed(() => [{
-  data: (d.value.priority_distribution || []).map(r => r.count),
+  data: (d.value.priority_distribution || []).map(r => r.count ?? 0),
   backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626'],
 }]);
 
-const peakHourLabels = computed(() => (d.value.peak_hours || []).map(r => `${r.hour}:00`));
+const peakHourLabels = computed(() => (d.value.peak_hours || []).map(r => r.hour));
 const peakHourDataset = computed(() => [{
-  label: 'Tickets', data: (d.value.peak_hours || []).map(r => r.count), backgroundColor: '#1B5E20',
+  label: 'Tickets', data: (d.value.peak_hours || []).map(r => r.count ?? 0), backgroundColor: '#1B5E20',
 }]);
 </script>

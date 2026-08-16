@@ -31,21 +31,21 @@
             <div class="inline-flex items-center p-1 bg-muted rounded-xl border border-border w-fit mt-2">
               <button 
                 @click="ui.setTheme('light')"
-                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors"
                 :class="ui.theme === 'light' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Sun :size="16" /> Light
               </button>
               <button 
                 @click="ui.setTheme('dark')"
-                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors"
                 :class="ui.theme === 'dark' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Moon :size="16" /> Dark
               </button>
               <button 
                 @click="ui.setTheme('system')"
-                class="flex items-center gap-2 px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors"
                 :class="ui.theme === 'system' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Monitor :size="16" /> System
@@ -79,7 +79,7 @@
             <select
               id="system-language"
               :value="locale"
-              class="input min-h-11"
+              class="select"
               @change="onLanguageChange($event.target.value)"
             >
               <option

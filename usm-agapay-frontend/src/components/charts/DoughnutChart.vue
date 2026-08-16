@@ -7,134 +7,157 @@
       :description="emptyDescription"
       variant="editorial"
     />
-    <canvas v-else ref="canvasRef" :height="height"></canvas>
+    <div v-else ref="chartEl" class="w-full"></div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
-import EmptyState from "@/components/EmptyState.vue";
-import SkeletonChart from "@/components/charts/SkeletonChart.vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
+import ApexCharts from 'apexcharts';
+import 'apexcharts/dist/apexcharts.css';
+import EmptyState from '@/components/EmptyState.vue';
+import SkeletonChart from '@/components/charts/SkeletonChart.vue';
 
 const props = defineProps({
   labels: { type: Array, default: () => [] },
   datasets: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
   height: { type: Number, default: 250 },
-  emptyTitle: { type: String, default: "No distribution data" },
+  emptyTitle: { type: String, default: 'No distribution data' },
   emptyDescription: {
     type: String,
-    default: "There is no distribution data available yet.",
+    default: 'There is no distribution data available yet.',
   },
+  legendMaxHeight: { type: Number, default: 130 },
 });
 
-const canvasRef = ref(null);
+const chartEl = ref(null);
 let chartInstance = null;
 
-const hasData = computed(
-  () =>
-    props.labels.length > 0 && props.datasets.some((d) => d.data.length > 0),
-);
-
 const defaultColors = [
-  "#1B5E20",
-  "#FFC72C",
-  "#2563eb",
-  "#059669",
-  "#d97706",
-  "#dc2626",
-  "#8b5cf6",
-  "#ec4899",
-  "#14b8a6",
-  "#f97316",
-  "#6366f1",
-  "#84cc16",
+  '#1B5E20',
+  '#FFC72C',
+  '#2563eb',
+  '#059669',
+  '#d97706',
+  '#dc2626',
+  '#8b5cf6',
+  '#ec4899',
+  '#14b8a6',
+  '#f97316',
+  '#6366f1',
+  '#84cc16',
 ];
 
-function buildConfig() {
+function toNumbers(list) {
+  return (list || []).map((v) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  });
+}
+
+const hasData = computed(() => {
+  const dataset = props.datasets[0] || {};
+  return props.labels.length > 0 && toNumbers(dataset.data).some((v) => v > 0);
+});
+
+function buildOptions() {
+  const dataset = props.datasets[0] || {};
+  const series = toNumbers(dataset.data);
+  const palette = dataset.backgroundColor || defaultColors;
+
   return {
-    type: "doughnut",
-    data: {
-      labels: props.labels,
-      datasets: props.datasets.map((d) => ({
-        ...d,
-        backgroundColor: d.backgroundColor || defaultColors,
-        borderColor: d.borderColor || "#ffffff",
-        borderWidth: d.borderWidth || 2,
-        hoverOffset: d.hoverOffset || 8,
-      })),
+    chart: {
+      type: 'donut',
+      height: props.height,
+      width: '100%',
+      parentHeightOffset: 0,
+      animations: { enabled: false },
+      fontFamily: 'inherit',
+      foreColor: '#6b7280',
     },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: "65%",
-      plugins: {
-        legend: {
-          position: "bottom",
-          labels: { usePointStyle: true, padding: 16, font: { size: 11 } },
-        },
-        tooltip: {
-          backgroundColor: "#0f172a",
-          titleColor: "#f8fafc",
-          bodyColor: "#cbd5e1",
-          cornerRadius: 8,
-          padding: 12,
-          callbacks: {
-            label: (ctx) => {
-              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-              const pct =
-                total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
-              return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
-            },
-          },
+    series,
+    labels: props.labels,
+    colors: palette,
+    dataLabels: { enabled: false },
+    legend: {
+      position: 'bottom',
+      horizontalAlign: 'center',
+      fontSize: '11px',
+      maxHeight: props.legendMaxHeight,
+      markers: { size: 5, strokeWidth: 0 },
+    },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: '80%',
         },
       },
     },
+    stroke: {
+      show: true,
+      colors: ['#fff'],
+      width: 3,
+      lineCap: 'round',
+    },
+    tooltip: { theme: 'dark' },
   };
 }
 
 function createChart() {
-  if (!canvasRef.value) return;
-  chartInstance = new window.Chart(canvasRef.value, buildConfig());
+  if (!chartEl.value) return;
+  chartInstance = new ApexCharts(chartEl.value, buildOptions());
+  chartInstance.render();
+}
+
+function destroyChart() {
+  try {
+    if (chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+  } catch (e) {
+    console.warn('Failed to destroy chart:', e);
+    chartInstance = null;
+  }
 }
 
 function updateChart() {
-  if (!chartInstance || !canvasRef.value) {
-    if (canvasRef.value) createChart();
+  if (!chartEl.value) {
+    destroyChart();
     return;
   }
-  if (chartInstance.canvas !== canvasRef.value) {
-    chartInstance.destroy();
-    chartInstance = null;
+  if (!chartInstance) {
     createChart();
     return;
   }
-  const config = buildConfig();
-  chartInstance.data = config.data;
-  chartInstance.options = config.options;
-  chartInstance.update("none");
+  const options = buildOptions();
+  chartInstance.updateOptions(
+    {
+      series: options.series,
+      labels: options.labels,
+      colors: options.colors,
+      legend: options.legend,
+      plotOptions: options.plotOptions,
+      stroke: options.stroke,
+      tooltip: options.tooltip,
+      chart: options.chart,
+    },
+    true,
+    false
+  );
 }
 
 watch(
   () => [props.labels, props.datasets, props.loading],
   () => {
     nextTick(updateChart);
-  },
+  }
 );
 
 onMounted(() => {
   nextTick(createChart);
 });
 
-onUnmounted(() => {
-  const instance = chartInstance;
-  chartInstance = null;
-  setTimeout(() => {
-    try {
-      if (instance) instance.destroy();
-    } catch (e) {
-      console.warn("Failed to destroy chart:", e);
-    }
-  }, 0);
-});
+onUnmounted(destroyChart);
 </script>

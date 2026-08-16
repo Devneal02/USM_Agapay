@@ -24,7 +24,7 @@
         <select
           :value="filters.status"
           @change="updateFilter('status', $event.target.value)"
-          class="filter-input"
+          class="select min-w-[140px]"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
@@ -35,7 +35,7 @@
         <select
           :value="filters.category"
           @change="updateFilter('category', $event.target.value)"
-          class="filter-input"
+          class="select min-w-[140px]"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
@@ -46,7 +46,7 @@
         <select
           :value="filters.priority"
           @change="updateFilter('priority', $event.target.value)"
-          class="filter-input"
+          class="select min-w-[140px]"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="p in priorities" :key="p.value" :value="p.value">{{ p.label }}</option>
@@ -57,7 +57,7 @@
         <select
           :value="filters.office_id"
           @change="updateFilter('office_id', $event.target.value)"
-          class="filter-input"
+          class="select min-w-[140px]"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="o in officesStore.items" :key="o.id" :value="o.id">{{ o.name }}</option>
@@ -68,7 +68,7 @@
         <select
           :value="filters.staff_id"
           @change="updateFilter('staff_id', $event.target.value)"
-          class="filter-input"
+          class="select min-w-[140px]"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="s in staffList" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -141,7 +141,10 @@ function updateFilter(key, value) {
 function applyFilters() {
   const active = {};
   Object.entries(filters).forEach(([k, v]) => {
-    if (v !== '' && v !== null) active[k] = v;
+    if (v === null || v === undefined) return;
+    const str = typeof v === 'string' ? v.trim() : v;
+    if (str === '' || str === 'null' || str === 'undefined') return;
+    active[k] = v;
   });
   emit('apply', active);
 }

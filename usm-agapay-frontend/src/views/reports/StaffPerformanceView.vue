@@ -64,13 +64,21 @@
       <section class="panel">
         <div class="panel-header">
           <p class="panel-kicker">{{ t('performance.staff.charts.monthly') }}</p>
+          <select
+            v-model="selectedTrendYear"
+            aria-label="Filter monthly trend by year"
+            class="h-7 rounded-full bg-muted/40 border border-border/50 px-2.5 text-[11px] font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50"
+          >
+            <option v-for="yr in [...trendYears].reverse()" :key="yr" :value="yr">{{ yr }}</option>
+            <option value="">All Years</option>
+          </select>
         </div>
         <div class="panel-body">
-          <LineChart
+          <ScatterLineChart
             :labels="monthlyLabels"
             :datasets="monthlyDataset"
             :loading="loading"
-            :height="200"
+            :height="220"
           />
         </div>
       </section>
@@ -84,7 +92,7 @@
             :labels="statusLabels"
             :datasets="statusDataset"
             :loading="loading"
-            :height="200"
+            :height="280"
           />
         </div>
       </section>
@@ -198,7 +206,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import {
   AlertCircle, RefreshCcw, Flag,
@@ -208,18 +216,18 @@ import SkeletonStatsGrid from '@/components/reports/SkeletonStatsGrid.vue';
 import ReportFilters from '@/components/reports/ReportFilters.vue';
 import ReportExportDropdown from '@/components/reports/ReportExportDropdown.vue';
 import LineChart from '@/components/charts/LineChart.vue';
+import ScatterLineChart from '@/components/charts/ScatterLineChart.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import DataTable from '@/components/DataTable.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
-import { useAuthStore } from '@/stores/auth';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
+import { statusLabel } from '@/utils/format';
 
 
 const reports = usePerformanceReportsStore();
-const auth = useAuthStore();
 const servicesStore = useServicesStore();
 const { t } = useI18n();
 
@@ -276,48 +284,69 @@ const metrics = computed(() => [
   { label: t('performance.staff.metrics.satisfaction'), value: `${d.value.satisfaction_rating ?? 0} / 5` },
 ]);
 
-const monthlyLabels = computed(() => (d.value.monthly_tickets || []).map(r => r.month));
+const trendRows = computed(() => d.value.monthly_tickets || []);
+const trendYears = computed(() => {
+  const years = new Set(trendRows.value.map((r) => String(r.month).slice(0, 4)));
+  return [...years].sort();
+});
+const selectedTrendYear = ref('');
+watch(
+  trendYears,
+  (years) => {
+    if (!years.includes(selectedTrendYear.value)) {
+      selectedTrendYear.value = years[years.length - 1] || '';
+    }
+  },
+  { immediate: true }
+);
+const filteredTrendRows = computed(() =>
+  selectedTrendYear.value
+    ? trendRows.value.filter((r) => String(r.month).startsWith(selectedTrendYear.value))
+    : trendRows.value
+);
+
+const monthlyLabels = computed(() => filteredTrendRows.value.map(r => r.month));
 const monthlyDataset = computed(() => [{
   label: t('performance.staff.charts.monthly'),
-  data: (d.value.monthly_tickets || []).map(r => r.total),
+  data: filteredTrendRows.value.map(r => r.total ?? 0),
   borderColor: '#1B5E20',
   backgroundColor: 'rgba(27, 94, 32, 0.1)',
 }]);
 
 const statusLabels = computed(() => {
   const dist = d.value.status_distribution || [];
-  return dist.map(r => t(`status.${r.status}`));
+  return dist.map(r => statusLabel(r.status));
 });
 const statusDataset = computed(() => [{
-  data: (d.value.status_distribution || []).map(r => r.count),
+  data: (d.value.status_distribution || []).map(r => r.count ?? 0),
   backgroundColor: ['#1B5E20', '#FFC72C', '#2563eb', '#059669', '#d97706', '#dc2626', '#8b5cf6'],
 }]);
 
 const resolutionTrendLabels = computed(() => (d.value.resolution_trend || []).map(r => r.month));
 const resolutionTrendDataset = computed(() => [{
   label: t('performance.staff.charts.resolutionTrend'),
-  data: (d.value.resolution_trend || []).map(r => r.count),
+  data: (d.value.resolution_trend || []).map(r => r.count ?? 0),
   borderColor: '#059669',
   backgroundColor: 'rgba(5, 150, 105, 0.1)',
 }]);
 
 const categoryLabels = computed(() => (d.value.category_distribution || []).map(r => r.category));
 const categoryDataset = computed(() => [{
-  data: (d.value.category_distribution || []).map(r => r.count),
+  data: (d.value.category_distribution || []).map(r => r.count ?? 0),
   backgroundColor: '#1B5E20',
 }]);
 
 const dailyLabels = computed(() => (d.value.daily_productivity || []).slice(-14).map(r => r.date));
 const dailyDataset = computed(() => [{
   label: t('performance.staff.charts.dailyProductivity'),
-  data: (d.value.daily_productivity || []).slice(-14).map(r => r.count),
+  data: (d.value.daily_productivity || []).slice(-14).map(r => r.count ?? 0),
   backgroundColor: '#1B5E20',
 }]);
 
 const weeklyLabels = computed(() => (d.value.weekly_trend || []).map(r => r.week));
 const weeklyDataset = computed(() => [{
   label: t('performance.staff.charts.weeklyTrend'),
-  data: (d.value.weekly_trend || []).map(r => r.count),
+  data: (d.value.weekly_trend || []).map(r => r.count ?? 0),
   borderColor: '#2563eb',
   backgroundColor: 'rgba(37, 99, 235, 0.1)',
 }]);

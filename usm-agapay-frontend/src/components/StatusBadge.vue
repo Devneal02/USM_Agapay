@@ -4,7 +4,7 @@
     role="status"
     :aria-label="`Status: ${config.label}`"
     :class="[
-      'inline-flex items-center gap-1 border rounded-full font-medium whitespace-nowrap tabular-nums transition-colors duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0',
+      'inline-flex items-center gap-1 border rounded-full font-medium whitespace-nowrap tabular-nums transition-colors duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 max-w-full min-w-0 overflow-hidden',
       config.className,
       size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-0.5'
     ]"

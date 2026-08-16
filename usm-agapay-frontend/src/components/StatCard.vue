@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'bg-card border border-border rounded-lg p-4 flex flex-col gap-3',
+      'bg-card border border-border rounded-lg p-4 flex flex-col gap-3 min-w-0',
       'transition-all duration-150 ease-out transform-gpu',
       'animate-scale-in',
       interactive ? 'hover:scale-[1.02] hover:shadow-md active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary' : '',
@@ -17,7 +17,7 @@
       </div>
     </div>
     <div>
-      <div class="text-foreground font-semibold" style="font-size: 26px; line-height: 1.1;">{{ value }}</div>
+      <div class="text-foreground font-semibold break-words tabular-nums" style="font-size: 26px; line-height: 1.1;">{{ value }}</div>
       <div v-if="sublabel" class="text-muted-foreground text-xs mt-0.5">{{ sublabel }}</div>
     </div>
     <div v-if="change !== undefined" class="flex items-center gap-1">
