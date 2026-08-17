@@ -199,8 +199,8 @@
 
             <!-- Row 2: Action toolbar — uniform grid on mobile, inline on desktop -->
             <div class="border-t border-border/30 bg-muted/10 px-5 py-3">
-              <div class="grid grid-cols-2 gap-2 md:flex md:items-center md:justify-end md:gap-2">
-                <div class="relative col-span-2 md:col-span-1 md:w-64 shrink-0">
+              <div class="grid grid-cols-2 gap-2 md:flex md:items-center md:justify-between md:gap-4">
+                <div class="relative col-span-2 md:col-span-1 md:w-80 shrink-0">
                   <Search
                     :size="15"
                     class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
@@ -213,28 +213,30 @@
                     class="w-full bg-muted/40 border border-border/50 rounded-full pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
                   />
                 </div>
-                <button
-                  v-if="canEdit"
-                  class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200 shrink-0 w-full md:w-auto"
-                  @click="selectAllPermissions"
-                >
-                  <CheckCheck :size="14" class="mr-1.5" /> Select All
-                </button>
-                <button
-                  v-if="canRestore"
-                  class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200 shrink-0 w-full md:w-auto"
-                  @click="openRestoreDefaultsConfirm"
-                >
-                  <RotateCcw :size="14" class="mr-1.5" /> Restore Defaults
-                </button>
-                <button
-                  v-if="canEdit"
-                  class="btn btn-primary rounded-full w-full md:w-36 h-8 text-xs justify-center transition-all duration-300 shrink-0 col-span-2 md:col-span-1"
-                  :disabled="rolesStore.loading || !hasChanges"
-                  @click="openSaveConfirm"
-                >
-                  <Save :size="14" class="mr-1.5" /> Save Changes
-                </button>
+                <div class="flex flex-wrap gap-2 col-span-2 md:flex-none md:flex-nowrap md:items-center">
+                  <button
+                    v-if="canEdit"
+                    class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200 shrink-0 w-full md:w-auto"
+                    @click="selectAllPermissions"
+                  >
+                    <CheckCheck :size="14" class="mr-1.5" /> Select All
+                  </button>
+                  <button
+                    v-if="canRestore"
+                    class="btn btn-ghost rounded-full px-3.5 h-8 text-xs font-medium hover:bg-muted/60 transition-all duration-200 shrink-0 w-full md:w-auto"
+                    @click="openRestoreDefaultsConfirm"
+                  >
+                    <RotateCcw :size="14" class="mr-1.5" /> Restore Defaults
+                  </button>
+                  <button
+                    v-if="canEdit"
+                    class="btn btn-primary rounded-full w-full md:w-36 h-8 text-xs justify-center transition-all duration-300 shrink-0"
+                    :disabled="rolesStore.loading || !hasChanges"
+                    @click="openSaveConfirm"
+                  >
+                    <Save :size="14" class="mr-1.5" /> Save Changes
+                  </button>
+                </div>
               </div>
             </div>
           </header>
