@@ -51,6 +51,7 @@ class TicketReadService
             ->with('user')
             ->orderBy('read_at')
             ->get()
+            ->filter(fn (TicketCommentRead $read) => $read->user?->role !== 'system_admin')
             ->map(fn (TicketCommentRead $read) => [
                 'user_id' => (int) $read->user_id,
                 'name' => $read->user?->name ?? 'Deleted user',

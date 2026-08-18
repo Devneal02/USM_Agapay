@@ -1,5 +1,6 @@
 import { useI18n } from '@/composables/useI18n';
 import { useAuthStore } from '@/stores/auth';
+import { Bell, Ticket, UserCheck, ArrowRightLeft, MessageSquare, CheckCircle, XCircle, AlertCircle, FileText } from 'lucide-vue-next';
 
 export function useNotificationFormat() {
   const { t } = useI18n();
@@ -86,8 +87,39 @@ export function useNotificationFormat() {
       }
     }
 
-    return { title, message };
+    return { title, message, actionKey };
   };
 
-  return { formatNotification };
+  const getNotificationIcon = (actionKey) => {
+    switch (actionKey) {
+      case 'ticket_opened': return Ticket;
+      case 'ticket_assigned': return UserCheck;
+      case 'ticket_transferred': return ArrowRightLeft;
+      case 'ticket_commented': return MessageSquare;
+      case 'ticket_resolved': 
+      case 'ticket_closed': return CheckCircle;
+      case 'ticket_cancelled': return XCircle;
+      case 'pending_client_response': 
+      case 'evaluation_required': return AlertCircle;
+      default: return Bell;
+    }
+  };
+
+  const getNotificationColor = (actionKey, read) => {
+    if (read) return 'bg-muted text-muted-foreground';
+    switch (actionKey) {
+      case 'ticket_opened': return 'text-blue-500 bg-blue-500/10 ring-blue-500/20';
+      case 'ticket_assigned': return 'text-purple-500 bg-purple-500/10 ring-purple-500/20';
+      case 'ticket_transferred': return 'text-orange-500 bg-orange-500/10 ring-orange-500/20';
+      case 'ticket_commented': return 'text-slate-500 bg-slate-500/10 ring-slate-500/20';
+      case 'ticket_resolved': 
+      case 'ticket_closed': return 'text-emerald-500 bg-emerald-500/10 ring-emerald-500/20';
+      case 'ticket_cancelled': return 'text-red-500 bg-red-500/10 ring-red-500/20';
+      case 'pending_client_response': 
+      case 'evaluation_required': return 'text-amber-500 bg-amber-500/10 ring-amber-500/20';
+      default: return 'text-primary bg-primary/15';
+    }
+  };
+
+  return { formatNotification, getNotificationIcon, getNotificationColor };
 }

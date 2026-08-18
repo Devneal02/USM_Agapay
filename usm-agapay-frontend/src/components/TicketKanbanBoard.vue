@@ -66,9 +66,9 @@
                   <span class="truncate">{{ ticket.service.name }}</span>
                 </div>
 
-                <div v-if="ticket.assignment?.staff?.name" class="kanban-card-meta-item" title="Assigned Staff">
-                  <UserCircle2 :size="12" class="shrink-0 text-muted-foreground/70" />
-                  <span class="truncate">{{ ticket.assignment.staff.name }}</span>
+                <div v-if="ticket.current_office?.name || ticket.office?.name" class="kanban-card-meta-item" title="Office">
+                  <Building2 :size="12" class="shrink-0 text-muted-foreground/70" />
+                  <span class="truncate">{{ ticket.current_office?.name || ticket.office?.name }}</span>
                 </div>
 
                 <div
@@ -111,7 +111,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import { Layers, Clock, ArrowRight, Calendar, UserCircle2, User, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive } from 'lucide-vue-next';
+import { Layers, Clock, ArrowRight, Calendar, Building2, User, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive } from 'lucide-vue-next';
 import { useI18n } from '@/composables/useI18n';
 import { formatDate, priorityLabel } from '@/utils/format';
 import { formatHours } from '@/composables/useARTACountdown';

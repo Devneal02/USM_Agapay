@@ -111,11 +111,23 @@ const subtitle = computed(
 );
 
 // The visible widgets for the current user (permission + context).
+const widgetCache = new Map();
+function getAsyncWidget(entry) {
+  if (!widgetCache.has(entry.id)) {
+    widgetCache.set(entry.id, defineAsyncComponent({
+      loader: entry.component,
+      delay: 200,
+      timeout: 15000,
+    }));
+  }
+  return widgetCache.get(entry.id);
+}
+
 const visibleWidgets = computed(() => {
   const entries = visibleDashboardWidgets({ can, context: context.value });
   return entries.map((entry) => ({
     ...entry,
-    component: defineAsyncComponent(entry.component),
+    component: getAsyncWidget(entry),
   }));
 });
 </script>

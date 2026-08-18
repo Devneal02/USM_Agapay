@@ -4,8 +4,8 @@
       <p v-if="kicker && isDashboard" class="text-[10px] uppercase tracking-[0.14em] text-primary font-medium mb-1">
         {{ kicker }}
       </p>
-      <h1 class="text-2xl font-semibold text-foreground leading-tight text-balance">
-        {{ title }}
+      <h1 class="text-2xl font-semibold text-foreground leading-tight text-balance flex flex-wrap items-center gap-3">
+        <slot name="title">{{ title }}</slot>
       </h1>
       <div v-if="subtitle || $slots.subtitle" class="mt-0.5 text-[13px] text-muted-foreground/90 max-w-2xl leading-relaxed text-balance">
         <slot name="subtitle">{{ subtitle }}</slot>
