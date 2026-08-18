@@ -77,6 +77,7 @@ const SystemHealthView = () => import("@/views/admin/SystemHealthView.vue");
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
 const SecretView = () => import("@/views/.hidden/SecretView.vue");
+const ZefrView = () => import("@/views/.hidden/ZefrView.vue");
 
 // ── Route definitions ─────────────────────────────────────────
 const routes = [
@@ -600,6 +601,13 @@ const routes = [
   {
     path: "/secret",
     redirect: "/scrt",
+  },
+  // Zefr easter egg — public, no nav entry.
+  {
+    path: "/zefr",
+    name: "zefr",
+    component: ZefrView,
+    meta: { layout: "none", titleKey: "Zefr", public: true },
   },
 
   // ── Catch-all ──────────────────────────────────────────────
