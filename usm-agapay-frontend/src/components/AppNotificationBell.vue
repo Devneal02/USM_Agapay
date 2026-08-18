@@ -125,6 +125,12 @@
                 class="mt-2 w-2 h-2 rounded-full bg-primary shrink-0"
                 :aria-label="t('notifications.bell.unreadAria')"
               />
+              <span
+                v-if="notification.message_count > 1"
+                class="mt-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded-full bg-muted text-muted-foreground shrink-0"
+              >
+                {{ notification.message_count }}
+              </span>
             </button>
           </li>
         </ul>

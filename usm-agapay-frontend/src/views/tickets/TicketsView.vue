@@ -65,6 +65,18 @@
           </option>
         </select>
 
+        <select
+          v-if="userOffices.length > 1"
+          v-model="filters.office_id"
+          class="select flex-1 sm:max-w-[180px]"
+          aria-label="Filter by office"
+        >
+          <option value="">All offices</option>
+          <option v-for="office in userOffices" :key="office.id" :value="office.id">
+            {{ office.name }}
+          </option>
+        </select>
+
         <SearchableSelect
           v-if="auth.hasPermission('tickets.open')"
           v-model="filters.service_id"
@@ -81,8 +93,8 @@
         />
       </div>
 
-      <button v-if="auth.hasPermission('tickets.open')" type="button" class="inline-flex h-9 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-muted hover:text-foreground" @click="resetFilters">
-        <RotateCcw class="mr-2 h-4 w-4" aria-hidden="true" />
+      <button v-if="auth.hasPermission('tickets.open')" type="button" class="btn btn-ghost" @click="resetFilters">
+        <RotateCcw class="h-4 w-4" aria-hidden="true" />
         {{ t('ticket.list.reset') }}
       </button>
     </div>
@@ -130,13 +142,21 @@
       >
         <div class="p-5 flex-1 flex flex-col">
           <div class="flex justify-between items-center mb-4">
-            <StatusBadge :status="ticket.status" />
-            <span class="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground/80">{{ formatDateTimeShort(ticket.updated_at) }}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <StatusBadge :status="ticket.status" />
+              <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
+              <StatusBadge type="priority" :status="ticket.service?.priority_level" size="sm" />
+            </div>
           </div>
           
-          <h3 class="font-semibold text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mb-2">
-            {{ ticket.title }}
-          </h3>
+          <div class="flex justify-between items-start gap-4 mb-2">
+            <h3 class="font-semibold text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              {{ ticket.title }}
+            </h3>
+            <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 mt-0.5">
+              {{ formatDate(ticket.created_at) }}
+            </span>
+          </div>
           
             <p class="text-sm text-muted-foreground flex items-center gap-1.5 mb-4">
             <User :size="14" class="opacity-70" />
@@ -145,7 +165,7 @@
           
           <div class="mt-auto pt-4 border-t border-border/40">
             <p class="font-medium text-sm text-foreground flex items-center gap-1.5 mb-1">
-              <FileText :size="14" class="text-muted-foreground" /> 
+              <Layers :size="14" class="text-muted-foreground" /> 
               <span class="truncate">{{ ticket.service?.name ?? '—' }}</span>
             </p>
             <p class="text-xs text-muted-foreground pl-5 truncate">
@@ -154,18 +174,18 @@
           </div>
          </div>
 
-        <div class="px-5 py-3 bg-muted/20 border-t border-border flex justify-between items-center">
-           <div :class="['flex items-center text-xs text-muted-foreground truncate pr-2', auth.isClient ? 'w-full' : 'w-1/2']">
-               <span class="font-mono text-xs truncate bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
+        <div class="px-5 py-3 bg-muted/20 border-t border-border flex justify-between items-center gap-2">
+           <div class="flex items-center text-xs text-muted-foreground shrink-0">
+               <span class="font-mono text-xs bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
            </div>
-           <div v-if="!auth.isClient" class="flex items-center justify-end w-1/2 text-right min-w-0">
+           <div v-if="!auth.isClient" class="flex items-center justify-end min-w-0 grow">
               <p v-if="ticket.arta_metric?.due_date && ['open', 'in_progress', 'submitted'].includes(ticket.status)" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1 truncate min-w-0">
-                <Clock :size="12" />
-                {{ t('ticket.list.due') }}
-                {{ formatDate(ticket.arta_metric.due_date) }}
-                <span class="mx-0.5 text-muted-foreground">·</span>
-                {{ formatHours(ticket.arta_metric.remaining_time) }}
-                {{ t('ticket.list.remaining') }}
+                <Clock :size="12" class="shrink-0" />
+                <span>{{ formatDate(ticket.arta_metric.due_date) }}</span>
+                <template v-if="ticket.arta_metric?.remaining_time != null">
+                  <span class="mx-0.5 text-muted-foreground">·</span>
+                  <span>{{ formatHours(ticket.arta_metric.remaining_time) }}</span>
+                </template>
               </p>
               <p v-else class="text-xs text-muted-foreground font-medium">
                 {{ t('ticket.list.noDueDate') }}
@@ -212,14 +232,17 @@
         :to="`/tickets/${ticket.id}`"
         class="block rounded-lg border border-border bg-card p-4 transition-colors duration-200 hover:border-emerald-500/50 motion-reduce:transition-none"
       >
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-start justify-between gap-2">
           <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ ticket.id }}</span>
-          <StatusBadge :status="ticket.status" />
+          <div class="flex items-center gap-1.5 flex-wrap justify-end">
+            <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
+            <StatusBadge type="priority" :status="ticket.service?.priority_level" size="sm" />
+            <StatusBadge :status="ticket.status" />
+          </div>
         </div>
         <p class="mt-2 font-semibold text-foreground">{{ ticket.title }}</p>
         <p class="mt-1 text-sm text-muted-foreground">{{ ticket.service?.name ?? '—' }}</p>
-        <div class="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-          <span>{{ formatDate(ticket.created_at) }}</span>
+        <div class="mt-3 flex items-center justify-end text-xs text-muted-foreground">
           <span class="font-semibold text-emerald-700">{{ t('ticket.list.openStatus') }}</span>
         </div>
       </RouterLink>
@@ -278,6 +301,7 @@ import {
     User,
     FileText,
     Clock,
+    Layers,
 } from 'lucide-vue-next';
 import EmptyState from '@/components/EmptyState.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -302,6 +326,7 @@ const offices = useOfficesStore();
 const serviceFilterOptions = computed(() =>
     services.items.map((service) => ({ id: service.id, label: service.name })),
 );
+const userOffices = computed(() => auth.user?.offices ?? []);
 const { t, locale } = useI18n();
 const { formatDateTime: formatDateTimeLocale } = useFormat();
 
@@ -331,6 +356,7 @@ const filters = reactive({
     search: '',
     status: '',
     service_id: '',
+    office_id: '',
     page: 1,
 });
 
@@ -340,6 +366,7 @@ watch([
     () => filters.search,
     () => filters.status,
     () => filters.service_id,
+    () => filters.office_id,
 ], () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
@@ -400,6 +427,7 @@ function params() {
         search: filters.search || undefined,
         status: statusParam,
         service_id: filters.service_id || undefined,
+        office_id: filters.office_id || undefined,
         page: filters.page,
         per_page: 15,
     };
@@ -418,6 +446,7 @@ function resetFilters() {
     filters.search = '';
     filters.status = '';
     filters.service_id = '';
+    filters.office_id = '';
     filters.page = 1;
     loadTickets();
 }

@@ -62,6 +62,8 @@ class NotificationController extends Controller
         return [
             'id' => $notification->id,
             'type' => $notification->type,
+            'ticket_id' => $notification->ticket_id,
+            'message_count' => $notification->message_count,
             'data' => $notification->data,
             'read_at' => $notification->read_at?->toISOString(),
             'created_at' => $notification->created_at?->toISOString(),

@@ -143,20 +143,20 @@ export const coreNavigation = {
       permission: "offices.schedule.view",
     },
     {
-      name: "office-staff",
-      labelKey: "nav.items.officeStaff",
-      to: "/office/staff",
-      icon: UserCheck,
-      group: "Office",
-      permission: "office.staff.view",
-    },
-    {
       name: "office-services",
       labelKey: "nav.items.officeServices",
-      to: "/office/services",
+      to: "DYNAMIC_OFFICE_SERVICES",
       icon: Wrench,
       group: "Office",
       permission: "office.services.view",
+    },
+    {
+      name: "office-staff",
+      labelKey: "nav.items.officeStaff",
+      to: "DYNAMIC_OFFICE_STAFF",
+      icon: UserCheck,
+      group: "Office",
+      permission: "office.staff.view",
     },
     // Reports
     {

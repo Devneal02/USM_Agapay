@@ -26,7 +26,7 @@
         <div class="kanban-cards-container">
           <template v-if="columnCards(col.id).length > 0">
             <div
-              v-for="ticket in columnCards(col.id)"
+              v-for="ticket in paginatedCards(col.id)"
               :key="ticket.id"
               class="kanban-card group"
               role="button"
@@ -36,16 +36,14 @@
               @keydown.enter="emit('card-click', ticket)"
               @keydown.space.prevent="emit('card-click', ticket)"
             >
-              <!-- Card top: Ref & Priority -->
-              <div class="kanban-card-toprow">
+              <!-- Card top: Badges & Ref -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
+                  <StatusBadge type="priority" :status="ticket.service?.priority_level" size="sm" />
+                </div>
                 <span class="kanban-card-ref">
                   {{ ticket.reference_number || `#${ticket.id}` }}
-                </span>
-                <span
-                  class="kanban-card-priority"
-                  :class="priorityClass(ticket.priority)"
-                >
-                  {{ priorityLabel(ticket.priority) }}
                 </span>
               </div>
 
@@ -84,11 +82,6 @@
                     <span class="tabular-nums">{{ formatHours(ticket.arta_metric.remaining_time) }}</span>
                   </template>
                 </div>
-
-                <div v-if="ticket.created_at" class="kanban-card-meta-item opacity-60" title="Created At">
-                  <Calendar :size="12" class="shrink-0" />
-                  <span>{{ formatDate(ticket.created_at) }}</span>
-                </div>
               </div>
 
               <!-- Hover arrow indicator -->
@@ -104,16 +97,42 @@
             <span class="text-xs text-muted-foreground/40 mt-2 font-medium">No tickets</span>
           </div>
         </div>
+
+        <!-- Column Pagination Footer -->
+        <div v-if="totalPages(col.id) > 1" class="kanban-col-pagination">
+          <button
+            type="button"
+            class="btn-pager"
+            :disabled="currentPageMap[col.id] === 1"
+            @click="currentPageMap[col.id]--"
+            aria-label="Previous page"
+          >
+            <ChevronLeft :size="14" />
+          </button>
+          <span class="pager-info">
+            {{ currentPageMap[col.id] }} / {{ totalPages(col.id) }}
+          </span>
+          <button
+            type="button"
+            class="btn-pager"
+            :disabled="currentPageMap[col.id] === totalPages(col.id)"
+            @click="currentPageMap[col.id]++"
+            aria-label="Next page"
+          >
+            <ChevronRight :size="14" />
+          </button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
-import { Layers, Clock, ArrowRight, Calendar, Building2, User, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import { Layers, Clock, ArrowRight, Calendar, Building2, User, CircleDot, CirclePlay, Star, CheckCircle2, XCircle, Archive, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import StatusBadge from '@/components/StatusBadge.vue';
 import { useI18n } from '@/composables/useI18n';
-import { formatDate, priorityLabel } from '@/utils/format';
+import { formatDate } from '@/utils/format';
 import { formatHours } from '@/composables/useARTACountdown';
 
 const props = defineProps({
@@ -195,22 +214,45 @@ function columnCards(columnId) {
   return props.tickets.filter(t => resolveColumnId(t?.status) === columnId);
 }
 
+// Pagination logic per column
+const ITEMS_PER_PAGE = 5;
+const currentPageMap = ref({
+  submitted: 1,
+  open: 1,
+  in_progress: 1,
+  resolved: 1,
+  waiting_for_evaluation: 1,
+  closed: 1,
+  cancelled: 1,
+});
+
+function paginatedCards(columnId) {
+  const cards = columnCards(columnId);
+  const page = currentPageMap.value[columnId] || 1;
+  const start = (page - 1) * ITEMS_PER_PAGE;
+  return cards.slice(start, start + ITEMS_PER_PAGE);
+}
+
+function totalPages(columnId) {
+  const total = columnCards(columnId).length;
+  return Math.ceil(total / ITEMS_PER_PAGE);
+}
+
+// Reset page to 1 when tickets change (e.g. searching/filtering)
+watch(
+  () => props.tickets,
+  () => {
+    for (const key in currentPageMap.value) {
+      currentPageMap.value[key] = 1;
+    }
+  },
+  { deep: true }
+);
+
 function artaTextClass(ticket) {
   if (ticket.arta_metric?.breached) return 'text-red-500 dark:text-red-400';
   if (ticket.arta_metric?.warned_at) return 'text-amber-500 dark:text-amber-400';
   return 'text-muted-foreground';
-}
-
-function priorityClass(priority) {
-  switch (priority) {
-    case 'urgent':
-    case 'high':
-      return 'kanban-priority-high';
-    case 'low':
-      return 'kanban-priority-low';
-    default:
-      return 'kanban-priority-normal';
-  }
 }
 </script>
 
@@ -476,5 +518,47 @@ function priorityClass(priority) {
     background-color: rgba(148, 163, 184, 0.1);
     color: #94a3b8;
   }
+}
+
+/* ── Kanban Column Pagination ────────────────────────────────── */
+.kanban-col-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  flex-shrink: 0;
+}
+.btn-pager {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border);
+  background-color: transparent;
+  color: var(--color-foreground);
+  cursor: pointer;
+  transition: all 150ms;
+}
+.btn-pager:hover:not(:disabled) {
+  background-color: var(--color-muted);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.btn-pager:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.pager-info {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-muted-foreground);
+  min-width: 2.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 </style>

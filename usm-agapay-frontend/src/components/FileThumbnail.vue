@@ -1,7 +1,7 @@
 <template>
   <div class="relative w-full h-full overflow-hidden bg-white">
     <div v-if="rendering" class="absolute inset-0 flex items-center justify-center bg-muted/30 z-10">
-      <Loader2 :size="18" class="animate-spin text-muted-foreground" />
+      <Loader2 :size="18" class="animate-spin text-primary" />
     </div>
 
     <img

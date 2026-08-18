@@ -16,6 +16,8 @@ class Notification extends Model
         'id',
         'user_id',
         'type',
+        'ticket_id',
+        'message_count',
         'data',
         'read_at',
     ];
@@ -24,6 +26,7 @@ class Notification extends Model
     {
         return [
             'data' => 'array',
+            'message_count' => 'integer',
             'read_at' => 'datetime',
         ];
     }

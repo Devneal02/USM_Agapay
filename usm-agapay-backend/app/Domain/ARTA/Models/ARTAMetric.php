@@ -14,6 +14,7 @@ class ARTAMetric extends Model
 
     protected $fillable = [
         'ticket_id',
+        'arta_classification',
         'start_date',
         'due_date',
         'remaining_time',

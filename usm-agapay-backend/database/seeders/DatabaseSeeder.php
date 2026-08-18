@@ -28,9 +28,6 @@ class DatabaseSeeder extends Seeder
             // Creates/updates the system_admin account used by the
             // non-Google admin login (skips when env is unset).
             SystemAdminSeeder::class,
-            // Seeds tickets, assignments, ARTA metrics, evaluations,
-            // transfers, and audit logs so the performance reports render.
-            TicketSeeder::class,
             // NotificationSeeder::class,
             // SpamAndRestrictionSeeder::class,
         ]);

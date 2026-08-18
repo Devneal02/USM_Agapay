@@ -108,6 +108,12 @@
             >
               {{ t('notifications.page.read') }}
             </button>
+            <span
+              v-if="notification.message_count > 1"
+              class="px-2 py-0.5 text-xs font-semibold rounded-full bg-muted text-muted-foreground shrink-0"
+            >
+              {{ notification.message_count }}
+            </span>
         </li>
       </TransitionGroup>
 

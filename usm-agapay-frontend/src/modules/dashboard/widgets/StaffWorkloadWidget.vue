@@ -69,7 +69,7 @@ const props = defineProps({
 const { context } = usePageContext();
 const { t } = useI18n();
 
-const officeId = computed(() => context.value.officeIds[0] ?? null);
+const officeId = computed(() => context.value.officeIds.at(-1) ?? null);
 
 const { loading, error, data, retry } = useWidgetLoader(
   async () => {

@@ -286,7 +286,7 @@
                   </button>
 
                   <span
-                    class="text-xs font-bold uppercase text-foreground tracking-wider flex-1"
+                    class="text-xs font-bold text-foreground flex-1"
                     >{{ group.label }}</span
                   >
                   <span

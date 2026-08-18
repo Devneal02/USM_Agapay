@@ -106,6 +106,26 @@ export const useNotificationsStore = defineStore('notifications', () => {
 
     function pushNotification(notification) {
         if (!isVisible(notification)) return;
+
+        // Upsert: if a ticket.new_message notification already exists for this ticket,
+        // update it in place and move it to the top instead of creating a duplicate.
+        if (notification.type === 'ticket.new_message' && notification.ticket_id) {
+            const existingIndex = items.value.findIndex(
+                (n) => n.type === 'ticket.new_message' && n.ticket_id === notification.ticket_id,
+            );
+            if (existingIndex !== -1) {
+                const existing = items.value[existingIndex];
+                Object.assign(existing, {
+                    ...notification,
+                    read_at: null,
+                    message_count: notification.message_count ?? (existing.message_count ?? 0) + 1,
+                });
+                items.value.splice(existingIndex, 1);
+                items.value.unshift(existing);
+                return;
+            }
+        }
+
         items.value.unshift(notification);
         total.value++;
         lastPage.value = Math.ceil(total.value / 20);

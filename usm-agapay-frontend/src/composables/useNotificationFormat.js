@@ -40,6 +40,10 @@ export function useNotificationFormat() {
     if (actionKey === 'ticket_created') {
       actionKey = 'ticket_opened';
     }
+
+    if (actionKey === 'ticket_new_message') {
+      actionKey = 'ticket_commented';
+    }
     
     // We only have specific keys, so let's check if the translation exists.
     const titlePath = `notifications.${roleKey}.${actionKey}.title`;
@@ -51,7 +55,9 @@ export function useNotificationFormat() {
     const priorityRaw = notification.data?.payload?.priority;
     const priorityVar = priorityRaw ? priorityRaw.charAt(0).toUpperCase() + priorityRaw.slice(1) : 'Normal';
     const reasonVar = notification.data?.payload?.reason || 'No reason provided';
-    
+    const senderVar = notification.data?.sender_name || 'Someone';
+    const messageCountVar = notification.data?.message_count || 1;
+
     let title = '';
     let message = '';
 
@@ -60,6 +66,8 @@ export function useNotificationFormat() {
       service: serviceVar,
       priority: priorityVar,
       reason: reasonVar,
+      sender: senderVar,
+      message_count: messageCountVar,
     });
 
     if (resolvedTitle && resolvedTitle !== titlePath) {
@@ -69,6 +77,8 @@ export function useNotificationFormat() {
         service: serviceVar,
         priority: priorityVar,
         reason: reasonVar,
+        sender: senderVar,
+        message_count: messageCountVar,
       });
     } else {
       // Fallback if no specific translation rule exists
@@ -106,19 +116,36 @@ export function useNotificationFormat() {
   };
 
   const getNotificationColor = (actionKey, read) => {
-    if (read) return 'bg-muted text-muted-foreground';
+    let classes = '';
     switch (actionKey) {
-      case 'ticket_opened': return 'text-blue-500 bg-blue-500/10 ring-blue-500/20';
-      case 'ticket_assigned': return 'text-purple-500 bg-purple-500/10 ring-purple-500/20';
-      case 'ticket_transferred': return 'text-orange-500 bg-orange-500/10 ring-orange-500/20';
-      case 'ticket_commented': return 'text-slate-500 bg-slate-500/10 ring-slate-500/20';
-      case 'ticket_resolved': 
-      case 'ticket_closed': return 'text-emerald-500 bg-emerald-500/10 ring-emerald-500/20';
-      case 'ticket_cancelled': return 'text-red-500 bg-red-500/10 ring-red-500/20';
-      case 'pending_client_response': 
-      case 'evaluation_required': return 'text-amber-500 bg-amber-500/10 ring-amber-500/20';
-      default: return 'text-primary bg-primary/15';
+      case 'ticket_opened':
+        classes = 'text-blue-500 bg-blue-500/10 ring-blue-500/20';
+        break;
+      case 'ticket_assigned':
+        classes = 'text-purple-500 bg-purple-500/10 ring-purple-500/20';
+        break;
+      case 'ticket_transferred':
+        classes = 'text-orange-500 bg-orange-500/10 ring-orange-500/20';
+        break;
+      case 'ticket_commented':
+        classes = 'text-slate-500 bg-slate-500/10 ring-slate-500/20';
+        break;
+      case 'ticket_resolved':
+      case 'ticket_closed':
+        classes = 'text-emerald-500 bg-emerald-500/10 ring-emerald-500/20';
+        break;
+      case 'ticket_cancelled':
+        classes = 'text-red-500 bg-red-500/10 ring-red-500/20';
+        break;
+      case 'pending_client_response':
+      case 'evaluation_required':
+        classes = 'text-amber-500 bg-amber-500/10 ring-amber-500/20';
+        break;
+      default:
+        classes = 'text-primary bg-primary/15';
+        break;
     }
+    return read ? `${classes} opacity-60` : classes;
   };
 
   return { formatNotification, getNotificationIcon, getNotificationColor };

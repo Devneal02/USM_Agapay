@@ -394,6 +394,7 @@ class AssignmentService
             'due_date' => $dates->due_date,
             'remaining_time' => $calculator->getRemainingWorkingHours($service->office_id, $startDate, $dates->due_date),
             'breached' => false,
+            'arta_classification' => $service->arta_classification,
         ]);
     }
 

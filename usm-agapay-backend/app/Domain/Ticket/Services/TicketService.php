@@ -136,6 +136,7 @@ class TicketService
                 'due_date' => $dates->due_date,
                 'remaining_time' => $this->artaCalculator->getRemainingWorkingHours($service->office_id, $startDate, $dates->due_date),
                 'breached' => false,
+                'arta_classification' => $service->arta_classification,
             ]);
 
             $this->recordActivity($ticket, $client, 'ticket.created', [
@@ -259,6 +260,7 @@ class TicketService
                     'due_date' => $dates->due_date,
                     'remaining_time' => $this->artaCalculator->getRemainingWorkingHours($service->office_id, $startDate, $dates->due_date),
                     'breached' => false,
+                    'arta_classification' => $service->arta_classification,
                 ]);
             }
 
@@ -466,6 +468,8 @@ class TicketService
 
             $freshTicket = $this->loadTicket($ticket->refresh());
             event(new TicketUpdated($freshTicket));
+
+            $this->notifyNewMessage($freshTicket, $actor);
 
             return $freshTicket;
         });
@@ -792,6 +796,89 @@ class TicketService
 
                 event(new NotificationSent($notification));
             });
+    }
+
+    /**
+     * Notify all ticket participants about a new message.
+     *
+     * Uses upsert: if the recipient already has an unread notification
+     * for this ticket, increment message_count and bump created_at
+     * instead of creating a duplicate row.
+     */
+    private function notifyNewMessage(Ticket $ticket, User $actor): void
+    {
+        $recipientIds = collect();
+
+        // Client always gets notified (unless they sent the message).
+        $recipientIds->push($ticket->client_id);
+
+        // Assigned staff member.
+        if ($ticket->assignment && (int) $ticket->assignment->staff_id !== (int) $actor->id) {
+            $recipientIds->push($ticket->assignment->staff_id);
+        }
+
+        // Active staff/admins in the current office who can see the ticket.
+        $officeUserIds = User::permission('tickets.open')
+            ->where('status', 'active')
+            ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
+            ->pluck('id');
+
+        $recipientIds = $recipientIds->merge($officeUserIds)->unique()
+            ->reject(fn (mixed $userId) => (int) $userId === (int) $actor->id);
+
+        $recipientIds->each(function (mixed $userId) use ($ticket, $actor): void {
+            $action = 'ticket.new_message';
+            $now = now();
+
+            $existing = Notification::where('user_id', (int) $userId)
+                ->where('type', $action)
+                ->where('ticket_id', $ticket->id)
+                ->whereNull('read_at')
+                ->first();
+
+            if ($existing) {
+                $existing->update([
+                    'message_count' => $existing->message_count + 1,
+                    'created_at' => $now,
+                    'data' => [
+                        'ticket_id' => $ticket->id,
+                        'title' => $ticket->title,
+                        'status' => $ticket->status,
+                        'action' => $action,
+                        'sender_name' => $actor->name,
+                        'sender_role' => $actor->role,
+                        'payload' => [
+                            'service' => $ticket->service?->name ?? 'Unknown Service',
+                            'priority' => ucfirst($ticket->service?->priority_level ?? 'Normal'),
+                        ],
+                    ],
+                ]);
+
+                event(new NotificationSent($existing->refresh()));
+            } else {
+                $notification = Notification::create([
+                    'id' => (string) Str::uuid(),
+                    'user_id' => (int) $userId,
+                    'type' => $action,
+                    'ticket_id' => $ticket->id,
+                    'message_count' => 1,
+                    'data' => [
+                        'ticket_id' => $ticket->id,
+                        'title' => $ticket->title,
+                        'status' => $ticket->status,
+                        'action' => $action,
+                        'sender_name' => $actor->name,
+                        'sender_role' => $actor->role,
+                        'payload' => [
+                            'service' => $ticket->service?->name ?? 'Unknown Service',
+                            'priority' => ucfirst($ticket->service?->priority_level ?? 'Normal'),
+                        ],
+                    ],
+                ]);
+
+                event(new NotificationSent($notification));
+            }
+        });
     }
 
     private function describeTicketAction(string $action, array $payload): string

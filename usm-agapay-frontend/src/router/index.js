@@ -527,8 +527,21 @@ const routes = [
   },
   {
     path: "/office/services",
+    name: "office-services-current",
+    component: OfficeServicesPage,
+    meta: {
+      requiresAuth: true,
+      permission: "office.services.view",
+      layout: "app",
+      titleKey: "page.officeServices",
+      breadcrumb: [{ label: "Office" }, { label: "Services" }],
+    },
+  },
+  {
+    path: "/office/:officeId/services",
     name: "office-services",
     component: OfficeServicesPage,
+    props: true,
     meta: {
       requiresAuth: true,
       permission: "office.services.view",

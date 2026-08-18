@@ -166,6 +166,9 @@
                 ]"
                 @click="selectedService = service"
               >
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors mt-0.5">
+                  <Layers :size="18" aria-hidden="true" />
+                </div>
                 <div class="flex-1 min-w-0 pr-6">
                   <span class="block font-semibold text-base text-foreground mb-1">{{ service.name }}</span>
                   <span class="block text-xs text-muted-foreground line-clamp-2 text-pretty">
@@ -317,7 +320,7 @@
               <!-- Review Service -->
               <div class="p-5 sm:p-6 relative group flex items-start gap-4 md:gap-5 transition-colors hover:bg-muted/30">
                 <div class="mt-1 shrink-0 bg-primary/10 p-2.5 rounded-xl text-primary">
-                  <Briefcase :size="20" aria-hidden="true" />
+                  <Layers :size="20" aria-hidden="true" />
                 </div>
                 <div class="flex-1 min-w-0">
                   <div class="flex items-start justify-between gap-4">
@@ -383,7 +386,7 @@
         <button 
           v-if="currentStep > 1" 
           type="button" 
-          class="btn btn-outline" 
+          class="btn btn-ghost" 
           @click="prevStep"
         >
           Previous
@@ -448,6 +451,7 @@ import {
     FileText,
     Paperclip,
     File,
+    Layers,
 } from 'lucide-vue-next';
 import EmptyState from '@/components/EmptyState.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
@@ -838,4 +842,5 @@ async function submit() {
         ui.toastError(submitError.value);
     }
 }
+
 </script>

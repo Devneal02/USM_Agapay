@@ -509,8 +509,8 @@ onBeforeUnmount(() => {
               <dt class="text-muted-foreground">Office</dt>
               <dd class="text-right text-foreground truncate max-w-[60%]">
                 {{
-                  metric.ticket?.office?.name ||
                   metric.ticket?.current_office?.name ||
+                  metric.ticket?.office?.name ||
                   "—"
                 }}
               </dd>
@@ -601,8 +601,8 @@ onBeforeUnmount(() => {
               </td>
               <td>
                 <span class="text-sm text-muted-foreground">{{
-                  metric.ticket?.office?.name ||
                   metric.ticket?.current_office?.name ||
+                  metric.ticket?.office?.name ||
                   "—"
                 }}</span>
               </td>

@@ -10,7 +10,7 @@
           type="button"
           class="btn btn-ghost"
           :disabled="loading"
-          @click="load({ force: true })"
+          @click="load()"
         >
           <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
           {{ t('common.refresh') }}
@@ -232,14 +232,7 @@
   </div>
 </template>
 
-<script>
-// Module-level cache shared across page re-mounts (survives navigation,
-// cleared on a full page reload). Keyed by office id.
-const SCHEDULE_TTL = 60_000;
-let scheduleCacheData = [];
-let scheduleFetchedAt = 0;
-let scheduleCacheKey = null;
-</script>
+
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
@@ -317,8 +310,7 @@ watch(rows, () => {
 const resolvedOfficeId = computed(() => {
   if (props.officeId) return Number(props.officeId);
   if (route.params.officeId) return Number(route.params.officeId);
-  const first = auth.user?.offices?.[0]?.id;
-  return first ?? null;
+  return null;
 });
 
 const officeMeta = computed(() => {
@@ -445,18 +437,9 @@ function applySchedule(incoming) {
   dirtyStore.setScheduleDirty(false);
 }
 
-async function load({ force = false } = {}) {
+async function load() {
   if (! resolvedOfficeId.value) {
     error.value = t('office.schedules.noOfficeSelected', 'No office selected.');
-    loading.value = false;
-    return;
-  }
-  if (
-    !force &&
-    resolvedOfficeId.value === scheduleCacheKey &&
-    Date.now() - scheduleFetchedAt < SCHEDULE_TTL
-  ) {
-    applySchedule(scheduleCacheData);
     loading.value = false;
     return;
   }
@@ -465,9 +448,6 @@ async function load({ force = false } = {}) {
   try {
     const { data } = await api.get(`/offices/${resolvedOfficeId.value}/schedules`);
     const incoming = data.data ?? [];
-    scheduleCacheData = incoming;
-    scheduleFetchedAt = Date.now();
-    scheduleCacheKey = resolvedOfficeId.value;
     applySchedule(incoming);
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.loadFailed', 'Failed to load schedule.'));
@@ -495,7 +475,7 @@ async function save() {
     ui.toastSuccess(t('office.schedules.toast.saved'));
     saved.value = true;
     dirtyStore.setScheduleDirty(false);
-    await load({ force: true });
+    await load();
   } catch (err) {
     error.value = apiErrorMessage(err, t('office.schedules.errors.saveFailed', 'Failed to save schedule.'));
   } finally {

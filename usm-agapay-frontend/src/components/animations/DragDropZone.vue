@@ -73,7 +73,7 @@
             >
                 <!-- Header -->
                 <div class="flex items-center gap-2 px-3 pt-3 pb-2">
-                    <FileText :size="16" class="shrink-0 text-blue-500" />
+                    <FileText :size="16" class="shrink-0 text-primary" />
                     <div class="flex-1 min-w-0 pr-1 flex flex-col justify-center">
                         <p class="text-sm font-medium text-foreground truncate" :title="file.name">{{ file.name }}</p>
                     </div>

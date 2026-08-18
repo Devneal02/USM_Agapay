@@ -62,10 +62,8 @@
             v-if="initialAttachments.length > 0"
             class="mt-1"
           >
-            <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Paperclip :size="12" />
+            <p class="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
               {{ t('ticket.detail.attachedDocuments', 'Attached Documents') }}
-              <span class="font-mono-tabular text-muted-foreground/60">({{ initialAttachments.length }})</span>
             </p>
             <div class="flex flex-wrap gap-2">
               <div
@@ -616,7 +614,6 @@ import {
   Edit2,
   FileText,
   MessageSquare,
-  Paperclip,
   Play,
   PlusCircle,
   RefreshCw,

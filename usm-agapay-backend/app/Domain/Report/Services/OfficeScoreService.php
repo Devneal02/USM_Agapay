@@ -16,8 +16,10 @@ class OfficeScoreService
     {
         $thirtyDaysAgo = now()->subDays(30);
 
-        // Tickets created in this office over the last 30 days
-        $tickets = Ticket::where('office_id', $officeId)
+        // Tickets currently belonging to this office over the last 30 days.
+        // The active office is tracked by current_office_id; office_id is the
+        // original intake office and can differ after transfers.
+        $tickets = Ticket::where('current_office_id', $officeId)
             ->where('created_at', '>=', $thirtyDaysAgo)
             ->with('artaMetric')
             ->get();

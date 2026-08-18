@@ -605,9 +605,9 @@ const roleColor = computed(() => {
   );
 });
 
-const firstOfficeId = computed(() => {
+const activeOfficeId = computed(() => {
   const offices = authStore.user?.offices ?? [];
-  return offices[0]?.id ?? null;
+  return offices.at(-1)?.id ?? null;
 });
 
 const navItems = computed(() => {
@@ -624,9 +624,17 @@ const navItems = computed(() => {
   return all.map((item) => {
     let to = item.to;
     if (to === "DYNAMIC_OFFICE_SCHEDULES") {
-      to = firstOfficeId.value
-        ? `/office/${firstOfficeId.value}/schedules`
+      to = activeOfficeId.value
+        ? `/office/${activeOfficeId.value}/schedules`
         : "/office/schedules";
+    } else if (to === "DYNAMIC_OFFICE_STAFF") {
+      to = activeOfficeId.value
+        ? `/office/${activeOfficeId.value}/staff`
+        : "/office/staff";
+    } else if (to === "DYNAMIC_OFFICE_SERVICES") {
+      to = activeOfficeId.value
+        ? `/office/${activeOfficeId.value}/services`
+        : "/office/services";
     }
 
     let badge = item.badge;

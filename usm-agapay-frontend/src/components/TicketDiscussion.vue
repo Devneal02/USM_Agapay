@@ -66,7 +66,7 @@
         </div>
 
         <!-- Bubble Wrapper -->
-        <div class="flex flex-col gap-1 min-w-0 overflow-x-hidden" :class="isOwn(item) ? 'items-end' : 'items-start'">
+        <div class="flex flex-col gap-1 min-w-0 overflow-visible" :class="isOwn(item) ? 'items-end' : 'items-start'">
           <!-- Metadata -->
           <div class="flex max-w-full flex-wrap items-center gap-1.5 px-1 text-xs text-muted-foreground">
             <span class="min-w-0 max-w-[9rem] truncate font-semibold sm:max-w-[12rem]">{{ item.author }}</span>
@@ -189,14 +189,26 @@
                     <p class="text-xs text-muted-foreground">...</p>
                   </template>
                   <template v-else-if="seenByState[commentIdOf(item)]?.readers?.length">
-                    <ul class="space-y-1 max-h-40 overflow-y-auto custom-scrollbar pr-1">
+                    <ul class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1">
                       <li
                         v-for="reader in seenByState[commentIdOf(item)].readers"
                         :key="reader.user_id"
-                        class="flex items-center justify-between gap-2"
+                        class="flex flex-col gap-0.5 border-b border-border/40 pb-1.5 last:border-0 last:pb-0"
                       >
-                        <span class="text-xs font-medium text-foreground truncate">{{ reader.name }}</span>
-                        <span class="text-[10px] text-muted-foreground shrink-0">{{ formatTime(reader.read_at) }}</span>
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold text-foreground truncate" :title="reader.name">{{ reader.name }}</span>
+                          <span class="text-[9px] text-muted-foreground shrink-0">{{ formatTime(reader.read_at) }}</span>
+                        </div>
+                        <div v-if="reader.role" class="flex mt-0.5">
+                          <span
+                            :class="[
+                              'text-[8px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0',
+                              roleColor(reader.role)
+                            ]"
+                          >
+                            {{ roleLabel(reader.role) }}
+                          </span>
+                        </div>
                       </li>
                     </ul>
                   </template>
@@ -407,7 +419,7 @@ import {
   CheckCheck,
   Clock
 } from 'lucide-vue-next';
-import { bytes } from '@/utils/format';
+import { bytes, roleLabel, roleColor } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';
 import { useTicketsStore } from '@/stores/tickets';
 import { useI18n } from '@/composables/useI18n';

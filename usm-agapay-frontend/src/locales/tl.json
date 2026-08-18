@@ -608,8 +608,8 @@
         "message": "You have accepted ticket \"{title}\"."
       },
       "ticket_commented": {
-        "title": "Client Responded",
-        "message": "The client has added a new message to ticket \"{title}\"."
+        "title": "Ticket Updated",
+        "message": "A new message was added to ticket \"{title}\"."
       },
       "arta_warning": {
         "title": "ARTA Warning",

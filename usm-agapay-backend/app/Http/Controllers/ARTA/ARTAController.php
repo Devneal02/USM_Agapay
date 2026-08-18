@@ -22,7 +22,7 @@ class ARTAController extends Controller
         $perPage = (int) $request->integer('per_page', 15);
 
         $metrics = ARTAMetric::query()
-            ->with('ticket.service', 'ticket.office', 'ticket.client')
+            ->with('ticket.service', 'ticket.currentOffice', 'ticket.client')
             ->when(! $user->hasRole('system_admin'), function ($query) use ($user) {
                 $officeIds = $user->offices()->pluck('offices.id');
                 $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
@@ -38,7 +38,7 @@ class ARTAController extends Controller
         $user = $request->user();
 
         $query = ARTAMetric::query()
-            ->with('ticket.service', 'ticket.office', 'ticket.client')
+            ->with('ticket.service', 'ticket.currentOffice', 'ticket.client')
             ->whereKey($id)
             ->orWhere('ticket_id', $id);
 

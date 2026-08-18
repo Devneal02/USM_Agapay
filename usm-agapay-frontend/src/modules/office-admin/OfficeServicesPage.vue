@@ -120,10 +120,6 @@
                   class="animate-spin"
                 />
                 <template v-else>
-                  <span
-                    class="h-1.5 w-1.5 rounded-full"
-                    :class="svc.active ? 'bg-emerald-500' : 'bg-slate-400'"
-                  />
                   {{ svc.active ? "Active" : "Inactive" }}
                 </template>
               </button>
@@ -174,7 +170,7 @@
     <ServiceFormModal
       v-if="isFormOpen"
       :service="editingService"
-      :office-id="officeId"
+      :office-id="resolvedOfficeId"
       @close="isFormOpen = false"
       @saved="onSaved"
     />
@@ -198,17 +194,11 @@
   </div>
 </template>
 
-<script>
-// Module-level cache shared across page re-mounts (survives navigation,
-// cleared on a full page reload). Keyed by office id.
-const SERVICES_TTL = 60_000;
-let servicesCacheData = [];
-let servicesFetchedAt = 0;
-let servicesCacheKey = '';
-</script>
+
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+import { useRoute } from "vue-router";
 import {
   AlertCircle,
   Loader2,
@@ -227,8 +217,13 @@ import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { apiErrorMessage, formatDate } from "@/utils/format";
 
+const props = defineProps({
+  officeId: { type: [String, Number], default: null },
+});
+
 const auth = useAuthStore();
 const ui = useUiStore();
+const route = useRoute();
 
 const services = ref([]);
 const isLoading = ref(false);
@@ -241,20 +236,15 @@ const editingService = ref(null);
 const deleteModalOpen = ref(false);
 const serviceToDelete = ref(null);
 
-const officeId = computed(() => auth.user?.offices?.[0]?.id || null);
+const resolvedOfficeId = computed(() => {
+  if (props.officeId) return Number(props.officeId);
+  if (route.params.officeId) return Number(route.params.officeId);
+  return null;
+});
 
-async function fetchServices({ force = false } = {}) {
-  if (!officeId.value) {
-    errorMessage.value = "No office is attached to your account.";
-    return;
-  }
-
-  if (
-    !force &&
-    officeId.value === servicesCacheKey &&
-    Date.now() - servicesFetchedAt < SERVICES_TTL
-  ) {
-    services.value = servicesCacheData;
+async function fetchServices() {
+  if (!resolvedOfficeId.value) {
+    errorMessage.value = "No office selected. Please navigate from the sidebar.";
     return;
   }
 
@@ -263,12 +253,9 @@ async function fetchServices({ force = false } = {}) {
 
   try {
     const { data } = await api.get("/services", {
-      params: { office_id: officeId.value, per_page: 100 },
+      params: { office_id: resolvedOfficeId.value, per_page: 100 },
     });
     services.value = Array.isArray(data.data) ? data.data : [];
-    servicesCacheData = services.value;
-    servicesFetchedAt = Date.now();
-    servicesCacheKey = officeId.value;
   } catch (error) {
     errorMessage.value =
       error.response?.data?.message || "Failed to load services.";
@@ -296,7 +283,7 @@ async function doDelete() {
     deleteModalOpen.value = false;
     ui.toastSuccess("Service deleted successfully");
     serviceToDelete.value = null;
-    fetchServices({ force: true });
+    fetchServices();
   } catch (err) {
     const msg = apiErrorMessage(err, "Failed to delete service.");
     errorMessage.value = msg;

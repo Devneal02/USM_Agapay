@@ -35,6 +35,8 @@ class NotificationSent implements ShouldBroadcastNow, ShouldDispatchAfterCommit
             'notification' => [
                 'id' => $this->notification->id,
                 'type' => $this->notification->type,
+                'ticket_id' => $this->notification->ticket_id,
+                'message_count' => $this->notification->message_count,
                 'data' => $this->notification->data,
                 'read_at' => $this->notification->read_at?->toISOString(),
                 'created_at' => $this->notification->created_at?->toISOString(),

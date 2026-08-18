@@ -370,6 +370,78 @@ class OfficeServiceApiTest extends TestCase
     /**
      * @param  array<string, mixed>  $overrides
      */
+    public function test_newly_created_office_does_not_inherit_data_from_existing_office(): void
+    {
+        // Create an existing office with schedules and a service
+        $existing = $this->createOffice('Registrar', 'REG');
+        $existing->schedules()->create([
+            'day_of_week' => 1,
+            'open_time' => '08:00',
+            'close_time' => '17:00',
+            'is_closed' => false,
+        ]);
+        $existing->schedules()->create([
+            'day_of_week' => 2,
+            'open_time' => '08:00',
+            'close_time' => '17:00',
+            'is_closed' => false,
+        ]);
+        $this->createService($existing, ['name' => 'Transcript']);
+
+        // Staff the existing office
+        $existing->staff()->attach(
+            User::factory()->create(['role' => 'staff']),
+        );
+
+        // Now create a brand-new office via the API (no schedules)
+        Sanctum::actingAs(User::factory()->create(['role' => 'system_admin']));
+
+        $response = $this->postJson('/api/offices', [
+            'name' => 'Admissions',
+            'code' => 'ADM',
+            'description' => 'Handles admissions.',
+        ])
+            ->assertCreated();
+
+        $newId = $response->json('data.id');
+
+        // The new office must have empty schedules and zero counts
+        $response->assertJsonCount(0, 'data.schedules')
+            ->assertJsonPath('data.services_count', 0)
+            ->assertJsonPath('data.staff_count', 0);
+
+        // The list endpoint must also show correct data
+        $this->getJson('/api/offices')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonStructure([
+                'data' => [
+                    '*' => ['id', 'name', 'schedules', 'services_count', 'staff_count'],
+                ],
+            ]);
+
+        // Confirm each office in the list has its own correct data
+        $listData = $this->getJson('/api/offices')->json('data');
+        foreach ($listData as $office) {
+            if ($office['id'] === $newId) {
+                $this->assertEmpty($office['schedules']);
+                $this->assertEquals(0, $office['services_count']);
+                $this->assertEquals(0, $office['staff_count']);
+            } elseif ($office['id'] === $existing->id) {
+                $this->assertCount(2, $office['schedules']);
+                $this->assertEquals(1, $office['services_count']);
+                $this->assertEquals(1, $office['staff_count']);
+            }
+        }
+
+        // Show endpoint for the new office must also be clean
+        $this->getJson("/api/offices/{$newId}")
+            ->assertOk()
+            ->assertJsonCount(0, 'data.schedules')
+            ->assertJsonPath('data.services_count', 0)
+            ->assertJsonPath('data.staff_count', 0);
+    }
+
     private function createOffice(string $name, string $code, array $overrides = []): Office
     {
         return Office::create(array_merge([

@@ -19,7 +19,7 @@
           type="button"
           class="btn btn-ghost"
           :disabled="loading"
-          @click="loadStaff({ force: true })"
+          @click="loadStaff()"
         >
           <RefreshCcw
             :size="15"
@@ -229,7 +229,7 @@
           </div>
 
           <footer class="flex items-center justify-end border-t border-border px-5 py-3">
-            <button type="button" class="rounded-md border border-input px-4 py-2 text-sm font-medium hover:bg-accent" @click="closeAddModal">
+            <button type="button" class="btn btn-ghost" @click="closeAddModal">
               {{ t('common.close') }}
             </button>
           </footer>
@@ -256,14 +256,7 @@
   </div>
 </template>
 
-<script>
-// Module-level cache shared across page re-mounts (survives navigation,
-// cleared on a full page reload). Keyed by office id.
-const STAFF_TTL = 60_000;
-let staffCacheData = [];
-let staffFetchedAt = 0;
-let staffCacheKey = null;
-</script>
+
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue";
@@ -319,7 +312,7 @@ const removingItem = ref(null);
 const resolvedOfficeId = computed(() => {
   if (props.officeId) return Number(props.officeId);
   if (route.params.officeId) return Number(route.params.officeId);
-  return auth.user?.office?.id ?? auth.user?.offices?.[0]?.id ?? null;
+  return null;
 });
 
 const officeMeta = computed(() => {
@@ -345,17 +338,8 @@ onMounted(async () => {
   await Promise.all([offices.fetchOffices(), loadStaff()]);
 });
 
-async function loadStaff({ force = false } = {}) {
+async function loadStaff() {
   if (!resolvedOfficeId.value) {
-    loading.value = false;
-    return;
-  }
-  if (
-    !force &&
-    resolvedOfficeId.value === staffCacheKey &&
-    Date.now() - staffFetchedAt < STAFF_TTL
-  ) {
-    staffItems.value = staffCacheData;
     loading.value = false;
     return;
   }
@@ -365,9 +349,6 @@ async function loadStaff({ force = false } = {}) {
   try {
     const { data } = await api.get(`/offices/${resolvedOfficeId.value}/staff`);
     staffItems.value = data.data ?? [];
-    staffCacheData = staffItems.value;
-    staffFetchedAt = Date.now();
-    staffCacheKey = resolvedOfficeId.value;
   } catch (err) {
     error.value = apiErrorMessage(
       err,
@@ -414,7 +395,7 @@ async function addStaff(user) {
     });
     searchResults.value = searchResults.value.filter((u) => u.id !== user.id);
     ui.toastSuccess(t('office.staff.toast.added', { name: user.name }, 'Staff member added successfully'));
-    await loadStaff({ force: true });
+    await loadStaff();
   } catch (err) {
     const errMessage = apiErrorMessage(
       err,
@@ -439,7 +420,7 @@ async function doRemove() {
     removeModalOpen.value = false;
     ui.toastSuccess(t('office.staff.toast.removed', 'Staff member removed successfully'));
     removingItem.value = null;
-    await loadStaff({ force: true });
+    await loadStaff();
   } catch (err) {
     const errMessage = apiErrorMessage(
       err,

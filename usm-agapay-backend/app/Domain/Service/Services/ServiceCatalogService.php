@@ -2,8 +2,11 @@
 
 namespace App\Domain\Service\Services;
 
+use App\Domain\ARTA\Models\ARTAMetric;
+use App\Domain\ARTA\Services\ARTADateCalculator;
 use App\Domain\Auth\Models\User;
 use App\Domain\Service\Models\Service;
+use App\Domain\Ticket\Models\Ticket;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,7 +55,16 @@ class ServiceCatalogService
             $this->ensureCanManageOffice($actor, (int) $data['office_id']);
         }
 
+        $oldClassification = $service->arta_classification;
+
         $service->update($this->payload($data));
+
+        if (
+            isset($data['arta_classification'])
+            && $data['arta_classification'] !== $oldClassification
+        ) {
+            $this->recalculateArtaMetrics($service, $data['arta_classification']);
+        }
 
         return $this->find($service->refresh());
     }
@@ -154,5 +166,37 @@ class ServiceCatalogService
         if (! $actor->canManageOffice($officeId)) {
             throw new AuthorizationException('You are not allowed to manage this office.');
         }
+    }
+
+    private function recalculateArtaMetrics(Service $service, string $newClassification): void
+    {
+        $calculator = app(ARTADateCalculator::class);
+
+        $ticketIds = Ticket::where('service_id', $service->id)
+            ->whereIn('status', ['submitted', 'open', 'in_progress'])
+            ->pluck('id');
+
+        if ($ticketIds->isEmpty()) {
+            return;
+        }
+
+        ARTAMetric::whereIn('ticket_id', $ticketIds)
+            ->each(function (ARTAMetric $metric) use ($calculator, $service, $newClassification) {
+                $dates = $calculator->calculate(
+                    $service->office_id,
+                    $metric->start_date,
+                    $newClassification,
+                );
+
+                $metric->update([
+                    'due_date' => $dates->due_date,
+                    'remaining_time' => $calculator->getRemainingWorkingHours(
+                        $service->office_id,
+                        now(),
+                        $dates->due_date,
+                    ),
+                    'arta_classification' => $newClassification,
+                ]);
+            });
     }
 }

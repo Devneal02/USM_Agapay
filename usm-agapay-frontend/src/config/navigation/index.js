@@ -17,6 +17,7 @@ export { coreNavigation, getCoreNavigation, UNIVERSAL_ITEMS, adminModules, getVi
  * @returns {string} first accessible route path, or '/login' if none
  */
 export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [], presentationProfile }) {
+    const activeOfficeId = userOffices.at(-1)?.id ?? null;
     const core = getCoreNavigation(role, presentationProfile).filter(
         (item) => !item.permission || hasPermission(item.permission),
     );
@@ -28,9 +29,17 @@ export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [],
     for (const item of [...core, ...modules, ...universal]) {
         let to = item.to;
         if (to === 'DYNAMIC_OFFICE_SCHEDULES') {
-            to = userOffices[0]?.id
-                ? `/office/${userOffices[0].id}/schedules`
+            to = activeOfficeId
+                ? `/office/${activeOfficeId}/schedules`
                 : '/office/schedules';
+        } else if (to === 'DYNAMIC_OFFICE_STAFF') {
+            to = activeOfficeId
+                ? `/office/${activeOfficeId}/staff`
+                : '/office/staff';
+        } else if (to === 'DYNAMIC_OFFICE_SERVICES') {
+            to = activeOfficeId
+                ? `/office/${activeOfficeId}/services`
+                : '/office/services';
         }
         if (!to && item.children?.length) {
             const firstChild = item.children.find(
