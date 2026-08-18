@@ -81,11 +81,11 @@
             <span
               :class="[
                 'mt-1 flex size-8 items-center justify-center rounded-lg transition-colors duration-300',
-                notification.read_at ? 'bg-muted text-muted-foreground' : 'bg-foreground/10 text-foreground',
+                getNotificationColor(formatNotification(notification).actionKey, !!notification.read_at)
               ]"
               aria-hidden="true"
             >
-              <Bell :size="16" />
+              <component :is="getNotificationIcon(formatNotification(notification).actionKey)" :size="16" />
             </span>
             <div class="min-w-0 flex-1">
               <div class="flex items-start justify-between gap-3">
@@ -146,7 +146,7 @@ import { useNotificationFormat } from '@/composables/useNotificationFormat';
 const notifications = useNotificationsStore();
 const { t } = useI18n();
 const { formatDateTime } = useFormat();
-const { formatNotification } = useNotificationFormat();
+const { formatNotification, getNotificationIcon, getNotificationColor } = useNotificationFormat();
 const router = useRouter();
 
 // Track fade-out state for mark-all-read stagger

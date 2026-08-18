@@ -342,7 +342,6 @@ class TicketService
             $newStatus = $isStaff ? 'cancelled_by_office' : 'cancelled_by_client';
 
             if ($isStaff) {
-                $this->officeSchedule->ensureTicketOfficeIsOpen($ticket, $actor);
                 $this->ensureCanProcessTicket($actor, $ticket);
             }
 

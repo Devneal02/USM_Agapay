@@ -26,6 +26,7 @@ class TicketResource extends JsonResource
             'closed_at' => $this->closed_at?->toISOString(),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
+            'client_id' => $this->client_id,
             'client' => $this->whenLoaded('client', fn () => [
                 'id' => $this->client->id,
                 'name' => $this->client->name,
@@ -56,6 +57,7 @@ class TicketResource extends JsonResource
             ])->values()),
             'attachments' => $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
                 'id' => $attachment->id,
+                'user_id' => $attachment->user_id,
                 'filename' => $attachment->filename,
                 'original_name' => $attachment->original_name,
                 'mime_type' => $attachment->mime_type,

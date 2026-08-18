@@ -329,9 +329,6 @@ const officeMeta = computed(() => {
 });
 
 const pageTitle = computed(() => {
-  if (officeMeta.value?.name) {
-    return t('office.schedules.titleWithOffice', { name: officeMeta.value.name });
-  }
   return t('office.schedules.title');
 });
 const pageSubtitle = computed(

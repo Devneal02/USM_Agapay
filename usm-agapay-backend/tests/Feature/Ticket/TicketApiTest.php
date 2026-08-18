@@ -701,7 +701,7 @@ class TicketApiTest extends TestCase
             ->assertJsonValidationErrors('office');
     }
 
-    public function test_office_admin_cannot_cancel_ticket_when_office_is_closed(): void
+    public function test_office_admin_can_cancel_ticket_when_office_is_closed(): void
     {
         $client = User::factory()->create(['role' => 'client']);
         $service = $this->createService();
@@ -719,8 +719,8 @@ class TicketApiTest extends TestCase
         $this->postJson("/api/tickets/{$ticket->id}/cancel", [
             'reason' => 'Cancelling while closed.',
         ])
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('office');
+            ->assertOk()
+            ->assertJsonPath('data.status', 'cancelled_by_office');
     }
 
     public function test_client_can_cancel_own_ticket_even_when_office_is_closed(): void

@@ -164,7 +164,7 @@
       "ticketWorkspace": "Ticket Workspace",
       "reports": "Reports",
       "officeOverview": "Dashboard",
-      "schedules": "Schedule",
+      "schedules": "Schedules",
       "officeStaff": "Staff",
       "officeReports": "Reports",
       "universityDashboard": "Dashboard",
@@ -1451,6 +1451,7 @@
   },
   "reports": {
     "kicker": "Reports",
+    "subtitle": "Performance analytics and insights.",
     "refresh": "Refresh",
     "complianceKicker": "Compliance",
     "activityKicker": "Activity",

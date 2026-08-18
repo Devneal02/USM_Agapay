@@ -144,28 +144,45 @@ class CommentSeenByTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_system_admin_reads_are_recorded_as_readers(): void
+    public function test_system_admin_is_excluded_from_seen_by_list(): void
     {
         $client = User::factory()->create(['role' => 'client']);
+        $staff = User::factory()->create(['role' => 'service_staff']);
         $service = $this->createService();
         $ticket = $this->createTicket($client, $service);
 
+        $ticket->assignment()->create([
+            'staff_id' => $staff->id,
+            'assigned_by' => $staff->id,
+            'assigned_at' => now(),
+        ]);
+
         $comment = $ticket->comments()->create([
-            'user_id' => $client->id,
+            'user_id' => $staff->id,
             'body' => 'Report request.',
         ]);
+
+        // Both client and system admin read the discussion.
+        Sanctum::actingAs($client);
+        $this->getJson("/api/tickets/{$ticket->id}/comments")->assertOk();
 
         $admin = User::factory()->create(['role' => 'system_admin']);
         $admin->assignRole('system_admin');
         Sanctum::actingAs($admin);
+        $this->getJson("/api/tickets/{$ticket->id}/comments")->assertOk();
 
-        $this->getJson("/api/tickets/{$ticket->id}/comments")
-            ->assertOk();
-
+        // The read record exists in the DB.
         $this->assertDatabaseHas('ticket_comment_reads', [
             'ticket_comment_id' => $comment->id,
             'user_id' => $admin->id,
         ]);
+
+        // But the seen-by list only shows the client, not the system admin.
+        Sanctum::actingAs($staff);
+        $this->getJson("/api/tickets/{$ticket->id}/comments/{$comment->id}/seen-by")
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.user_id', $client->id);
     }
 
     private function createService(): UniversityService

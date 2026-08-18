@@ -4,42 +4,49 @@
       :kicker="t('ticket.detail.kicker')"
       :title="ticket?.title ?? t('ticket.detail.fallbackTitle', { id })"
     >
+      <template #title>
+        <span>{{ ticket?.title ?? t('ticket.detail.fallbackTitle', { id }) }}</span>
+        <StatusBadge v-if="ticket" :status="ticket.status" />
+      </template>
       <template #subtitle>
-        <div class="flex flex-col gap-3 mt-3">
+        <div class="flex flex-col gap-4 mt-3">
+          <!-- Description -->
           <p
             v-if="ticket?.description"
-            class="text-base text-foreground/90 whitespace-pre-wrap"
+            class="text-base text-foreground/90 whitespace-pre-wrap leading-relaxed"
           >
             {{ ticket.description }}
           </p>
+
+          <!-- Metadata Pills -->
           <div
-            class="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"
+            class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
           >
             <span
-              class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md"
+              class="inline-flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full font-medium"
             >
-              <Hash :size="14" />
+              <Hash :size="12" />
               {{ id }}
             </span>
             <span
               v-if="ticket?.service"
-              class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md"
+              class="inline-flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full font-medium"
             >
-              <Layers :size="14" />
+              <Layers :size="12" />
               {{ ticket.service.name }}
             </span>
             <span
               v-if="ticket?.current_office"
-              class="inline-flex items-center gap-1 bg-muted px-2 py-1 rounded-md"
+              class="inline-flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full font-medium"
             >
-              <Building2 :size="14" />
+              <Building2 :size="12" />
               {{ ticket.current_office.name }}
             </span>
             <span
               v-if="ticket?.assignment?.staff"
-              class="inline-flex items-center gap-1 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-md"
+              class="inline-flex items-center gap-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-full font-medium"
             >
-              <UserCheck :size="14" />
+              <UserCheck :size="12" />
               {{ t("ticket.detail.assignedTo", "Assigned to:") }}
               {{
                 maskName(
@@ -48,6 +55,45 @@
                 )
               }}
             </span>
+          </div>
+
+          <!-- Initial Attachments -->
+          <div
+            v-if="initialAttachments.length > 0"
+            class="mt-1"
+          >
+            <p class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <Paperclip :size="12" />
+              {{ t('ticket.detail.attachedDocuments', 'Attached Documents') }}
+              <span class="font-mono-tabular text-muted-foreground/60">({{ initialAttachments.length }})</span>
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <div
+                v-for="attachment in initialAttachments"
+                :key="attachment.id"
+                class="flex items-center gap-2.5 bg-card border border-border rounded-lg px-3 py-2 max-w-xs group hover:border-primary/30 transition-colors cursor-default"
+              >
+                <div class="shrink-0 w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+                  <FileText :size="16" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-foreground truncate" :title="attachment.original_name">
+                    {{ attachment.original_name }}
+                  </p>
+                  <p class="text-[11px] text-muted-foreground font-medium">
+                    {{ bytes(attachment.size_bytes) }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="shrink-0 p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  :aria-label="t('common.download', 'Download')"
+                  @click="downloadAttachment(attachment)"
+                >
+                  <Download :size="14" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </template>
@@ -278,7 +324,10 @@
               >
                 <div class="flex flex-col items-center">
                   <span
-                    class="flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground"
+                    :class="[
+                      'flex size-7 items-center justify-center rounded-full transition-colors',
+                      timelineColor(activity.action),
+                    ]"
                   >
                     <component
                       :is="timelineIcon(activity.action)"
@@ -407,7 +456,6 @@
           <h2 class="panel-title text-lg font-semibold">
             {{ t("ticket.detail.discussion") }}
           </h2>
-          <StatusBadge :status="ticket.status" />
         </div>
 
         <div
@@ -416,7 +464,7 @@
           <TicketDiscussion
             :ticket-id="ticket.id"
             :comments="ticket.comments"
-            :attachments="ticket.attachments"
+            :attachments="discussionAttachments"
             :is-closed="isDiscussionClosed"
             :closed-message="discussionClosedMessage"
             :is-client="auth.isClient"
@@ -566,6 +614,7 @@ import {
   CheckCircle2,
   Download,
   Edit2,
+  FileText,
   MessageSquare,
   Paperclip,
   Play,
@@ -574,6 +623,7 @@ import {
   Send,
   ShieldAlert,
   Star,
+  Ticket,
   UserCheck,
   X,
   XCircle,
@@ -678,20 +728,46 @@ const timelineLabel = (action) => {
 
 const timelineIcon = (action) => {
   const map = {
-    "ticket.created": PlusCircle,
+    "ticket.created": Ticket,
     "ticket.updated": Edit2,
     "ticket.status_changed": RefreshCw,
     "ticket.assigned": UserCheck,
+    "ticket.reassigned": UserCheck,
     "ticket.transferred": ArrowRightLeft,
     "ticket.evaluation_submitted": Star,
     "ticket.accepted": CheckCircle2,
     "ticket.cancelled": XCircle,
-    "ticket.opened": Play,
+    "ticket.opened": Ticket,
     "ticket.resolved": CheckCircle2,
     "ticket.commented": MessageSquare,
-    "ticket.attachments_added": Paperclip,
+    "ticket.attachments_added": MessageSquare,
   };
   return map[action] || Activity;
+};
+
+const timelineColor = (action) => {
+  switch (action) {
+    case "ticket.created":
+    case "ticket.opened":
+      return "text-blue-500 bg-blue-500/10";
+    case "ticket.assigned":
+    case "ticket.reassigned":
+      return "text-purple-500 bg-purple-500/10";
+    case "ticket.transferred":
+      return "text-orange-500 bg-orange-500/10";
+    case "ticket.commented":
+    case "ticket.attachments_added":
+      return "text-slate-500 bg-slate-500/10";
+    case "ticket.resolved":
+    case "ticket.accepted":
+      return "text-emerald-500 bg-emerald-500/10";
+    case "ticket.cancelled":
+      return "text-red-500 bg-red-500/10";
+    case "ticket.evaluation_submitted":
+      return "text-amber-500 bg-amber-500/10";
+    default:
+      return "bg-muted text-muted-foreground";
+  }
 };
 
 const tabs = computed(() => [
@@ -703,6 +779,27 @@ const ticket = computed(() => tickets.current);
 const isClosed = computed(() =>
   ticket.value ? isClosedTicket(ticket.value.status) : false,
 );
+
+// Separate initial (creation-time) attachments from discussion attachments.
+// Initial attachments are those uploaded by the ticket's client within 10 seconds
+// of the ticket's creation timestamp.
+const initialAttachments = computed(() => {
+  if (!ticket.value?.attachments?.length || !ticket.value?.created_at) return [];
+  const ticketCreated = new Date(ticket.value.created_at).getTime();
+  return ticket.value.attachments.filter(a => {
+    const attachCreated = new Date(a.created_at).getTime();
+    return Math.abs(attachCreated - ticketCreated) < 10000; // 10s window
+  });
+});
+
+const initialAttachmentIds = computed(() =>
+  new Set(initialAttachments.value.map(a => a.id))
+);
+
+const discussionAttachments = computed(() => {
+  if (!ticket.value?.attachments?.length) return [];
+  return ticket.value.attachments.filter(a => !initialAttachmentIds.value.has(a.id));
+});
 
 const { remaining: artaRemaining } = useARTACountdown(
   computed(() => ticket.value?.arta_metric ?? null),

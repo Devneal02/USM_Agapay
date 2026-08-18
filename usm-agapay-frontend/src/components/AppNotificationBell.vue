@@ -94,13 +94,11 @@
               <span
                 :class="[
                   'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full transition-colors',
-                  notification.read_at
-                    ? 'bg-muted text-muted-foreground'
-                    : 'bg-primary/15 text-primary',
+                  getNotificationColor(formatNotification(notification).actionKey, !!notification.read_at)
                 ]"
                 aria-hidden="true"
               >
-                <Bell :size="13" />
+                <component :is="getNotificationIcon(formatNotification(notification).actionKey)" :size="13" />
               </span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-start justify-between gap-2">
@@ -157,7 +155,7 @@ import { useNotificationFormat } from '@/composables/useNotificationFormat';
 const notifications = useNotificationsStore();
 const { t } = useI18n();
 const { formatDate } = useFormat();
-const { formatNotification } = useNotificationFormat();
+const { formatNotification, getNotificationIcon, getNotificationColor } = useNotificationFormat();
 const router = useRouter();
 const open = ref(false);
 
