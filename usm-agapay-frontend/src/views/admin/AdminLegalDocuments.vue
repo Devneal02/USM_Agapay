@@ -19,21 +19,23 @@
     </AppPageHeader>
 
     <div class="toolbar">
-      <select v-model="filters.type" class="select max-w-[180px]" aria-label="Filter by type">
-        <option value="">All types</option>
-        <option value="terms">Terms &amp; Conditions</option>
-        <option value="privacy">Privacy Policy</option>
-        <option value="cookies">Cookie Policy</option>
-      </select>
+      <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+        <select v-model="filters.type" class="select w-full sm:w-auto sm:max-w-[180px]" aria-label="Filter by type">
+          <option value="">All types</option>
+          <option value="terms">Terms &amp; Conditions</option>
+          <option value="privacy">Privacy Policy</option>
+          <option value="cookies">Cookie Policy</option>
+        </select>
 
-      <select v-model="filters.status" class="select max-w-[180px]" aria-label="Filter by status">
-        <option value="">All statuses</option>
-        <option value="draft">Draft</option>
-        <option value="published">Published</option>
-        <option value="archived">Archived</option>
-      </select>
+        <select v-model="filters.status" class="select w-full sm:w-auto sm:max-w-[180px]" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="draft">Draft</option>
+          <option value="published">Published</option>
+          <option value="archived">Archived</option>
+        </select>
+      </div>
 
-      <button type="button" class="btn btn-ghost" :disabled="legal.loading" @click="loadDocuments({ force: true })">
+      <button type="button" class="btn btn-ghost shrink-0" :disabled="legal.loading" @click="loadDocuments({ force: true })">
         <RefreshCcw :size="15" aria-hidden="true" :class="legal.loading ? 'animate-spin' : ''" />
         Refresh
       </button>

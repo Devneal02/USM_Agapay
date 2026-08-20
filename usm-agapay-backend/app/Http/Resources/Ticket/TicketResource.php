@@ -53,6 +53,7 @@ class TicketResource extends JsonResource
                     'id' => $comment->user->id,
                     'name' => $comment->user->name,
                     'role' => $comment->user->role,
+                    'avatar_url' => $comment->user->avatar_url,
                 ] : null,
             ])->values()),
             'attachments' => $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
@@ -67,6 +68,7 @@ class TicketResource extends JsonResource
                     'id' => $attachment->user->id,
                     'name' => $attachment->user->name,
                     'role' => $attachment->user->role,
+                    'avatar_url' => $attachment->user->avatar_url,
                 ] : null,
             ])->values()),
             'transfers' => $this->whenLoaded('transfers', fn () => $this->transfers->map(fn ($transfer) => [

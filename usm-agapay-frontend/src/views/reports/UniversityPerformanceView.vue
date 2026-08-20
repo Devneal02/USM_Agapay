@@ -28,6 +28,7 @@
       :show-office="true"
       :show-priority="false"
       @apply="handleFilter"
+      @office-change="handleOfficeChange"
     />
 
     <div v-if="error" class="error-strip mb-4" role="alert">
@@ -145,14 +146,26 @@ const statusOptions = [
   { value: 'resolved', label: t('status.resolved') },
   { value: 'closed', label: t('status.closed') },
 ];
+const categoryServices = ref([]);
 const categoryOptions = computed(() =>
-  servicesStore.items.map((s) => ({ value: s.name, label: s.name }))
+  categoryServices.value.map((s) => ({ value: s.name, label: s.name }))
 );
+
+async function fetchServicesForOffice(officeId) {
+  const params = { per_page: 250 };
+  if (officeId) params.office_id = officeId;
+  const result = await servicesStore.fetchServices(params);
+  categoryServices.value = result ?? [];
+}
+
+function handleOfficeChange(officeId) {
+  fetchServicesForOffice(officeId);
+}
 
 let _unmounted = false;
 onMounted(async () => {
-  if (!servicesStore.items.length) await servicesStore.fetchServices();
   await officesStore.fetchOffices();
+  await fetchServicesForOffice(null);
   await loadData();
 });
 onUnmounted(() => { _unmounted = true; });
@@ -222,7 +235,7 @@ const statusDataset = computed(() => [{
   backgroundColor: ['#2563eb', '#059669', '#d97706', '#dc2626', '#7c3aed', '#64748b'],
 }]);
 
-const volumeByOfficeLabels = computed(() => (d.value.ticket_volume_by_office || []).map(r => r.office_name));
+const volumeByOfficeLabels = computed(() => (d.value.ticket_volume_by_office || []).map(r => r.office_code || r.office_name));
 const volumeByOfficeDataset = computed(() => [{
   label: 'Tickets', data: (d.value.ticket_volume_by_office || []).map(r => r.count ?? 0), backgroundColor: '#1B5E20',
 }]);

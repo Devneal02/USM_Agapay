@@ -234,7 +234,7 @@
       "greetingEvening": "Good evening",
       "greetingSuffix": ".",
       "fallbackName": "there",
-      "subtitle": "Manage your requests and track the progress of your active tickets.",
+      "subtitle": "Manage your requests and track active ticket progress.",
       "newRequest": "New ticket",
       "activity": "Activity",
       "recentTickets": "Recent tickets",
@@ -402,7 +402,7 @@
     "create": {
       "kicker": "New ticket",
       "title": "Create Ticket",
-      "subtitle": "Search for a university service and describe your concern. Attachments are optional.",
+      "subtitle": "Search for a service and describe your concern.",
       "myTickets": "My Tickets",
       "notAllowed": "Action Not Allowed",
       "goToMyTickets": "Go to My Tickets",
@@ -1155,7 +1155,7 @@
   "health": {
     "kicker": "Operations",
     "title": "System Health",
-    "subtitle": "Live liveness check for the API, storage, and WebSocket tiers. Refreshes automatically every 30 seconds.",
+    "subtitle": "Live status check for API, storage, and WebSocket.",
     "refreshNow": "Refresh now",
     "aggregateStatus": "Aggregate status",
     "lastUpdated": "Last updated",
@@ -1198,7 +1198,7 @@
   "queue": {
     "kicker": "Office queue",
     "title": "Ticket Queue",
-    "subtitle": "Claim waiting tickets, continue active work, and monitor ARTA risk for your assigned office.",
+    "subtitle": "Claim tickets, work on tasks, and monitor ARTA risk.",
     "viewGrid": "Grid View",
     "viewList": "List View",
     "refresh": "Refresh",
@@ -1622,7 +1622,7 @@
   "evaluationPrompt": {
     "kicker": "Evaluation required",
     "title": "Rate your last service",
-    "subtitle": "Before creating a new ticket, please rate the service you received on your resolved request. This helps offices improve under the Anti-Red Tape Act (ARTA).",
+    "subtitle": "Rate your resolved service before creating a new ticket.",
     "pendingCount": "You have {count} resolved tickets awaiting evaluation.",
     "awaiting": "Awaiting evaluation",
     "resolvedOn": "Resolved {date}",
@@ -1753,7 +1753,7 @@
       "dateFrom": "Date From",
       "dateTo": "Date To",
       "status": "Status",
-      "category": "Category",
+      "category": "Service",
       "priority": "Priority",
       "office": "Office",
       "staff": "Staff",
@@ -1810,7 +1810,7 @@
         "monthly": "Monthly Tickets Handled",
         "statusDistribution": "Ticket Status Distribution",
         "resolutionTrend": "Resolution Time Trend",
-        "categories": "Ticket Categories",
+        "categories": "Ticket Services",
         "dailyProductivity": "Daily Productivity",
         "weeklyTrend": "Weekly Performance Trend"
       },
@@ -1823,14 +1823,14 @@
         "avgResolution": "Avg Resolution Time",
         "avgResponse": "Avg Response Time",
         "avgPerDay": "Avg Tickets / Day",
-        "mostCommon": "Most Common Category",
+        "mostCommon": "Most Common Service",
         "satisfaction": "Satisfaction Rating"
       },
       "table": {
         "kicker": "History",
         "title": "Recent Tickets",
         "ticketId": "Ticket ID",
-        "category": "Category",
+        "category": "Service",
         "student": "Student",
         "dateAssigned": "Date Assigned",
         "dateResolved": "Date Resolved",
@@ -1862,7 +1862,7 @@
       },
       "charts": {
         "ticketsPerMonth": "Tickets per Month",
-        "byCategory": "Tickets by Category",
+        "byCategory": "Tickets by Service",
         "staffProductivity": "Staff Productivity Comparison",
         "staffWorkload": "Staff Workload Distribution",
         "resolutionTrend": "Resolution Trend",
@@ -1935,7 +1935,7 @@
         "statusDistribution": "Status Distribution",
         "volumeByOffice": "Volume by Office",
         "priorityDistribution": "Priority Distribution",
-        "categories": "Ticket Categories",
+        "categories": "Ticket Services",
         "peakHours": "Peak Submission Hours",
         "userActivity": "User Activity",
         "systemUsage": "System Usage",
@@ -1988,7 +1988,7 @@
     "officeMonitor": {
       "kicker": "Office Monitoring",
       "title": "Office Reports",
-      "subtitle": "Overview of all registered offices with key performance indicators and drill-down details.",
+      "subtitle": "Overview of offices with key performance indicators.",
       "errors": {
         "load": "Failed to load office performance data."
       },
@@ -2003,7 +2003,7 @@
       "detail": {
         "kicker": "Office Details",
         "monthlyChart": "Monthly Ticket Volume",
-        "categoryChart": "Tickets by Category",
+        "categoryChart": "Tickets by Service",
         "staffProductivity": "Staff Productivity",
         "productivity": "Productivity Score",
         "statusDist": "Status Distribution",
@@ -2047,7 +2047,7 @@
     "page": {
       "kicker": "Service Quality",
       "title": "Evaluation",
-      "subtitle": "Submit feedback for your resolved ticket. You may only have one active ticket at a time."
+      "subtitle": "Submit feedback for your resolved ticket."
     },
     "pendingCard": {
       "service": "Service",

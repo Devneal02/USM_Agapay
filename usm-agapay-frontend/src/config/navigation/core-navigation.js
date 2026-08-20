@@ -30,15 +30,6 @@ export const coreNavigation = {
       group: "Main",
       permission: "dashboard.view",
     },
-    // Operations
-    {
-      name: "ticket-create",
-      labelKey: "nav.items.createTicket",
-      to: "/tickets/new",
-      icon: Plus,
-      group: "Main",
-      permission: "tickets.create",
-    },
     {
       name: "tickets",
       labelKey: "nav.items.myTickets",
@@ -46,14 +37,6 @@ export const coreNavigation = {
       icon: FileText,
       group: "Main",
       permission: "tickets.view",
-    },
-    {
-      name: "evaluations",
-      labelKey: "nav.items.evaluations",
-      to: "/evaluations",
-      icon: ClipboardCheck,
-      group: "Main",
-      permission: "evaluations.submit",
     },
   ],
 

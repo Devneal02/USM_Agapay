@@ -203,7 +203,7 @@
       "greetingEvening": "Maayong gabii",
       "greetingSuffix": ",",
       "fallbackName": "kaibigan",
-      "subtitle": "Ang imong mga hangyo sa serbisyo, sa usa ka kalma nga lugar. Subaya ang mga abli, ang nagalihok, ug ang nanginahanglan pa sa imong pagtagad.",
+      "subtitle": "Subaya ang imong mga hangyo ug kalihokan sa ticket.",
       "newRequest": "Bag-ong ticket",
       "activity": "Aktibidad",
       "recentTickets": "Mga bag-o nga ticket",
@@ -866,7 +866,7 @@
     "offices": {
       "kicker": "Mga opisina sa unibersidad",
       "title": "Dumaloa ang mga Opisina",
-      "subtitle": "Pag-amuma ang mga opisina nga nag-agi sa mga serbisyo, queue sa staff, iskedyul, ug pag-route sa ticket.",
+      "subtitle": "Mga opisina, serbisyo, staff queue, iskedyul, ug ticket routing.",
       "newOffice": "Bag-ong Opisina",
       "searchPlaceholder": "Pangitaa ang mga opisina",
       "table": {
@@ -899,7 +899,7 @@
     "services": {
       "kicker": "Katalogo sa serbisyo",
       "title": "Dumaloa ang mga Serbisyo",
-      "subtitle": "I-publish ang mga serbisyong pangitaon sa mga kliyente sa paghimo og ticket. Ang opisina gi-assign gikan sa serbisyo.",
+      "subtitle": "Mga serbisyong pangitaon sa paghimo og ticket.",
       "newService": "Bag-ong Serbisyo",
       "searchPlaceholder": "Pangitaa ang mga serbisyo o opisina",
       "searchAria": "Pangitaa ang mga serbisyo",
@@ -940,7 +940,7 @@
     "staff": {
       "kicker": "Staff sa opisina",
       "title": "Dumaloa ang Staff sa Opisina",
-      "subtitle": "Pag-assign og aktibong service staff sa mga opisina aron makaila og moproseso og mga ticket.",
+      "subtitle": "Mga aktibong service staff nga nagproseso og ticket.",
       "selectOffice": "Pilia ang opisina",
       "selectOfficeAria": "Pilia ang opisina",
       "refresh": "I-refresh",
@@ -966,7 +966,7 @@
     "users": {
       "kicker": "Identidad",
       "title": "Dumaloa ang mga User",
-      "subtitle": "Suri ang mga account, i-update ang mga role assignment, dumaloa ang status sa account, ug i-assign ang staff sa mga opisina.",
+      "subtitle": "Mga account, role assignment, status, ug staff assignment.",
       "searchPlaceholder": "Pangitaa ang mga user",
       "filterRoleAria": "I-filter pinaagi sa role",
       "allRoles": "Tanang role",
@@ -1025,7 +1025,7 @@
     "dashboard": {
       "kicker": "Administrasyon",
       "title": "Kinatibuk-ang tan-aw sa Admin",
-      "subtitle": "Subaya ang volume sa serbisyo sa unibersidad, pagsunod, performance sa opisina, ug pagkumpleto sa evaluation.",
+      "subtitle": "Subaya ang serbisyo, pagsunod, performance, ug evaluation.",
       "refresh": "I-refresh",
       "quickLinksAria": "Mga quick link sa admin",
       "manageUsers": "Dumaloa ang mga User",
@@ -1056,7 +1056,7 @@
   "health": {
     "kicker": "Mga Operasyon",
     "title": "Kahimsog sa System",
-    "subtitle": "Live liveness check alang sa API, storage, ug WebSocket tiers. Automatic mo-refresh kada 30 ka segundo.",
+    "subtitle": "Live nga status check alang sa API, storage, ug WebSocket.",
     "refreshNow": "I-refresh karon",
     "aggregateStatus": "Tibuok nga status",
     "lastUpdated": "Gi-update kataposan",
@@ -1099,7 +1099,7 @@
   "queue": {
     "kicker": "Queue sa opisina",
     "title": "Queue sa Ticket",
-    "subtitle": "I-claim ang naghulat nga mga ticket, ipadayon ang aktibong trabaho, ug bantayi ang ARTA risk alang sa imong gi-assign nga opisina.",
+    "subtitle": "I-claim ang mga ticket, magtrabaho, ug bantayi ang ARTA risk.",
     "viewGrid": "Grid View",
     "viewList": "List View",
     "refresh": "I-refresh",
@@ -1202,7 +1202,7 @@
       "kicker": "Mga operasyon sa opisina",
       "title": "Staff sa Opisina",
       "titleWithOffice": "{name} — Staff",
-      "subtitle": "Dumaloa ang roster sa service staff nga makahimo og claim ug makatapos sa mga ticket alang sa opisinang ini.",
+      "subtitle": "Service staff nga nagre-resolve og ticket alang sa opisina.",
       "missingOfficeWarning": "Nawawala ang context sa opisina. Ablihi ang page nga ini gikan sa office dashboard.",
       "addStaff": "Magdugang og Staff",
       "addStaffTitle": "Magdugang og Staff Member",
@@ -1252,7 +1252,7 @@
     "reports": {
       "kicker": "Mga Report",
       "title": "Mga Report sa Opisina",
-      "subtitle": "Suri ang volume sa ticket, pagsunod sa ARTA, pagkumpleto sa evaluation, ug workload sa opisina.",
+      "subtitle": "Volume sa ticket, pagsunod sa ARTA, ug workload.",
       "stats": {
         "totalTickets": {
           "label": "Tibuok nga Ticket",
@@ -1302,7 +1302,7 @@
       "kicker": "Mga operasyon sa opisina",
       "title": "Mga Iskedyul sa Opisina",
       "titleWithOffice": "{name} — mga Iskedyul",
-      "subtitle": "Ibutang ang matag-linggo nga oras sa pag-abli aron makita sa mga kliyente ug staff.",
+      "subtitle": "Matag-linggo nga oras sa pag-abli para sa kliyente ug staff.",
       "missingOfficeWarning": "Nawawala ang context sa opisina. Gamita ang office switcher sa dashboard.",
       "noOfficeSelected": "Walay piniling opisina.",
       "sectionTitle": "Matag-Linggo nga Iskedyul",
@@ -1451,7 +1451,7 @@
     }
   },
   "university": {
-    "subtitle": "University-wide nga dagan sa ticket, pagsunod sa ARTA, ug mga ranking sa performance sa opisina.",
+    "subtitle": "Dagan sa ticket, pagsunod sa ARTA, ug ranking sa opisina.",
     "status": {
       "kicker": "Status",
       "title": "Mga Ticket pinaagi sa Status"
@@ -1522,7 +1522,7 @@
   "evaluationPrompt": {
     "kicker": "Gikinahanglan ang evaluation",
     "title": "I-rate ang imong kataposang serbisyo",
-    "subtitle": "Sa dili pa maghimo og bag-ong ticket, palihog i-rate ang serbisyong nadawat mo sa imong naresolba nga hangyo. Makatabang kini sa mga opisina nga molambo ubos sa Anti-Red Tape Act (ARTA).",
+    "subtitle": "I-rate ang naresolba nga serbisyo bago maghimo og bag-ong ticket.",
     "pendingCount": "Aduna kay {count} (ka) naresolba nga ticket nga naghulat sa evaluation.",
     "awaiting": "Naghulat sa evaluation",
     "resolvedOn": "Naresolba sa {date}",

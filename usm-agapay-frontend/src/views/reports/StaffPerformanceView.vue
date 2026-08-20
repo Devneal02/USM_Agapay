@@ -247,7 +247,7 @@ const categoryOptions = computed(() =>
 );
 
 onMounted(async () => {
-  if (!servicesStore.items.length) await servicesStore.fetchServices();
+  await servicesStore.fetchServices({ per_page: 250 });
   await loadData();
 });
 

@@ -19,7 +19,7 @@
 
     <!-- Toolbar -->
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative flex-1 min-w-0">
         <Search
           :size="16"
           class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -28,22 +28,24 @@
         <input
           v-model.trim="search"
           type="search"
-          class="input pl-9"
+          class="input pl-9 w-full"
           placeholder="Search templates..."
           aria-label="Search templates"
         >
       </div>
 
-      <select v-model="statusFilter" class="select max-w-[180px]" aria-label="Filter by status">
-        <option value="">All Templates</option>
-        <option value="active">Active</option>
-        <option value="inactive">Inactive</option>
-      </select>
+      <div class="flex gap-2 w-full sm:w-auto">
+        <select v-model="statusFilter" class="select w-full sm:w-auto sm:max-w-[180px]" aria-label="Filter by status">
+          <option value="">All Templates</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
 
-      <button type="button" class="btn btn-ghost" :disabled="store.loading" @click="load">
-        <RefreshCcw :size="15" aria-hidden="true" :class="store.loading ? 'animate-spin' : ''" />
-        Refresh
-      </button>
+        <button type="button" class="btn btn-ghost shrink-0" :disabled="store.loading" @click="load">
+          <RefreshCcw :size="15" aria-hidden="true" :class="store.loading ? 'animate-spin' : ''" />
+          Refresh
+        </button>
+      </div>
     </div>
 
     <!-- Error -->

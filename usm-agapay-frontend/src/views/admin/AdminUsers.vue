@@ -7,17 +7,16 @@
     />
 
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative flex-1 min-w-0">
         <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <input v-model.trim="filters.search" type="search" class="input pl-9" :placeholder="t('admin.users.searchPlaceholder')">
+        <input v-model.trim="filters.search" type="search" class="input pl-9 w-full" :placeholder="t('admin.users.searchPlaceholder')">
       </div>
-      <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-
-        <select v-model="filters.role" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterRoleAria')">
+      <div class="flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+        <select v-model="filters.role" class="select w-full sm:w-auto sm:max-w-[155px]" :aria-label="t('admin.users.filterRoleAria')">
           <option value="">{{ t('admin.users.allRoles') }}</option>
           <option v-for="role in roleOptions" :key="role.slug" :value="role.slug">{{ role.name }}</option>
         </select>
-        <select v-model="filters.status" class="select flex-1 sm:max-w-[155px]" :aria-label="t('admin.users.filterStatusAria')">
+        <select v-model="filters.status" class="select w-full sm:w-auto sm:max-w-[155px]" :aria-label="t('admin.users.filterStatusAria')">
           <option value="">{{ t('admin.users.allStatuses') }}</option>
           <option value="active">{{ t('status.active') }}</option>
           <option value="warning">{{ t('status.warning-user') }}</option>
@@ -33,7 +32,7 @@
     </div>
 
     <!-- Responsive Data Table -->
-    <div class="overflow-hidden rounded-lg border border-border bg-card">
+    <div class="overflow-x-auto rounded-lg border border-border bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-border bg-muted/30">

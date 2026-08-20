@@ -20,12 +20,31 @@ class ARTAController extends Controller
     {
         $user = $request->user();
         $perPage = (int) $request->integer('per_page', 15);
+        $status = $request->query('arta_status');
 
         $metrics = ARTAMetric::query()
             ->with('ticket.service', 'ticket.currentOffice', 'ticket.client')
             ->when(! $user->hasRole('system_admin'), function ($query) use ($user) {
                 $officeIds = $user->offices()->pluck('offices.id');
                 $query->whereHas('ticket', fn ($q) => $q->whereIn('current_office_id', $officeIds));
+            })
+            ->when($status === 'breach', function ($query) {
+                $query->where('breached', true);
+            })
+            ->when($status === 'warning', function ($query) {
+                $query->where('breached', false)
+                    ->where(function ($q) {
+                        $q->whereNotNull('warned_at')
+                            ->orWhere('remaining_time', '<=', 24);
+                    });
+            })
+            ->when($status === 'on_track' || $status === 'compliant', function ($query) {
+                $query->where('breached', false)
+                    ->whereNull('warned_at')
+                    ->where(function ($q) {
+                        $q->whereNull('remaining_time')
+                            ->orWhere('remaining_time', '>', 24);
+                    });
             })
             ->orderBy('start_date', 'desc')
             ->paginate($perPage);

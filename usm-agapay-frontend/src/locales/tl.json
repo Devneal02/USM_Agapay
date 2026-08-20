@@ -203,7 +203,7 @@
       "greetingEvening": "Magandang gabi",
       "greetingSuffix": ",",
       "fallbackName": "kaibigan",
-      "subtitle": "Ang iyong mga kahilingan sa serbisyo, sa isang tahimik na lugar. Subaybayan ang mga bukas, ang gumagalaw, at ang nangangailangan pa ng iyong atensyon.",
+      "subtitle": "Subaybayan ang iyong mga kahilingan at aktibidad ng ticket.",
       "newRequest": "Bagong ticket",
       "activity": "Aktibidad",
       "recentTickets": "Mga kamakailang ticket",
@@ -866,7 +866,7 @@
     "offices": {
       "kicker": "Mga opisina ng unibersidad",
       "title": "Pamahalaan ang mga Opisina",
-      "subtitle": "Panatilihin ang mga opisina na nagmamay-ari ng mga serbisyo, queue ng staff, iskedyul, at pag-ruta ng ticket.",
+      "subtitle": "Mga opisina, serbisyo, staff queue, iskedyul, at ticket routing.",
       "newOffice": "Bagong Opisina",
       "searchPlaceholder": "Maghanap ng mga opisina",
       "table": {
@@ -899,7 +899,7 @@
     "services": {
       "kicker": "Katalogo ng serbisyo",
       "title": "Pamahalaan ang mga Serbisyo",
-      "subtitle": "I-publish ang mga serbisyong mahahanap ng mga kliyente kapag gumagawa ng ticket. Ang opisina ay naka-assign mula sa serbisyo.",
+      "subtitle": "Mga serbisyong hinahanap ng kliyente sa paggawa ng ticket.",
       "newService": "Bagong Serbisyo",
       "searchPlaceholder": "Maghanap ng mga serbisyo o opisina",
       "searchAria": "Maghanap ng mga serbisyo",
@@ -940,7 +940,7 @@
     "staff": {
       "kicker": "Staff ng opisina",
       "title": "Pamahalaan ang Staff ng Opisina",
-      "subtitle": "Mag-assign ng aktibong service staff sa mga opisina para makapag-claim at magproseso ng mga ticket.",
+      "subtitle": "Mga aktibong service staff na nagproseso ng ticket.",
       "selectOffice": "Pumili ng opisina",
       "selectOfficeAria": "Pumili ng opisina",
       "refresh": "I-refresh",
@@ -966,7 +966,7 @@
     "users": {
       "kicker": "Identidad",
       "title": "Pamahalaan ang mga User",
-      "subtitle": "Suriin ang mga account, i-update ang mga role assignment, pamahalaan ang status ng account, at mag-assign ng staff sa mga opisina.",
+      "subtitle": "Mga account, role assignment, status, at staff assignment.",
       "searchPlaceholder": "Maghanap ng mga user",
       "filterRoleAria": "I-filter ayon sa role",
       "allRoles": "Lahat ng role",
@@ -1025,7 +1025,7 @@
     "dashboard": {
       "kicker": "Administrasyon",
       "title": "Pangkalahatang-tanaw ng Admin",
-      "subtitle": "Subaybayan ang volume ng serbisyo ng unibersidad, pagsunod, performance ng opisina, at pagkumpleto ng evaluation.",
+      "subtitle": "Subaybayan ang serbisyo, pagsunod, performance, at evaluation.",
       "refresh": "I-refresh",
       "quickLinksAria": "Mga quick link ng admin",
       "manageUsers": "Pamahalaan ang mga User",
@@ -1056,7 +1056,7 @@
   "health": {
     "kicker": "Mga Operasyon",
     "title": "Kalusugan ng System",
-    "subtitle": "Live liveness check para sa API, storage, at WebSocket tiers. Awtomatikong nagre-refresh kada 30 segundo.",
+    "subtitle": "Live na status check para sa API, storage, at WebSocket.",
     "refreshNow": "I-refresh ngayon",
     "aggregateStatus": "Pinagsamang status",
     "lastUpdated": "Huling na-update",
@@ -1099,7 +1099,7 @@
   "queue": {
     "kicker": "Queue ng opisina",
     "title": "Queue ng Ticket",
-    "subtitle": "I-claim ang mga naghihintay na ticket, ipagpatuloy ang aktibong trabaho, at bantayan ang ARTA risk para sa naka-assign na opisina mo.",
+    "subtitle": "I-claim ang mga ticket, magtrabaho, at bantayan ang ARTA risk.",
     "viewGrid": "Grid View",
     "viewList": "List View",
     "refresh": "I-refresh",
@@ -1202,7 +1202,7 @@
       "kicker": "Mga operasyon ng opisina",
       "title": "Staff ng Opisina",
       "titleWithOffice": "{name} — Staff",
-      "subtitle": "Pamahalaan ang roster ng service staff na maaaring mag-claim at mag-resolve ng mga ticket para sa opisinang ito.",
+      "subtitle": "Service staff na nagre-resolve ng ticket para sa opisina.",
       "missingOfficeWarning": "Nawawala ang context ng opisina. Buksan ang page na ito mula sa office dashboard.",
       "addStaff": "Magdagdag ng Staff",
       "addStaffTitle": "Magdagdag ng Staff Member",
@@ -1252,7 +1252,7 @@
     "reports": {
       "kicker": "Mga Ulat",
       "title": "Mga Ulat ng Opisina",
-      "subtitle": "Suriin ang volume ng ticket, pagsunod sa ARTA, pagkumpleto ng evaluation, at workload ng opisina.",
+      "subtitle": "Volume ng ticket, pagsunod sa ARTA, at workload.",
       "stats": {
         "totalTickets": {
           "label": "Kabuuang Ticket",
@@ -1302,7 +1302,7 @@
       "kicker": "Mga operasyon ng opisina",
       "title": "Mga Iskedyul ng Opisina",
       "titleWithOffice": "{name} — mga Iskedyul",
-      "subtitle": "Itakda ang lingguhang oras ng pagbubukas para makita ng mga kliyente at staff.",
+      "subtitle": "Lingguhang oras ng pagbubukas para sa kliyente at staff.",
       "missingOfficeWarning": "Nawawala ang context ng opisina. Gamitin ang office switcher sa dashboard.",
       "noOfficeSelected": "Walang napiling opisina.",
       "sectionTitle": "Lingguang Iskedyul",
@@ -1432,7 +1432,7 @@
     "office": {
       "titlePattern": "{name} — Mga Ulat",
       "fallbackTitle": "Mga Ulat ng Opisina",
-      "subtitle": "Volume ng ticket, pagsunod sa ARTA, at pagkumpleto ng evaluation para sa opisinang ito.",
+      "subtitle": "Volume ng ticket, pagsunod sa ARTA, at evaluation.",
       "distribution": {
         "kicker": "Distribusyon",
         "title": "Status ng Ticket"
@@ -1451,7 +1451,7 @@
     }
   },
   "university": {
-    "subtitle": "University-wide na daloy ng ticket, pagsunod sa ARTA, at mga ranking ng performance ng opisina.",
+    "subtitle": "Daloy ng ticket, pagsunod sa ARTA, at ranking ng opisina.",
     "status": {
       "kicker": "Status",
       "title": "Mga Ticket ayon sa Status"
@@ -1522,7 +1522,7 @@
   "evaluationPrompt": {
     "kicker": "Kinakailangan ang evaluation",
     "title": "I-rate ang iyong huling serbisyo",
-    "subtitle": "Bago gumawa ng bagong ticket, mangyaring i-rate ang serbisyong natanggap mo sa iyong naresolbang kahilingan. Nakakatulong ito sa mga opisina na mag-improve sa ilalim ng Anti-Red Tape Act (ARTA).",
+    "subtitle": "I-rate ang iyong naresolba bago gumawa ng bagong ticket.",
     "pendingCount": "Mayroon kang {count} (na) naresolbang ticket na naghihintay ng evaluation.",
     "awaiting": "Naghihintay ng evaluation",
     "resolvedOn": "Naresolba noong {date}",
@@ -1538,7 +1538,7 @@
   },
   "evaluationBuilder": {
     "title": "Evaluation Template Builder",
-    "subtitle": "Magdisenyo ng mga template ng survey para sa evaluation ng kalidad ng serbisyo.",
+    "subtitle": "Mga template ng survey para sa evaluation ng serbisyo.",
     "save": "I-save ang Template",
     "saved": "✓ Nai-save!",
     "questionTypesLabel": "Mga Uri ng Tanong",

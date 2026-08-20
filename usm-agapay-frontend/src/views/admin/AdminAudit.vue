@@ -3,7 +3,7 @@
     <AppPageHeader
       kicker="Security"
       title="Audit Logs"
-      subtitle="Immutable records for ticket actions, evaluations, user changes, restrictions, and administrative events."
+      subtitle="Immutable records for all system actions and events."
     >
       <template #actions>
         <button
@@ -21,12 +21,12 @@
     <div class="flex flex-col">
       <!-- ── Filter Toolbar ──────────────────────────────────── -->
       <div class="toolbar" aria-label="Audit log filters">
-        <div class="relative min-w-[220px] flex-1">
+        <div class="relative flex-1 min-w-0">
           <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             v-model.trim="filters.action"
             type="search"
-            class="input pl-9"
+            class="input pl-9 w-full"
             placeholder="Search action…"
             list="audit-action-suggestions"
           >
@@ -36,20 +36,20 @@
         </div>
 
         <div class="flex flex-wrap gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-          <select v-model="filters.module" class="select flex-1 sm:max-w-[155px]" aria-label="Filter by module">
+          <select v-model="filters.module" class="select w-full sm:w-auto sm:max-w-[155px]" aria-label="Filter by module">
             <option value="">All modules</option>
             <option v-for="mod in moduleOptions" :key="mod" :value="mod">{{ mod }}</option>
           </select>
 
-          <select v-model="filters.entity_type" class="select flex-1 sm:max-w-[155px]" aria-label="Filter by entity type">
+          <select v-model="filters.entity_type" class="select w-full sm:w-auto sm:max-w-[155px]" aria-label="Filter by entity type">
             <option value="">All entities</option>
             <option v-for="et in entityTypeOptions" :key="et" :value="et">{{ et }}</option>
           </select>
 
-          <div class="flex items-center gap-1.5">
-            <input v-model="filters.from_date" type="date" class="input max-w-[150px]" aria-label="From date">
-            <span class="text-xs text-muted-foreground">–</span>
-            <input v-model="filters.to_date" type="date" class="input max-w-[150px]" aria-label="To date">
+          <div class="flex items-center gap-1.5 w-full sm:w-auto">
+            <input v-model="filters.from_date" type="date" class="input w-[calc(50%-6px)] sm:max-w-[150px]" aria-label="From date">
+            <span class="text-xs text-muted-foreground shrink-0">–</span>
+            <input v-model="filters.to_date" type="date" class="input w-[calc(50%-6px)] sm:max-w-[150px]" aria-label="To date">
           </div>
         </div>
 

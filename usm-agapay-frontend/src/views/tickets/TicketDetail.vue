@@ -69,7 +69,7 @@
               <div
                 v-for="attachment in initialAttachments"
                 :key="attachment.id"
-                class="flex items-center gap-2.5 bg-card border border-border rounded-lg px-3 py-2 max-w-xs group hover:border-primary/30 transition-colors cursor-default"
+                class="flex items-center gap-2.5 bg-card border border-border rounded-lg px-3 py-2 w-full sm:max-w-xs group hover:border-primary/30 transition-colors cursor-default"
               >
                 <div class="shrink-0 w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center">
                   <FileText :size="16" />
@@ -181,7 +181,7 @@
       <pre class="mt-2 whitespace-pre-wrap">{{
         renderError.message || renderError
       }}</pre>
-      <pre class="mt-2 text-sm text-red-700/80">{{ renderError.stack }}</pre>
+      <pre class="mt-2 text-sm text-red-700/80 overflow-x-auto">{{ renderError.stack }}</pre>
     </div>
 
     <div
@@ -391,7 +391,8 @@
               class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 shrink-0"
               @click="
                 $router.push({
-                  name: 'my-evaluations'
+                  name: 'ticket-evaluate',
+                  params: { id: ticket.id }
                 })
               "
             >

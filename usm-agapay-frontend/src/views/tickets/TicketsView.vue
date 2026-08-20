@@ -39,7 +39,7 @@
 
     <!-- Filter toolbar -->
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative flex-1 min-w-0">
         <Search
           class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
           aria-hidden="true"
@@ -47,16 +47,16 @@
         <input
           v-model.trim="filters.search"
           type="search"
-          class="input pl-9"
+          class="input pl-9 w-full"
           :placeholder="auth.isClient ? t('ticket.list.searchPlaceholderClient') : t('ticket.list.searchPlaceholder')"
           :aria-label="t('ticket.list.searchAria')"
         >
       </div>
 
-      <div v-show="viewMode !== 'kanban'" class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
+      <div v-show="viewMode !== 'kanban'" class="flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 w-full sm:w-auto">
         <select
           v-model="filters.status"
-          class="select flex-1 sm:max-w-[155px]"
+          class="select w-full sm:w-auto sm:max-w-[155px]"
           :aria-label="t('ticket.list.filterStatus')"
         >
           <option value="">{{ t('ticket.list.allStatuses') }}</option>
@@ -68,7 +68,7 @@
         <select
           v-if="userOffices.length > 1"
           v-model="filters.office_id"
-          class="select flex-1 sm:max-w-[180px]"
+          class="select w-full sm:w-auto sm:max-w-[180px]"
           aria-label="Filter by office"
         >
           <option value="">All offices</option>
@@ -89,7 +89,7 @@
           :search-threshold="8"
           :search-placeholder="t('ticket.list.searchServicePlaceholder', 'Search services...')"
           :aria-label="t('ticket.list.columns.service')"
-          class="flex-1 sm:max-w-[155px]"
+          class="w-full sm:w-auto sm:max-w-[155px]"
         />
       </div>
 
@@ -163,13 +163,14 @@
             <span class="truncate">{{ ticket.client?.name ?? t('common.currentUser') }}</span>
           </p>
           
-          <div class="mt-auto pt-4 border-t border-border/40">
-            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 mb-1">
-              <Layers :size="14" class="text-muted-foreground" /> 
+          <div class="mt-auto pt-4 border-t border-border/40 space-y-1">
+            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 min-w-0">
+              <Layers :size="14" class="text-muted-foreground shrink-0" /> 
               <span class="truncate">{{ ticket.service?.name ?? '—' }}</span>
             </p>
-            <p class="text-xs text-muted-foreground pl-5 truncate">
-              {{ ticket.current_office?.name ?? ticket.office?.name ?? '—' }}
+            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 min-w-0">
+              <Building2 :size="14" class="text-muted-foreground shrink-0" />
+              <span class="truncate">{{ ticket.current_office?.name ?? ticket.office?.name ?? '—' }}</span>
             </p>
           </div>
          </div>
@@ -205,8 +206,8 @@
       </EmptyState>
     </div>
 
-    <div class="space-y-3 md:hidden">
-      <div v-if="tickets.loading && !tickets.items.length" class="space-y-3" aria-busy="true" aria-live="polite">
+    <div class="space-y-4 md:hidden">
+      <div v-if="tickets.loading && !tickets.items.length" class="space-y-4" aria-busy="true" aria-live="polite">
         <SkeletonLoader
           v-for="n in 4"
           :key="'mobile-skel-' + n"
@@ -217,7 +218,7 @@
       <TransitionGroup
         v-else
         tag="div"
-        class="space-y-3"
+        class="space-y-4"
         enter-active-class="transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0"
         enter-from-class="opacity-0 translate-y-2"
         enter-to-class="opacity-100 translate-y-0"
@@ -230,20 +231,60 @@
         v-for="ticket in tickets.items"
         :key="ticket.id"
         :to="`/tickets/${ticket.id}`"
-        class="block rounded-lg border border-border bg-card p-4 transition-colors duration-200 hover:border-emerald-500/50 motion-reduce:transition-none"
+        class="block rounded-xl border border-border bg-card transition-all duration-200 hover:border-emerald-500/50 hover:shadow-md motion-reduce:transition-none flex flex-col overflow-hidden group relative"
       >
-        <div class="flex items-start justify-between gap-2">
-          <span class="font-mono text-xs text-muted-foreground tabular-nums">{{ ticket.id }}</span>
-          <div class="flex items-center gap-1.5 flex-wrap justify-end">
-            <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
-            <StatusBadge type="priority" :status="ticket.service?.priority_level" size="sm" />
-            <StatusBadge :status="ticket.status" />
+        <div class="p-5 flex-1 flex flex-col">
+          <div class="flex justify-between items-center mb-4">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <StatusBadge :status="ticket.status" />
+              <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
+              <StatusBadge type="priority" :status="ticket.service?.priority_level" size="sm" />
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-start gap-4 mb-2">
+            <h3 class="font-semibold text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+              {{ ticket.title }}
+            </h3>
+            <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 mt-0.5">
+              {{ formatDate(ticket.created_at) }}
+            </span>
+          </div>
+          
+          <p class="text-sm text-muted-foreground flex items-center gap-1.5 mb-4">
+            <User :size="14" class="opacity-70" />
+            <span class="truncate">{{ ticket.client?.name ?? t('common.currentUser') }}</span>
+          </p>
+          
+          <div class="mt-auto pt-4 border-t border-border/40 space-y-1">
+            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 min-w-0">
+              <Layers :size="14" class="text-muted-foreground shrink-0" /> 
+              <span class="truncate">{{ ticket.service?.name ?? '—' }}</span>
+            </p>
+            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 min-w-0">
+              <Building2 :size="14" class="text-muted-foreground shrink-0" />
+              <span class="truncate">{{ ticket.current_office?.name ?? ticket.office?.name ?? '—' }}</span>
+            </p>
           </div>
         </div>
-        <p class="mt-2 font-semibold text-foreground">{{ ticket.title }}</p>
-        <p class="mt-1 text-sm text-muted-foreground">{{ ticket.service?.name ?? '—' }}</p>
-        <div class="mt-3 flex items-center justify-end text-xs text-muted-foreground">
-          <span class="font-semibold text-emerald-700">{{ t('ticket.list.openStatus') }}</span>
+
+        <div class="px-5 py-3 bg-muted/20 border-t border-border flex justify-between items-center gap-2">
+           <div class="flex items-center text-xs text-muted-foreground shrink-0">
+               <span class="font-mono text-xs bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
+           </div>
+           <div class="flex items-center justify-end min-w-0 grow">
+              <p v-if="ticket.arta_metric?.due_date && ['open', 'in_progress', 'submitted'].includes(ticket.status)" :class="artaDueClass(ticket)" class="text-xs font-semibold flex items-center gap-1 truncate min-w-0">
+                <Clock :size="12" class="shrink-0" />
+                <span>{{ formatDate(ticket.arta_metric.due_date) }}</span>
+                <template v-if="ticket.arta_metric?.remaining_time != null">
+                  <span class="mx-0.5 text-muted-foreground">·</span>
+                  <span>{{ formatHours(ticket.arta_metric.remaining_time) }}</span>
+                </template>
+              </p>
+              <p v-else class="text-xs text-muted-foreground font-medium">
+                {{ t('ticket.list.noDueDate') }}
+              </p>
+           </div>
         </div>
       </RouterLink>
       </TransitionGroup>
@@ -260,8 +301,8 @@
       </div>
     </div>
 
-    <!-- Pagination — hidden in kanban mode -->
-    <div v-show="viewMode !== 'kanban'" class="mt-4 flex flex-wrap items-center justify-between gap-3">
+    <!-- Pagination -->
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-muted-foreground tabular-nums">
         {{ t('ticket.list.showingOf', { count: tickets.items.length, total: tickets.pagination.total }) }}
       </p>
@@ -302,6 +343,7 @@ import {
     FileText,
     Clock,
     Layers,
+    Building2,
 } from 'lucide-vue-next';
 import EmptyState from '@/components/EmptyState.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';

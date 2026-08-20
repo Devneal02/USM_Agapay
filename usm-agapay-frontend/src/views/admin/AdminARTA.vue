@@ -414,18 +414,17 @@ onBeforeUnmount(() => {
     <!-- Filters & Active Tickets Table -->
     <section class="editorial-card overflow-hidden">
       <div
-        class="px-6 py-5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4"
+        class="pl-4 pr-6 py-5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4"
       >
         <div>
-          <SectionLabel>Active</SectionLabel>
-          <CardHeading tag="h3" size="lg" class="mt-1">Active Tickets &mdash; Compliance Status</CardHeading>
+          <CardHeading tag="h3" size="lg">Active Tickets &mdash; Compliance Status</CardHeading>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <div class="flex p-1 bg-muted/50 border border-border rounded-lg">
             <button
               v-for="opt in [
                 { value: '', label: 'All Statuses' },
-                { value: 'on_track', label: 'On Track' },
+                { value: 'on_track', label: 'Compliant' },
                 { value: 'warning', label: 'Warning' },
                 { value: 'breach', label: 'Breach' }
               ]"
@@ -437,9 +436,6 @@ onBeforeUnmount(() => {
               {{ opt.label }}
             </button>
           </div>
-          <span class="text-xs font-semibold px-2 py-1 rounded-md bg-primary/10 text-primary border border-primary/20 whitespace-nowrap">
-            {{ pagination.total }} Total
-          </span>
         </div>
       </div>
 
@@ -663,7 +659,7 @@ onBeforeUnmount(() => {
 
       <!-- Pagination -->
       <div
-        v-if="pagination.last_page > 1"
+        v-if="pagination.total > 0"
         class="px-5 py-3 border-t border-border flex flex-wrap items-center justify-between gap-2"
       >
         <span class="text-xs text-muted-foreground">

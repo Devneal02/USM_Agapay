@@ -7,14 +7,6 @@
     >
       <template #actions>
         <div class="flex items-center gap-3">
-          <span
-            v-if="notifications.unreadCount > 0"
-            :key="notifications.unreadCount"
-            class="unread-badge font-mono-tabular"
-            aria-live="polite"
-          >
-            {{ t('notifications.page.unreadCount', { count: notifications.unreadCount }) }}
-          </span>
           <button
             type="button"
             class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -88,10 +80,16 @@
               <component :is="getNotificationIcon(formatNotification(notification).actionKey)" :size="16" />
             </span>
             <div class="min-w-0 flex-1">
-              <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-2">
                 <p class="text-[15px] font-medium text-foreground text-pretty">
                   {{ formatNotification(notification).title }}
                 </p>
+                <span
+                  v-if="notification.message_count > 1"
+                  class="px-1.5 py-0.5 text-[11px] font-semibold rounded-full bg-primary/10 text-primary shrink-0"
+                >
+                  {{ notification.message_count }}
+                </span>
               </div>
               <div class="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground text-pretty">
                 <span>{{ formatNotification(notification).message }}</span>
@@ -108,12 +106,7 @@
             >
               {{ t('notifications.page.read') }}
             </button>
-            <span
-              v-if="notification.message_count > 1"
-              class="px-2 py-0.5 text-xs font-semibold rounded-full bg-muted text-muted-foreground shrink-0"
-            >
-              {{ notification.message_count }}
-            </span>
+
         </li>
       </TransitionGroup>
 

@@ -8,21 +8,13 @@
     >
       <template #actions>
         <RouterLink
-          v-if="context.canCreateTickets"
+          v-if="context.canCreateTickets && !auth.isClient"
           to="/tickets/new"
           class="btn btn-primary"
         >
           <Plus :size="16" aria-hidden="true" />
           {{ t('dashboard.client.newRequest') }}
         </RouterLink>
-        <button
-          type="button"
-          class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
-          @click="refreshAll"
-        >
-          <RefreshCcw :size="16" aria-hidden="true" />
-          {{ t('common.refresh') }}
-        </button>
       </template>
     </AppPageHeader>
 
@@ -54,7 +46,7 @@
 <script setup>
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Plus, RefreshCcw } from 'lucide-vue-next';
+import { Plus } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import RegistryGrid from '@/components/layout/RegistryGrid.vue';
 import { usePageContext } from '@/composables/usePageContext';
@@ -65,10 +57,6 @@ const { auth, can, context } = usePageContext();
 const { t } = useI18n();
 
 const refreshNonce = ref(0);
-
-function refreshAll() {
-  refreshNonce.value += 1;
-}
 
 const greeting = computed(() => {
   const h = new Date().getHours();

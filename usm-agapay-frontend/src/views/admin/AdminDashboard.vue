@@ -6,15 +6,6 @@
       :subtitle="t('admin.dashboard.subtitle')"
     >
       <template #actions>
-        <button
-          type="button"
-          class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          :disabled="reports.loading"
-          @click="load"
-        >
-          <RefreshCcw :size="16" aria-hidden="true" :class="reports.loading ? 'animate-spin' : ''" />
-          {{ t('admin.dashboard.refresh') }}
-        </button>
       </template>
     </AppPageHeader>
 
@@ -292,7 +283,6 @@ import {
     FileClock,
     FolderOpen,
     Loader2,
-    RefreshCcw,
     Send,
     ShieldCheck,
     Star,

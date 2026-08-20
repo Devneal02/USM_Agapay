@@ -205,14 +205,28 @@
               </div>
             </div>
 
-            <div v-if="hasMore">
+            <!-- Services Pagination Footer -->
+            <div v-if="serviceTotalPages > 1" class="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-border/40">
               <button
                 type="button"
-                class="btn btn-ghost w-full"
-                @click="showMore"
+                class="btn btn-ghost p-1.5 h-8 w-8 rounded-full flex items-center justify-center border border-border/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                :disabled="servicePage === 1"
+                @click="servicePage--"
+                aria-label="Previous page"
               >
-                {{ t('ticket.create.fields.showMoreServices', 'Show more services') }}
-                <span class="text-muted-foreground">({{ filteredServices.length - displayedServices.length }})</span>
+                <ChevronLeft :size="16" />
+              </button>
+              <span class="text-xs font-semibold text-muted-foreground min-w-[3rem] text-center font-mono-tabular">
+                {{ servicePage }} / {{ serviceTotalPages }}
+              </span>
+              <button
+                type="button"
+                class="btn btn-ghost p-1.5 h-8 w-8 rounded-full flex items-center justify-center border border-border/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                :disabled="servicePage === serviceTotalPages"
+                @click="servicePage++"
+                aria-label="Next page"
+              >
+                <ChevronRight :size="16" />
               </button>
             </div>
           </div>
@@ -317,6 +331,22 @@
 
           <div class="space-y-6 w-full">
             <div class="border rounded-xl overflow-hidden bg-card shadow-sm divide-y">
+              <!-- Review Office -->
+              <div v-if="selectedService?.office?.name" class="p-5 sm:p-6 relative group flex items-start gap-4 md:gap-5 transition-colors hover:bg-muted/30">
+                <div class="mt-1 shrink-0 bg-primary/10 p-2.5 rounded-xl text-primary">
+                  <Building2 :size="20" aria-hidden="true" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="flex-1 min-w-0">
+                      <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">Office</h3>
+                      <p class="font-medium text-foreground text-base truncate">{{ selectedService?.office?.name }}</p>
+                    </div>
+                    <button @click="goToStep(1)" type="button" class="text-xs font-semibold text-primary hover:underline focus:underline opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap mt-1">Edit</button>
+                  </div>
+                </div>
+              </div>
+
               <!-- Review Service -->
               <div class="p-5 sm:p-6 relative group flex items-start gap-4 md:gap-5 transition-colors hover:bg-muted/30">
                 <div class="mt-1 shrink-0 bg-primary/10 p-2.5 rounded-xl text-primary">
@@ -327,7 +357,6 @@
                     <div class="flex-1 min-w-0">
                       <h3 class="text-[11px] font-bold text-muted-foreground uppercase tracking-widest mb-1.5">Service</h3>
                       <p class="font-medium text-foreground text-base truncate">{{ selectedService?.name }}</p>
-                      <p class="text-sm text-muted-foreground mt-0.5 truncate">{{ selectedService?.office?.name }}</p>
                     </div>
                     <button @click="goToStep(1)" type="button" class="text-xs font-semibold text-primary hover:underline focus:underline opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap mt-1">Edit</button>
                   </div>
@@ -382,7 +411,7 @@
       </div> <!-- /Main Content Area -->
 
       <!-- Footer Actions -->
-      <div class="px-6 md:px-8 py-4 border-t bg-muted/5 flex flex-wrap items-center justify-between gap-2">
+      <div class="px-4 py-3 sm:px-6 md:px-8 border-t bg-muted/5 flex flex-row items-center justify-between gap-2 min-w-0">
         <button 
           v-if="currentStep > 1" 
           type="button" 
@@ -447,6 +476,7 @@ import {
     Send,
     Building2,
     ChevronRight,
+    ChevronLeft,
     Briefcase,
     FileText,
     Paperclip,
@@ -516,9 +546,6 @@ const availableOffices = computed(() => {
 const {
     query: serviceSearch,
     filtered: filteredServices,
-    visible: displayedServices,
-    hasMore,
-    showMore,
     searchActive,
 } = useCollection(
     computed(() => {
@@ -534,6 +561,22 @@ const {
         searchKeys: ['name', 'description', 'office.name'],
     },
 );
+
+const servicePage = ref(1);
+const pageSize = 8;
+
+const serviceTotalPages = computed(() => {
+    return Math.ceil(filteredServices.value.length / pageSize);
+});
+
+const displayedServices = computed(() => {
+    const start = (servicePage.value - 1) * pageSize;
+    return filteredServices.value.slice(start, start + pageSize);
+});
+
+watch([serviceSearch, selectedOffice], () => {
+    servicePage.value = 1;
+});
 
 const matchingOffices = computed(() => {
     if (!searchActive.value) return [];

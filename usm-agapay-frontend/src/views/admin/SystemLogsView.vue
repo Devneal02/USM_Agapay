@@ -21,18 +21,18 @@
     <div class="flex flex-col">
       <!-- ── Filter Toolbar ──────────────────────────────────── -->
       <div class="toolbar" aria-label="System log filters">
-        <div class="relative min-w-[220px] flex-1">
+        <div class="relative flex-1 min-w-0">
           <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             v-model.trim="filters.search"
             type="search"
-            class="input pl-9"
+            class="input pl-9 w-full"
             placeholder="Search messages…"
           >
         </div>
 
         <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-          <select v-model="filters.level" class="select flex-1 sm:max-w-[155px]" aria-label="Filter by level">
+          <select v-model="filters.level" class="select w-full sm:w-auto sm:max-w-[155px]" aria-label="Filter by level">
             <option value="">All levels</option>
             <option v-for="lvl in levels" :key="lvl" :value="lvl">{{ lvl }}</option>
           </select>

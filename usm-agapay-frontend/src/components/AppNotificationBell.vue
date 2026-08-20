@@ -38,7 +38,7 @@
         v-if="open"
         role="dialog"
         :aria-label="t('notifications.bell.title')"
-        class="fixed inset-x-3 top-14 z-50 bg-popover border border-border rounded-lg shadow-xl overflow-hidden text-popover-foreground origin-top-right sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 sm:w-[360px] sm:max-w-[calc(100vw-1.5rem)]"
+        class="absolute right-0 top-10 z-50 w-[290px] sm:w-[325px] bg-popover border border-border rounded-lg shadow-xl overflow-hidden text-popover-foreground origin-top-right"
       >
         <header class="px-4 py-3 border-b border-border flex items-center justify-between gap-3">
           <div class="min-w-0">
@@ -154,11 +154,13 @@ import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Bell } from 'lucide-vue-next';
 import { useNotificationsStore } from '@/stores/notifications';
+import { useAuthStore } from '@/stores/auth';
 import { useI18n } from '@/composables/useI18n';
 import { useFormat } from '@/composables/useFormat';
 import { useNotificationFormat } from '@/composables/useNotificationFormat';
 
 const notifications = useNotificationsStore();
+const authStore = useAuthStore();
 const { t } = useI18n();
 const { formatDate } = useFormat();
 const { formatNotification, getNotificationIcon, getNotificationColor } = useNotificationFormat();

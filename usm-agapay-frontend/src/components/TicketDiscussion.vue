@@ -55,14 +55,22 @@
         :class="isOwn(item) ? 'ml-auto flex-row-reverse' : 'mr-auto flex-row'"
       >
         <!-- Avatar -->
-        <div 
-          :class="[
-            'size-7 sm:size-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold shadow-xs select-none',
-            item.isStaff ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
-          ]"
-          :title="item.author"
-        >
-          {{ initials(item.author) }}
+        <div class="size-7 sm:size-8 rounded-full shrink-0 shadow-xs overflow-hidden select-none" :title="item.author">
+          <img 
+            v-if="item.avatarUrl"
+            :src="item.avatarUrl"
+            :alt="item.author"
+            class="w-full h-full object-cover"
+          />
+          <div 
+            v-else
+            :class="[
+              'w-full h-full flex items-center justify-center text-xs font-bold',
+              item.isStaff ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
+            ]"
+          >
+            {{ initials(item.author) }}
+          </div>
         </div>
 
         <!-- Bubble Wrapper -->
@@ -603,6 +611,7 @@ const mixedFeed = computed(() => {
         author: maskName(c.user?.name || c.author || 'Unknown', c.user?.role),
         isStaff: c.isStaff !== undefined ? c.isStaff : (c.user?.role && c.user.role !== 'client'),
         userId: c.user?.id || c.userId || null,
+        avatarUrl: c.user?.avatar_url || null,
         delivered_at: c.delivered_at || null,
         seen_at: c.seen_at || null,
         created_at: c.created_at
@@ -621,6 +630,7 @@ const mixedFeed = computed(() => {
         author: maskName(a.user?.name || a.author || 'Unknown', a.user?.role),
         isStaff: a.isStaff !== undefined ? a.isStaff : (a.user?.role && a.user.role !== 'client'),
         userId: a.user?.id || a.userId || null,
+        avatarUrl: a.user?.avatar_url || null,
         attachmentId: a.id,
         created_at: a.created_at
       });

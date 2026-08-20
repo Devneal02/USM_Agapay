@@ -286,7 +286,7 @@ class UniversityPerformanceService
                 ->when($filters['category'] ?? null, fn($q, $v) => $q->whereHas('service', fn($sq) => $sq->where('name', $v)))
                 ->whereIn('status', ['open', 'in_progress', 'resolved', 'closed'])
                 ->count();
-            return ['office_name' => $office->name, 'count' => $count];
+            return ['office_name' => $office->name, 'office_code' => $office->code, 'count' => $count];
         })->toArray();
     }
 

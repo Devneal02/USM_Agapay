@@ -284,19 +284,6 @@ const routes = [
     },
   },
 
-  // ── My Evaluations (pending + completed) ───────────────────
-  {
-    path: "/evaluations",
-    name: "my-evaluations",
-    component: EvaluationsView,
-    meta: {
-      requiresAuth: true,
-      permission: "evaluations.submit",
-      layout: "app",
-      titleKey: "page.evaluations",
-      breadcrumb: [{ label: "Evaluations" }],
-    },
-  },
 
   {
     path: "/admin/evaluations",

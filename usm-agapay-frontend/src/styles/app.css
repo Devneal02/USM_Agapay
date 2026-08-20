@@ -611,22 +611,28 @@
             align-items: stretch;
         }
 
+        .page-header .actions {
+            flex-wrap: wrap;
+        }
+
         .panel-header {
             align-items: flex-start;
             flex-wrap: wrap;
         }
 
         .toolbar {
-            flex-direction: column;
-            align-items: stretch;
+            flex-wrap: wrap;
         }
 
-        .toolbar > *,
-        .toolbar .btn,
-        .toolbar .input,
-        .toolbar .select {
+        .toolbar > *:not(.btn):not(.btn-ghost):not(.btn-primary):not(.btn-danger):not(.btn-warning) {
             width: 100%;
             max-width: none;
+        }
+
+        .toolbar > .relative {
+            width: 100%;
+            max-width: none;
+            flex: 1 1 100%;
         }
 
         .btn {
@@ -985,12 +991,12 @@
 
     @media (max-width: 639px) {
         .modal-footer {
-            flex-direction: column-reverse;
-            align-items: stretch;
+            flex-wrap: wrap;
         }
 
         .modal-footer .btn {
-            width: 100%;
+            flex: 1 1 0;
+            min-width: 0;
         }
     }
 

@@ -3,23 +3,25 @@
     <!-- Impersonation Banner -->
     <div
       v-if="authStore.isImpersonating"
-      class="relative z-[60] flex items-center gap-2 px-3 sm:px-5 py-2 bg-emerald-500/10 border-b border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0"
+      class="relative z-[60] flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-emerald-500/10 border-b border-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0"
       role="banner"
     >
-      <UserCog :size="15" class="shrink-0" aria-hidden="true" />
-      <p class="flex-1 min-w-0 truncate text-[13px] font-medium">
-        {{ t("auth.impersonation.banner") }}
-        <span class="font-semibold">{{ authStore.user?.name }}</span>
-      </p>
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <UserCog :size="14" class="shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+        <p class="flex-1 min-w-0 truncate text-[11px] sm:text-[13px] font-medium">
+          {{ t("auth.impersonation.banner") }}
+          <span class="font-semibold">{{ authStore.user?.name }}</span>
+        </p>
+      </div>
       <button
         type="button"
         @click="handleStopImpersonation"
         :disabled="authStore.loading"
-        class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-xs font-semibold transition-colors duration-150 hover:bg-emerald-500/20 disabled:opacity-60 text-emerald-700 dark:text-emerald-400"
+        class="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] sm:text-xs font-semibold transition-colors duration-150 hover:bg-emerald-500/25 disabled:opacity-60 text-emerald-700 dark:text-emerald-400 shrink-0"
       >
         <Loader2
           v-if="authStore.loading"
-          :size="13"
+          :size="10"
           class="animate-spin motion-reduce:animate-none"
         />
         {{ t("auth.impersonation.stop") }}
@@ -39,7 +41,7 @@
       <div
         v-if="ui.sidebarOpen"
         @click="ui.closeMobileSidebar()"
-        class="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 md:hidden"
+        class="absolute inset-0 bg-black/40 backdrop-blur-md z-[45] md:hidden"
         aria-hidden="true"
       />
     </Transition>
@@ -47,7 +49,7 @@
     <!-- Sidebar -->
     <aside
       :class="[
-        'fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:relative md:flex md:pt-0 transition-all duration-300',
+        'absolute inset-y-0 left-0 z-50 flex w-64 flex-col bg-sidebar border-r border-sidebar-border pt-[env(safe-area-inset-top)] md:relative md:inset-y-auto md:left-auto md:z-auto md:flex md:pt-0 transition-all duration-300',
         ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
         ui.sidebarCollapsed ? 'md:w-[72px]' : 'md:w-64',
       ]"
@@ -257,6 +259,40 @@
           </div>
         </div>
       </nav>
+
+      <!-- Mobile Profile Footer -->
+      <div class="md:hidden border-t border-sidebar-border px-3 py-3 shrink-0">
+        <RouterLink
+          :to="'/profile'"
+          class="flex items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-sidebar-accent/60 transition-colors duration-150"
+          @click="ui.closeMobileSidebar()"
+        >
+          <img
+            v-if="authStore.user?.avatar_url"
+            :src="authStore.user.avatar_url"
+            :alt="authStore.user?.name"
+            class="w-9 h-9 rounded-full object-cover shrink-0"
+            referrerpolicy="no-referrer"
+          />
+          <div
+            v-else
+            class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0"
+          >
+            <span class="text-white text-xs font-semibold">{{ avatarInitials }}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold text-sidebar-foreground truncate leading-tight">{{ authStore.fullName }}</p>
+            <p class="text-xs text-sidebar-foreground/60 truncate leading-tight">{{ authStore.user?.email }}</p>
+          </div>
+        </RouterLink>
+        <button
+          class="w-full flex items-center gap-2.5 rounded-lg px-4 py-2 mt-1 text-sm text-red-500 dark:text-red-400 hover:bg-red-500/10 transition-colors duration-150"
+          @click="handleLogout"
+        >
+          <LogOut :size="15" />
+          {{ t('common.signOut') }}
+        </button>
+      </div>
     </aside>
 
     <!-- Main Content Area -->
@@ -281,15 +317,7 @@
 
         <div class="hidden md:block flex-1" />
 
-        <!-- Role Badge -->
-          <span
-            :class="[
-              'hidden sm:inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
-              roleColor,
-            ]"
-          >
-            {{ roleLabel }}
-          </span>
+
 
         <!-- Office Badge -->
         <span
@@ -298,6 +326,16 @@
         >
           <Building2 :size="12" class="text-muted-foreground" />
           {{ authStore.user.offices.map(o => o.name).join(', ') }}
+        </span>
+
+        <!-- Role Badge -->
+        <span
+          :class="[
+            'inline-flex items-center gap-1 text-xs rounded-full px-2.5 py-0.5 font-medium shrink-0 shadow-xs',
+            roleColor,
+          ]"
+        >
+          {{ roleLabel }}
         </span>
 
         <!-- Language Switcher (English / Tagalog / Bisaya) -->
@@ -318,7 +356,7 @@
         <AppNotificationBell v-if="authStore.hasPermission('notifications.view')" />
 
         <!-- User Profile Dropdown -->
-        <div class="relative" v-click-outside="() => (profileOpen = false)">
+        <div class="relative hidden md:block" v-click-outside="() => (profileOpen = false)">
           <button
             @click="profileOpen = !profileOpen"
             class="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted transition-colors duration-150 active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -368,16 +406,7 @@
               v-if="profileOpen"
               class="absolute right-0 top-10 w-56 bg-popover border border-border rounded-lg shadow-lg py-1 z-50 text-popover-foreground"
             >
-              <div class="px-3 py-2 border-b border-border block sm:hidden">
-                <span
-                  :class="[
-                    'inline-flex items-center gap-1 text-xs rounded-full px-2 py-0.5 font-medium',
-                    roleColor,
-                  ]"
-                >
-                  {{ roleLabel }}
-                </span>
-              </div>
+
               <RouterLink
                 to="/profile"
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-foreground hover:bg-muted active:scale-[0.99] transform-gpu"

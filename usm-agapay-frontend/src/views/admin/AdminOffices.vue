@@ -19,11 +19,11 @@
     </AppPageHeader>
 
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative flex-1 min-w-0">
         <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <input v-model.trim="search" type="search" class="input pl-9" :placeholder="t('admin.offices.searchPlaceholder')">
+        <input v-model.trim="search" type="search" class="input pl-9 w-full" :placeholder="t('admin.offices.searchPlaceholder')">
       </div>
-      <button type="button" class="btn btn-ghost" :disabled="offices.loading" @click="load">
+      <button type="button" class="btn btn-ghost shrink-0" :disabled="offices.loading" @click="load">
         <RefreshCcw :size="15" aria-hidden="true" :class="offices.loading ? 'animate-spin' : ''" />
         {{ t('common.refresh') }}
       </button>
@@ -35,7 +35,7 @@
     </div>
 
     <!-- Responsive Data Table -->
-    <div class="overflow-hidden rounded-lg border border-border bg-card">
+    <div class="overflow-x-auto rounded-lg border border-border bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-border bg-muted/30">

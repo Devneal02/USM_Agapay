@@ -8,7 +8,7 @@
 
     <!-- Toolbar -->
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative flex-1 min-w-0">
         <Search
           :size="16"
           class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -17,13 +17,13 @@
         <input
           v-model.trim="search"
           type="search"
-          class="input pl-9"
+          class="input pl-9 w-full"
           placeholder="Search by ticket or client..."
           aria-label="Search results"
         >
       </div>
 
-      <button type="button" class="btn btn-ghost" :disabled="store.loading" @click="load">
+      <button type="button" class="btn btn-ghost shrink-0" :disabled="store.loading" @click="load">
         <RefreshCcw :size="15" aria-hidden="true" :class="store.loading ? 'animate-spin' : ''" />
         Refresh
       </button>

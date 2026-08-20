@@ -19,6 +19,7 @@ class CommentResource extends JsonResource
                 'id' => $this->user->id,
                 'name' => $this->user->name,
                 'role' => $this->user->role,
+                'avatar_url' => $this->user->avatar_url,
             ]),
         ];
     }

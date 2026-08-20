@@ -19,7 +19,7 @@
     </AppPageHeader>
 
     <div class="toolbar">
-      <div class="relative min-w-[220px] flex-1">
+      <div class="relative flex-1 min-w-0">
         <Search
           :size="16"
           class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
@@ -28,21 +28,23 @@
         <input
           v-model.trim="search"
           type="search"
-          class="input pl-9"
+          class="input pl-9 w-full"
           :placeholder="t('admin.faq.searchPlaceholder')"
           :aria-label="t('admin.faq.searchAria')"
         >
       </div>
 
-      <select v-model="categoryFilter" class="select max-w-[180px]" :aria-label="t('admin.faq.filterCategoryAria')">
-        <option value="">{{ t('admin.faq.allCategories') }}</option>
-        <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
-      </select>
+      <div class="flex gap-2 w-full sm:w-auto">
+        <select v-model="categoryFilter" class="select w-full sm:w-auto sm:max-w-[180px]" :aria-label="t('admin.faq.filterCategoryAria')">
+          <option value="">{{ t('admin.faq.allCategories') }}</option>
+          <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+        </select>
 
-      <button type="button" class="btn btn-ghost" :disabled="faq.loading" @click="loadFaqs">
-        <RefreshCcw :size="15" aria-hidden="true" :class="faq.loading ? 'animate-spin' : ''" />
-        {{ t('common.refresh') }}
-      </button>
+        <button type="button" class="btn btn-ghost shrink-0" :disabled="faq.loading" @click="loadFaqs">
+          <RefreshCcw :size="15" aria-hidden="true" :class="faq.loading ? 'animate-spin' : ''" />
+          {{ t('common.refresh') }}
+        </button>
+      </div>
     </div>
 
     <div v-if="faq.error" class="error-strip mb-4" role="alert">

@@ -28,7 +28,7 @@
               <slot name="description">{{ description }}</slot>
             </div>
           </div>
-          <div class="px-6 pb-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 shrink-0">
+          <div class="px-6 pb-6 flex flex-row flex-wrap justify-end gap-2 shrink-0">
             <button
               ref="cancelEl"
               type="button"

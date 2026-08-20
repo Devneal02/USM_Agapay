@@ -158,9 +158,15 @@
 
           <!-- Form Actions -->
           <div class="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-border">
-            <button type="button" @click="handleSave" :disabled="loading || saving" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
-              <Loader2 v-if="saving" :size="16" class="animate-spin" />
-              {{ saving ? 'Saving...' : (isEdit ? t('evaluationBuilder.save') : 'Create Template') }}
+            <button type="button" @click="handleSave" :disabled="loading || saving" class="btn btn-primary shadow-sm disabled:opacity-70">
+              <template v-if="saving">
+                <Loader2 :size="14" class="animate-spin" aria-hidden="true" />
+                Saving...
+              </template>
+              <template v-else>
+                <Save :size="14" aria-hidden="true" />
+                {{ isEdit ? t('evaluationBuilder.save') : 'Create Template' }}
+              </template>
             </button>
           </div>
         </template>
@@ -210,7 +216,7 @@
 import { ref, computed, nextTick, onMounted } from 'vue';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router';
 import { isEqual } from 'lodash-es';
-import { Plus, Trash2, GripVertical, Star, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X } from 'lucide-vue-next';
+import { Plus, Trash2, GripVertical, Star, List, AlignLeft, Hash, CheckSquare, ToggleLeft, Loader2, AlertCircle, X, Save } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import SectionLabel from '@/components/SectionLabel.vue';

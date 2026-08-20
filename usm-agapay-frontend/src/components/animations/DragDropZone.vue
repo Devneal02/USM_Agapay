@@ -3,7 +3,7 @@
         <label
             v-if="!hideDropzone && !readonly"
             :class="[
-                'relative flex flex-col items-center justify-center gap-2 px-6 py-10 text-center',
+                'relative flex flex-col items-center justify-center gap-1.5 px-4 py-6 sm:px-6 sm:py-10 text-center',
                 'rounded-xl border-2 border-dashed cursor-pointer select-none',
                 'transition-all duration-200 ease-out motion-reduce:transition-none motion-reduce:duration-0',
                 isDragging
@@ -22,13 +22,13 @@
         >
             <div
                 :class="[
-                    'w-12 h-12 rounded-full flex items-center justify-center',
+                    'w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center',
                     'bg-primary/10 text-primary',
                     'transition-transform duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0',
                     isDragging ? 'scale-110 motion-reduce:scale-100' : 'scale-100',
                 ]"
             >
-                <UploadCloud :size="22" />
+                <UploadCloud class="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
 
             <div class="space-y-1">
