@@ -4,27 +4,6 @@
   >
 
     <div class="relative z-10 mx-auto w-full max-w-xl">
-      <!-- Branding header -->
-      <div class="flex items-center gap-3 mb-8 sm:mb-10 motion-safe:animate-slide-up" style="animation-delay: 60ms">
-        <span
-          class="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-border dark:bg-card shrink-0"
-        >
-          <img
-            src="/logo.png"
-            alt=""
-            class="h-7 w-7 object-contain"
-          />
-        </span>
-        <span class="flex flex-col leading-none min-w-0">
-          <span class="text-base font-semibold tracking-tight text-foreground truncate">
-            {{ t('brand.name') }}
-          </span>
-          <span class="mt-1 text-[8px] font-medium uppercase tracking-[0.18em] text-muted-foreground truncate">
-            {{ t('brand.tagline') }}
-          </span>
-        </span>
-      </div>
-
       <h1
         class="motion-safe:animate-slide-up text-4xl font-bold leading-[1.05] tracking-[-0.04em] text-foreground sm:text-5xl xl:text-[3.4rem]"
         style="animation-delay: 120ms"

@@ -54,54 +54,68 @@
       <span>{{ store.error }}</span>
     </div>
 
-    <!-- Loading skeletons -->
-    <div v-if="store.loading" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-live="polite">
-      <SkeletonLoader v-for="n in 6" :key="`skel-${n}`" type="card" />
-    </div>
-
-    <!-- Table -->
-    <div v-else-if="filteredTemplates.length" class="table-wrap">
-      <table class="data-table">
+    <!-- Responsive Data Table -->
+    <div class="overflow-x-auto rounded-lg border border-border bg-card">
+      <table class="w-full text-sm">
         <thead>
-          <tr>
-          <th scope="col">Template Name</th>
-            <th scope="col">Status</th>
-            <th scope="col">Questions</th>
-            <th scope="col">Services</th>
-            <th scope="col">Date Created</th>
-            <th scope="col" class="text-right">Actions</th>
+          <tr class="border-b border-border bg-muted/30">
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Template Name</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Questions</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Services</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date Created</th>
+            <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="template in filteredTemplates" :key="template.id">
-            <td class="align-middle">
-              <div class="font-medium text-foreground">{{ template.name }}</div>
-              <div class="text-xs text-muted-foreground mt-0.5 max-w-[300px] truncate">{{ template.description || 'No description provided' }}</div>
-            </td>
-            <td class="align-middle">
-              <StatusBadge :status="template.active" />
-            </td>
-            <td class="text-muted-foreground align-middle">
-              <div class="flex items-center gap-1.5">
-                <ClipboardList :size="14" class="text-primary/70" />
-                <span class="tabular-nums">{{ template.questions?.length ?? 0 }}</span>
-              </div>
-            </td>
-            <td class="text-muted-foreground align-middle">
-              <div class="flex items-center gap-1.5">
-                <Layers :size="14" class="text-primary/70" />
-                <span class="tabular-nums">{{ template.services_count ?? 0 }}</span>
-              </div>
-            </td>
-            <td class="text-sm text-muted-foreground align-middle">
-              {{ formatDate(template.created_at) }}
-            </td>
-            <td class="text-right align-middle">
-              <TableActionMenu>
-                <template #default="{ close }">
+        <tbody class="divide-y divide-border">
+          <template v-if="store.loading">
+            <tr>
+              <td :colspan="6" class="p-0">
+                <SkeletonLoader type="table-row" :lines="6" />
+              </td>
+            </tr>
+          </template>
+          <template v-else-if="filteredTemplates.length === 0">
+            <tr>
+              <td :colspan="6">
+                <EmptyState
+                  variant="editorial"
+                  title="No Templates Found"
+                  :description="search ? 'No templates match your search.' : 'You haven\'t created any evaluation templates yet.'"
+                >
+                  <template #icon><ClipboardList :size="22" /></template>
+                </EmptyState>
+              </td>
+            </tr>
+          </template>
+          <template v-else>
+            <tr v-for="template in filteredTemplates" :key="template.id" class="transition-colors hover:bg-muted/20">
+              <td class="px-4 py-3 align-middle">
+                <div class="font-medium text-foreground">{{ template.name }}</div>
+                <div class="text-xs text-muted-foreground mt-0.5 max-w-[300px] truncate">{{ template.description || 'No description provided' }}</div>
+              </td>
+              <td class="px-4 py-3 align-middle">
+                <StatusBadge :status="template.active" />
+              </td>
+              <td class="px-4 py-3 text-muted-foreground align-middle">
+                <div class="flex items-center gap-1.5">
+                  <ClipboardList :size="14" class="text-primary/70" />
+                  <span class="font-mono-tabular tabular-nums">{{ template.questions?.length ?? 0 }}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-muted-foreground align-middle">
+                <div class="flex items-center gap-1.5">
+                  <Layers :size="14" class="text-primary/70" />
+                  <span class="font-mono-tabular tabular-nums">{{ template.services_count ?? 0 }}</span>
+                </div>
+              </td>
+              <td class="px-4 py-3 text-sm text-muted-foreground align-middle">
+                {{ formatDate(template.created_at) }}
+              </td>
+              <td class="px-4 py-3 text-right align-middle">
+                <TableActionMenu v-slot="{ close }">
                   <button
                     type="button"
-                    class="table-row-action"
                     @click="openPreview(template); close()"
                   >
                     <Eye :size="14" />
@@ -110,7 +124,6 @@
                   <button
                     v-can="'evaluations.template.assign'"
                     type="button"
-                    class="table-row-action"
                     @click="openAssignPanel(template); close()"
                   >
                     <Link2 :size="14" />
@@ -119,7 +132,6 @@
                   <router-link
                     v-can="'evaluations.template.edit'"
                     :to="`/admin/evaluations/${template.id}/edit`"
-                    class="table-row-action"
                     @click="close"
                   >
                     <Pencil :size="14" />
@@ -128,31 +140,19 @@
                   <button
                     v-can="'evaluations.template.delete'"
                     type="button"
-                    class="text-danger table-row-action"
+                    class="text-danger"
                     @click="confirmDelete(template); close()"
                   >
                     <Trash2 :size="14" />
                     Delete
                   </button>
-                </template>
-              </TableActionMenu>
-            </td>
-          </tr>
+                </TableActionMenu>
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>
-
-    <!-- Empty State -->
-    <EmptyState
-      v-else
-      variant="editorial"
-      title="No Templates Found"
-      :description="search ? 'No templates match your search.' : 'You haven\'t created any evaluation templates yet.'"
-      action-label="Create Template"
-      @action="$router.push('/admin/evaluations/create')"
-    >
-      <template #icon><Star :size="22" /></template>
-    </EmptyState>
 
     <!-- ─── Assign Services Slide-over ─── -->
     <AnimatedTransition variant="slide-left">

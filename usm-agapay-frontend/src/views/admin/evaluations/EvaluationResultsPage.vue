@@ -35,28 +35,31 @@
       <span>{{ store.error }}</span>
     </div>
 
-    <!-- Table -->
-    <div class="table-wrap">
-      <table class="data-table">
+    <!-- Responsive Data Table -->
+    <div class="overflow-x-auto rounded-lg border border-border bg-card">
+      <table class="w-full text-sm">
         <thead>
-          <tr>
-              <th>Ticket ID</th>
-              <th>Client</th>
-              <th>Template</th>
-              <th>Service</th>
-              <th>Date Created</th>
-              <th>Date Submitted</th>
-              <th class="text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="store.loading && !evaluations.length">
-              <td colspan="7" class="text-center">
-                <Loader2 :size="24" class="animate-spin mx-auto text-primary/50" />
+          <tr class="border-b border-border bg-muted/30">
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ticket ID</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Client</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Template</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Service</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date Created</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date Submitted</th>
+            <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <template v-if="store.loading && !evaluations.length">
+            <tr>
+              <td :colspan="7" class="p-0">
+                <SkeletonLoader type="table-row" :lines="6" />
               </td>
             </tr>
-            <tr v-else-if="!filteredEvaluations.length">
-              <td colspan="7">
+          </template>
+          <template v-else-if="!filteredEvaluations.length">
+            <tr>
+              <td :colspan="7">
                 <EmptyState
                   variant="editorial"
                   title="No feedback found"
@@ -66,13 +69,15 @@
                 </EmptyState>
               </td>
             </tr>
-            <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id">
-              <td class="font-medium text-foreground">
+          </template>
+          <template v-else>
+            <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id" class="transition-colors hover:bg-muted/20">
+              <td class="px-4 py-3 align-middle font-medium text-foreground font-mono-tabular">
                 <router-link :to="`/tickets/${evaluation.ticket_id}`" class="hover:text-primary hover:underline">
                   #{{ evaluation.ticket_id.split('-')[0] }}
                 </router-link>
               </td>
-              <td>
+              <td class="px-4 py-3 align-middle">
                 <div class="flex items-center gap-2">
                   <img
                     v-if="evaluation.client?.avatar_url"
@@ -90,49 +95,46 @@
                   <span class="text-foreground truncate max-w-[150px]">{{ evaluation.client?.name || 'Unknown' }}</span>
                 </div>
               </td>
-              <td class="text-muted-foreground">
+              <td class="px-4 py-3 align-middle text-muted-foreground">
                 {{ evaluation.template?.name || 'N/A' }}
               </td>
-              <td class="text-muted-foreground truncate max-w-[150px]">
+              <td class="px-4 py-3 align-middle text-muted-foreground truncate max-w-[150px]">
                 {{ evaluation.ticket?.service?.name || 'N/A' }}
               </td>
-              <td class="text-muted-foreground">
+              <td class="px-4 py-3 align-middle text-muted-foreground whitespace-nowrap">
                 {{ formatDate(evaluation.created_at) }}
               </td>
-              <td class="text-muted-foreground">
+              <td class="px-4 py-3 align-middle text-muted-foreground whitespace-nowrap">
                 {{ formatDate(evaluation.submitted_at) }}
               </td>
-              <td class="text-right">
-                <TableActionMenu>
-                  <template #default="{ close }">
-                    <router-link
-                      :to="`/admin/evaluations/results/${evaluation.id}`"
-                      class="table-row-action"
-                      @click="close"
-                    >
-                      <Eye :size="14" />
-                      View
-                    </router-link>
-                    <button
-                      type="button"
-                      class="text-danger table-row-action"
-                      @click="confirmDelete(evaluation); close()"
-                    >
-                      <Trash2 :size="14" />
-                      Delete
-                    </button>
-                  </template>
+              <td class="px-4 py-3 align-middle text-right">
+                <TableActionMenu v-slot="{ close }">
+                  <router-link
+                    :to="`/admin/evaluations/results/${evaluation.id}`"
+                    @click="close"
+                  >
+                    <Eye :size="14" />
+                    View
+                  </router-link>
+                  <button
+                    type="button"
+                    class="text-danger"
+                    @click="confirmDelete(evaluation); close()"
+                  >
+                    <Trash2 :size="14" />
+                    Delete
+                  </button>
                 </TableActionMenu>
               </td>
             </tr>
-          </tbody>
-        </table>
-      </div>
-      
+          </template>
+        </tbody>
+      </table>
+
       <!-- Pagination -->
-      <div v-if="meta.last_page > 1" class="panel-footer border-t border-border px-6 py-3 flex items-center justify-between">
+      <div v-if="meta.last_page > 1" class="border-t border-border px-4 py-3 flex items-center justify-between bg-card shrink-0">
         <div class="text-xs text-muted-foreground">
-          Showing <span class="font-medium text-foreground">{{ (meta.current_page - 1) * meta.per_page + 1 }}</span> to <span class="font-medium text-foreground">{{ Math.min(meta.current_page * meta.per_page, meta.total) }}</span> of <span class="font-medium text-foreground">{{ meta.total }}</span> results
+          Showing <span class="font-medium text-foreground font-mono-tabular">{{ (meta.current_page - 1) * meta.per_page + 1 }}</span> to <span class="font-medium text-foreground font-mono-tabular">{{ Math.min(meta.current_page * meta.per_page, meta.total) }}</span> of <span class="font-medium text-foreground font-mono-tabular">{{ meta.total }}</span> results
         </div>
         <div class="flex items-center gap-1">
           <button
@@ -143,7 +145,7 @@
           >
             <ChevronLeft :size="14" />
           </button>
-          <span class="text-xs font-medium px-2">{{ meta.current_page }} / {{ meta.last_page }}</span>
+          <span class="text-xs font-medium px-2 font-mono-tabular">{{ meta.current_page }} / {{ meta.last_page }}</span>
           <button
             class="btn btn-ghost p-1.5 h-8 w-8"
             :disabled="meta.current_page === meta.last_page"
@@ -154,6 +156,7 @@
           </button>
         </div>
       </div>
+    </div>
 
     <!-- Confirm Delete Modal -->
     <AppConfirmDialog
@@ -180,6 +183,7 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';
+import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import { useEvaluationsStore } from '@/stores/evaluations';
 import { useUiStore } from '@/stores/ui';
 

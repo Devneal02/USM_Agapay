@@ -8,7 +8,7 @@
     >
       <template #actions>
         <RouterLink
-          v-if="context.canCreateTickets && !auth.isClient"
+          v-if="context.canCreateTickets"
           to="/tickets/new"
           class="btn btn-primary"
         >

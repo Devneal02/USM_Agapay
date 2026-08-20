@@ -260,39 +260,7 @@
         </div>
       </nav>
 
-      <!-- Mobile Profile Footer -->
-      <div class="md:hidden border-t border-sidebar-border px-3 py-3 shrink-0">
-        <RouterLink
-          :to="'/profile'"
-          class="flex items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-sidebar-accent/60 transition-colors duration-150"
-          @click="ui.closeMobileSidebar()"
-        >
-          <img
-            v-if="authStore.user?.avatar_url"
-            :src="authStore.user.avatar_url"
-            :alt="authStore.user?.name"
-            class="w-9 h-9 rounded-full object-cover shrink-0"
-            referrerpolicy="no-referrer"
-          />
-          <div
-            v-else
-            class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0"
-          >
-            <span class="text-white text-xs font-semibold">{{ avatarInitials }}</span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold text-sidebar-foreground truncate leading-tight">{{ authStore.fullName }}</p>
-            <p class="text-xs text-sidebar-foreground/60 truncate leading-tight">{{ authStore.user?.email }}</p>
-          </div>
-        </RouterLink>
-        <button
-          class="w-full flex items-center gap-2.5 rounded-lg px-4 py-2 mt-1 text-sm text-red-500 dark:text-red-400 hover:bg-red-500/10 transition-colors duration-150"
-          @click="handleLogout"
-        >
-          <LogOut :size="15" />
-          {{ t('common.signOut') }}
-        </button>
-      </div>
+
     </aside>
 
     <!-- Main Content Area -->
@@ -356,7 +324,7 @@
         <AppNotificationBell v-if="authStore.hasPermission('notifications.view')" />
 
         <!-- User Profile Dropdown -->
-        <div class="relative hidden md:block" v-click-outside="() => (profileOpen = false)">
+        <div class="relative" v-click-outside="() => (profileOpen = false)">
           <button
             @click="profileOpen = !profileOpen"
             class="flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-muted transition-colors duration-150 active:scale-[0.98] transform-gpu focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
