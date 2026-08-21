@@ -10,7 +10,7 @@
       >
         {{ t('login.hero.title') }}<br />
         <span
-          class="text-primary"
+          class="text-primary whitespace-nowrap"
         >
           {{ t('login.hero.titleAccent') }}
         </span>

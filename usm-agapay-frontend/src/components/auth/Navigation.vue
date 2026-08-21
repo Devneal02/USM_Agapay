@@ -22,7 +22,7 @@
           <span class="text-[15px] font-semibold tracking-tight text-foreground leading-tight">
             {{ t('brand.name') }}
           </span>
-          <span class="mt-0.5 text-[7px] font-medium uppercase tracking-[0.18em] text-muted-foreground sm:text-[8px] leading-normal">
+          <span class="mt-0.5 text-[10px] text-muted-foreground/80 leading-normal">
             {{ t('brand.tagline') }}
           </span>
         </span>

@@ -49,11 +49,13 @@ class TicketResource extends JsonResource
                 'created_at' => $comment->created_at?->toISOString(),
                 'delivered_at' => $comment->delivered_at?->toISOString(),
                 'seen_at' => $comment->seen_at?->toISOString(),
-                'user' => $comment->relationLoaded('user') ? [
+                'user' => $comment->relationLoaded('user') && $comment->user ? [
                     'id' => $comment->user->id,
                     'name' => $comment->user->name,
                     'role' => $comment->user->role,
-                    'avatar_url' => $comment->user->avatar_url,
+                    'avatar_url' => $comment->user->avatar_path
+                        ? \Illuminate\Support\Facades\Storage::url($comment->user->avatar_path)
+                        : $comment->user->google_avatar_url,
                 ] : null,
             ])->values()),
             'attachments' => $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
@@ -68,7 +70,9 @@ class TicketResource extends JsonResource
                     'id' => $attachment->user->id,
                     'name' => $attachment->user->name,
                     'role' => $attachment->user->role,
-                    'avatar_url' => $attachment->user->avatar_url,
+                    'avatar_url' => $attachment->user->avatar_path
+                        ? \Illuminate\Support\Facades\Storage::url($attachment->user->avatar_path)
+                        : $attachment->user->google_avatar_url,
                 ] : null,
             ])->values()),
             'transfers' => $this->whenLoaded('transfers', fn () => $this->transfers->map(fn ($transfer) => [
@@ -102,6 +106,9 @@ class TicketResource extends JsonResource
                     'id' => $activity->actor->id,
                     'name' => $activity->actor->name,
                     'role' => $activity->actor->role,
+                    'avatar_url' => $activity->actor->avatar_path
+                        ? \Illuminate\Support\Facades\Storage::url($activity->actor->avatar_path)
+                        : $activity->actor->google_avatar_url,
                 ] : null,
             ])->values()),
             'evaluation' => $this->whenLoaded('evaluation', fn () => [

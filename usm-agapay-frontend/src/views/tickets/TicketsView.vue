@@ -330,7 +330,7 @@
 
 <script setup>
 import { onMounted, onUnmounted, reactive, ref, watch, computed } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import {
     AlertCircle,
     Inbox,
@@ -361,6 +361,7 @@ import { useI18n } from '@/composables/useI18n';
 import { formatHours, parseTime } from '@/composables/useARTACountdown';
 
 const auth = useAuthStore();
+const route = useRoute();
 const tickets = useTicketsStore();
 const services = useServicesStore();
 const offices = useOfficesStore();
@@ -396,7 +397,7 @@ const statuses = computed(() => {
 
 const filters = reactive({
     search: '',
-    status: '',
+    status: route.query.status || '',
     service_id: '',
     office_id: '',
     page: 1,

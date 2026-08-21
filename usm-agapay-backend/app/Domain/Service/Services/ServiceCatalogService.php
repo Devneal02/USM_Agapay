@@ -90,13 +90,9 @@ class ServiceCatalogService
         if ($isManagementView && $actor->hasPermissionTo('office.services.edit')) {
             $officeIds = $actor->offices()->pluck('offices.id');
 
-            if ($officeIds->isEmpty()) {
-                $query->whereRaw('1 = 0');
-
-                return;
+            if ($officeIds->isNotEmpty()) {
+                $query->whereIn('office_id', $officeIds);
             }
-
-            $query->whereIn('office_id', $officeIds);
 
             return;
         }

@@ -622,7 +622,6 @@ class TicketService
         if ($user->hasPermissionTo('tickets.resolve')) {
             return $query->where(function (Builder $q) use ($user) {
                 $q->where('client_id', $user->id)
-                  ->orWhereIn('current_office_id', $user->offices()->pluck('offices.id'))
                   ->orWhereHas('assignment', fn (Builder $a) => $a->where('staff_id', $user->id));
             });
         }

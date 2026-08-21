@@ -3,12 +3,15 @@
  *
  * Manages Laravel Echo (Reverb) WebSocket subscriptions.
  * Subscribes once when a user is authenticated, tears down on logout.
+ * Falls back to HTTP polling when WebSocket is unavailable.
  *
  * Public API:
  *   subscribeToUserChannel(userId)   — user.{userId} private channel
  *   subscribeToTicketChannel(id)     — tickets.{id} private channel
  *   unsubscribeFromTicket(id)        — clean up after leaving a ticket page
  *   teardown()                       — disconnect all channels (logout)
+ *   onTicketUpdate(callback)         — register a callback for ticket updates
+ *   offTicketUpdate(callback)        — unregister a callback
  *
  * Events handled internally:
  *   TicketUpdated      → patchTicketFromPush
@@ -48,6 +51,66 @@ export function useRealtime() {
 
     let rbacRefreshInFlight = false;
 
+    // ── Polling fallback ────────────────────────────────────────
+    const NOTIFICATION_POLL_MS  = 30_000;
+    const TICKET_POLL_MS        = 10_000;
+    let _notifPollTimer         = null;
+    let _ticketPollTimers       = new Map();
+    let _wsConnected            = false;
+    const _ticketUpdateCallbacks = new Set();
+    let _activeTicketId         = null;
+
+    function _onWsConnected() {
+        _wsConnected = true;
+        _stopNotificationPoll();
+        _ticketPollTimers.forEach((timer, id) => {
+            clearInterval(timer);
+            _ticketPollTimers.delete(id);
+        });
+    }
+
+    function _onWsFailed() {
+        _wsConnected = false;
+        _startNotificationPoll();
+    }
+
+    function _startNotificationPoll() {
+        if (_notifPollTimer) return;
+        _notifPollTimer = setInterval(() => {
+            notificationsStore.fetchNotifications();
+        }, NOTIFICATION_POLL_MS);
+    }
+
+    function _stopNotificationPoll() {
+        if (_notifPollTimer) {
+            clearInterval(_notifPollTimer);
+            _notifPollTimer = null;
+        }
+    }
+
+    function _startTicketPoll(ticketId) {
+        if (_ticketPollTimers.has(ticketId)) return;
+        const timer = setInterval(async () => {
+            try {
+                const { data } = await api.get(`/tickets/${ticketId}`);
+                const ticket = data.data ?? data;
+                ticketsStore.patchTicketFromPush(ticket);
+                _ticketUpdateCallbacks.forEach((cb) => cb(ticket));
+            } catch {
+                // non-critical, ignore
+            }
+        }, TICKET_POLL_MS);
+        _ticketPollTimers.set(ticketId, timer);
+    }
+
+    function _stopTicketPoll(ticketId) {
+        const timer = _ticketPollTimers.get(ticketId);
+        if (timer) {
+            clearInterval(timer);
+            _ticketPollTimers.delete(ticketId);
+        }
+    }
+
     function _handleRbacChange() {
         ticketsStore.clearCanCreateCache();
         servicesStore.invalidateAvailableCache();
@@ -84,11 +147,14 @@ export function useRealtime() {
     /**
      * Subscribe to the authenticated user's private channel.
      * Receives: NotificationSent, TicketAssigned
+     * Falls back to polling if WebSocket fails to connect.
      */
     function subscribeToUserChannel(userId) {
-        const channel = _subscribe(`users.${userId}`);
+        const channelName = `users.${userId}`;
+        const channel = _subscribe(channelName);
 
         channel.listen('.NotificationSent', (payload) => {
+            _onWsConnected();
             const n = payload.notification ?? {};
             const type = String(n.type ?? n.data?.action ?? '').toLowerCase();
             if (RBAC_NOTIFICATION_TYPES.includes(type)) {
@@ -98,6 +164,7 @@ export function useRealtime() {
         });
 
         channel.listen('.TicketAssigned', (payload) => {
+            _onWsConnected();
             uiStore.toastInfo(`Ticket #${payload.ticket_id} has been assigned to you.`);
             ticketsStore.patchTicketFromPush(payload.ticket);
             ticketsStore.fetchAssignedTickets();
@@ -105,28 +172,46 @@ export function useRealtime() {
             ticketsStore.fetchNewTicketCount();
         });
 
+        channel.error(() => {
+            _onWsFailed();
+        });
+
+        // If WebSocket is not configured (empty key), start polling immediately
+        if (!import.meta.env.VITE_REVERB_APP_KEY) {
+            _onWsFailed();
+        }
+
         return channel;
     }
 
     /**
      * Subscribe to a specific ticket's private channel.
      * Receives: TicketUpdated, TicketCommentAdded, TicketStatusChanged
+     * Falls back to polling if WebSocket is unavailable.
      */
     function subscribeToTicketChannel(ticketId) {
-        const channel = _subscribe(`tickets.${ticketId}`);
+        _activeTicketId = ticketId;
+        const channelName = `tickets.${ticketId}`;
+        const channel = _subscribe(channelName);
 
         channel.listen('.TicketUpdated', (payload) => {
+            _onWsConnected();
             ticketsStore.patchTicketFromPush(payload.ticket);
+            _ticketUpdateCallbacks.forEach((cb) => cb(payload.ticket));
             _ackDelivered(payload.ticket);
         });
 
         channel.listen('.TicketStatusChanged', (payload) => {
+            _onWsConnected();
             ticketsStore.patchTicketFromPush(payload.ticket);
             uiStore.toastInfo(`Ticket status changed to: ${payload.status}`);
         });
 
-        // TicketCommentAdded is handled by the Discussion tab component directly
-        // so we only keep it available via the returned channel object
+        // Start polling if WebSocket is not connected
+        if (!_wsConnected) {
+            _startTicketPoll(ticketId);
+        }
+
         return channel;
     }
 
@@ -152,13 +237,31 @@ export function useRealtime() {
     }
 
     function unsubscribeFromTicket(ticketId) {
+        _stopTicketPoll(ticketId);
         _unsubscribe(`tickets.${ticketId}`);
+        if (_activeTicketId === ticketId) _activeTicketId = null;
+    }
+
+    /** Register a callback for when ticket data arrives via realtime or poll */
+    function onTicketUpdate(callback) {
+        _ticketUpdateCallbacks.add(callback);
+    }
+
+    /** Unregister a ticket update callback */
+    function offTicketUpdate(callback) {
+        _ticketUpdateCallbacks.delete(callback);
     }
 
     /** Disconnect all subscriptions (call on logout) */
     function teardown() {
         _channels.forEach((_, name) => echo.leave(name));
         _channels.clear();
+        _stopNotificationPoll();
+        _ticketPollTimers.forEach((timer) => clearInterval(timer));
+        _ticketPollTimers.clear();
+        _ticketUpdateCallbacks.clear();
+        _activeTicketId = null;
+        _wsConnected = false;
     }
 
     // Auto-teardown when the component using this composable unmounts
@@ -168,6 +271,8 @@ export function useRealtime() {
         subscribeToUserChannel,
         subscribeToTicketChannel,
         unsubscribeFromTicket,
+        onTicketUpdate,
+        offTicketUpdate,
         teardown,
     };
 }

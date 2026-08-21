@@ -604,14 +604,16 @@ const mixedFeed = computed(() => {
 
   if (props.comments) {
     props.comments.forEach(c => {
+      if (!c) return;
+      const user = c.user;
       feed.push({
         id: `comment-${c.id}`,
         type: 'comment',
         text: c.body || c.text || '',
-        author: maskName(c.user?.name || c.author || 'Unknown', c.user?.role),
-        isStaff: c.isStaff !== undefined ? c.isStaff : (c.user?.role && c.user.role !== 'client'),
-        userId: c.user?.id || c.userId || null,
-        avatarUrl: c.user?.avatar_url || null,
+        author: maskName(user?.name || c.author || 'Unknown', user?.role),
+        isStaff: c.isStaff !== undefined ? c.isStaff : (user?.role && user.role !== 'client'),
+        userId: user?.id || c.userId || null,
+        avatarUrl: user?.avatar_url || null,
         delivered_at: c.delivered_at || null,
         seen_at: c.seen_at || null,
         created_at: c.created_at

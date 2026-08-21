@@ -3,9 +3,20 @@
 namespace App\Events\Concerns;
 
 use App\Domain\Ticket\Models\Ticket;
+use App\Domain\Auth\Models\User;
 
 trait SerializesTicketPayload
 {
+    /**
+     * Compute the avatar URL for a User model.
+     */
+    private function userAvatarUrl(User $user): ?string
+    {
+        return $user->avatar_path
+            ? \Illuminate\Support\Facades\Storage::url($user->avatar_path)
+            : $user->google_avatar_url;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -38,6 +49,7 @@ trait SerializesTicketPayload
                     'name' => $ticket->claim->claimedBy->name,
                     'email' => $ticket->claim->claimedBy->email,
                     'role' => $ticket->claim->claimedBy->role,
+                    'avatar_url' => $this->userAvatarUrl($ticket->claim->claimedBy),
                 ] : null,
             ] : null,
             'activities' => $ticket->relationLoaded('activities') ? $ticket->activities->map(fn ($activity) => [
@@ -49,6 +61,7 @@ trait SerializesTicketPayload
                     'id' => $activity->actor->id,
                     'name' => $activity->actor->name,
                     'role' => $activity->actor->role,
+                    'avatar_url' => $this->userAvatarUrl($activity->actor),
                 ] : null,
             ])->values() : null,
             'comments' => $ticket->relationLoaded('comments') ? $ticket->comments->map(fn ($comment) => [
@@ -61,6 +74,7 @@ trait SerializesTicketPayload
                     'id' => $comment->user->id,
                     'name' => $comment->user->name,
                     'role' => $comment->user->role,
+                    'avatar_url' => $this->userAvatarUrl($comment->user),
                 ] : null,
             ])->values() : null,
             'attachments' => $ticket->relationLoaded('attachments') ? $ticket->attachments->map(fn ($attachment) => [
@@ -74,6 +88,7 @@ trait SerializesTicketPayload
                     'id' => $attachment->user->id,
                     'name' => $attachment->user->name,
                     'role' => $attachment->user->role,
+                    'avatar_url' => $this->userAvatarUrl($attachment->user),
                 ] : null,
             ])->values() : null,
         ];
