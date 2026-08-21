@@ -10,7 +10,7 @@
           <ReportExportDropdown scope="office" :params="activeFilters" />
           <button
             type="button"
-            class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95"
+            class="btn btn-ghost text-sm px-3 h-9 transition-transform duration-150 hover:scale-105 active:scale-95"
             :disabled="loading"
             @click="loadData"
           >

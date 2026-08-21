@@ -64,10 +64,10 @@
     </div>
 
     <!-- Table -->
-    <div v-else class="overflow-x-auto rounded-lg border border-border bg-card">
+    <div v-else class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
       <table class="w-full min-w-[640px] text-sm">
         <thead>
-          <tr class="border-b border-border bg-muted/30">
+          <tr class="sticky top-0 z-10 border-b border-border bg-muted">
             <th
               class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
