@@ -100,7 +100,6 @@ class TicketService
             ]);
 
             if (!empty($data['files'])) {
-                $this->fileSecurity->ensureBucketExists();
                 foreach ($data['files'] as $file) {
                     $extension = strtolower($file->getClientOriginalExtension());
                     $filename = (string) Str::uuid().($extension ? ".{$extension}" : '');
@@ -502,8 +501,6 @@ class TicketService
                     throw new ConflictHttpException('You cannot add attachments to this ticket until it is opened and assigned to you.');
                 }
             }
-
-            $this->fileSecurity->ensureBucketExists();
 
             foreach ($files as $file) {
                 $extension = strtolower($file->getClientOriginalExtension());

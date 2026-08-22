@@ -16,7 +16,6 @@ import {
   Star,
   ClipboardCheck,
   Info,
-  MessageCircleQuestion,
 } from "lucide-vue-next";
 
 export const coreNavigation = {
@@ -36,14 +35,6 @@ export const coreNavigation = {
       labelKey: "nav.items.myTickets",
       to: "/tickets",
       icon: FileText,
-      group: "Main",
-      permission: "tickets.view",
-    },
-    {
-      name: "pending-evaluations",
-      labelKey: "nav.items.pendingEvaluations",
-      to: "/tickets?status=waiting_for_evaluation",
-      icon: MessageCircleQuestion,
       group: "Main",
       permission: "tickets.view",
     },

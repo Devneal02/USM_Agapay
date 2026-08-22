@@ -237,29 +237,5 @@ class FileUploadSecurity
      * Idempotent and cheap: a single HEAD request to MinIO, then a
      * PUT-equivalent createBucket only on miss.
      */
-    public function ensureBucketExists(): void
-    {
-        try {
-            $disk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'));
-            $bucket = config('filesystems.disks.s3.bucket') ?? config('filesystems.disks.minio.bucket');
 
-            if (! $bucket) {
-                return;
-            }
-
-            if ($disk->exists($bucket)) {
-                return;
-            }
-
-            \Illuminate\Support\Facades\Log::info('FileUploadSecurity: bucket missing, creating', [
-                'bucket' => $bucket,
-            ]);
-
-            $disk->makeBucket($bucket);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('FileUploadSecurity: ensureBucketExists failed', [
-                'error' => $e->getMessage(),
-            ]);
-        }
-    }
 }

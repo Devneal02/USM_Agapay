@@ -4,9 +4,9 @@
       {{ t('reports.empty.noAccess') }}
     </div>
 
-    <StaffPerformanceView v-else-if="context.profileId === 'staff' && context.canResolveTickets" />
-    <OfficeAdminPerformanceView v-else-if="context.profileId === 'office' && context.canManageOffice" />
-    <UniversityPerformanceView v-else-if="context.profileId === 'system' && context.canAdminister" />
+    <StaffPerformanceView v-else-if="context.profileId === 'staff'" />
+    <OfficeAdminPerformanceView v-else-if="context.profileId === 'office'" />
+    <UniversityPerformanceView v-else-if="context.profileId === 'system'" />
 
     <div v-else class="bg-card border border-border rounded-lg p-8 text-center text-sm text-muted-foreground">
       {{ t('reports.empty.noAccess') }}

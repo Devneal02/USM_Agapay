@@ -6,7 +6,7 @@
         <select
           :value="filters.office_id"
           @change="updateFilter('office_id', $event.target.value)"
-          class="select w-full"
+          class="filter-select w-full"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="o in officesStore.items" :key="o.id" :value="o.id">{{ o.name }}</option>
@@ -17,7 +17,7 @@
         <select
           :value="filters.status"
           @change="updateFilter('status', $event.target.value)"
-          class="select w-full"
+          class="filter-select w-full"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
@@ -28,7 +28,7 @@
         <select
           :value="filters.category"
           @change="updateFilter('category', $event.target.value)"
-          class="select w-full"
+          class="filter-select w-full"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
@@ -39,7 +39,7 @@
         <select
           :value="filters.priority"
           @change="updateFilter('priority', $event.target.value)"
-          class="select w-full"
+          class="filter-select w-full"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="p in priorities" :key="p.value" :value="p.value">{{ p.label }}</option>
@@ -68,7 +68,7 @@
         <select
           :value="filters.staff_id"
           @change="updateFilter('staff_id', $event.target.value)"
-          class="select w-full"
+          class="filter-select w-full"
         >
           <option value="">{{ t('performance.filters.all') }}</option>
           <option v-for="s in staffList" :key="s.id" :value="s.id">{{ s.name }}</option>
@@ -76,7 +76,7 @@
       </div>
       <button
         @click="applyFilters"
-        class="btn btn-primary text-sm px-4 h-9 flex items-center justify-center gap-1.5 rounded-lg w-full sm:w-auto"
+        class="btn btn-primary text-sm px-4 h-[38px] flex items-center justify-center gap-1.5 rounded-lg w-full sm:w-auto"
       >
         <Filter :size="14" />
         {{ t('performance.filters.apply') }}

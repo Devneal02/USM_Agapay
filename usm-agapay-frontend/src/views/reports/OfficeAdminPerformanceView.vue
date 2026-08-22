@@ -185,7 +185,7 @@ const categoryOptions = computed(() =>
 
 let _unmounted = false;
 onMounted(async () => {
-  await servicesStore.fetchServices({ per_page: 250 });
+  try { await servicesStore.fetchServices({ per_page: 250 }); } catch { /* non-critical */ }
   await loadData();
 });
 onUnmounted(() => { _unmounted = true; });

@@ -385,7 +385,7 @@
 
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 text-sm text-left transition-colors duration-150 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 active:scale-[0.99] transform-gpu"
-                @click="handleLogout"
+                @click="triggerLogout"
               >
                 <LogOut size="14" /> {{ t("common.signOut") }}
               </button>
@@ -417,6 +417,16 @@
         @confirm="onConfirmLeave"
         @cancel="onCancelLeave"
       />
+
+      <AppConfirmDialog
+        v-model:open="confirmLogoutOpen"
+        :title="t('nav.logout.confirmTitle', 'Sign Out')"
+        :description="t('nav.logout.confirmDesc', 'Are you sure you want to sign out of USM Agapay?')"
+        :confirm-label="t('nav.logout.confirmLabel', 'Sign Out')"
+        :cancel-label="t('nav.logout.cancelLabel', 'Cancel')"
+        tone="destructive"
+        @confirm="handleLogout"
+      />
     </div>
 
     </div>
@@ -425,14 +435,14 @@
     <Transition name="fade">
       <div
         v-if="isLoggingOut"
-        class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/45 backdrop-blur-sm"
+        class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
       >
         <div
-          class="flex flex-col items-center gap-4 py-7 px-8 bg-card border border-border rounded-2xl shadow-xl min-w-[12rem]"
+          class="w-full max-w-xs rounded-xl border border-border bg-card p-6 shadow-2xl text-center flex flex-col items-center gap-4 animate-scale-in"
         >
-          <Loader2 class="w-8 h-8 text-primary animate-spin" />
+          <span class="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></span>
           <div class="text-center">
-            <p class="text-sm font-semibold text-foreground">Logging out</p>
+            <h3 class="text-sm font-semibold text-foreground">Signing out</h3>
             <p class="text-xs text-muted-foreground mt-1">Please wait...</p>
           </div>
         </div>
@@ -513,6 +523,7 @@ const profileOpen = ref(false);
 const openMenus = ref({});
 const dirtyStore = useDirtyStore();
 const confirmLeaveOpen = ref(false);
+const confirmLogoutOpen = ref(false);
 const isLoggingOut = ref(false);
 const mainContent = ref(null);
 let pendingNavigation = null;
@@ -543,6 +554,11 @@ function onConfirmLeave() {
 
 function onCancelLeave() {
   pendingNavigation = null;
+}
+
+function triggerLogout() {
+  profileOpen.value = false;
+  confirmLogoutOpen.value = true;
 }
 
 // Directive for click outside
@@ -689,6 +705,7 @@ function groupKey(name) {
 const mobileNavItems = computed(() => navItems.value);
 
 async function handleLogout() {
+  confirmLogoutOpen.value = false;
   isLoggingOut.value = true;
   realtime.teardown();
   await logout();

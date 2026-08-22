@@ -172,42 +172,11 @@
       </div>
     </section>
 
-    <!-- Recent Tickets Table -->
-    <section v-if="staffData" class="panel">
-      <div class="panel-header">
-        <div>
-          <p class="panel-kicker">{{ t('performance.staff.table.kicker') }}</p>
-          <h2 class="panel-title">{{ t('performance.staff.table.title') }}</h2>
-        </div>
-      </div>
-      <div class="p-4 md:p-5">
-        <DataTable
-          :columns="tableColumns"
-          :rows="recentTickets"
-          :row-key="(r) => r.id"
-          :loading="loading"
-          :empty-message="t('reports.empty.staff')"
-          :page-size="15"
-          search
-          use-mobile-cards
-        >
-          <template #id="{ row }">
-            <RouterLink :to="`/tickets/${row.id}`" class="font-mono-tabular text-xs text-foreground hover:text-primary">
-              #{{ row.id?.slice(0, 8) }}
-            </RouterLink>
-          </template>
-          <template #status="{ row }">
-            <StatusBadge :status="row.status" />
-          </template>
-        </DataTable>
-      </div>
-    </section>
   </div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
 import {
   AlertCircle, RefreshCcw, Flag,
 } from 'lucide-vue-next';
@@ -219,8 +188,6 @@ import LineChart from '@/components/charts/LineChart.vue';
 import ScatterLineChart from '@/components/charts/ScatterLineChart.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
-import DataTable from '@/components/DataTable.vue';
-import StatusBadge from '@/components/StatusBadge.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
@@ -247,7 +214,7 @@ const categoryOptions = computed(() =>
 );
 
 onMounted(async () => {
-  await servicesStore.fetchServices({ per_page: 250 });
+  try { await servicesStore.fetchServices({ per_page: 250 }); } catch { /* non-critical */ }
   await loadData();
 });
 
@@ -350,16 +317,4 @@ const weeklyDataset = computed(() => [{
   borderColor: '#2563eb',
   backgroundColor: 'rgba(37, 99, 235, 0.1)',
 }]);
-
-const recentTickets = computed(() => d.value.recent_tickets || []);
-
-const tableColumns = computed(() => [
-  { key: 'id', header: t('reports.columns.ticket'), sortable: true },
-  { key: 'category', header: t('performance.staff.table.category'), sortable: true },
-  { key: 'student', header: t('performance.staff.table.student'), sortable: true },
-  { key: 'date_assigned', header: t('performance.staff.table.dateAssigned'), sortable: true },
-  { key: 'date_resolved', header: t('performance.staff.table.dateResolved'), sortable: true },
-  { key: 'processing_time', header: t('performance.staff.table.processingTime'), sortable: true, align: 'right' },
-  { key: 'status', header: t('reports.columns.status'), sortable: true },
-]);
 </script>

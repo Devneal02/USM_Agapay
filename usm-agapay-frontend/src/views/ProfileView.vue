@@ -208,16 +208,6 @@ const officeNames = computed(() => {
         </div>
         <div class="flex-1 min-w-0">
           <div class="text-lg font-semibold text-foreground">{{ authStore.user?.name || 'User' }}</div>
-          <div class="flex flex-wrap items-center gap-1.5 mt-1">
-            <span class="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] bg-blue-100 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300 rounded-full px-2 py-0.5 font-medium">
-              <Shield :size="10" /> {{ roleLabel }}
-            </span>
-            <span
-              :class="['inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] rounded-full px-2 py-0.5 font-medium', statusClass]"
-            >
-              {{ statusLabel }}
-            </span>
-          </div>
         </div>
       </div>
       <Transition
