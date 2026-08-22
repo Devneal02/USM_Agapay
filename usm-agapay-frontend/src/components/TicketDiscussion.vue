@@ -289,12 +289,12 @@
         @keydown.enter.exact.prevent="submit"
         @paste="handlePaste"
       ></textarea>
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center justify-between gap-2 w-full">
         <button
           v-can="'tickets.add.attachments'"
           type="button"
           @click="triggerFileSelect"
-          class="btn btn-ghost w-full text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:w-auto"
+          class="btn btn-ghost text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Paperclip :size="16" class="mr-2" />
           Attach
@@ -304,7 +304,7 @@
           type="button"
           @click="submit"
           :disabled="!commentText && stagedFiles.length === 0"
-          class="btn btn-primary w-full shadow-sm cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95 transform-gpu disabled:hover:scale-100 disabled:active:scale-100 disabled:opacity-50 sm:w-auto"
+          class="btn btn-primary shadow-sm cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95 transform-gpu disabled:hover:scale-100 disabled:active:scale-100 disabled:opacity-50"
         >
           <Send :size="16" class="mr-2" />
           Send

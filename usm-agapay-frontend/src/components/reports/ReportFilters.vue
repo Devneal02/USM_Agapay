@@ -1,7 +1,7 @@
 <template>
   <div class="panel mb-6">
     <div class="flex flex-wrap items-end gap-3 md:gap-4 p-4 md:p-5">
-      <div v-if="showOffice" class="filter-group w-[calc(50%-6px)] sm:w-[180px]">
+      <div v-if="showOffice" class="filter-group w-full sm:w-[180px]">
         <label class="filter-label">{{ t('performance.filters.office') }}</label>
         <select
           :value="filters.office_id"
@@ -12,7 +12,7 @@
           <option v-for="o in officesStore.items" :key="o.id" :value="o.id">{{ o.name }}</option>
         </select>
       </div>
-      <div v-if="showStatus" class="filter-group w-[calc(50%-6px)] sm:w-[180px]">
+      <div v-if="showStatus" class="filter-group w-full sm:w-[180px]">
         <label class="filter-label">{{ t('performance.filters.status') }}</label>
         <select
           :value="filters.status"
@@ -23,7 +23,7 @@
           <option v-for="s in statuses" :key="s.value" :value="s.value">{{ s.label }}</option>
         </select>
       </div>
-      <div v-if="showCategory" class="filter-group w-[calc(50%-6px)] sm:w-[180px]">
+      <div v-if="showCategory" class="filter-group w-full sm:w-[180px]">
         <label class="filter-label">{{ t('performance.filters.category') }}</label>
         <select
           :value="filters.category"
@@ -34,7 +34,7 @@
           <option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
         </select>
       </div>
-      <div v-if="showPriority" class="filter-group w-[calc(50%-6px)] sm:w-[180px]">
+      <div v-if="showPriority" class="filter-group w-full sm:w-[180px]">
         <label class="filter-label">{{ t('performance.filters.priority') }}</label>
         <select
           :value="filters.priority"
@@ -63,7 +63,7 @@
           class="filter-input w-full"
         />
       </div>
-      <div v-if="showStaff" class="filter-group w-[calc(50%-6px)] sm:w-[180px]">
+      <div v-if="showStaff" class="filter-group w-full sm:w-[180px]">
         <label class="filter-label">{{ t('performance.filters.staff') }}</label>
         <select
           :value="filters.staff_id"

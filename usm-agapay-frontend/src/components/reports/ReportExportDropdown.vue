@@ -3,7 +3,7 @@
     <button
       @click="open = !open"
       :disabled="exporting"
-      class="btn btn-ghost text-sm px-3 py-2"
+      class="btn btn-ghost text-sm px-3 h-9"
     >
       <Download :size="14" class="mr-1" />
       {{ exporting ? t('performance.export.exporting') : t('performance.export.export') }}

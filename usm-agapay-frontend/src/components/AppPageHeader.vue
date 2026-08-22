@@ -1,5 +1,5 @@
 <template>
-  <header class="mt-2 mb-4 flex flex-row items-start justify-between gap-3 flex-wrap min-w-0">
+  <header class="mt-2 mb-4 flex flex-col sm:flex-row items-start sm:justify-between gap-5 sm:gap-3 min-w-0">
     <div class="min-w-0 flex-1">
       <p v-if="kicker && isDashboard" class="text-[10px] uppercase tracking-[0.14em] text-primary font-medium mb-1">
         {{ kicker }}
@@ -11,7 +11,7 @@
         <slot name="subtitle">{{ subtitle }}</slot>
       </div>
     </div>
-    <div v-if="$slots.actions" class="page-header-actions flex flex-row flex-wrap items-center gap-2 ml-auto sm:ml-0 sm:shrink-0">
+    <div v-if="$slots.actions" class="page-header-actions flex flex-row flex-nowrap items-center gap-3 shrink-0">
       <slot name="actions" />
     </div>
   </header>
