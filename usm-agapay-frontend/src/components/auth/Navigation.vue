@@ -6,26 +6,32 @@
     >
       <RouterLink
         to="/"
-        class="group inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        class="group inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         :aria-label="t('brand.name')"
       >
-        <span
-          class="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-border dark:bg-card"
+        <div
+          class="w-8 h-8 rounded-md bg-white flex items-center justify-center shrink-0 shadow-sm shadow-primary/20 overflow-hidden transition-transform group-hover:scale-105 relative"
         >
           <img
-            src="/logo.png"
-            alt=""
-            class="h-7 w-7 object-contain"
+            :src="logoLightUrl || '/logo.png'"
+            alt="USM Agapay Logo"
+            class="w-full h-full object-contain p-0.5"
           />
-        </span>
-        <span class="flex flex-col min-w-0 justify-center">
-          <span class="text-[15px] font-semibold tracking-tight text-foreground leading-tight">
-            {{ t('brand.name') }}
-          </span>
-          <span class="mt-0.5 text-[10px] text-muted-foreground/80 leading-normal">
-            {{ t('brand.tagline') }}
-          </span>
-        </span>
+        </div>
+        <div class="flex flex-col min-w-0 justify-center">
+          <div
+            class="text-foreground font-bold tracking-tight leading-none"
+            style="font-size: 14px"
+          >
+            {{ siteName || t("brand.name") }}
+          </div>
+          <div
+            class="text-muted-foreground/60 leading-normal mt-0.5 truncate"
+            style="font-size: 10px"
+          >
+            {{ tagline || t("brand.tagline") }}
+          </div>
+        </div>
       </RouterLink>
 
       <div class="flex items-center gap-4 sm:gap-5">
@@ -41,8 +47,10 @@
 
 <script setup>
 import { useI18n } from '@/composables/useI18n'
+import { useSiteSettings } from "@/composables/useSiteSettings";
 
 defineOptions({ name: 'Navigation' })
 
 const { t } = useI18n()
+const { siteName, tagline, logoLightUrl } = useSiteSettings();
 </script>

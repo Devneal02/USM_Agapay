@@ -170,16 +170,16 @@
             <template v-if="item.seen_at">
               <span
                 class="relative inline-flex"
-                @mouseenter="openSeenBy(item)"
-                @mouseleave="closeSeenBy"
+                @mouseenter="handleMouseEnter(item)"
+                @mouseleave="handleMouseLeave"
               >
                 <button
                   type="button"
                   class="inline-flex items-center gap-1 rounded hover:text-foreground/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 cursor-pointer"
                   :title="t('discussion.seenBy')"
                   @click.stop="toggleSeenBy(item)"
-                  @focus="openSeenBy(item)"
-                  @blur="closeSeenBy"
+                  @focus="handleFocus(item)"
+                  @blur="handleBlur"
                 >
                   <CheckCheck :size="12" />
                   <span>Seen</span>
@@ -188,7 +188,7 @@
                 <div
                   v-if="seenByOpen === commentIdOf(item)"
                   role="tooltip"
-                  class="absolute right-full mr-2 top-1/2 -translate-y-1/2 z-20 w-56 rounded-lg border border-border bg-card shadow-lg shadow-black/10 p-2.5"
+                  class="absolute right-0 bottom-full mb-1.5 md:right-full md:mr-2 md:top-1/2 md:-translate-y-1/2 md:bottom-auto md:mb-0 z-20 w-56 rounded-lg border border-border bg-card shadow-lg shadow-black/10 p-2.5"
                 >
                   <p class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                     {{ t('discussion.seenBy') }}
@@ -284,7 +284,7 @@
       <textarea
         v-model.trim="commentText"
         :placeholder="'Type a message...'"
-        rows="3"
+        rows="1"
         class="input resize-none w-full mb-3 transition-shadow duration-150 focus:ring-2 focus:ring-primary"
         @keydown.enter.exact.prevent="submit"
         @paste="handlePaste"
@@ -411,7 +411,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { 
   ChevronLeft,
   ChevronRight,
@@ -540,6 +540,48 @@ const closeSeenBy = () => {
   seenByOpen.value = null;
 };
 
+const isMobileDevice = () => {
+  return window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+};
+
+const handleMouseEnter = (item) => {
+  if (!isMobileDevice()) {
+    openSeenBy(item);
+  }
+};
+
+const handleMouseLeave = () => {
+  if (!isMobileDevice()) {
+    closeSeenBy();
+  }
+};
+
+const handleFocus = (item) => {
+  if (!isMobileDevice()) {
+    openSeenBy(item);
+  }
+};
+
+const handleBlur = () => {
+  if (!isMobileDevice()) {
+    closeSeenBy();
+  }
+};
+
+const handleOutsideClick = () => {
+  if (seenByOpen.value !== null) {
+    seenByOpen.value = null;
+  }
+};
+
+onMounted(() => {
+  document.addEventListener('click', handleOutsideClick);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleOutsideClick);
+});
+
 let dragCounter = 0;
 
 // Watch ticketId and clear loadedUrls (with cleanup) on ticket switch
@@ -557,7 +599,7 @@ const maskName = (name, role) => {
   if (!props.isClient || !name) return name;
   if (role === 'office_admin') return props.officeName ? `${props.officeName} Administrator` : 'Office Administrator';
   if (role === 'service_staff') return props.officeName ? `${props.officeName} Staff` : 'Staff';
-  if (role === 'system_admin') return 'System Admin';
+  if (role === 'system_admin') return 'System Administrator';
   return name;
 };
 

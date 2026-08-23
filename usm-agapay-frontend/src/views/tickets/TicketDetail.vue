@@ -47,7 +47,6 @@
               class="inline-flex items-center gap-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-full font-medium"
             >
               <UserCheck :size="12" />
-              {{ t("ticket.detail.assignedTo", "Assigned to:") }}
               {{
                 maskName(
                   ticket.assignment.staff.name,
@@ -62,9 +61,7 @@
             v-if="initialAttachments.length > 0"
             class="mt-1"
           >
-            <p class="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
-              {{ t('ticket.detail.attachedDocuments', 'Attached Documents') }}
-            </p>
+
             <div class="flex flex-wrap gap-2">
               <div
                 v-for="attachment in initialAttachments"
@@ -662,7 +659,7 @@ const tickets = useTicketsStore();
 
 const maskName = (name, role) => {
   if (!auth.isClient || !name) return name;
-  if (role === "system_admin") return "System Admin";
+  if (role === "system_admin") return "System Administrator";
   const officeName = tickets.current?.current_office?.name || "";
   if (role === "office_admin")
     return officeName ? `${officeName} Administrator` : "Office Administrator";

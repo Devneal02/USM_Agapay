@@ -4,6 +4,9 @@ namespace App\Domain\Auth\Services;
 
 use App\Domain\Auth\DTOs\GoogleUserDTO;
 use App\Domain\Auth\Models\User;
+use App\Domain\Notification\Models\Notification;
+use App\Events\NotificationSent;
+use Illuminate\Support\Str;
 
 /**
  * GoogleAuthService
@@ -82,6 +85,19 @@ class GoogleAuthService
             'status'             => 'active',
         ]);
         $user->assignRole('client');
+
+        $notification = Notification::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'type' => 'user.welcome',
+            'data' => [
+                'action' => 'user_welcome',
+                'title' => 'Welcome to Agapay!',
+                'message' => "Hello {$user->name}, welcome to USM Agapay! You can now submit service requests and track their progress.",
+            ],
+        ]);
+
+        event(new NotificationSent($notification));
 
         return $user;
     }

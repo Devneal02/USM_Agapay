@@ -74,16 +74,6 @@ const configs = {
     icon:        'icon-disabled',
     color:       'red',
   },
-  conflict: {
-    heading:     'Account Conflict',
-    body:        route.query.message
-                   ? decodeURIComponent(route.query.message)
-                   : 'A conflict was detected with your account identifiers. Please contact the support team.',
-    showContact: true,
-    contactHref: 'mailto:agapay.admin@usm.edu.ph',
-    icon:        'icon-conflict',
-    color:       'amber',
-  },
   oauth_failed: {
     heading:     'Sign-In Failed',
     body:        'We could not complete the Google sign-in process. This may be a temporary issue. Please try again.',
@@ -99,14 +89,6 @@ const configs = {
     contactHref: null,
     icon:        'icon-error',
     color:       'red',
-  },
-  no_account: {
-    heading:     'No Account Found',
-    body:        'No account is associated with this Google account. Please sign up first to create your account.',
-    showContact: false,
-    contactHref: null,
-    icon:        'icon-error',
-    color:       'amber',
   },
 };
 

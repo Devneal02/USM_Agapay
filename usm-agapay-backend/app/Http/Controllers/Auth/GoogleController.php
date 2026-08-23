@@ -22,7 +22,7 @@ use Laravel\Socialite\Facades\Socialite;
  *   2. User consents on Google → Google redirects to /api/auth/google/callback
  *   3. Callback exchanges code with Google, finds/creates user, status-checks,
  *      stores a one-time oauth_code in cache (TTL 60 s), and redirects the
- *      browser to the SPA at /auth/callback?code=<oauth_code>
+ *      browser to the SPA at /login?code=<oauth_code>
  *   4. SPA reads the code and POSTs to /api/auth/token (AuthController@issueToken)
  *      to exchange it for a Sanctum token.
  *
@@ -105,13 +105,11 @@ class GoogleController extends Controller
                 $user = $this->authService->find($dto);
 
                 if (! $user) {
-                    return redirect("{$spaBase}/auth/error?reason=no_account");
+                    return redirect("{$spaBase}/login?error=account_not_found");
                 }
             }
         } catch (\RuntimeException $e) {
-            $message = urlencode($e->getMessage());
-
-            return redirect("{$spaBase}/auth/error?reason=conflict&message={$message}");
+            return redirect("{$spaBase}/login?error=account_exists");
         }
 
         // ── 3. Account status gate ────────────────────────────────────────
@@ -135,7 +133,7 @@ class GoogleController extends Controller
             now()->addSeconds(60),
         );
 
-        // ── 5. Redirect SPA to the callback page to complete the exchange ─
-        return redirect("{$spaBase}/auth/callback?code={$code}");
+        // ── 5. Redirect SPA to the login page to complete the exchange ─
+        return redirect("{$spaBase}/login?code={$code}");
     }
 }

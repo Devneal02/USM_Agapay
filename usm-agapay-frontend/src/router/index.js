@@ -23,7 +23,6 @@ import { toBcp47 } from "@/i18n/locale-codes";
 // Auth
 const LoginView = () => import("@/views/auth/LoginView.vue");
 const AdminLoginView = () => import("@/views/auth/AdminLoginView.vue");
-const OAuthCallbackView = () => import("@/views/auth/OAuthCallbackView.vue");
 const AccountErrorView = () => import("@/views/auth/AccountErrorView.vue");
 
 // Legal
@@ -114,13 +113,6 @@ const routes = [
     name: "admin-login",
     component: AdminLoginView,
     meta: { layout: "none", titleKey: "page.adminLogin" },
-  },
-  {
-    // Google OAuth callback — exchanges ?code= for a Sanctum token
-    path: "/auth/callback",
-    name: "auth-callback",
-    component: OAuthCallbackView,
-    meta: { layout: "none", titleKey: "page.signingIn" },
   },
   {
     // Account error page (suspended / disabled / conflict)
@@ -652,7 +644,7 @@ router.beforeEach(async (to) => {
   // Hydrate user on first navigation if token exists but user not loaded
   // Skip for auth callback routes — the OAuth flow manages its own auth
   // and a stale token should not interfere with the token-exchange request.
-  if (auth.token && !auth.user && !['auth-callback', 'auth-error', 'login', 'admin-login'].includes(to.name)) {
+  if (auth.token && !auth.user && !['auth-error', 'login', 'admin-login'].includes(to.name)) {
     try {
       await auth.fetchMe();
     } catch {

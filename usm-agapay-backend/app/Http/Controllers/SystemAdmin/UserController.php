@@ -6,6 +6,8 @@ use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
 use App\Domain\Auth\Services\RoleSyncService;
 use App\Domain\Auth\Services\UserPermissionService;
+use App\Domain\Notification\Models\Notification;
+use App\Events\NotificationSent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SystemAdmin\BulkUpdateUserRoleRequest;
 use App\Http\Requests\SystemAdmin\GrantPermissionRequest;
@@ -118,6 +120,19 @@ class UserController extends Controller
             'user_agent' => $request->userAgent(),
             'created_at' => now(),
         ]);
+
+        $notification = Notification::create([
+            'id' => (string) Str::uuid(),
+            'user_id' => $user->id,
+            'type' => 'user.welcome',
+            'data' => [
+                'action' => 'user_welcome',
+                'title' => 'Welcome to Agapay!',
+                'message' => "Hello {$user->name}, welcome to USM Agapay!",
+            ],
+        ]);
+
+        event(new NotificationSent($notification));
 
         return (new UserResource($user->load('offices')))->response();
     }

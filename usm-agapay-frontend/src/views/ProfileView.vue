@@ -11,7 +11,7 @@ const authStore = useAuthStore()
 const ui = useUiStore()
 
 import { useLegalStore } from '@/stores/legal'
-import { formatDate } from '@/utils/format'
+import { formatDate, roleLabel as getRoleLabel } from '@/utils/format'
 
 const legalStore = useLegalStore()
 const consentStatus = ref(null)
@@ -123,8 +123,7 @@ const saveButtonLabel = computed(() => {
 })
 
 const roleLabel = computed(() => {
-  const map = { client: 'Client', service_staff: 'Service Staff', office_admin: 'Office Admin', system_admin: 'System Admin' }
-  return map[authStore.user?.role] || authStore.user?.role
+  return getRoleLabel(authStore.user?.role)
 })
 
 const statusLabel = computed(() => {

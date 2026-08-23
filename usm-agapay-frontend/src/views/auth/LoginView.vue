@@ -98,15 +98,39 @@
       </LoginPanel>
     </template>
   </AuthLayout>
+
+  <Teleport to="body">
+    <Transition name="fade-overlay">
+      <div
+        v-if="isCompletingGoogleSignIn"
+        class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 backdrop-blur-md"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Completing sign-in"
+      >
+        <div class="relative w-full max-w-sm rounded-xl bg-card border border-border shadow-2xl p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in duration-200">
+          <div class="relative w-14 h-14 flex items-center justify-center">
+            <span class="absolute inset-0 rounded-full bg-primary/18 animate-ping" style="animation-duration: 1.6s;" />
+            <Loader2 :size="28" class="animate-spin text-primary relative z-10" />
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-foreground">Completing sign-in</h3>
+            <p class="text-xs text-muted-foreground mt-1.5">Please wait a moment while we securely process your request.</p>
+          </div>
+        </div>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
 
 <script setup>
-import { ref, computed } from "vue";
-import { useRoute } from "vue-router";
+import { ref, computed, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import {
   AlertCircle,
   Sun,
   Moon,
+  Loader2,
 } from "lucide-vue-next";
 import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
@@ -120,6 +144,7 @@ import AuthTabs from "@/components/auth/AuthTabs.vue";
 import GoogleAuthButton from "@/components/auth/GoogleAuthButton.vue";
 
 const route = useRoute();
+const router = useRouter();
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t } = useI18n();
@@ -127,6 +152,59 @@ const { t } = useI18n();
 const isLoading = ref(false);
 const localError = ref(null);
 const activeTab = ref("login");
+const isCompletingGoogleSignIn = ref(false);
+
+onMounted(async () => {
+  const code = route.query.code;
+  if (code) {
+    isCompletingGoogleSignIn.value = true;
+    try {
+      const data = await auth.loginWithGoogle(code);
+      await router.replace(auth.safeHome());
+      return;
+    } catch (err) {
+      isCompletingGoogleSignIn.value = false;
+      const status = err.response?.status;
+      if (status === 403) {
+        const reason = err.response?.data?.message ?? '';
+        if (reason.toLowerCase().includes('suspend')) {
+          await router.replace('/auth/error?reason=suspended');
+          return;
+        }
+        if (reason.toLowerCase().includes('disabled')) {
+          await router.replace('/auth/error?reason=disabled');
+          return;
+        }
+      }
+      const msg =
+        err.response?.data?.message ??
+        err.response?.data?.error   ??
+        err.response?.data?.msg     ??
+        err.message                 ??
+        null;
+      localError.value = msg ?? t("login.errors.generic");
+      ui.toastError(localError.value);
+    } finally {
+      const query = { ...route.query };
+      delete query.code;
+      router.replace({ query });
+    }
+  }
+
+  const errorParam = route.query.error;
+  if (errorParam) {
+    if (errorParam === "account_exists") {
+      ui.toastWarning(t("login.errors.conflict"));
+    } else if (errorParam === "account_not_found") {
+      activeTab.value = "signup";
+      ui.toastWarning(t("login.errors.noAccount"));
+    }
+
+    const query = { ...route.query };
+    delete query.error;
+    router.replace({ query });
+  }
+});
 
 const tabs = computed(() => [
   { label: t("login.tabLogin"), value: "login" },
@@ -166,4 +244,22 @@ async function handleGoogleSignIn() {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.fade-overlay-enter-active,
+.fade-overlay-leave-active {
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.fade-overlay-enter-from,
+.fade-overlay-leave-to {
+  opacity: 0;
+}
+.fade-overlay-enter-active > div,
+.fade-overlay-leave-active > div {
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.1), opacity 0.2s ease-out;
+}
+.fade-overlay-enter-from > div,
+.fade-overlay-leave-to > div {
+  transform: scale(0.95) translateY(8px);
+  opacity: 0;
+}
+</style>

@@ -62,41 +62,40 @@
       </div>
 
       <!-- Quick Preset Bar -->
-      <div class="px-4 py-3 border-b border-border bg-muted/30">
-        <span class="text-xs font-medium text-muted-foreground">
+      <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border bg-muted/30">
+        <span class="text-xs font-medium text-muted-foreground mr-1">
           <Zap :size="12" class="inline -mt-0.5 mr-0.5" />Quick Set:
         </span>
-        <div class="grid grid-cols-2 gap-2 mt-2">
-          <button
-            v-for="preset in presets"
-            :key="preset.label"
-            type="button"
-            class="w-full justify-center inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer"
-            :class="isPresetActive(preset)
-              ? 'bg-primary/10 border-primary/30 text-primary dark:bg-primary/20 dark:text-emerald-400'
-              : 'bg-card border-border text-muted-foreground hover:bg-muted hover:text-foreground'"
-            @click="applyPreset(preset)"
-          >
-            <Clock :size="11" class="opacity-60" />
-            {{ preset.label }}
-          </button>
-          <button
-            type="button"
-            class="w-full justify-center inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
-            @click="applyWeekdayDefaults"
-          >
-            <CalendarDays :size="11" class="opacity-60" />
-            Mon–Fri Open
-          </button>
-          <button
-            type="button"
-            class="w-full justify-center inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
-            @click="closeAllDays"
-          >
-            <XCircle :size="11" class="opacity-60" />
-            Close All
-          </button>
-        </div>
+        <button
+          v-for="preset in presets"
+          :key="preset.label"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer"
+          :class="isPresetActive(preset)
+            ? 'bg-primary/10 border-primary/30 text-primary dark:bg-primary/20 dark:text-emerald-400'
+            : 'bg-card border-border text-muted-foreground hover:bg-muted hover:text-foreground'"
+          @click="applyPreset(preset)"
+        >
+          <Clock :size="11" class="opacity-60" />
+          {{ preset.label }}
+        </button>
+        <span class="text-muted-foreground/40 mx-1">|</span>
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+          @click="applyWeekdayDefaults"
+        >
+          <CalendarDays :size="11" class="opacity-60" />
+          Mon–Fri Open
+        </button>
+        <button
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+          @click="closeAllDays"
+        >
+          <XCircle :size="11" class="opacity-60" />
+          Close All
+        </button>
       </div>
 
       <div class="p-4 space-y-2">

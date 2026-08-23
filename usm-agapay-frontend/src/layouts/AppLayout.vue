@@ -432,23 +432,30 @@
     </div>
 
     <!-- Logging out overlay -->
-    <Transition name="fade">
-      <div
-        v-if="isLoggingOut"
-        class="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
-      >
+    <Teleport to="body">
+      <Transition name="fade-overlay">
         <div
-          class="w-full max-w-xs rounded-xl border border-border bg-card p-6 shadow-2xl text-center flex flex-col items-center gap-4 animate-scale-in"
+          v-if="isLoggingOut"
+          class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Signing out"
         >
-          <span class="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin"></span>
-          <div class="text-center">
-            <h3 class="text-sm font-semibold text-foreground">Signing out</h3>
-            <p class="text-xs text-muted-foreground mt-1">Please wait...</p>
+          <div class="relative w-full max-w-sm rounded-xl bg-card border border-border shadow-2xl p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in duration-200">
+            <div class="relative w-14 h-14 flex items-center justify-center">
+              <span class="absolute inset-0 rounded-full bg-primary/18 animate-ping" style="animation-duration: 1.6s;" />
+              <Loader2 :size="28" class="animate-spin text-primary relative z-10" />
+            </div>
+            <div>
+              <h3 class="text-base font-semibold text-foreground">Signing out</h3>
+              <p class="text-xs text-muted-foreground mt-1.5">Please wait while we securely sign you out.</p>
+            </div>
           </div>
         </div>
-      </div>
-    </Transition>
+      </Transition>
+    </Teleport>
   </div>
+
 </template>
 
 <script setup>
@@ -504,7 +511,7 @@ import {
   getVisibleModules,
   UNIVERSAL_ITEMS,
 } from "@/config/navigation";
-import { titleCase } from "@/utils/format";
+import { titleCase, roleLabel as getRoleLabel, roleColor as getRoleColor } from "@/utils/format";
 import { useDirtyStore } from "@/stores/dirty";
 
 const ui = useUiStore();
@@ -592,31 +599,9 @@ const avatarInitials = computed(() => {
     .toUpperCase();
 });
 
-const roleLabel = computed(() => {
-  const map = {
-    system_admin: t("nav.role.systemAdmin"),
-    office_admin: t("nav.role.officeAdmin"),
-    service_staff: t("nav.role.serviceStaff"),
-    client: t("nav.role.client"),
-  };
-  return map[authStore.role] ?? titleCase(authStore.role);
-});
+const roleLabel = computed(() => getRoleLabel(authStore.role));
 
-const roleColor = computed(() => {
-  const map = {
-    client: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
-    service_staff:
-      "bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400",
-    office_admin:
-      "bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-400",
-    system_admin:
-      "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400",
-  };
-  return (
-    map[authStore.role] ||
-    "bg-muted text-muted-foreground dark:bg-slate-500/15 dark:text-muted-foreground"
-  );
-});
+const roleColor = computed(() => getRoleColor(authStore.role));
 
 const activeOfficeId = computed(() => {
   const offices = authStore.user?.offices ?? [];

@@ -1,6 +1,6 @@
 import { useI18n } from '@/composables/useI18n';
 import { useAuthStore } from '@/stores/auth';
-import { Bell, Ticket, UserCheck, ArrowRightLeft, MessageSquare, CheckCircle, XCircle, AlertCircle, FileText } from 'lucide-vue-next';
+import { Bell, Ticket, UserCheck, ArrowRightLeft, MessageSquare, CheckCircle, XCircle, AlertCircle, FileText, UserPlus } from 'lucide-vue-next';
 
 export function useNotificationFormat() {
   const { t } = useI18n();
@@ -111,6 +111,7 @@ export function useNotificationFormat() {
       case 'ticket_cancelled': return XCircle;
       case 'pending_client_response': 
       case 'evaluation_required': return AlertCircle;
+      case 'user_welcome': return UserPlus;
       default: return Bell;
     }
   };
@@ -140,6 +141,9 @@ export function useNotificationFormat() {
       case 'pending_client_response':
       case 'evaluation_required':
         classes = 'text-amber-500 bg-amber-500/10 ring-amber-500/20';
+        break;
+      case 'user_welcome':
+        classes = 'text-teal-500 bg-teal-500/10 ring-teal-500/20';
         break;
       default:
         classes = 'text-primary bg-primary/15';

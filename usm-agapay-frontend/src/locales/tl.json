@@ -43,10 +43,10 @@
     "errors": {
       "suspended": "Ang iyong account ay nasuspinde. Mangyaring makipag-ugnayan sa administrator.",
       "disabled": "Ang iyong account ay naka-disable. Mangyaring makipag-ugnayan sa administrator.",
-      "conflict": "May natukoy na conflict sa iyong account. Mangyaring makipag-ugnayan sa support.",
+      "conflict": "May account na gamit ang email na ito. Mangyaring mag-sign in na lang.",
       "oauthFailed": "Nabigo ang Google sign-in. Subukang muli.",
       "oauthState": "Nabigo ang pag-verify ng sign-in. Mangyaring simulan muli ang Google sign-in.",
-      "noAccount": "Walang account na naka-link sa Google account na ito. Mangyaring mag-sign up muna.",
+      "noAccount": "Walang nahanap na account para sa email na ito. Mangyaring mag-sign up muna.",
       "generic": "May hindi inaasahang error na nangyari.",
       "googleStartFailed": "Hindi masimulan ang Google sign-in. Suriin ang iyong backend OAuth configuration.",
       "signInFailed": "Nabigo ang sign-in. Subukang muli.",
@@ -190,7 +190,7 @@
       "collapseSidebar": "Liyitan ang sidebar"
     },
     "role": {
-      "systemAdmin": "System Admin",
+      "systemAdmin": "Tagapangasiwa ng Sistema",
       "officeAdmin": "Admin ng Opisina",
       "serviceStaff": "Service Staff",
       "client": "Kliyente",
@@ -593,6 +593,10 @@
       "ticket_cancelled": {
         "title": "Ticket Cancelled",
         "message": "Ticket \"{title}\" has been cancelled. Reason: {reason}"
+      },
+      "user_welcome": {
+        "title": "Welcome to Agapay!",
+        "message": "Hello! You can now submit service requests and track their progress."
       }
     },
     "staff": {
@@ -623,6 +627,10 @@
       "ticket_transferred": {
         "title": "Ticket Transferred",
         "message": "Ticket \"{title}\" has been transferred and removed from your workload."
+      },
+      "user_welcome": {
+        "title": "Welcome to Agapay!",
+        "message": "Hello! Welcome to the USM Agapay team."
       }
     },
     "office_admin": {
@@ -661,6 +669,10 @@
       "ticket_transferred": {
         "title": "Transferred Ticket Received",
         "message": "Ticket \"{title}\" has been transferred into your office and requires assignment."
+      },
+      "user_welcome": {
+        "title": "Welcome to Agapay!",
+        "message": "Hello! Welcome to the USM Agapay team."
       }
     },
     "system_admin": {
@@ -683,6 +695,10 @@
       "office_performance": {
         "title": "Office Performance Alert",
         "message": "An office has exceeded the configured ARTA breach threshold this month."
+      },
+      "user_welcome": {
+        "title": "Welcome to Agapay!",
+        "message": "Hello! Welcome to the USM Agapay team."
       }
     }
   },
