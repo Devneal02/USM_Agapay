@@ -203,7 +203,7 @@
       {{ t("ticket.detail.notFound", "Ticket not found.") }}
     </div>
     <div v-else-if="ticket" class="grid min-w-0 gap-4 xl:grid-cols-12">
-      <div class="space-y-4 order-1 xl:order-2 xl:col-span-4">
+      <div class="space-y-4 order-2 xl:order-2 xl:col-span-4">
         <section
           v-if="ticket.arta_metric && !auth.isClient && ['open', 'in_progress', 'submitted'].includes(ticket.status)"
           :class="[
@@ -446,7 +446,7 @@
       </div>
 
       <aside
-        class="panel flex h-[70dvh] min-h-[28rem] flex-col overflow-hidden xl:sticky xl:top-4 xl:h-[calc(100dvh-7rem)] order-2 xl:order-1 xl:col-span-8"
+        class="panel flex h-[70dvh] min-h-[28rem] flex-col overflow-hidden xl:sticky xl:top-4 xl:h-[calc(100dvh-7rem)] order-1 xl:order-1 xl:col-span-8"
       >
         <div class="panel-header shrink-0 flex items-center justify-between">
           <h2 class="panel-title text-lg font-semibold">

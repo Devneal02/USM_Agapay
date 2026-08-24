@@ -774,7 +774,7 @@
     "suspended": "Gisuspenso",
     "disabled": "Dili Aktibo",
     "inactive": "Dili Aktibo",
-    "waiting_for_evaluation": "Waiting for Evaluation"
+    "waiting_for_evaluation": "Pending Evaluation"
   },
   "role": {
     "client": "Kliyente",

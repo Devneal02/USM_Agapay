@@ -774,7 +774,7 @@
     "suspended": "Suspendido",
     "disabled": "Hindi Aktibo",
     "inactive": "Hindi Aktibo",
-    "waiting_for_evaluation": "Waiting for Evaluation"
+    "waiting_for_evaluation": "Pending Evaluation"
   },
   "role": {
     "client": "Kliyente",

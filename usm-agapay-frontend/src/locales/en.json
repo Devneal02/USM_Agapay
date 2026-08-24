@@ -787,7 +787,7 @@
     "assigned": "Assigned",
     "in_progress": "In Progress",
     "pending_client_response": "Pending Client",
-    "waiting_for_evaluation": "Waiting for Evaluation",
+    "waiting_for_evaluation": "Pending Evaluation",
     "resolved": "Resolved",
     "closed": "Closed",
     "cancelled_by_client": "Cancelled by Client",

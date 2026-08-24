@@ -886,7 +886,7 @@ class TicketService
             'ticket.resolved' => 'Resolved ticket',
             'ticket.cancelled' => 'Cancelled ticket',
             'ticket.reopened' => 'Reopened ticket',
-            'ticket.waiting_for_evaluation' => 'Marked as waiting for evaluation',
+            'ticket.waiting_for_evaluation' => 'Marked as pending evaluation',
             'ticket.evaluation_submitted' => 'Evaluation submitted',
             default => 'Updated ticket',
         };
