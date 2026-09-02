@@ -44,7 +44,6 @@ const FAKE_CLIENT = {
     "profile.edit",
     "notifications.view",
     "settings.view",
-    "help.view",
   ],
 };
 

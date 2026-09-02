@@ -60,10 +60,10 @@
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
             <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Template Name</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Status</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Questions</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Services</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date Created</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">Status</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Questions</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Services</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">Date Created</th>
             <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
           </tr>
         </thead>
@@ -93,23 +93,35 @@
               <td class="px-4 py-3 align-middle">
                 <div class="font-medium text-foreground">{{ template.name }}</div>
                 <div class="text-xs text-muted-foreground mt-0.5 max-w-[300px] truncate">{{ template.description || 'No description provided' }}</div>
+                <!-- Mobile details -->
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5 sm:hidden">
+                  <StatusBadge :status="template.active" size="sm" />
+                  <span class="inline-flex items-center gap-1 text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                    <ClipboardList :size="10" />
+                    <span class="font-mono">{{ template.questions?.length ?? 0 }}</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1 text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                    <Layers :size="10" />
+                    <span class="font-mono">{{ template.services_count ?? 0 }}</span>
+                  </span>
+                </div>
               </td>
-              <td class="px-4 py-3 align-middle">
+              <td class="hidden px-4 py-3 align-middle sm:table-cell">
                 <StatusBadge :status="template.active" />
               </td>
-              <td class="px-4 py-3 text-muted-foreground align-middle">
+              <td class="hidden px-4 py-3 text-muted-foreground align-middle md:table-cell">
                 <div class="flex items-center gap-1.5">
                   <ClipboardList :size="14" class="text-primary/70" />
                   <span class="font-mono-tabular tabular-nums">{{ template.questions?.length ?? 0 }}</span>
                 </div>
               </td>
-              <td class="px-4 py-3 text-muted-foreground align-middle">
+              <td class="hidden px-4 py-3 text-muted-foreground align-middle md:table-cell">
                 <div class="flex items-center gap-1.5">
                   <Layers :size="14" class="text-primary/70" />
                   <span class="font-mono-tabular tabular-nums">{{ template.services_count ?? 0 }}</span>
                 </div>
               </td>
-              <td class="px-4 py-3 text-sm text-muted-foreground align-middle">
+              <td class="hidden px-4 py-3 text-sm text-muted-foreground align-middle lg:table-cell">
                 {{ formatDate(template.created_at) }}
               </td>
               <td class="px-4 py-3 text-right align-middle">

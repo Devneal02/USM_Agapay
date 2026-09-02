@@ -176,7 +176,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import {
   AlertCircle, RefreshCcw, Flag,
 } from 'lucide-vue-next';
@@ -191,12 +191,14 @@ import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
+import { useRouteProgress } from '@/composables/useRouteProgress';
 import { statusLabel } from '@/utils/format';
 
 
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
 const { t } = useI18n();
+const routeProgress = useRouteProgress();
 
 const loading = ref(false);
 const error = ref(null);
@@ -213,21 +215,30 @@ const categoryOptions = computed(() =>
   servicesStore.items.map((s) => ({ value: s.name, label: s.name }))
 );
 
+let _unmounted = false;
 onMounted(async () => {
   try { await servicesStore.fetchServices({ per_page: 250 }); } catch { /* non-critical */ }
   await loadData();
 });
+onUnmounted(() => { _unmounted = true; });
 
 async function loadData() {
+  if (_unmounted) return;
   loading.value = true;
   error.value = null;
+  routeProgress.start();
   try {
     const data = await reports.fetchStaffMetrics(activeFilters.value);
+    if (_unmounted) return;
     staffData.value = data;
   } catch (err) {
+    if (_unmounted) return;
     error.value = 'Failed to load staff performance data. Please try again.';
   } finally {
-    loading.value = false;
+    if (!_unmounted) {
+      loading.value = false;
+      routeProgress.done();
+    }
   }
 }
 

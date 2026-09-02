@@ -10,7 +10,6 @@ import {
   User,
   Settings,
   HelpCircle,
-  LifeBuoy,
   UserCheck,
   Wrench,
   Star,
@@ -193,14 +192,6 @@ export const coreNavigation = {
 };
 
 export const UNIVERSAL_ITEMS = [
-  {
-    name: "help",
-    labelKey: "nav.items.help",
-    to: "/help",
-    icon: LifeBuoy,
-    group: "Support",
-    permission: "help.view",
-  },
   {
     name: "faq",
     labelKey: "nav.items.faq",

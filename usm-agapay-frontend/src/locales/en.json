@@ -15,8 +15,8 @@
     "signUpWithGoogle": "Sign Up with Google",
     "welcomeBack": "Welcome Back",
     "createAccount": "Create Account",
-    "signInToContinue": "Sign in to continue using USM Agapay.",
-    "signUpToStart": "Join USM Agapay to get started.",
+    "signInToContinue": "Sign in to continue.",
+    "signUpToStart": "Sign up to get started.",
     "tabLogin": "Sign In",
     "tabSignUp": "Sign Up",
     "authToggleLabel": "Toggle authentication mode",
@@ -187,7 +187,6 @@
       "scheduleManagement": "Schedules",
       "ticketManagement": "All Tickets",
       "officeServices": "Services",
-      "help": "Help & Support",
       "faq": "FAQs",
       "legalDocuments": "Legal"
     },
@@ -740,7 +739,6 @@
     "ticketDetail": "Ticket Detail",
     "notifications": "Notifications",
     "settings": "Settings",
-    "help": "Help & Support",
     "faq": "Frequently Asked Questions",
     "profile": "Profile",
     "evaluationRequired": "Evaluation Required",
@@ -1599,14 +1597,7 @@
       "5": "Excellent",
       "ariaLabel": "Rate {n} out of 5"
     },
-    "starLabels": [
-      "",
-      "Poor",
-      "Fair",
-      "Good",
-      "Very Good",
-      "Excellent"
-    ],
+    "starLabels": ["", "Poor", "Fair", "Good", "Very Good", "Excellent"],
     "numeric": {
       "verySlow": "Very Slow",
       "veryFast": "Very Fast"
@@ -1721,16 +1712,6 @@
     }
   },
   "help": {
-    "kicker": "Support",
-    "title": "Help & Support",
-    "subtitle": "Find answers to common questions or reach out to our team.",
-    "needDirectHelp": "Need Direct Help?",
-    "supportDescription": "Can't find what you're looking for? Our support team is here.",
-    "contactLabel": "Contact Us",
-    "emailSupport": "Email Support",
-    "faqLabel": "FAQs",
-    "faqTitle": "Frequently Asked Questions",
-    "supportTeam": "Support Team",
     "faq": {
       "kicker": "Knowledge Base",
       "title": "Frequently Asked Questions",

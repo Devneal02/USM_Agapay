@@ -42,7 +42,6 @@ const CLIENT_USER = {
     "profile.edit",
     "notifications.view",
     "settings.view",
-    "help.view",
   ],
 };
 

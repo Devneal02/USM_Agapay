@@ -71,6 +71,25 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      // While impersonating, an otherwise-legit 401 can surface from a request
+      // that raced the admin→impersonation token swap (e.g. an in-flight poll
+      // or a request issued just around the swap). The impersonation token
+      // itself is valid server-side, so we must NOT treat this as a session
+      // loss: clearing the token and hard-reloading to /login would destroy
+      // the impersonation that was just started (and leave the "show banner
+      // again after re-login" mess). Instead, leave state untouched and let
+      // the caller handle the error.
+      let impersonating = false;
+      try {
+        const raw = localStorage.getItem("agapay_impersonator");
+        impersonating = !!raw && raw !== "null" && raw !== "undefined";
+      } catch {
+        // localStorage unavailable — treat as not impersonating
+      }
+      if (impersonating) {
+        return Promise.reject(error);
+      }
+
       localStorage.removeItem("agapay_token");
       // Avoid circular import — navigate via window.location
       if (window.location.pathname !== "/login") {

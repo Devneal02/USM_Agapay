@@ -4,11 +4,10 @@
     role="status"
     :aria-label="`Status: ${config.label}`"
     :class="[
-      'inline-flex items-center gap-1 border rounded-full font-medium whitespace-nowrap tabular-nums transition-colors duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 max-w-full min-w-0 overflow-hidden',
+      'inline-flex items-center gap-1 border rounded-full font-medium whitespace-nowrap tabular-nums transition-colors duration-300 ease-out motion-reduce:transition-none motion-reduce:duration-0 max-w-full min-w-0 overflow-hidden shrink-0',
       config.className,
-      size === 'sm' ? 'px-1.5 py-0.5' : 'px-2 py-0.5'
+      size === 'sm' ? 'px-2 py-0.5 text-[11px] leading-tight' : 'px-2.5 py-1 text-xs leading-tight'
     ]"
-    :style="{ fontSize: size === 'sm' ? '11px' : '12px' }"
   >
     <component
       v-if="config.Icon"
@@ -17,7 +16,7 @@
       :class="['shrink-0', spinningClass]"
       aria-hidden="true"
     />
-    {{ config.label }}
+    <span>{{ config.label }}</span>
   </span>
 </template>
 
@@ -70,7 +69,7 @@ const STATUS_CONFIG = {
   "assigned":               { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: UserCheck2 },
   "resolved":               { className: "text-emerald-700 bg-emerald-100 border-emerald-200 dark:text-emerald-400 dark:bg-emerald-500/15 dark:border-emerald-500/30", Icon: CheckCircle2 },
   "waiting_for_evaluation": { className: "text-violet-700 bg-violet-100 border-violet-200 dark:text-violet-400 dark:bg-violet-500/15 dark:border-violet-500/30", Icon: MessageCircleQuestion },
-  "closed":                 { className: "text-slate-700 bg-slate-100 border-slate-200 dark:text-slate-400 dark:bg-slate-500/15 dark:border-slate-500/30", Icon: XCircle },
+  "closed":                 { className: "text-zinc-600 bg-zinc-50 border-zinc-200 dark:text-zinc-200 dark:bg-zinc-800/80 dark:border-zinc-700/60", Icon: XCircle },
   "transferred":            { className: "text-blue-700 bg-blue-100 border-blue-200 dark:text-blue-400 dark:bg-blue-500/15 dark:border-blue-500/30", Icon: ArrowRightCircle },
   "cancelled_by_client":    { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: XCircle },
   "cancelled_by_office":    { className: "text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-500/15 dark:border-red-500/30", Icon: XCircle },
@@ -127,6 +126,6 @@ const config = computed(() => {
   };
 });
 
-const iconSize = computed(() => props.size === 'sm' ? 10 : 12);
+const iconSize = computed(() => props.size === 'sm' ? 12 : 14);
 const spinningClass = computed(() => status.value === 'in-progress' || status.value === 'in_progress' ? 'animate-spin' : '');
 </script>

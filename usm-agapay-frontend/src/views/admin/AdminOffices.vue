@@ -35,7 +35,7 @@
     </div>
 
     <!-- Responsive Data Table -->
-    <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
+    <div class="overflow-x-hidden overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
       <table class="w-full text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
@@ -56,7 +56,7 @@
               </td>
             </tr>
           </template>
-          <template v-else-if="filteredOffices.length === 0">
+          <template v-else-if="offices.items.length === 0">
             <tr>
               <td :colspan="7">
                 <EmptyState
@@ -72,10 +72,10 @@
             </tr>
           </template>
           <template v-else>
-            <tr v-for="office in filteredOffices" :key="office.id" class="transition-colors hover:bg-muted/20">
+            <tr v-for="office in offices.items" :key="office.id" class="transition-colors hover:bg-muted/20">
               <td class="px-4 py-3">
                 <p class="font-medium text-foreground">{{ office.name }}</p>
-                <p class="max-w-[26rem] truncate text-xs text-muted-foreground">{{ office.description || t('common.noDescription') }}</p>
+                <p class="max-w-[14rem] sm:max-w-[26rem] truncate text-xs text-muted-foreground">{{ office.description || t('common.noDescription') }}</p>
                 <!-- Mobile details -->
                 <div class="mt-1 flex flex-wrap gap-1.5 sm:hidden">
                   <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ office.code }}</span>
@@ -108,6 +108,18 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Pagination -->
+    <AppPagination
+      v-if="offices.pagination.last_page > 1"
+      :current-page="offices.pagination.current_page"
+      :total-pages="offices.pagination.last_page"
+      :total-items="offices.pagination.total"
+      item-label="offices"
+      :disabled="offices.loading"
+      custom-class="mt-4 border-t-0 p-0"
+      @change="gotoPage"
+    />
 
     <AnimatedTransition variant="scale">
       <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="modalOpen = false" role="dialog" aria-modal="true">
@@ -234,6 +246,7 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
@@ -259,19 +272,28 @@ const form = reactive({
     active: true,
 });
 
-const filteredOffices = computed(() => {
-    const q = search.value.toLowerCase();
-    if (! q) return offices.items;
-    return offices.items.filter((office) => (
-        office.name.toLowerCase().includes(q)
-        || office.code.toLowerCase().includes(q)
-    ));
+const page = ref(1);
+let timer = null;
+
+watch(search, () => {
+    window.clearTimeout(timer);
+    page.value = 1;
+    timer = window.setTimeout(load, 250);
 });
 
 onMounted(load);
 
 function load() {
-    return offices.fetchOffices(true);
+    return offices.fetchOffices({
+        search: search.value || undefined,
+        page: page.value,
+        per_page: 15,
+    });
+}
+
+function gotoPage(target) {
+    page.value = target;
+    load();
 }
 
 function openCreate() {

@@ -13,7 +13,7 @@
           @click="openCreate"
         >
           <Plus :size="16" aria-hidden="true" />
-          {{ t('admin.faq.newFaq') }}
+          {{ t("admin.faq.newFaq") }}
         </button>
       </template>
     </AppPageHeader>
@@ -31,18 +31,33 @@
           class="input pl-9 w-full"
           :placeholder="t('admin.faq.searchPlaceholder')"
           :aria-label="t('admin.faq.searchAria')"
-        >
+        />
       </div>
 
       <div class="flex gap-2 w-full sm:w-auto">
-        <select v-model="categoryFilter" class="select w-full sm:w-auto sm:max-w-[180px]" :aria-label="t('admin.faq.filterCategoryAria')">
-          <option value="">{{ t('admin.faq.allCategories') }}</option>
-          <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+        <select
+          v-model="categoryFilter"
+          class="select w-full sm:w-auto sm:max-w-[180px]"
+          :aria-label="t('admin.faq.filterCategoryAria')"
+        >
+          <option value="">{{ t("admin.faq.allCategories") }}</option>
+          <option v-for="cat in categories" :key="cat" :value="cat">
+            {{ cat }}
+          </option>
         </select>
 
-        <button type="button" class="btn btn-ghost shrink-0" :disabled="faq.loading" @click="loadFaqs">
-          <RefreshCcw :size="15" aria-hidden="true" :class="faq.loading ? 'animate-spin' : ''" />
-          {{ t('common.refresh') }}
+        <button
+          type="button"
+          class="btn btn-ghost shrink-0"
+          :disabled="faq.loading"
+          @click="loadFaqs"
+        >
+          <RefreshCcw
+            :size="15"
+            aria-hidden="true"
+            :class="faq.loading ? 'animate-spin' : ''"
+          />
+          {{ t("common.refresh") }}
         </button>
       </div>
     </div>
@@ -52,73 +67,20 @@
       <span>{{ faq.error }}</span>
     </div>
 
-    <!-- Mobile card list -->
-    <div class="md:hidden space-y-3">
-      <div v-if="faq.loading" class="space-y-3" aria-busy="true" aria-live="polite">
-        <SkeletonLoader v-for="n in 4" :key="`faq-skel-${n}`" type="card" />
-      </div>
-
-      <article
-        v-for="item in faq.items"
-        v-else
-        :key="`faq-${item.id}`"
-        class="rounded-lg border border-border bg-card p-4 space-y-3"
-      >
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold text-foreground">{{ item.question }}</p>
-            <p class="text-xs text-muted-foreground mt-0.5">
-              <span v-if="item.category">{{ item.category }} &bull; </span>
-              {{ formatDate(item.created_at) }}
-            </p>
-          </div>
-          <StatusBadge :status="item.active" />
-        </div>
-
-        <p class="text-sm text-muted-foreground line-clamp-3">{{ item.answer }}</p>
-
-        <div class="flex items-center gap-2 pt-1 border-t border-border/60">
-          <button v-can="'faq.create'" type="button" class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none" @click="openEdit(item)">
-            {{ t('common.edit') }}
-          </button>
-          <button
-            v-can.remove="'faq.delete'"
-            type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
-            :disabled="faq.saving"
-            @click="confirmDelete(item)"
-          >
-            {{ t('common.delete') }}
-          </button>
-        </div>
-      </article>
-
-      <EmptyState
-        v-if="!faq.loading && !faq.items.length"
-        variant="editorial"
-        :title="t('admin.faq.empty.title')"
-        :description="t('admin.faq.empty.description')"
-        :action-label="t('admin.faq.newFaq')"
-        @action="openCreate"
-      >
-        <template #icon><HelpCircle :size="22" /></template>
-      </EmptyState>
-    </div>
-
-    <!-- Desktop table -->
-    <div class="table-wrap hidden md:block">
-      <table class="data-table">
+    <!-- Responsive Data Table -->
+    <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
+      <table class="w-full text-sm">
         <thead>
-          <tr>
-            <th class="w-8">{{ t('admin.faq.table.order') }}</th>
-            <th>{{ t('admin.faq.table.question') }}</th>
-            <th class="w-36">{{ t('admin.faq.table.category') }}</th>
-            <th class="w-24">{{ t('common.status') }}</th>
-            <th class="w-32">{{ t('common.dateCreated') }}</th>
-            <th class="w-32 text-right">{{ t('common.actions') }}</th>
+          <tr class="sticky top-0 z-10 border-b border-border bg-muted">
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t("admin.faq.table.question") }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-16">{{ t("admin.faq.table.order") }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t("admin.faq.table.category") }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t("common.status") }}</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t("common.dateCreated") }}</th>
+            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t("common.actions") }}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-border">
           <template v-if="faq.loading">
             <tr>
               <td :colspan="6" class="p-0">
@@ -126,40 +88,9 @@
               </td>
             </tr>
           </template>
-
-          <template v-else>
-            <tr v-for="item in faq.items" :key="item.id" class="row-hover">
-              <td class="font-mono-tabular text-muted-foreground text-xs">{{ item.sort_order }}</td>
-              <td>
-                <p class="font-medium text-foreground truncate max-w-md">{{ item.question }}</p>
-              </td>
-              <td><span class="text-sm text-muted-foreground">{{ item.category || '—' }}</span></td>
-              <td>
-                <StatusBadge :status="item.active" />
-              </td>
-              <td><span class="text-sm text-muted-foreground">{{ formatDate(item.created_at) }}</span></td>
-              <td class="text-right">
-                <TableActionMenu v-slot="{ close }">
-                  <button v-can="'faq.create'" type="button" @click="openEdit(item); close()">
-                    <Pencil :size="14" />
-                    {{ t('common.edit') }}
-                  </button>
-                  <button
-                    v-can.remove="'faq.delete'"
-                    type="button"
-                    class="text-danger"
-                    :disabled="faq.saving"
-                    @click="confirmDelete(item); close()"
-                  >
-                    <Trash2 :size="14" />
-                    {{ t('common.delete') }}
-                  </button>
-                </TableActionMenu>
-              </td>
-            </tr>
-
-            <tr v-if="!faq.items.length">
-              <td colspan="5">
+          <template v-else-if="!faq.items.length">
+            <tr>
+              <td :colspan="6">
                 <EmptyState
                   variant="editorial"
                   :title="t('admin.faq.empty.title')"
@@ -172,17 +103,82 @@
               </td>
             </tr>
           </template>
+          <template v-else>
+            <tr v-for="item in faq.items" :key="item.id" class="transition-colors hover:bg-muted/20">
+              <td class="px-4 py-3">
+                <p class="font-medium text-foreground">{{ item.question }}</p>
+                <p class="mt-0.5 text-xs text-muted-foreground line-clamp-2">{{ item.answer }}</p>
+                <!-- Mobile details -->
+                <div class="mt-1 flex flex-wrap items-center gap-1.5 sm:hidden">
+                  <span v-if="item.category" class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ item.category }}</span>
+                  <StatusBadge :status="item.active" size="sm" />
+                </div>
+              </td>
+              <td class="hidden px-4 py-3 font-mono text-xs tabular-nums text-muted-foreground sm:table-cell">
+                {{ item.sort_order }}
+              </td>
+              <td class="hidden px-4 py-3 text-sm text-muted-foreground sm:table-cell">
+                {{ item.category || "—" }}
+              </td>
+              <td class="hidden px-4 py-3 md:table-cell">
+                <StatusBadge :status="item.active" />
+              </td>
+              <td class="hidden px-4 py-3 text-sm text-muted-foreground lg:table-cell whitespace-nowrap">
+                {{ formatDate(item.created_at) }}
+              </td>
+              <td class="px-4 py-3 text-right">
+                <TableActionMenu v-slot="{ close }">
+                  <button
+                    v-can="'faq.create'"
+                    type="button"
+                    @click="
+                      openEdit(item);
+                      close();
+                    "
+                  >
+                    <Pencil :size="14" />
+                    {{ t("common.edit") }}
+                  </button>
+                  <button
+                    v-can.remove="'faq.delete'"
+                    type="button"
+                    class="text-danger"
+                    :disabled="faq.saving"
+                    @click="
+                      confirmDelete(item);
+                      close();
+                    "
+                  >
+                    <Trash2 :size="14" />
+                    {{ t("common.delete") }}
+                  </button>
+                </TableActionMenu>
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>
 
     <!-- Create / Edit Modal -->
     <AnimatedTransition variant="scale">
-      <div v-if="modalOpen" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div
+        v-if="modalOpen"
+        class="modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+      >
         <form class="modal-panel modal-panel--lg" @submit.prevent="save">
           <div class="modal-header">
-            <h2 class="modal-title">{{ form.id ? t('admin.faq.editTitle') : t('admin.faq.newTitle') }}</h2>
-            <button type="button" class="rounded p-1 text-muted-foreground hover:bg-muted" :aria-label="t('common.close')" @click="closeModal">
+            <h2 class="modal-title">
+              {{ form.id ? t("admin.faq.editTitle") : t("admin.faq.newTitle") }}
+            </h2>
+            <button
+              type="button"
+              class="rounded p-1 text-muted-foreground hover:bg-muted"
+              :aria-label="t('common.close')"
+              @click="closeModal"
+            >
               <X :size="18" aria-hidden="true" />
             </button>
           </div>
@@ -196,7 +192,14 @@
               :error="fieldErrors.question"
             >
               <template #default="{ inputId }">
-                <input :id="inputId" v-model.trim="form.question" type="text" class="input" required maxlength="500">
+                <input
+                  :id="inputId"
+                  v-model.trim="form.question"
+                  type="text"
+                  class="input"
+                  required
+                  maxlength="500"
+                />
               </template>
             </FeedbackInput>
 
@@ -208,7 +211,12 @@
               :error="fieldErrors.answer"
             >
               <template #default="{ inputId }">
-                <textarea :id="inputId" v-model.trim="form.answer" class="textarea min-h-[120px]" required />
+                <textarea
+                  :id="inputId"
+                  v-model.trim="form.answer"
+                  class="textarea min-h-[120px]"
+                  required
+                />
               </template>
             </FeedbackInput>
 
@@ -218,7 +226,14 @@
                 input-id="faq-category"
               >
                 <template #default="{ inputId }">
-                  <input :id="inputId" v-model.trim="form.category" type="text" class="input" maxlength="100" :placeholder="t('admin.faq.form.categoryPlaceholder')">
+                  <input
+                    :id="inputId"
+                    v-model.trim="form.category"
+                    type="text"
+                    class="input"
+                    maxlength="100"
+                    :placeholder="t('admin.faq.form.categoryPlaceholder')"
+                  />
                 </template>
               </FeedbackInput>
 
@@ -227,14 +242,23 @@
                 input-id="faq-sort"
               >
                 <template #default="{ inputId }">
-                  <input :id="inputId" v-model.number="form.sort_order" type="number" class="input" min="0" max="32767">
+                  <input
+                    :id="inputId"
+                    v-model.number="form.sort_order"
+                    type="number"
+                    class="input"
+                    min="0"
+                    max="32767"
+                  />
                 </template>
               </FeedbackInput>
             </div>
 
-            <label class="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <input v-model="form.active" type="checkbox">
-              {{ t('admin.faq.form.activeLabel') }}
+            <label
+              class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
+            >
+              <input v-model="form.active" type="checkbox" />
+              {{ t("admin.faq.form.activeLabel") }}
             </label>
 
             <div v-if="saveError" class="error-strip" role="alert">
@@ -244,10 +268,20 @@
           </div>
 
           <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" @click="closeModal">{{ t('common.cancel') }}</button>
-            <button type="submit" class="btn btn-primary" :disabled="faq.saving">
-              <Loader2 v-if="faq.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
-              {{ form.id ? t('common.save') : t('admin.faq.form.submit') }}
+            <button type="button" class="btn btn-ghost" @click="closeModal">
+              {{ t("common.cancel") }}
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              :disabled="faq.saving"
+            >
+              <Loader2
+                v-if="faq.saving"
+                :size="14"
+                class="animate-spin motion-reduce:animate-none"
+              />
+              {{ form.id ? t("common.save") : t("admin.faq.form.submit") }}
             </button>
           </div>
         </form>
@@ -265,44 +299,46 @@
       @cancel="deleteModalOpen = false"
     >
       <template #description>
-        Are you sure you want to delete <strong class="text-foreground">{{ deletingItem?.question }}</strong>?
+        Are you sure you want to delete
+        <strong class="text-foreground">{{ deletingItem?.question }}</strong
+        >?
       </template>
     </AppConfirmDialog>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import {
-    AlertCircle,
-    HelpCircle,
-    Loader2,
-    Plus,
-    RefreshCcw,
-    Search,
-    X,
-    Pencil,
-    Trash2,
-} from 'lucide-vue-next';
-import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
-import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
-import EmptyState from '@/components/EmptyState.vue';
-import AppPageHeader from '@/components/AppPageHeader.vue';
-import FeedbackInput from '@/components/animations/FeedbackInput.vue';
-import TableActionMenu from '@/components/TableActionMenu.vue';
-import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
-import StatusBadge from '@/components/StatusBadge.vue';
-import { useFaqStore } from '@/stores/faq';
-import { useUiStore } from '@/stores/ui';
-import { useI18n } from '@/composables/useI18n';
-import { apiErrorMessage, formatDate } from '@/utils/format';
+  AlertCircle,
+  HelpCircle,
+  Loader2,
+  Plus,
+  RefreshCcw,
+  Search,
+  X,
+  Pencil,
+  Trash2,
+} from "lucide-vue-next";
+import AnimatedTransition from "@/components/animations/AnimatedTransition.vue";
+import SkeletonLoader from "@/components/animations/SkeletonLoader.vue";
+import EmptyState from "@/components/EmptyState.vue";
+import AppPageHeader from "@/components/AppPageHeader.vue";
+import FeedbackInput from "@/components/animations/FeedbackInput.vue";
+import TableActionMenu from "@/components/TableActionMenu.vue";
+import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
+import StatusBadge from "@/components/StatusBadge.vue";
+import { useFaqStore } from "@/stores/faq";
+import { useUiStore } from "@/stores/ui";
+import { useI18n } from "@/composables/useI18n";
+import { apiErrorMessage, formatDate } from "@/utils/format";
 
 const { t } = useI18n();
 const faq = useFaqStore();
 const ui = useUiStore();
 
-const search = ref('');
-const categoryFilter = ref('');
+const search = ref("");
+const categoryFilter = ref("");
 const modalOpen = ref(false);
 const deleteModalOpen = ref(false);
 const deletingItem = ref(null);
@@ -310,127 +346,136 @@ const saveError = ref(null);
 const fieldErrors = reactive({});
 
 const form = reactive({
-    id: null,
-    question: '',
-    answer: '',
-    category: '',
-    sort_order: 0,
-    active: true,
+  id: null,
+  question: "",
+  answer: "",
+  category: "",
+  sort_order: 0,
+  active: true,
 });
 
 const categories = computed(() => {
-    const seen = new Set();
-    const cats = [];
-    for (const item of faq.items) {
-        if (item.category && !seen.has(item.category)) {
-            seen.add(item.category);
-            cats.push(item.category);
-        }
+  const seen = new Set();
+  const cats = [];
+  for (const item of faq.items) {
+    if (item.category && !seen.has(item.category)) {
+      seen.add(item.category);
+      cats.push(item.category);
     }
-    return cats.sort();
+  }
+  return cats.sort();
 });
 
 let timer = null;
 
 watch([search, categoryFilter], () => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(loadFaqs, 250);
+  window.clearTimeout(timer);
+  timer = window.setTimeout(loadFaqs, 250);
 });
 
 onMounted(loadFaqs);
 
 function loadFaqs() {
-    return faq.fetchFaqs({
-        q: search.value || undefined,
-        category: categoryFilter.value || undefined,
-        per_page: 50,
-    });
+  return faq.fetchFaqs({
+    q: search.value || undefined,
+    category: categoryFilter.value || undefined,
+    per_page: 50,
+  });
 }
 
 function openCreate() {
-    Object.assign(form, {
-        id: null,
-        question: '',
-        answer: '',
-        category: '',
-        sort_order: 0,
-        active: true,
-    });
-    clearErrors();
-    modalOpen.value = true;
+  Object.assign(form, {
+    id: null,
+    question: "",
+    answer: "",
+    category: "",
+    sort_order: 0,
+    active: true,
+  });
+  clearErrors();
+  modalOpen.value = true;
 }
 
 function openEdit(item) {
-    Object.assign(form, {
-        id: item.id,
-        question: item.question,
-        answer: item.answer,
-        category: item.category ?? '',
-        sort_order: item.sort_order,
-        active: item.active,
-    });
-    clearErrors();
-    modalOpen.value = true;
+  Object.assign(form, {
+    id: item.id,
+    question: item.question,
+    answer: item.answer,
+    category: item.category ?? "",
+    sort_order: item.sort_order,
+    active: item.active,
+  });
+  clearErrors();
+  modalOpen.value = true;
 }
 
 function closeModal() {
-    modalOpen.value = false;
+  modalOpen.value = false;
 }
 
 function clearErrors() {
-    saveError.value = null;
-    Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key]);
+  saveError.value = null;
+  Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key]);
 }
 
 function payload() {
-    return {
-        question: form.question,
-        answer: form.answer,
-        category: form.category || null,
-        sort_order: Number(form.sort_order),
-        active: form.active,
-    };
+  return {
+    question: form.question,
+    answer: form.answer,
+    category: form.category || null,
+    sort_order: Number(form.sort_order),
+    active: form.active,
+  };
 }
 
 async function save() {
-    clearErrors();
+  clearErrors();
 
-    try {
-        const isUpdate = !!form.id;
-        if (isUpdate) {
-            await faq.updateFaq(form.id, payload());
-        } else {
-            await faq.createFaq(payload());
-        }
-
-        closeModal();
-        ui.toastSuccess(t(isUpdate ? 'admin.faq.toast.updated' : 'admin.faq.toast.created', isUpdate ? 'FAQ updated successfully' : 'FAQ created successfully'));
-        await loadFaqs();
-    } catch (err) {
-        saveError.value = apiErrorMessage(err, t('admin.faq.errors.save'));
-        ui.toastError(saveError.value);
-        Object.entries(err.response?.data?.errors ?? {}).forEach(([field, messages]) => {
-            fieldErrors[field] = Array.isArray(messages) ? messages[0] : String(messages);
-        });
+  try {
+    const isUpdate = !!form.id;
+    if (isUpdate) {
+      await faq.updateFaq(form.id, payload());
+    } else {
+      await faq.createFaq(payload());
     }
+
+    closeModal();
+    ui.toastSuccess(
+      t(
+        isUpdate ? "admin.faq.toast.updated" : "admin.faq.toast.created",
+        isUpdate ? "FAQ updated successfully" : "FAQ created successfully",
+      ),
+    );
+    await loadFaqs();
+  } catch (err) {
+    saveError.value = apiErrorMessage(err, t("admin.faq.errors.save"));
+    ui.toastError(saveError.value);
+    Object.entries(err.response?.data?.errors ?? {}).forEach(
+      ([field, messages]) => {
+        fieldErrors[field] = Array.isArray(messages)
+          ? messages[0]
+          : String(messages);
+      },
+    );
+  }
 }
 
 function confirmDelete(item) {
-    deletingItem.value = item;
-    deleteModalOpen.value = true;
+  deletingItem.value = item;
+  deleteModalOpen.value = true;
 }
 
 async function doDelete() {
-    if (!deletingItem.value) return;
+  if (!deletingItem.value) return;
 
-    try {
-        await faq.deleteFaq(deletingItem.value.id);
-        deleteModalOpen.value = false;
-        ui.toastSuccess(t('admin.faq.toast.deleted', 'FAQ deleted successfully'));
-        deletingItem.value = null;
-        await loadFaqs();
-    } catch (err) {
-        ui.toastError(apiErrorMessage(err, t('admin.faq.errors.delete')));
-    }
+  try {
+    await faq.deleteFaq(deletingItem.value.id);
+    deleteModalOpen.value = false;
+    ui.toastSuccess(t("admin.faq.toast.deleted", "FAQ deleted successfully"));
+    deletingItem.value = null;
+    await loadFaqs();
+  } catch (err) {
+    ui.toastError(apiErrorMessage(err, t("admin.faq.errors.delete")));
+  }
 }
 </script>

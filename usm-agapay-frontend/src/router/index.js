@@ -37,7 +37,6 @@ const TicketDetail = () => import("@/views/tickets/TicketDetail.vue");
 const NotificationsView = () => import("@/views/NotificationsView.vue");
 const ProfileView = () => import("@/views/ProfileView.vue");
 const SettingsView = () => import("@/views/SettingsView.vue");
-const HelpSupportView = () => import("@/views/HelpSupportView.vue");
 const FAQView = () => import("@/views/FAQView.vue");
 const AboutView = () => import("@/views/AboutView.vue");
 
@@ -218,18 +217,6 @@ const routes = [
       layout: "app",
       titleKey: "About",
       breadcrumb: [{ label: "About" }],
-    },
-  },
-  {
-    path: "/help",
-    name: "help",
-    component: HelpSupportView,
-    meta: {
-      requiresAuth: true,
-      permission: "help.view",
-      layout: "app",
-      titleKey: "page.help",
-      breadcrumb: [{ label: "Help" }],
     },
   },
   {

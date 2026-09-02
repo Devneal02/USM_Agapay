@@ -15,8 +15,8 @@
     "signUpWithGoogle": "Mag-sign up gamit ang Google",
     "welcomeBack": "Maayong pagbalik",
     "createAccount": "Paghimo og Account",
-    "signInToContinue": "Sign in aron magpadayon sa USM Agapay.",
-    "signUpToStart": "Apil sa USM Agapay aron makasugod.",
+    "signInToContinue": "Sign in aron magpadayon.",
+    "signUpToStart": "Sign up aron makasugod.",
     "tabLogin": "Sign In",
     "tabSignUp": "Sign Up",
     "authToggleLabel": "I-toggle ang mode sa authentication",
@@ -713,7 +713,6 @@
     "ticketDetail": "Detalye sa Ticket",
     "notifications": "Mga Notipikasyon",
     "settings": "Mga Setting",
-    "help": "Tabang ug Suporta",
     "profile": "Profile",
     "evaluationRequired": "Kinahanglan ang Evaluation",
     "serviceEvaluation": "Evaluation sa Serbisyo",
@@ -1621,18 +1620,6 @@
       "saved": "Saved"
     }
   },
-  "help": {
-    "kicker": "Support",
-    "title": "Help & Support",
-    "subtitle": "Find answers to common questions or reach out to our team.",
-    "needDirectHelp": "Need Direct Help?",
-    "supportDescription": "Can't find what you're looking for? Our support team is here.",
-    "contactLabel": "Contact Us",
-    "emailSupport": "Email Support",
-    "faqLabel": "FAQ",
-    "faqTitle": "Frequently Asked Questions",
-    "supportTeam": "Support Team"
-  },
   "notFound": {
     "message": "The page you are looking for does not exist or has been moved.",
     "backHome": "Back to Home"
@@ -1743,4 +1730,3 @@
     }
   }
 }
-

@@ -38,25 +38,26 @@
     </AppPageHeader>
 
     <!-- Filter toolbar -->
-    <div class="toolbar">
-      <div class="relative flex-1 min-w-0">
-        <Search
-          class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
-          aria-hidden="true"
-        />
-        <input
-          v-model.trim="filters.search"
-          type="search"
-          class="input pl-9 w-full"
-          :placeholder="auth.isClient ? t('ticket.list.searchPlaceholderClient') : t('ticket.list.searchPlaceholder')"
-          :aria-label="t('ticket.list.searchAria')"
-        >
-      </div>
+    <div class="toolbar tickets-toolbar">
+      <div class="tickets-toolbar-row">
+        <div class="relative flex-1 min-w-0">
+          <Search
+            class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            v-model.trim="filters.search"
+            type="search"
+            class="input pl-9 w-full"
+            :placeholder="auth.isClient ? t('ticket.list.searchPlaceholderClient') : t('ticket.list.searchPlaceholder')"
+            :aria-label="t('ticket.list.searchAria')"
+          >
+        </div>
 
-      <div v-show="viewMode !== 'kanban'" class="flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 w-full sm:w-auto">
         <select
+          v-show="viewMode !== 'kanban'"
           v-model="filters.status"
-          class="select w-full sm:w-auto sm:max-w-[155px]"
+          class="select status-select"
           :aria-label="t('ticket.list.filterStatus')"
         >
           <option value="">{{ t('ticket.list.allStatuses') }}</option>
@@ -64,11 +65,13 @@
             {{ status.label }}
           </option>
         </select>
+      </div>
 
+      <div v-show="viewMode !== 'kanban'" class="tickets-toolbar-filters hidden md:flex">
         <select
           v-if="userOffices.length > 1"
           v-model="filters.office_id"
-          class="select w-full sm:w-auto sm:max-w-[180px]"
+          class="select office-select"
           aria-label="Filter by office"
         >
           <option value="">All offices</option>
@@ -89,11 +92,11 @@
           :search-threshold="8"
           :search-placeholder="t('ticket.list.searchServicePlaceholder', 'Search services...')"
           :aria-label="t('ticket.list.columns.service')"
-          class="w-full sm:w-auto sm:max-w-[155px]"
+          class="service-select"
         />
       </div>
 
-      <button v-if="auth.hasPermission('tickets.open')" type="button" class="btn btn-ghost" @click="resetFilters">
+      <button v-if="auth.hasPermission('tickets.open')" type="button" class="btn btn-ghost reset-btn hidden md:inline-flex" @click="resetFilters">
         <RotateCcw class="h-4 w-4" aria-hidden="true" />
         {{ t('ticket.list.reset') }}
       </button>
@@ -143,7 +146,7 @@
         <div class="p-5 flex-1 flex flex-col">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <StatusBadge :status="ticket.status" />
+              <StatusBadge :status="ticket.status" size="sm" />
               <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
               <StatusBadge type="priority" :status="ticket.service?.priority_level" size="sm" />
             </div>
@@ -236,7 +239,7 @@
         <div class="p-5 flex-1 flex flex-col">
           <div class="flex justify-between items-center mb-4">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <StatusBadge :status="ticket.status" />
+              <StatusBadge :status="ticket.status" size="sm" />
               <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
               <StatusBadge type="priority" :status="ticket.service?.priority_level" size="sm" />
             </div>
@@ -302,29 +305,16 @@
     </div>
 
     <!-- Pagination -->
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <p class="text-sm text-muted-foreground tabular-nums">
-        {{ t('ticket.list.showingOf', { count: tickets.items.length, total: tickets.pagination.total }) }}
-      </p>
-      <div class="flex gap-2">
-        <button
-          type="button"
-          class="btn btn-ghost"
-          :disabled="tickets.pagination.current_page <= 1 || tickets.loading"
-          @click="goToPage(tickets.pagination.current_page - 1)"
-        >
-          {{ t('ticket.list.previous') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-ghost"
-          :disabled="tickets.pagination.current_page >= tickets.pagination.last_page || tickets.loading"
-          @click="goToPage(tickets.pagination.current_page + 1)"
-        >
-          {{ t('ticket.list.next') }}
-        </button>
-      </div>
-    </div>
+    <AppPagination
+      v-if="tickets.pagination.total > 0"
+      :current-page="tickets.pagination.current_page"
+      :total-pages="tickets.pagination.last_page"
+      :total-items="tickets.pagination.total"
+      item-label="tickets"
+      :disabled="tickets.loading"
+      custom-class="mt-4"
+      @change="goToPage"
+    />
   </div>
 </template>
 
@@ -349,6 +339,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import TicketKanbanBoard from '@/components/TicketKanbanBoard.vue';
 import SearchableSelect from '@/components/SearchableSelect.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -517,22 +508,93 @@ function artaDueClass(ticket) {
 </script>
 
 <style scoped>
+/* Mobile styles (< 640px) */
 @media (max-width: 639px) {
-  .toolbar {
+  .tickets-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem !important;
     padding: 0.5rem;
-    gap: 0.375rem;
   }
 
-  .toolbar .select {
+  /* Override global 100% width rule for direct children */
+  .tickets-toolbar > * {
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  .tickets-toolbar-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .tickets-toolbar-row .relative {
+    flex: 1 1 auto !important;
+    width: auto !important;
+  }
+
+  .tickets-toolbar-row .status-select {
+    flex: 0 0 35%;
+    width: 35% !important;
+    min-width: 110px;
+    max-width: 150px;
     padding-top: 0.3rem;
     padding-bottom: 0.3rem;
     font-size: 0.8125rem;
   }
 
-  .toolbar .input {
+  .tickets-toolbar-row .input {
     padding-top: 0.3rem;
     padding-bottom: 0.3rem;
     font-size: 0.8125rem;
+  }
+}
+
+/* Desktop/Tablet styles (>= 640px) */
+@media (min-width: 640px) {
+  .tickets-toolbar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .tickets-toolbar-row {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 0.625rem;
+  }
+
+  .tickets-toolbar-row .relative {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .tickets-toolbar-row .status-select {
+    width: 155px !important;
+    flex-shrink: 0;
+  }
+
+  .tickets-toolbar-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+  }
+
+  .tickets-toolbar-filters .office-select {
+    width: 180px !important;
+    flex-shrink: 0;
+  }
+
+  .tickets-toolbar-filters .service-select {
+    width: 155px !important;
+    flex-shrink: 0;
   }
 }
 </style>

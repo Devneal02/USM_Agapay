@@ -41,11 +41,11 @@
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
             <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ticket ID</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Client</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Template</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Service</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date Created</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date Submitted</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">Client</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Template</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Service</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">Date Created</th>
+            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Date Submitted</th>
             <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
           </tr>
         </thead>
@@ -72,12 +72,33 @@
           </template>
           <template v-else>
             <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id" class="transition-colors hover:bg-muted/20">
-              <td class="px-4 py-3 align-middle font-medium text-foreground font-mono-tabular">
-                <router-link :to="`/tickets/${evaluation.ticket_id}`" class="hover:text-primary hover:underline">
-                  #{{ evaluation.ticket_id.split('-')[0] }}
-                </router-link>
-              </td>
               <td class="px-4 py-3 align-middle">
+                <div class="font-medium text-foreground font-mono-tabular">
+                  <router-link :to="`/tickets/${evaluation.ticket_id}`" class="hover:text-primary hover:underline font-semibold">
+                    #{{ evaluation.ticket_id.split('-')[0] }}
+                  </router-link>
+                </div>
+                <!-- Mobile details -->
+                <div class="mt-1 flex flex-col gap-0.5 sm:hidden text-xs text-muted-foreground font-normal">
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <img
+                      v-if="evaluation.client?.avatar_url"
+                      :src="evaluation.client.avatar_url"
+                      :alt="evaluation.client.name"
+                      class="w-4 h-4 shrink-0 rounded-full object-cover"
+                      referrerpolicy="no-referrer"
+                    />
+                    <span class="font-medium text-foreground truncate max-w-[150px]">{{ evaluation.client?.name || 'Unknown' }}</span>
+                  </div>
+                  <div class="text-[11px] truncate max-w-[220px] mt-0.5">
+                    {{ evaluation.template?.name || 'N/A' }} &middot; {{ evaluation.ticket?.service?.name || 'N/A' }}
+                  </div>
+                  <div class="text-[10px] mt-0.5">
+                    Submitted {{ formatDate(evaluation.submitted_at) }}
+                  </div>
+                </div>
+              </td>
+              <td class="hidden px-4 py-3 align-middle sm:table-cell">
                 <div class="flex items-center gap-2">
                   <img
                     v-if="evaluation.client?.avatar_url"
@@ -95,16 +116,16 @@
                   <span class="text-foreground truncate max-w-[150px]">{{ evaluation.client?.name || 'Unknown' }}</span>
                 </div>
               </td>
-              <td class="px-4 py-3 align-middle text-muted-foreground">
+              <td class="hidden px-4 py-3 align-middle text-muted-foreground md:table-cell">
                 {{ evaluation.template?.name || 'N/A' }}
               </td>
-              <td class="px-4 py-3 align-middle text-muted-foreground truncate max-w-[150px]">
+              <td class="hidden px-4 py-3 align-middle text-muted-foreground truncate max-w-[150px] md:table-cell">
                 {{ evaluation.ticket?.service?.name || 'N/A' }}
               </td>
-              <td class="px-4 py-3 align-middle text-muted-foreground whitespace-nowrap">
+              <td class="hidden px-4 py-3 align-middle text-muted-foreground whitespace-nowrap lg:table-cell">
                 {{ formatDate(evaluation.created_at) }}
               </td>
-              <td class="px-4 py-3 align-middle text-muted-foreground whitespace-nowrap">
+              <td class="hidden px-4 py-3 align-middle text-muted-foreground whitespace-nowrap md:table-cell">
                 {{ formatDate(evaluation.submitted_at) }}
               </td>
               <td class="px-4 py-3 align-middle text-right">
@@ -132,30 +153,15 @@
       </table>
 
       <!-- Pagination -->
-      <div v-if="meta.last_page > 1" class="border-t border-border px-4 py-3 flex items-center justify-between bg-card shrink-0">
-        <div class="text-xs text-muted-foreground">
-          Showing <span class="font-medium text-foreground font-mono-tabular">{{ (meta.current_page - 1) * meta.per_page + 1 }}</span> to <span class="font-medium text-foreground font-mono-tabular">{{ Math.min(meta.current_page * meta.per_page, meta.total) }}</span> of <span class="font-medium text-foreground font-mono-tabular">{{ meta.total }}</span> results
-        </div>
-        <div class="flex items-center gap-1">
-          <button
-            class="btn btn-ghost p-1.5 h-8 w-8"
-            :disabled="meta.current_page === 1"
-            @click="page = meta.current_page - 1"
-            aria-label="Previous page"
-          >
-            <ChevronLeft :size="14" />
-          </button>
-          <span class="text-xs font-medium px-2 font-mono-tabular">{{ meta.current_page }} / {{ meta.last_page }}</span>
-          <button
-            class="btn btn-ghost p-1.5 h-8 w-8"
-            :disabled="meta.current_page === meta.last_page"
-            @click="page = meta.current_page + 1"
-            aria-label="Next page"
-          >
-            <ChevronRight :size="14" />
-          </button>
-        </div>
-      </div>
+      <AppPagination
+        v-if="meta.last_page > 1"
+        :current-page="meta.current_page"
+        :total-pages="meta.last_page"
+        :total-items="meta.total"
+        item-label="results"
+        :disabled="store.loading"
+        @change="(p) => page = p"
+      />
     </div>
 
     <!-- Confirm Delete Modal -->
@@ -180,6 +186,7 @@ import {
   ChevronLeft, ChevronRight, MessageSquare
 } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import EmptyState from '@/components/EmptyState.vue';

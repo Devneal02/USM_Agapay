@@ -374,6 +374,15 @@
               v-if="profileOpen"
               class="absolute right-0 top-10 w-56 bg-popover border border-border rounded-lg shadow-lg py-1 z-50 text-popover-foreground"
             >
+              <!-- User Info Header -->
+              <div class="px-3.5 py-2.5 border-b border-border mb-1">
+                <div class="font-semibold text-sm text-foreground truncate">
+                  {{ authStore.fullName }}
+                </div>
+                <div class="text-xs text-muted-foreground truncate mt-0.5">
+                  {{ authStore.user?.email }}
+                </div>
+              </div>
 
               <RouterLink
                 to="/profile"

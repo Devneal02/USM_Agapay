@@ -206,29 +206,15 @@
             </div>
 
             <!-- Services Pagination Footer -->
-            <div v-if="serviceTotalPages > 1" class="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-border/40">
-              <button
-                type="button"
-                class="btn btn-ghost p-1.5 h-8 w-8 rounded-full flex items-center justify-center border border-border/50 disabled:opacity-50 disabled:cursor-not-allowed"
-                :disabled="servicePage === 1"
-                @click="servicePage--"
-                aria-label="Previous page"
-              >
-                <ChevronLeft :size="16" />
-              </button>
-              <span class="text-xs font-semibold text-muted-foreground min-w-[3rem] text-center font-mono-tabular">
-                {{ servicePage }} / {{ serviceTotalPages }}
-              </span>
-              <button
-                type="button"
-                class="btn btn-ghost p-1.5 h-8 w-8 rounded-full flex items-center justify-center border border-border/50 disabled:opacity-50 disabled:cursor-not-allowed"
-                :disabled="servicePage === serviceTotalPages"
-                @click="servicePage++"
-                aria-label="Next page"
-              >
-                <ChevronRight :size="16" />
-              </button>
-            </div>
+            <AppPagination
+              v-if="serviceTotalPages > 1"
+              :current-page="servicePage"
+              :total-pages="serviceTotalPages"
+              :total-items="filteredServices.length"
+              item-label="services"
+              custom-class="mt-6 pt-4 border-t-0 p-0"
+              @change="(p) => servicePage = p"
+            />
           </div>
           
           <div
@@ -489,6 +475,7 @@ import DragDropZone from '@/components/animations/DragDropZone.vue';
 import FileThumbnail from '@/components/FileThumbnail.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useServicesStore } from '@/stores/services';
 import { useTicketsStore } from '@/stores/tickets';

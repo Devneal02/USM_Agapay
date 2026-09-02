@@ -32,7 +32,6 @@ const MOCK_USER = {
     "profile.edit",
     "notifications.view",
     "settings.view",
-    "help.view",
   ],
 };
 

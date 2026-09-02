@@ -65,7 +65,7 @@
 
     <!-- Table -->
     <div v-else class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full min-w-[640px] text-sm">
+      <table class="w-full text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
             <th
@@ -74,17 +74,17 @@
               {{ t("office.staff.table.name") }}
             </th>
             <th
-              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
             >
               {{ t("office.staff.table.email") }}
             </th>
             <th
-              class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              class="hidden px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
             >
               {{ t("office.staff.table.status") }}
             </th>
             <th
-              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell"
             >
               {{ t("common.dateCreated") }}
             </th>
@@ -116,14 +116,21 @@
                 >
                   <span class="text-xs font-semibold text-primary-foreground">{{ getAvatarInitials(staff.name, staff.email) }}</span>
                 </div>
-                <p class="font-medium text-foreground">{{ staff.name }}</p>
+                <div>
+                  <p class="font-medium text-foreground">{{ staff.name }}</p>
+                  <p class="text-xs text-muted-foreground sm:hidden">{{ staff.email }}</p>
+                  <!-- Mobile details -->
+                  <div class="mt-1 flex flex-wrap gap-1.5 sm:hidden">
+                    <StatusBadge :status="staff.status" size="sm" />
+                  </div>
+                </div>
               </div>
             </td>
-            <td class="px-4 py-3 text-muted-foreground">{{ staff.email }}</td>
-            <td class="px-4 py-3 text-center">
+            <td class="hidden px-4 py-3 text-muted-foreground sm:table-cell">{{ staff.email }}</td>
+            <td class="hidden px-4 py-3 text-center sm:table-cell">
               <StatusBadge :status="staff.status" />
             </td>
-            <td class="px-4 py-3 text-muted-foreground">{{ formatDate(staff.created_at) }}</td>
+            <td class="hidden px-4 py-3 text-muted-foreground md:table-cell">{{ formatDate(staff.created_at) }}</td>
             <td class="px-4 py-3 text-right">
               <TableActionMenu v-slot="{ close }">
                 <button

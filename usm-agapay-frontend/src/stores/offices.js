@@ -12,7 +12,7 @@
  */
 
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref, computed, reactive } from 'vue';
 import api from '@/services/api';
 
 export const useOfficesStore = defineStore('offices', () => {
@@ -21,6 +21,13 @@ export const useOfficesStore = defineStore('offices', () => {
     const current = ref(null);
     const loading = ref(false);
     const error   = ref(null);
+
+    const pagination = reactive({
+        current_page: 1,
+        last_page: 1,
+        per_page: 15,
+        total: 0,
+    });
 
     // ── Getters ──────────────────────────────────────────────────
     const officeOptions = computed(() =>
@@ -34,13 +41,18 @@ export const useOfficesStore = defineStore('offices', () => {
     // ── Actions ──────────────────────────────────────────────────
 
     /** GET /api/offices — load all offices (cached after first call) */
-    async function fetchOffices(force = false) {
-        if (items.value.length && !force) return; // already loaded
+    async function fetchOffices(params = {}) {
         loading.value = true;
         error.value   = null;
         try {
-            const { data } = await api.get('/offices', { params: { per_page: 100 } });
+            const { data } = await api.get('/offices', { params });
             items.value = data.data ?? data;
+            Object.assign(pagination, {
+                current_page: data.current_page ?? 1,
+                last_page: data.last_page ?? 1,
+                per_page: data.per_page ?? items.value.length,
+                total: data.total ?? items.value.length,
+            });
         } catch (err) {
             error.value = err.response?.data?.message ?? 'Failed to load offices.';
         } finally {
@@ -94,7 +106,7 @@ export const useOfficesStore = defineStore('offices', () => {
 
     return {
         // state
-        items, current, loading, error,
+        items, current, loading, error, pagination,
         // getters
         officeOptions, findById,
         // actions

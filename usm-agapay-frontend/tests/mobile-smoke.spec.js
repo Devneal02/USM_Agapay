@@ -68,7 +68,6 @@ const FAKE_ADMIN = {
         'dashboard.view',
         'settings.view',
         'settings.manage',
-        'help.view',
         'health.view',
         'system.logs.view',
         'permissions.view',

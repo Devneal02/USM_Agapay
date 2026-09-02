@@ -10,6 +10,7 @@ import AppPageHeader from "@/components/AppPageHeader.vue";
 import SectionLabel from "@/components/SectionLabel.vue";
 import CardHeading from "@/components/CardHeading.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
+import AppPagination from "@/components/AppPagination.vue";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -658,43 +659,15 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Pagination -->
-      <div
+      <AppPagination
         v-if="pagination.total > 0"
-        class="px-5 py-3 border-t border-border flex flex-wrap items-center justify-between gap-2"
-      >
-        <span class="text-xs text-muted-foreground">
-          Page {{ pagination.current_page }} of {{ pagination.last_page }}
-        </span>
-        <div class="flex flex-wrap items-center gap-1">
-          <button
-            :disabled="pagination.current_page <= 1"
-            class="p-1.5 rounded-md border border-border disabled:opacity-30 hover:bg-muted"
-            @click="goToPage(pagination.current_page - 1)"
-          >
-            <ChevronLeft :size="16" />
-          </button>
-          <button
-            v-for="p in pagination.last_page"
-            :key="p"
-            :class="[
-              'px-3 py-1.5 text-xs rounded-md border transition-colors',
-              p === pagination.current_page
-                ? 'bg-primary text-primary-foreground border-primary'
-                : 'border-border hover:bg-muted',
-            ]"
-            @click="goToPage(p)"
-          >
-            {{ p }}
-          </button>
-          <button
-            :disabled="pagination.current_page >= pagination.last_page"
-            class="p-1.5 rounded-md border border-border disabled:opacity-30 hover:bg-muted"
-            @click="goToPage(pagination.current_page + 1)"
-          >
-            <ChevronRight :size="16" />
-          </button>
-        </div>
-      </div>
+        :current-page="pagination.current_page"
+        :total-pages="pagination.last_page"
+        :total-items="pagination.total"
+        item-label="tickets"
+        :disabled="loading"
+        @change="goToPage"
+      />
     </section>
   </div>
 </template>

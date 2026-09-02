@@ -46,92 +46,21 @@
       <span>{{ legal.error }}</span>
     </div>
 
-    <!-- Mobile card list -->
-    <div class="md:hidden space-y-3">
-      <div v-if="legal.loading && !legal.documents.length" class="space-y-3" aria-busy="true" aria-live="polite">
-        <SkeletonLoader v-for="n in 3" :key="`legal-skel-${n}`" type="card" />
-      </div>
-
-      <article
-        v-for="doc in legal.documents"
-        v-else
-        :key="`legal-mob-${doc.id}`"
-        class="rounded-lg border border-border bg-card p-4 space-y-3"
-      >
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold text-foreground">{{ doc.title }}</p>
-            <p class="text-xs text-muted-foreground mt-0.5">{{ typeLabel(doc.type) }} &middot; v{{ doc.version }}</p>
-          </div>
-          <StatusBadge :status="doc.status" />
-        </div>
-
-        <p class="text-xs text-muted-foreground">
-          Created {{ formatDate(doc.created_at) }}<span v-if="doc.published_at"> &middot; Published {{ formatDate(doc.published_at) }}</span>
-        </p>
-
-        <div class="flex items-center gap-2 pt-1 border-t border-border/60">
-          <button
-            v-if="canEdit && doc.status === 'draft'"
-            type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
-            @click="openEdit(doc)"
-          >
-            Edit
-          </button>
-          <button
-            v-if="canPublish && doc.status === 'draft'"
-            type="button"
-            class="btn btn-primary min-h-[44px] flex-1 sm:flex-none"
-            :disabled="legal.saving"
-            @click="confirmPublish(doc)"
-          >
-            Publish
-          </button>
-          <button
-            v-if="canPublish && doc.status === 'published'"
-            type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none text-red-600 hover:text-red-700"
-            :disabled="legal.saving"
-            @click="confirmArchive(doc)"
-          >
-            Archive
-          </button>
-          <button
-            type="button"
-            class="btn btn-ghost min-h-[44px] flex-1 sm:flex-none"
-            @click="openHistory(doc)"
-          >
-            History
-          </button>
-        </div>
-      </article>
-
-      <EmptyState
-        v-if="!legal.loading && !legal.documents.length"
-        variant="editorial"
-        title="No legal documents found"
-        description="Create your first legal document to get started."
-      >
-        <template #icon><Scale :size="22" /></template>
-      </EmptyState>
-    </div>
-
-    <!-- Desktop table -->
-    <div class="table-wrap hidden md:block">
-      <table class="data-table">
+    <!-- Responsive Data Table -->
+    <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
+      <table class="w-full text-sm">
         <thead>
-          <tr>
-            <th>Type</th>
-            <th>Title</th>
-            <th class="w-20">Version</th>
-            <th class="w-28">Status</th>
-            <th class="w-36">Date Created</th>
-            <th class="w-36">Published At</th>
-            <th class="w-40 text-right">Actions</th>
+          <tr class="sticky top-0 z-10 border-b border-border bg-muted">
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-32">Type</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Title</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-20">Version</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-28">Status</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell w-36">Date Created</th>
+            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell w-36">Published At</th>
+            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground w-40">Actions</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="divide-y divide-border">
           <template v-if="legal.loading && !legal.documents.length">
             <tr>
               <td :colspan="7" class="p-0">
@@ -141,24 +70,35 @@
           </template>
 
           <template v-else>
-            <tr v-for="doc in legal.documents" :key="`legal-${doc.id}`" class="row-hover">
-              <td>
+            <tr v-for="doc in legal.documents" :key="`legal-${doc.id}`" class="transition-colors hover:bg-muted/20">
+              <td class="hidden px-4 py-3 sm:table-cell">
                 <span class="text-sm text-muted-foreground">{{ typeLabel(doc.type) }}</span>
               </td>
-              <td>
+              <td class="px-4 py-3">
                 <p class="font-medium text-foreground truncate max-w-md">{{ doc.title }}</p>
+                <!-- Mobile details -->
+                <div class="mt-1 flex flex-col gap-0.5 sm:hidden text-xs text-muted-foreground font-normal">
+                  <div class="flex items-center gap-1.5 mt-0.5">
+                    <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ typeLabel(doc.type) }}</span>
+                    <span class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">v{{ doc.version }}</span>
+                    <StatusBadge :status="doc.status" size="sm" />
+                  </div>
+                  <div class="text-[10px] mt-0.5">
+                    Created {{ formatDate(doc.created_at) }}<span v-if="doc.published_at"> &middot; Published {{ formatDate(doc.published_at) }}</span>
+                  </div>
+                </div>
               </td>
-              <td class="font-mono-tabular text-muted-foreground text-xs">v{{ doc.version }}</td>
-              <td>
+              <td class="hidden px-4 py-3 font-mono-tabular text-muted-foreground text-xs sm:table-cell">v{{ doc.version }}</td>
+              <td class="hidden px-4 py-3 sm:table-cell">
                 <StatusBadge :status="doc.status" />
               </td>
-              <td class="text-xs text-muted-foreground">
+              <td class="hidden px-4 py-3 text-xs text-muted-foreground lg:table-cell">
                 {{ formatDate(doc.created_at) }}
               </td>
-              <td class="text-xs text-muted-foreground">
+              <td class="hidden px-4 py-3 text-xs text-muted-foreground md:table-cell">
                 {{ doc.published_at ? formatDate(doc.published_at) : '—' }}
               </td>
-              <td class="text-right">
+              <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button
                     v-if="canEdit && doc.status === 'draft'"
@@ -197,9 +137,8 @@
                 </TableActionMenu>
               </td>
             </tr>
-
-            <tr v-if="!legal.documents.length">
-              <td colspan="6">
+            <tr v-if="!legal.loading && !legal.documents.length">
+              <td :colspan="7">
                 <EmptyState
                   variant="editorial"
                   title="No legal documents found"
@@ -215,32 +154,16 @@
     </div>
 
     <!-- Pagination -->
-    <nav v-if="legal.pagination.last_page > 1" class="mt-4 flex items-center justify-between text-xs text-muted-foreground" aria-label="Legal documents pagination">
-      <span>
-        Page {{ legal.pagination.current_page }} of {{ legal.pagination.last_page }}
-        &middot; {{ legal.pagination.total }} documents
-      </span>
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="btn btn-ghost"
-          :disabled="legal.pagination.current_page <= 1 || legal.loading"
-          @click="gotoPage(legal.pagination.current_page - 1)"
-        >
-          <ChevronLeft :size="14" aria-hidden="true" />
-          Previous
-        </button>
-        <button
-          type="button"
-          class="btn btn-ghost"
-          :disabled="legal.pagination.current_page >= legal.pagination.last_page || legal.loading"
-          @click="gotoPage(legal.pagination.current_page + 1)"
-        >
-          Next
-          <ChevronRight :size="14" aria-hidden="true" />
-        </button>
-      </div>
-    </nav>
+    <AppPagination
+      v-if="legal.pagination.last_page > 1"
+      :current-page="legal.pagination.current_page"
+      :total-pages="legal.pagination.last_page"
+      :total-items="legal.pagination.total"
+      item-label="documents"
+      :disabled="legal.loading"
+      custom-class="mt-4 border-t-0 p-0"
+      @change="gotoPage"
+    />
 
     <!-- Create / Edit Modal -->
     <AnimatedTransition variant="scale">
@@ -393,6 +316,7 @@ import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import StatusBadge from '@/components/StatusBadge.vue';

@@ -135,6 +135,18 @@
       </table>
     </div>
 
+    <!-- Pagination -->
+    <AppPagination
+      v-if="users.pagination.last_page > 1"
+      :current-page="users.pagination.current_page"
+      :total-pages="users.pagination.last_page"
+      :total-items="users.pagination.total"
+      item-label="users"
+      :disabled="users.loading"
+      custom-class="mt-4 border-t-0 p-0"
+      @change="gotoPage"
+    />
+
     <AnimatedTransition variant="scale">
       <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="modalOpen = false" role="dialog" aria-modal="true">
         <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
@@ -337,6 +349,7 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
@@ -384,12 +397,13 @@ const impersonateModalOpen = ref(false);
 const impersonateTarget = ref(null);
 const router = useRouter();
 
-
+const page = ref(1);
 
 let timer = null;
 
 watch(filters, () => {
     window.clearTimeout(timer);
+    page.value = 1;
     timer = window.setTimeout(loadUsers, 250);
 }, { deep: true });
 
@@ -402,8 +416,14 @@ function loadUsers() {
         search: filters.search || undefined,
         role: filters.role || undefined,
         status: filters.status || undefined,
-        per_page: 100,
+        page: page.value,
+        per_page: 15,
     });
+}
+
+function gotoPage(target) {
+    page.value = target;
+    loadUsers();
 }
 
 function openEdit(user) {

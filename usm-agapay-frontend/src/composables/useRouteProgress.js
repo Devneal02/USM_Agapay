@@ -11,19 +11,39 @@ import { ref } from 'vue';
 
 const isLoading = ref(false);
 let _timer = null;
+let _doneTimer = null;
+let _loaders = 0;
 
 export function useRouteProgress() {
   function start() {
-    // Small delay so instant navigations (cached chunks) never flash
-    clearTimeout(_timer);
-    _timer = setTimeout(() => {
-      isLoading.value = true;
-    }, 120);
+    _loaders++;
+    clearTimeout(_doneTimer); // Cancel any pending hide
+    
+    // Only start a new timer if it's not already loading
+    if (!isLoading.value) {
+      clearTimeout(_timer);
+      _timer = setTimeout(() => {
+        if (_loaders > 0) {
+          isLoading.value = true;
+        }
+      }, 120);
+    }
   }
 
   function done() {
-    clearTimeout(_timer);
-    isLoading.value = false;
+    _loaders = Math.max(0, _loaders - 1);
+    
+    if (_loaders === 0) {
+      clearTimeout(_timer);
+      clearTimeout(_doneTimer);
+      // Wait a tick or a short delay to bridge instantaneous transitions
+      // where router.afterEach() calls done() right before onMounted() calls start()
+      _doneTimer = setTimeout(() => {
+        if (_loaders === 0) {
+          isLoading.value = false;
+        }
+      }, 50);
+    }
   }
 
   return { isLoading, start, done };

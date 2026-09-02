@@ -49,39 +49,6 @@
       </div>
     </section>
 
-    <!-- Mission & Vision -->
-    <section class="grid md:grid-cols-2 gap-6">
-      <div
-        class="rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-sm"
-      >
-        <div
-          class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4"
-        >
-          <Target :size="22" />
-        </div>
-        <h2 class="text-lg font-bold text-foreground mb-3">Mission</h2>
-        <p class="text-sm sm:text-base text-muted-foreground leading-relaxed">
-          Provide an efficient, transparent, and accessible digital platform for
-          managing university service requests while supporting quality public
-          service.
-        </p>
-      </div>
-      <div
-        class="rounded-2xl border border-border/60 bg-card p-6 sm:p-8 shadow-sm"
-      >
-        <div
-          class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4"
-        >
-          <Eye :size="22" />
-        </div>
-        <h2 class="text-lg font-bold text-foreground mb-3">Vision</h2>
-        <p class="text-sm sm:text-base text-muted-foreground leading-relaxed">
-          To become the University's trusted digital platform for transparent,
-          accountable, and citizen-centered service delivery.
-        </p>
-      </div>
-    </section>
-
     <!-- Development Team -->
     <section>
       <div class="text-center mb-8">
@@ -162,7 +129,7 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
-import { Target, Eye, Github, Linkedin } from "lucide-vue-next";
+import { Github, Linkedin } from "lucide-vue-next";
 import { useSiteSettings } from "@/composables/useSiteSettings";
 
 const { siteName, logoLightUrl, fetchSettings } = useSiteSettings();

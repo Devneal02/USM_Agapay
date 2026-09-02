@@ -128,12 +128,14 @@ import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
 import { useOfficesStore } from '@/stores/offices';
 import { useI18n } from '@/composables/useI18n';
+import { useRouteProgress } from '@/composables/useRouteProgress';
 import { priorityLabel, statusLabel } from '@/utils/format';
 
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
 const officesStore = useOfficesStore();
 const { t } = useI18n();
+const routeProgress = useRouteProgress();
 
 const loading = ref(false);
 const error = ref(null);
@@ -174,6 +176,7 @@ async function loadData() {
   if (_unmounted) return;
   loading.value = true;
   error.value = null;
+  routeProgress.start();
   try {
     const result = await reports.fetchUniversityMetrics(activeFilters.value);
     if (_unmounted) return;
@@ -182,7 +185,10 @@ async function loadData() {
     if (_unmounted) return;
     error.value = t('performance.university.errors.load');
   } finally {
-    if (!_unmounted) loading.value = false;
+    if (!_unmounted) {
+      loading.value = false;
+      routeProgress.done();
+    }
   }
 }
 

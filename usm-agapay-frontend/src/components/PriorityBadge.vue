@@ -2,11 +2,10 @@
   <span
     role="status"
     :aria-label="`Priority: ${config.label}`"
-    :class="['inline-flex items-center gap-1 border rounded-full font-medium px-1.5 py-0.5', config.className]"
-    style="font-size: 11px;"
+    :class="['inline-flex items-center gap-1 border rounded-full font-medium px-2 py-0.5 text-[11px] leading-tight shrink-0', config.className]"
   >
-    <component :is="config.Icon" size="10" class="shrink-0" aria-hidden="true" />
-    {{ config.label }}
+    <component :is="config.Icon" size="12" class="shrink-0" aria-hidden="true" />
+    <span>{{ config.label }}</span>
   </span>
 </template>
 

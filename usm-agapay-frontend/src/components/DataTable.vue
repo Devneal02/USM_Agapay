@@ -161,48 +161,22 @@
     </div>
 
     <!-- Pagination -->
-    <div v-if="pageCount > 1" class="flex items-center justify-between mt-4 text-xs text-muted-foreground">
-      <span class="tabular-nums">
-        Showing {{ page * pageSize + 1 }}–{{ Math.min((page + 1) * pageSize, sorted.length) }} of {{ sorted.length }}
-      </span>
-      <div class="flex items-center gap-1">
-        <button
-          :disabled="page === 0"
-          @click="page = Math.max(0, page - 1)"
-          class="p-1.5 rounded-lg hover:bg-muted/60 transition-colors duration-150 active:scale-90 transform-gpu disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-label="Previous page"
-        >
-          <ChevronLeft size="14" />
-        </button>
-        <div class="flex items-center gap-0.5 px-1">
-          <span
-            v-for="p in visiblePages"
-            :key="p"
-            @click="page = p - 1"
-            :class="[
-              'w-7 h-7 flex items-center justify-center rounded-md text-xs font-medium cursor-pointer transition-colors duration-150',
-              p === page + 1
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
-            ]"
-          >{{ p }}</span>
-        </div>
-        <button
-          :disabled="page >= pageCount - 1"
-          @click="page = Math.min(pageCount - 1, page + 1)"
-          class="p-1.5 rounded-lg hover:bg-muted/60 transition-colors duration-150 active:scale-90 transform-gpu disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          aria-label="Next page"
-        >
-          <ChevronRight size="14" />
-        </button>
-      </div>
-    </div>
+    <AppPagination
+      v-if="pageCount > 1"
+      :current-page="page + 1"
+      :total-pages="pageCount"
+      :total-items="sorted.length"
+      item-label="items"
+      custom-class="mt-4 border-t-0 p-0"
+      @change="(p) => page = p - 1"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue';
-import { ChevronUp, ChevronDown, ChevronsUpDown, ChevronLeft, ChevronRight, Search } from 'lucide-vue-next';
+import { ChevronUp, ChevronDown, ChevronsUpDown, Search } from 'lucide-vue-next';
+import AppPagination from '@/components/AppPagination.vue';
 
 const props = defineProps({
   columns: { type: Array, required: true },

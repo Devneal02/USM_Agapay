@@ -182,32 +182,16 @@
           </table>
         </div>
 
-        <nav v-if="logs.pagination.last_page > 1" class="mt-4 flex items-center justify-between text-xs text-muted-foreground" aria-label="System log pagination">
-          <span>
-            Page {{ logs.pagination.current_page }} of {{ logs.pagination.last_page }}
-            · {{ logs.pagination.total }} entries
-          </span>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="btn btn-ghost"
-              :disabled="logs.pagination.current_page <= 1 || logs.loading"
-              @click="gotoPage(logs.pagination.current_page - 1)"
-            >
-              <ChevronLeft :size="14" aria-hidden="true" />
-              Previous
-            </button>
-            <button
-              type="button"
-              class="btn btn-ghost"
-              :disabled="logs.pagination.current_page >= logs.pagination.last_page || logs.loading"
-              @click="gotoPage(logs.pagination.current_page + 1)"
-            >
-              Next
-              <ChevronRight :size="14" aria-hidden="true" />
-            </button>
-          </div>
-        </nav>
+        <AppPagination
+          v-if="logs.pagination.last_page > 1"
+          :current-page="logs.pagination.current_page"
+          :total-pages="logs.pagination.last_page"
+          :total-items="logs.pagination.total"
+          item-label="entries"
+          :disabled="logs.loading"
+          custom-class="mt-4 border-t-0 p-0"
+          @change="gotoPage"
+        />
       </div>
     </div>
   </div>
@@ -227,6 +211,7 @@ import {
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import { useSystemLogsStore } from '@/stores/systemLogs';
 import { formatDateTime } from '@/utils/format';
 
