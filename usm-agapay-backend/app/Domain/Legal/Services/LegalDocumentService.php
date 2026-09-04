@@ -155,7 +155,7 @@ class LegalDocumentService
             ];
         }
 
-        $result['requires_consent'] = $requiresConsent;
+        $result['requires_consent'] = $requiresConsent && ! $user->consent_prompted;
 
         return $result;
     }
@@ -184,6 +184,11 @@ class LegalDocumentService
             'user_agent' => $request?->userAgent(),
             'created_at' => now(),
         ]);
+
+        // First acceptance completes the signup-consent flow; never prompt again.
+        if (! $user->consent_prompted) {
+            $user->update(['consent_prompted' => true]);
+        }
 
         $this->audit->log(
             action: 'legal.consent.accepted',

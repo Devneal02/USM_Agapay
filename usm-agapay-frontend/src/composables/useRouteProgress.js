@@ -31,19 +31,14 @@ export function useRouteProgress() {
   }
 
   function done() {
-    _loaders = Math.max(0, _loaders - 1);
+    _loaders = 0; // Force reset to handle router redirect chains
     
-    if (_loaders === 0) {
-      clearTimeout(_timer);
-      clearTimeout(_doneTimer);
-      // Wait a tick or a short delay to bridge instantaneous transitions
-      // where router.afterEach() calls done() right before onMounted() calls start()
-      _doneTimer = setTimeout(() => {
-        if (_loaders === 0) {
-          isLoading.value = false;
-        }
-      }, 50);
-    }
+    clearTimeout(_timer);
+    clearTimeout(_doneTimer);
+    // Wait a short delay to bridge instantaneous transitions
+    _doneTimer = setTimeout(() => {
+      isLoading.value = false;
+    }, 50);
   }
 
   return { isLoading, start, done };

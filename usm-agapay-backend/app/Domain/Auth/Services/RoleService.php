@@ -21,7 +21,6 @@ use Spatie\Permission\PermissionRegistrar;
  *  - Validating that no invalid permission combination is persisted
  *  - Clearing the Spatie permission cache after mutations
  *  - Writing an audit-log entry for every permission change
- *  - Notifying every user assigned to the affected role
  *
  * Extracted from {@see \App\Http\Controllers\SystemAdmin\RoleController}
  * so the same logic can be reused by the per-user permission override
@@ -319,25 +318,5 @@ class RoleService
             request: $request,
         );
 
-        $added = array_values(array_diff($newSlugs, $oldSlugs));
-        $removed = array_values(array_diff($oldSlugs, $newSlugs));
-
-        foreach (User::role($role->name)->get() as $user) {
-            $notification = Notification::create([
-                'id' => (string) Str::uuid(),
-                'user_id' => $user->id,
-                'type' => 'rbac.role_permissions_changed',
-                'data' => [
-                    'role' => $role->name,
-                    'role_display_name' => $role->display_name,
-                    'permissions' => $newSlugs,
-                    'added' => $added,
-                    'removed' => $removed,
-                    'message' => 'Your role permissions have been updated.',
-                ],
-            ]);
-
-            event(new NotificationSent($notification));
-        }
     }
 }

@@ -10,6 +10,7 @@ use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -23,6 +24,15 @@ class MessageNotificationTest extends TestCase
         parent::setUp();
 
         $this->seed(RolePermissionSeeder::class);
+        // Ticket open/assign actions run the office-open check; pin the clock
+        // to PH business hours (02:00 UTC = 10:00 PH) on a Tuesday (PH).
+        Carbon::setTestNow(Carbon::parse('Tuesday 2026-06-16 02:00:00'));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_new_comment_creates_notification_for_client(): void

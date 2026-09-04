@@ -3,6 +3,7 @@
     <AppPageHeader
       :title="t('evaluationBuilder.title')"
       :subtitle="t('evaluationBuilder.subtitle')"
+      show-back
     />
 
     <div class="w-full mx-auto space-y-4">
@@ -33,21 +34,7 @@
                 class="textarea"
               ></textarea>
             </div>
-            <div class="flex items-center gap-2 mt-4 py-2 border-t border-border/50 cursor-pointer w-max" @click="formData.active = !formData.active">
-              <button
-                type="button"
-                role="switch"
-                :aria-checked="formData.active"
-                class="relative h-5 w-9 rounded-full transition-colors shrink-0 pointer-events-none"
-                :class="formData.active ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'"
-              >
-                <span
-                  class="block h-4 w-4 rounded-full bg-white shadow-sm transition-transform"
-                  :class="formData.active ? 'translate-x-[18px]' : 'translate-x-[2px]'"
-                />
-              </button>
-              <span class="text-xs font-medium text-foreground">Active (available for use)</span>
-            </div>
+
           </div>
         </div>
 

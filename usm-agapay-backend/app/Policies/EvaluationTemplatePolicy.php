@@ -37,7 +37,6 @@ class EvaluationTemplatePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('evaluations.template.edit'), 'permission_denied')
-            ->denyIf($template && ! $this->managesOffice($user, $template->office_id), 'office_mismatch')
             ->response();
     }
 
@@ -45,7 +44,6 @@ class EvaluationTemplatePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('evaluations.template.delete'), 'permission_denied')
-            ->denyIf($template && ! $this->managesOffice($user, $template->office_id), 'office_mismatch')
             ->response();
     }
 

@@ -69,7 +69,7 @@
             <li
                 v-for="file in files"
                 :key="file.id"
-                class="flex flex-col rounded-xl bg-muted/30 dark:bg-zinc-800/40 transition-shadow hover:shadow-md group w-[260px] sm:w-[280px] shrink-0"
+                class="flex flex-col rounded-xl bg-muted/30 dark:bg-zinc-800/40 transition-shadow hover:shadow-md group w-[calc(50%-8px)] sm:w-[280px] shrink-0"
             >
                 <!-- Header -->
                 <div class="flex items-center gap-2 px-3 pt-3 pb-2">

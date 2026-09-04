@@ -1,4 +1,9 @@
 {
+  "cookieBanner": {
+    "title": "We use cookies",
+    "description": "USM Agapay uses essential cookies only — session, security, and preference cookies — to keep the service secure and functional. No advertising, analytics, or tracking cookies are used.",
+    "accept": "Accept"
+  },
   "login": {
     "title": "Welcome back",
     "subtitle": "Use your email account to continue.",
@@ -183,12 +188,16 @@
       "systemLogs": "System Logs",
       "settings": "Settings",
       "systemHealth": "System Health",
-      "faqManagement": "FAQs Management",
+      "systemReports": "System",
+      "faqManagement": "FAQs",
       "scheduleManagement": "Schedules",
       "ticketManagement": "All Tickets",
       "officeServices": "Services",
-      "faq": "FAQs",
-      "legalDocuments": "Legal"
+      "faq": "FAQ",
+      "legalDocuments": "Legal",
+      "featureManagement": "Features",
+      "siteSettings": "Site Settings",
+      "brandSettings": "Brand Settings"
     },
     "mobile": {
       "home": "Home",
@@ -417,9 +426,9 @@
         "serviceHint": "The assigned office is set automatically from the service.",
         "serviceSearchPlaceholder": "e.g., Password Reset, ID Replacement, WiFi...",
         "title": "Title",
-        "titlePlaceholder": "e.g., Request for ID Replacement, Cannot access portal",
+        "titlePlaceholder": "Enter a title for your ticket",
         "description": "Description",
-        "descriptionPlaceholder": "e.g., My portal account is locked. My Student ID is 2021-01234. Please help me reset my password.",
+        "descriptionPlaceholder": "Enter the full description of your ticket...",
         "charactersCount": "{count}/5000 characters",
         "loadingServices": "Loading services...",
         "allOffices": "All ({count})",
@@ -773,7 +782,8 @@
     "universityPerformance": "University Reports",
     "auditLogsReports": "Audit Logs",
     "officeMonitor": "Office Monitor",
-    "faqManagement": "FAQs Management",
+    "faqManagement": "FAQs",
+    "featureManagement": "Feature Management",
     "officeServices": "Services",
     "notFound": "404 Not Found"
   },
@@ -807,7 +817,16 @@
     "warning-user": "Warning",
     "suspended": "Suspended",
     "disabled": "Disabled",
+    "maintenance": "Maintenance",
     "inactive": "Inactive"
+  },
+  "maintenance": {
+    "title": "Feature Under Maintenance",
+    "subtitle": "This part of the system is temporarily unavailable while we perform maintenance.",
+    "defaultMessage": "We're working on it and will be back shortly. Please check back later.",
+    "genericMessage": "This feature is currently unavailable. Please check back later.",
+    "disabledMessage": "This feature has been disabled by the administrator and is no longer available.",
+    "backToHome": "Back to Home"
   },
   "role": {
     "client": "Client",
@@ -1040,7 +1059,7 @@
         "nameRequired": "User name is required.",
         "status": "Status",
         "officeAssignments": "Office assignments",
-        "officeAssignmentsHint": "Only service staff and office administrators can be assigned to offices.",
+        "officeAssignmentsHint": "Any user can be assigned to offices. Assignment grants access to that office's schedules and office-scoped functions.",
         "save": "Save User"
       },
       "assignRoleModal": {
@@ -1125,14 +1144,14 @@
         "kicker": "Compliance",
         "title": "Snapshot",
         "tracked": "Tracked tickets",
-        "onTrack": "On track",
+        "onTrack": "Compliant",
         "warning": "Warning",
         "breached": "Breached"
       }
     },
     "faq": {
       "kicker": "Knowledge base",
-      "title": "FAQs Management",
+      "title": "FAQs",
       "subtitle": "Frequently asked questions displayed on the Help & Support page.",
       "newFaq": "New FAQ",
       "searchPlaceholder": "Search questions",
@@ -1163,6 +1182,60 @@
       },
       "errors": {
         "save": "FAQ could not be saved."
+      }
+    },
+    "features": {
+      "kicker": "System control",
+      "title": "Features",
+      "subtitle": "Control access to modules, menus, and system features — set them active, disabled, or under maintenance.",
+      "searchPlaceholder": "Search features",
+      "filterGroupAria": "Filter by group",
+      "allGroups": "All groups",
+      "table": {
+        "feature": "Feature",
+        "group": "Group",
+        "module": "Module",
+        "lastChanged": "Last changed"
+      },
+      "changeStatus": "Change status",
+      "viewHistory": "History",
+      "summary": "{count} feature(s) · {issueCount} inactive",
+      "maintenanceChip": "Maintenance",
+      "empty": {
+        "title": "No features found",
+        "description": "Adjust your search or filter to see the feature catalog."
+      },
+      "statusModal": {
+        "title": "Change Feature Status",
+        "statusLabel": "Status",
+        "statusOptions": {
+          "active": "Active",
+          "disabled": "Disabled",
+          "maintenance": "Under Maintenance"
+        },
+        "maintenanceMessageLabel": "Maintenance Message",
+        "maintenanceMessageHint": "Shown to users while this feature is under maintenance.",
+        "maintenanceMessagePlaceholder": "e.g. We're updating this module and will be back shortly.",
+        "noteLabel": "Note",
+        "noteHint": "Internal note — visible to admins in the feature history.",
+        "notePlaceholder": "Optional reason for this change",
+        "disabledWarning": "Warning: disabling this feature hides its menus and blocks access for all non-admin users immediately."
+      },
+      "history": {
+        "title": "History — {feature}",
+        "byActor": "By {actor}",
+        "unknownActor": "Unknown",
+        "entriesLabel": "entries",
+        "empty": {
+          "title": "No status changes yet",
+          "description": "Changes you make here will appear in this feature's history."
+        }
+      },
+      "toast": {
+        "statusUpdated": "Feature status updated."
+      },
+      "errors": {
+        "save": "Feature status could not be updated."
       }
     }
   },
@@ -1636,11 +1709,17 @@
     "evaluate": "Evaluate",
     "evaluateTicket": "Evaluate {id}",
     "backToDashboard": "Back to Dashboard",
-    "complianceNote": "Per ARTA compliance, evaluations are mandatory before submitting a new service request.",
+    "complianceNote": "Evaluations are mandatory before submitting a new service request.",
     "demo": {
       "title": "Library Card Renewal",
       "office": "University Library",
       "resolvedDate": "Dec 5, 2024"
+    },
+    "modal": {
+      "title": "Pending Evaluation",
+      "description": "You have a resolved ticket that needs to be evaluated. Please complete the evaluation to help us improve our services.",
+      "evaluate": "Evaluate Now",
+      "later": "Later"
     }
   },
   "evaluationBuilder": {

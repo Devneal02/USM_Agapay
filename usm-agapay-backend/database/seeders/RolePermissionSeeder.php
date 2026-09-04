@@ -88,6 +88,7 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'office.services.create', 'name' => 'Create Services', 'description' => 'Create new service.', 'group' => 'services'],
             ['slug' => 'office.services.edit', 'name' => 'Edit Services', 'description' => 'Edit a service.', 'group' => 'services'],
             ['slug' => 'office.services.delete', 'name' => 'Delete Services', 'description' => 'Delete a service.', 'group' => 'services'],
+            ['slug' => 'services.available', 'name' => 'View Service Availability', 'description' => 'View the public service availability lookup.', 'group' => 'services'],
 
             // ── Users (4) ─────────────────────────────────────────────────
             ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View all users.', 'group' => 'users'],
@@ -141,6 +142,14 @@ class RolePermissionSeeder extends Seeder
             ['slug' => 'legal.edit', 'name' => 'Edit Legal Documents', 'description' => 'Edit legal document drafts.', 'group' => 'system'],
             ['slug' => 'legal.publish', 'name' => 'Publish Legal Documents', 'description' => 'Publish legal documents.', 'group' => 'system'],
             ['slug' => 'legal.history', 'name' => 'View Legal History', 'description' => 'View legal document version history.', 'group' => 'system'],
+            ['slug' => 'legal.public.view', 'name' => 'View Public Legal Pages', 'description' => 'View public legal document pages (Terms, Privacy, Cookies).', 'group' => 'system'],
+            ['slug' => 'consent.view', 'name' => 'View Consent Status', 'description' => 'Read the consent acceptance status for the current user.', 'group' => 'system'],
+            ['slug' => 'consent.accept', 'name' => 'Accept Consent', 'description' => 'Accept the latest Terms & Conditions and Privacy Policy.', 'group' => 'system'],
+
+            // ── Feature Management (3) ────────────────────────────────
+            ['slug' => 'features.view', 'name' => 'View Features', 'description' => 'Access the feature management page and view the feature catalog.', 'group' => 'system'],
+            ['slug' => 'features.status', 'name' => 'Change Feature Status', 'description' => 'Change feature status (active / disabled / maintenance).', 'group' => 'system'],
+            ['slug' => 'features.history', 'name' => 'View Feature History', 'description' => 'View feature status change history.', 'group' => 'system'],
         ];
 
         foreach ($permissions as $permission) {
@@ -186,6 +195,10 @@ class RolePermissionSeeder extends Seeder
                 'notifications.view',
                 'settings.view',
                 'about.view',
+                'services.available',
+                'legal.public.view',
+                'consent.view',
+                'consent.accept',
             ],
             'service_staff' => [
                 'tickets.view',
@@ -202,6 +215,9 @@ class RolePermissionSeeder extends Seeder
                 'tickets.cancel',
                 'reports.view',
                 'settings.view',
+                'services.available',
+                'consent.view',
+                'consent.accept',
 
             ],
             'office_admin' => [
@@ -232,6 +248,9 @@ class RolePermissionSeeder extends Seeder
                 'office.services.create',
                 'office.services.edit',
                 'office.services.delete',
+                'services.available',
+                'consent.view',
+                'consent.accept',
             ],
             // System admin gets every permission except creating tickets as a
             // client. tickets.view is granted so they can browse all tickets
@@ -343,6 +362,11 @@ class RolePermissionSeeder extends Seeder
             ['permission' => 'legal.edit',    'depends_on' => 'legal.view'],
             ['permission' => 'legal.publish', 'depends_on' => 'legal.view'],
             ['permission' => 'legal.history', 'depends_on' => 'legal.view'],
+            ['permission' => 'consent.accept', 'depends_on' => 'consent.view'],
+
+            // ── Features ─────────────────────────────────────────────────
+            ['permission' => 'features.status', 'depends_on' => 'features.view'],
+            ['permission' => 'features.history', 'depends_on' => 'features.view'],
         ];
 
         PermissionDependency::query()->delete();

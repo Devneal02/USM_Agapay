@@ -128,6 +128,10 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
+                  <button v-can="'faq.create'" type="button" @click="openStatusModal(item); close()">
+                    <ToggleLeft :size="14" />
+                    Change Status
+                  </button>
                   <button
                     v-can="'faq.create'"
                     type="button"
@@ -159,6 +163,18 @@
         </tbody>
       </table>
     </div>
+
+    <!-- Pagination -->
+    <AppPagination
+      v-if="faq.pagination.last_page > 1"
+      :current-page="faq.pagination.current_page"
+      :total-pages="faq.pagination.last_page"
+      :total-items="faq.pagination.total"
+      item-label="FAQs"
+      :disabled="faq.loading"
+      custom-class="mt-4 border-t-0 p-0"
+      @change="gotoPage"
+    />
 
     <!-- Create / Edit Modal -->
     <AnimatedTransition variant="scale">
@@ -254,12 +270,7 @@
               </FeedbackInput>
             </div>
 
-            <label
-              class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
-            >
-              <input v-model="form.active" type="checkbox" />
-              {{ t("admin.faq.form.activeLabel") }}
-            </label>
+
 
             <div v-if="saveError" class="error-strip" role="alert">
               <AlertCircle :size="18" aria-hidden="true" />
@@ -304,6 +315,12 @@
         >?
       </template>
     </AppConfirmDialog>
+    <StatusToggleModal
+      v-model:is-open="statusModalOpen"
+      v-model:status="statusModalValue"
+      :saving="statusSaving"
+      @save="saveStatus"
+    />
   </div>
 </template>
 
@@ -319,6 +336,7 @@ import {
   X,
   Pencil,
   Trash2,
+  ToggleLeft
 } from "lucide-vue-next";
 import AnimatedTransition from "@/components/animations/AnimatedTransition.vue";
 import SkeletonLoader from "@/components/animations/SkeletonLoader.vue";
@@ -328,6 +346,8 @@ import FeedbackInput from "@/components/animations/FeedbackInput.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
+import StatusToggleModal from "@/components/StatusToggleModal.vue";
+import AppPagination from "@/components/AppPagination.vue";
 import { useFaqStore } from "@/stores/faq";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
@@ -366,10 +386,13 @@ const categories = computed(() => {
   return cats.sort();
 });
 
+const page = ref(1);
+
 let timer = null;
 
 watch([search, categoryFilter], () => {
   window.clearTimeout(timer);
+  page.value = 1;
   timer = window.setTimeout(loadFaqs, 250);
 });
 
@@ -379,8 +402,14 @@ function loadFaqs() {
   return faq.fetchFaqs({
     q: search.value || undefined,
     category: categoryFilter.value || undefined,
-    per_page: 50,
+    page: page.value,
+    per_page: 15,
   });
+}
+
+function gotoPage(target) {
+  page.value = target;
+  loadFaqs();
 }
 
 function openCreate() {
@@ -411,6 +440,39 @@ function openEdit(item) {
 
 function closeModal() {
   modalOpen.value = false;
+}
+
+const statusModalOpen = ref(false);
+const statusModalItem = ref(null);
+const statusModalValue = ref(false);
+const statusSaving = ref(false);
+
+function openStatusModal(item) {
+  statusModalItem.value = item;
+  statusModalValue.value = !!item.active;
+  statusModalOpen.value = true;
+}
+
+async function saveStatus() {
+  if (!statusModalItem.value) return;
+  statusSaving.value = true;
+  try {
+    const p = {
+      question: statusModalItem.value.question,
+      answer: statusModalItem.value.answer,
+      category: statusModalItem.value.category || null,
+      sort_order: Number(statusModalItem.value.sort_order),
+      active: statusModalValue.value,
+    };
+    await faq.updateFaq(statusModalItem.value.id, p);
+    statusModalOpen.value = false;
+    ui.toastSuccess(`FAQ ${statusModalValue.value ? 'activated' : 'deactivated'} successfully`);
+    await loadFaqs();
+  } catch (err) {
+    ui.toastError(apiErrorMessage(err, 'Failed to update status'));
+  } finally {
+    statusSaving.value = false;
+  }
 }
 
 function clearErrors() {

@@ -4,6 +4,7 @@
       kicker="Admin"
       title="Evaluation Result Detail"
       :subtitle="evaluation ? `Ticket #${evaluation.ticket_id.split('-')[0]} - ${evaluation.template?.name || 'Template'}` : 'Loading...'"
+      show-back
     >
       <template #actions>
         <button class="btn btn-ghost" @click="$router.push('/admin/evaluations/results')">

@@ -20,7 +20,7 @@ return [
         'X-XSRF-TOKEN',
     ],
 
-    'exposed_headers' => ['X-Account-Warning', 'X-Spam-Warning'],
+    'exposed_headers' => ['X-Account-Warning'],
 
     'max_age' => 7200,
 

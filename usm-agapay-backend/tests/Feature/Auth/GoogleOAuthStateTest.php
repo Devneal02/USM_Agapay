@@ -23,6 +23,6 @@ class GoogleOAuthStateTest extends TestCase
     {
         $spaBase = rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/');
         $this->get('/api/auth/google/callback?state=invalid')
-            ->assertRedirect("{$spaBase}/auth/error?reason=oauth_state");
+            ->assertRedirect("{$spaBase}/login?error=oauth_state");
     }
 }

@@ -331,13 +331,13 @@ const ui = useUiStore();
 const authStore = useAuthStore();
 
 const canCreate = computed(
-    () => authStore.isSystemAdmin || authStore.hasPermission('legal.create'),
+    () => authStore.hasPermission('legal.create'),
 );
 const canEdit = computed(
-    () => authStore.isSystemAdmin || authStore.hasPermission('legal.edit'),
+    () => authStore.hasPermission('legal.edit'),
 );
 const canPublish = computed(
-    () => authStore.isSystemAdmin || authStore.hasPermission('legal.publish'),
+    () => authStore.hasPermission('legal.publish'),
 );
 
 const page = ref(1);

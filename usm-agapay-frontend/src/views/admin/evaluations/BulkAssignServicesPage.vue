@@ -1,8 +1,9 @@
 <template>
   <div class="p-6 max-w-[1000px] mx-auto">
     <AppPageHeader
-      title="Assign Services to Template"
-      :subtitle="template?.name"
+      :title="t('admin.evaluations.services.bulkAssignTitle')"
+      :subtitle="t('admin.evaluations.services.bulkAssignSubtitle')"
+      show-back
     >
       <template #actions>
         <button type="button" @click="$router.push('/admin/evaluations')" class="px-3 py-2 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted transition-colors">

@@ -4,6 +4,7 @@
       :kicker="t('office.schedules.kicker')"
       :title="pageTitle"
       :subtitle="pageSubtitle"
+      show-back
     >
       <template #actions>
         <button
@@ -235,7 +236,7 @@
 
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import {
   AlertCircle, ArrowRight, Ban, CalendarDays, Clock,
@@ -289,7 +290,7 @@ const loading = ref(true);
 const saving = ref(false);
 const error = ref(null);
 const saved = ref(true);
-let snapshot = '';
+let snapshot = serializeRows();
 let snapshotData = null;
 
 function serializeRows() {
@@ -419,8 +420,17 @@ onMounted(async () => {
   await Promise.all([offices.fetchOffices(), load()]);
 });
 
+// Skip the initial value — onMounted already calls load().
+let initialResolved = true;
 watch(resolvedOfficeId, async (id) => {
-  if (id) await load();
+  if (initialResolved) { initialResolved = false; return; }
+  if (id) {
+    try { await load(); } catch { /* load handles its own error state */ }
+  }
+});
+
+onUnmounted(() => {
+  dirtyStore.setScheduleDirty(false);
 });
 
 function applySchedule(incoming) {

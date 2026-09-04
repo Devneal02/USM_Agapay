@@ -1,4 +1,9 @@
 {
+  "cookieBanner": {
+    "title": "Gamit kami og mga cookies",
+    "description": "Ang USM Agapay naggamit lamang og mga kinahanglanon nga cookies — session, seguridad, ug mga preference cookies — aron masiguro ug magamit ang serbisyo. Wala kamoy gigamit nga mga cookies alang sa advertising, analytics, o pagsubay.",
+    "accept": "Dawata"
+  },
   "login": {
     "title": "Maayong pagbalik",
     "subtitle": "Gamita ang imong email account aron magpadayon.",
@@ -165,8 +170,13 @@
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
       "systemLogs": "Mga System Log",
-      "systemHealth": "Kahimsog sa System",
-      "legalDocuments": "Legal"
+      "systemHealth": "Panglawas sa Sistema",
+      "systemReports": "Sistema",
+      "faqManagement": "FAQs",
+      "legalDocuments": "Legal",
+      "featureManagement": "Mga Feature",
+      "siteSettings": "Mga Setting sa Site",
+      "brandSettings": "Mga Setting sa Brand"
     },
     "mobile": {
       "home": "Home",
@@ -393,9 +403,9 @@
         "serviceHint": "Ang naka-assign nga opisina gitakda nga awtomatiko gikan sa serbisyo.",
         "serviceSearchPlaceholder": "pananglitan, Pag-reset sa Password, Pag-ilis sa ID, WiFi...",
         "title": "Titulo",
-        "titlePlaceholder": "pan., Request for ID Replacement, Dili ma-access ang portal",
+        "titlePlaceholder": "Pagbutang og titulo alang sa imong ticket",
         "description": "Deskripsiyon",
-        "descriptionPlaceholder": "pan., Na-lock ang akong portal account. Ang akong Student ID kay 2021-01234. Palihug tabangi ko pag-reset sa akong password.",
+        "descriptionPlaceholder": "Ibutang ang tibuok paghulagway sa imong ticket...",
         "charactersCount": "{count}/5000 ka character",
         "loadingServices": "Nag-load sa mga serbisyo...",
         "allOffices": "Tanang ({count})",
@@ -730,6 +740,7 @@
     "manageRoles": "Dumaloa ang mga Role",
     "manageUsers": "Dumaloa ang mga User",
     "legalDocuments": "Legal",
+    "featureManagement": "Pagdumala sa Feature",
     "terms": "Mga Termino",
     "privacy": "Polisiya sa Pribasiya",
     "cookies": "Polisiya sa Cookie",
@@ -772,8 +783,17 @@
     "warning-user": "Adunay Pahimangno",
     "suspended": "Gisuspenso",
     "disabled": "Dili Aktibo",
+    "maintenance": "Maintenance",
     "inactive": "Dili Aktibo",
     "waiting_for_evaluation": "Pending Evaluation"
+  },
+  "maintenance": {
+    "title": "Naa sa Maintenance ang Feature",
+    "subtitle": "Pansamantalang dili magamit kining bahina sa sistema samtang naghimo kami og maintenance.",
+    "defaultMessage": "Ginahimo namo kini ug mobalik ra kini sa madali. Palihog balikba unya.",
+    "genericMessage": "Dili available kining feature sa pagkakaron. Palihog balikba unya.",
+    "disabledMessage": "Gi-disable sa administrador kining feature ug dili na kini available.",
+    "backToHome": "Balik sa Home"
   },
   "role": {
     "client": "Kliyente",
@@ -1004,7 +1024,7 @@
         "nameRequired": "Gikinahanglan ang ngalan sa user.",
         "status": "Status",
         "officeAssignments": "Mga assignment sa opisina",
-        "officeAssignmentsHint": "Ang service staff ug office admin lang ang ma-assign sa mga opisina.",
+        "officeAssignmentsHint": "Mahimong ma-assign ang bisan kinsang user sa mga opisina. Ang pag-assign mohatag og access sa mga iskedyul ug mga function sa opisina.",
         "save": "I-save ang User"
       },
       "assignRoleModal": {
@@ -1066,6 +1086,60 @@
         "onTrack": "Naa sa plano",
         "warning": "Adunay pahimangno",
         "breached": "Nalapas sa oras"
+      }
+    },
+    "features": {
+      "kicker": "Kontrol sa sistema",
+      "title": "Pagdumala sa Feature",
+      "subtitle": "Kontrola ang access sa mga module, menu, ug feature sa sistema — i-set nga aktibo, dili aktibo, o naa sa maintenance.",
+      "searchPlaceholder": "Pangita og feature",
+      "filterGroupAria": "Salain pinaagi sa grupo",
+      "allGroups": "Tanan nga grupo",
+      "table": {
+        "feature": "Feature",
+        "group": "Grupo",
+        "module": "Module",
+        "lastChanged": "Kataposang giusab"
+      },
+      "changeStatus": "Usba ang status",
+      "viewHistory": "Kasaysayan",
+      "summary": "{count} feature · {issueCount} dili aktibo",
+      "maintenanceChip": "Maintenance",
+      "empty": {
+        "title": "Wala nakitang feature",
+        "description": "I-adjust ang imong pagpangita o filter aron makita ang catalog sa feature."
+      },
+      "statusModal": {
+        "title": "Usba ang Status sa Feature",
+        "statusLabel": "Status",
+        "statusOptions": {
+          "active": "Aktibo",
+          "disabled": "Dili Aktibo",
+          "maintenance": "Under Maintenance"
+        },
+        "maintenanceMessageLabel": "Mensahe sa Maintenance",
+        "maintenanceMessageHint": "Gipakita sa mga user samtang naa sa maintenance kini nga feature.",
+        "maintenanceMessagePlaceholder": "e.g. Gi-update namo kini nga module ug mobalik ra kini sa madali.",
+        "noteLabel": "Nota",
+        "noteHint": "Internal nga nota — makita sa mga admin sa kasaysayan.",
+        "notePlaceholder": "Opsyonal nga rason niining pagbag-o",
+        "disabledWarning": "Pasidaan: ang pag-disable niining feature magtago sa mga menu ug magbabag sa access sa tanang dili-admin nga user dayon."
+      },
+      "history": {
+        "title": "Kasaysayan — {feature}",
+        "byActor": "Ni {actor}",
+        "unknownActor": "Wala Mahibalo",
+        "entriesLabel": "entry",
+        "empty": {
+          "title": "Wala pay pagbag-o sa status",
+          "description": "Makita dinhi ang mga pagbag-o nga imong himoon niining feature."
+        }
+      },
+      "toast": {
+        "statusUpdated": "Na-update ang status sa feature."
+      },
+      "errors": {
+        "save": "Dili ma-update ang status sa feature."
       }
     }
   },
@@ -1545,11 +1619,17 @@
     "evaluate": "I-evaluate",
     "evaluateTicket": "I-evaluate ang {id}",
     "backToDashboard": "Balik sa Dashboard",
-    "complianceNote": "Sumala sa pagsunod sa ARTA, ang mga evaluation gikinahanglan sa dili pa mag-sumite og bag-ong hangyo sa serbisyo.",
+    "complianceNote": "Ang mga evaluation gikinahanglan sa dili pa mag-sumite og bag-ong hangyo sa serbisyo.",
     "demo": {
       "title": "Pag-renew sa Library Card",
       "office": "Library sa Unibersidad",
       "resolvedDate": "Dis 5, 2024"
+    },
+    "modal": {
+      "title": "May Naka-pending nga Evaluation",
+      "description": "Adunay naresolba nga ticket nga kinahanglan nimong i-evaluate. Kompleto-a ang evaluation aron matabangan mi sa pag-improve sa among mga serbisyo.",
+      "evaluate": "I-evaluate Karon",
+      "later": "Unyaha"
     }
   },
   "evaluationBuilder": {

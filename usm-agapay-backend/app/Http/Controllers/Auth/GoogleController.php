@@ -76,13 +76,13 @@ class GoogleController extends Controller
         $state = (string) $request->query('state', '');
 
         if (! preg_match('/\A[A-Za-z0-9]{64}\z/', $state)) {
-            return redirect("{$spaBase}/auth/error?reason=oauth_state");
+            return redirect("{$spaBase}/login?error=oauth_state");
         }
 
         $stateData = Cache::pull("oauth_state:{$state}");
 
         if (! $stateData) {
-            return redirect("{$spaBase}/auth/error?reason=oauth_state");
+            return redirect("{$spaBase}/login?error=oauth_state");
         }
 
         $mode = $stateData['mode'] ?? 'login';
@@ -92,7 +92,7 @@ class GoogleController extends Controller
             $socialiteUser = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Google OAuth failed: ' . $e->getMessage(), ['exception' => $e]);
-            return redirect("{$spaBase}/auth/error?reason=oauth_failed");
+            return redirect("{$spaBase}/login?error=oauth_failed");
         }
 
         // ── 2. Find or register local user based on mode ─────────────────
@@ -114,11 +114,11 @@ class GoogleController extends Controller
 
         // ── 3. Account status gate ────────────────────────────────────────
         if ($user->isSuspended()) {
-            return redirect("{$spaBase}/auth/error?reason=suspended");
+            return redirect("{$spaBase}/login?error=suspended");
         }
 
         if ($user->isDisabled()) {
-            return redirect("{$spaBase}/auth/error?reason=disabled");
+            return redirect("{$spaBase}/login?error=disabled");
         }
 
         // ── 4. Mint a one-time oauth_code and cache it for 60 seconds ─────

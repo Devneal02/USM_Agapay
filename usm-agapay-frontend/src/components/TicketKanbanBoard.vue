@@ -284,13 +284,15 @@ function artaTextClass(ticket) {
   flex-direction: row;
   gap: 0.875rem;
   align-items: flex-start;
-  min-width: max-content;
+  width: 100%;
   padding: 0.125rem 0.125rem 0.5rem;
 }
 
 /* ── Column ──────────────────────────────────────────────────── */
 .kanban-column {
-  width: 280px;
+  /* Exactly 4 columns per view: 25% minus the gap space (3 gaps of 0.875rem / 4) */
+  width: calc((100% - (3 * 0.875rem)) / 4);
+  min-width: 260px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;

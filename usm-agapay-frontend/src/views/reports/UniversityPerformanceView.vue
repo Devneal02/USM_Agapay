@@ -4,6 +4,7 @@
       :kicker="t('performance.university.kicker')"
       :title="t('performance.university.title')"
       :subtitle="t('performance.university.subtitle')"
+      show-back
     >
       <template #actions>
         <div class="flex items-center gap-2">
@@ -128,14 +129,14 @@ import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
 import { useOfficesStore } from '@/stores/offices';
 import { useI18n } from '@/composables/useI18n';
-import { useRouteProgress } from '@/composables/useRouteProgress';
+
 import { priorityLabel, statusLabel } from '@/utils/format';
 
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
 const officesStore = useOfficesStore();
 const { t } = useI18n();
-const routeProgress = useRouteProgress();
+
 
 const loading = ref(false);
 const error = ref(null);
@@ -170,13 +171,15 @@ onMounted(async () => {
   await fetchServicesForOffice(null);
   await loadData();
 });
-onUnmounted(() => { _unmounted = true; });
+onUnmounted(() => {
+  _unmounted = true;
+});
 
 async function loadData() {
   if (_unmounted) return;
   loading.value = true;
   error.value = null;
-  routeProgress.start();
+
   try {
     const result = await reports.fetchUniversityMetrics(activeFilters.value);
     if (_unmounted) return;
@@ -185,10 +188,8 @@ async function loadData() {
     if (_unmounted) return;
     error.value = t('performance.university.errors.load');
   } finally {
-    if (!_unmounted) {
-      loading.value = false;
-      routeProgress.done();
-    }
+    loading.value = false;
+
   }
 }
 

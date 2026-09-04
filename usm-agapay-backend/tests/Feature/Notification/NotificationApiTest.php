@@ -4,9 +4,11 @@ namespace Tests\Feature\Notification;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -20,6 +22,15 @@ class NotificationApiTest extends TestCase
         // Ticket/notification routes are permission-gated; roles must be
         // seeded so factory users (role column) get their Spatie roles.
         $this->seed(RolePermissionSeeder::class);
+        // Ticket creation runs the office-open / ARTA checks; pin the clock to
+        // PH business hours (02:00 UTC = 10:00 PH) on a Tuesday (PH).
+        Carbon::setTestNow(Carbon::parse('Tuesday 2026-06-16 02:00:00'));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 
     public function test_ticket_actions_create_and_read_notifications(): void
@@ -80,6 +91,16 @@ class NotificationApiTest extends TestCase
             'description' => 'Registrar description.',
             'active' => true,
         ]);
+
+        foreach (range(1, 5) as $dayOfWeek) {
+            OfficeSchedule::create([
+                'office_id' => $office->id,
+                'day_of_week' => $dayOfWeek,
+                'is_closed' => false,
+                'open_time' => '08:00',
+                'close_time' => '17:00',
+            ]);
+        }
 
         return UniversityService::create([
             'office_id' => $office->id,

@@ -9,7 +9,6 @@ use App\Http\Requests\User\IndexUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Traits\QueryFilterTrait;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -82,17 +81,10 @@ class UserController extends Controller
                 ->all());
 
             if (array_key_exists('office_ids', $data)) {
-                $role = $user->role;
-
-                if ($role === 'client' && $data['office_ids'] !== []) {
-                    throw new AuthorizationException('Only roles that handle tickets can be assigned to offices.');
-                }
-
                 $officeIds = $data['office_ids'];
 
-                if ($role === 'office_admin' && count($officeIds) > 1) {
-                    $officeIds = array_slice($officeIds, 0, 1);
-                }
+                // A user is assigned to a single office only.
+                $officeIds = array_slice($officeIds, 0, 1);
 
                 $user->offices()->sync($officeIds);
             }

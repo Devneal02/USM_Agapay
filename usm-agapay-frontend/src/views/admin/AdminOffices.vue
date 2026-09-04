@@ -82,7 +82,7 @@
                   <StatusBadge :status="office.active" size="sm" />
                 </div>
               </td>
-              <td class="hidden px-4 py-3 font-mono text-xs tabular-nums sm:table-cell">{{ office.code }}</td>
+              <td class="hidden px-4 py-3 text-sm tabular-nums text-muted-foreground sm:table-cell">{{ office.code }}</td>
               <td class="hidden px-4 py-3 md:table-cell">
                 <StatusBadge :status="office.active" />
               </td>
@@ -93,6 +93,10 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
+                  <button v-can="'offices.edit'" type="button" @click="openStatusModal(office); close()">
+                    <ToggleLeft :size="14" />
+                    Change Status
+                  </button>
                   <button v-can="'offices.edit'" type="button" @click="openEdit(office); close()">
                     <Pencil :size="14" />
                     {{ t('common.edit') }}
@@ -170,23 +174,7 @@
                 </template>
               </FeedbackInput>
 
-              <div class="flex items-center gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3">
-                <label for="office-active" class="flex-1 text-sm font-medium text-foreground">{{ t('status.active') }}</label>
-                <button
-                  id="office-active"
-                  type="button"
-                  role="switch"
-                  :aria-checked="form.active"
-                  class="relative h-6 w-11 rounded-full transition-colors"
-                  :class="form.active ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'"
-                  @click="form.active = !form.active"
-                >
-                  <span
-                    class="block h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
-                    :class="form.active ? 'translate-x-[22px]' : 'translate-x-[2px]'"
-                  />
-                </button>
-              </div>
+
 
               <div v-if="saveError" class="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
                 <AlertCircle :size="18" aria-hidden="true" />
@@ -223,11 +211,17 @@
         <p class="mt-2 font-medium text-foreground">{{ deletingItem?.name }}</p>
       </template>
     </AppConfirmDialog>
+    <StatusToggleModal
+      v-model:is-open="statusModalOpen"
+      v-model:status="statusModalValue"
+      :saving="statusSaving"
+      @save="saveStatus"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import {
     AlertCircle,
     Building2,
@@ -237,7 +231,8 @@ import {
     Search,
     X,
     Pencil,
-    Trash2
+    Trash2,
+    ToggleLeft
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -248,6 +243,7 @@ import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import AppPagination from '@/components/AppPagination.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
+import StatusToggleModal from '@/components/StatusToggleModal.vue';
 import { useOfficesStore } from '@/stores/offices';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
@@ -320,6 +316,37 @@ function openEdit(office) {
     saveError.value = null;
     submitAttempted.value = false;
     modalOpen.value = true;
+}
+
+const statusModalOpen = ref(false);
+const statusModalOffice = ref(null);
+const statusModalValue = ref(false);
+const statusSaving = ref(false);
+
+function openStatusModal(office) {
+    statusModalOffice.value = office;
+    statusModalValue.value = !!office.active;
+    statusModalOpen.value = true;
+}
+
+async function saveStatus() {
+    if (!statusModalOffice.value) return;
+    statusSaving.value = true;
+    try {
+        await offices.updateOffice(statusModalOffice.value.id, { 
+            name: statusModalOffice.value.name,
+            code: statusModalOffice.value.code,
+            description: statusModalOffice.value.description || null,
+            active: statusModalValue.value
+        });
+        statusModalOpen.value = false;
+        ui.toastSuccess(`Office ${statusModalValue.value ? 'activated' : 'deactivated'} successfully`);
+        await load();
+    } catch (error) {
+        ui.toastError(apiErrorMessage(error, 'Failed to update status'));
+    } finally {
+        statusSaving.value = false;
+    }
 }
 
 async function save() {

@@ -4,6 +4,7 @@
       :kicker="t('performance.office.kicker')"
       :title="t('performance.office.title')"
       :subtitle="t('performance.office.subtitle')"
+      show-back
     >
       <template #actions>
         <div class="flex items-center gap-2">
@@ -162,14 +163,14 @@ import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import { usePerformanceReportsStore } from '@/stores/performanceReports';
 import { useServicesStore } from '@/stores/services';
 import { useI18n } from '@/composables/useI18n';
-import { useRouteProgress } from '@/composables/useRouteProgress';
+
 import { titleCase } from '@/utils/format';
 
 
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
 const { t } = useI18n();
-const routeProgress = useRouteProgress();
+
 
 const loading = ref(false);
 const error = ref(null);
@@ -190,13 +191,15 @@ onMounted(async () => {
   try { await servicesStore.fetchServices({ per_page: 250 }); } catch { /* non-critical */ }
   await loadData();
 });
-onUnmounted(() => { _unmounted = true; });
+onUnmounted(() => {
+  _unmounted = true;
+});
 
 async function loadData() {
   if (_unmounted) return;
   loading.value = true;
   error.value = null;
-  routeProgress.start();
+
   try {
     const data = await reports.fetchOfficeMetrics(activeFilters.value);
     if (_unmounted) return;
@@ -205,10 +208,8 @@ async function loadData() {
     if (_unmounted) return;
     error.value = 'Failed to load office performance data. Please try again.';
   } finally {
-    if (!_unmounted) {
-      loading.value = false;
-      routeProgress.done();
-    }
+    loading.value = false;
+
   }
 }
 

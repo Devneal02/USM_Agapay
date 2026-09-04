@@ -66,7 +66,7 @@
               class="w-full text-left px-2.5 py-2 rounded-lg transition-all duration-300 flex flex-col relative overflow-hidden group"
               :class="
                 selectedRole?.id === role.id
-                  ? 'bg-primary shadow-md shadow-primary/20'
+                  ? 'bg-primary'
                   : 'hover:bg-muted/60 bg-transparent'
               "
               @click="selectRole(role)"
@@ -305,7 +305,7 @@
                     :key="item.slug"
                     class="flex items-start px-2 py-1 cursor-pointer hover:bg-muted/40 rounded-lg transition-all duration-200 group"
                     :class="{
-                      'opacity-60 cursor-not-allowed':
+                      'cursor-not-allowed':
                         isLockedByDependent(item.slug) &&
                         form.permissions.includes(item.slug),
                     }"
@@ -773,19 +773,19 @@ const { t } = useI18n();
 const presentationProfiles = PRESENTATION_PROFILES;
 
 const canCreate = computed(
-  () => authStore.isSystemAdmin || authStore.hasPermission('roles.create'),
+  () => authStore.hasPermission('roles.create'),
 );
 const canEdit = computed(
-  () => authStore.isSystemAdmin || authStore.hasPermission('roles.edit'),
+  () => authStore.hasPermission('roles.edit'),
 );
 const canClone = computed(
-  () => authStore.isSystemAdmin || authStore.hasPermission('roles.clone'),
+  () => authStore.hasPermission('roles.clone'),
 );
 const canDelete = computed(
-  () => authStore.isSystemAdmin || authStore.hasPermission('roles.delete'),
+  () => authStore.hasPermission('roles.delete'),
 );
 const canRestore = computed(
-  () => authStore.isSystemAdmin || authStore.hasPermission('roles.restore'),
+  () => authStore.hasPermission('roles.restore'),
 );
 
 const selectedRole = ref(null);

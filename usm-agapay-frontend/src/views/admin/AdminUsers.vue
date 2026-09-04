@@ -111,9 +111,17 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
+                  <button v-can="'users.edit'" type="button" @click="openStatusModal(user); close()">
+                    <ToggleLeft :size="14" />
+                    Change Status
+                  </button>
                   <button v-can="'users.edit'" type="button" @click="openEdit(user); close()">
                     <Pencil :size="14" />
                     {{ t('common.edit') }}
+                  </button>
+                  <button v-can="'users.edit'" type="button" @click="openAssignOffice(user); close()">
+                    <Building2 :size="14" />
+                    Assign Office
                   </button>
                   <button v-can="'roles.assign_role'" type="button" @click="openAssignRole(user); close()">
                     <Shield :size="14" />
@@ -173,45 +181,26 @@
                 </template>
               </FeedbackInput>
 
-              <div class="flex items-center gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3">
-                <label for="user-status-toggle" class="flex-1 text-sm font-medium text-foreground">{{ t('admin.users.editModal.activeAccount', 'Active Account') }}</label>
-                <button
-                  id="user-status-toggle"
-                  type="button"
-                  role="switch"
-                  :aria-checked="form.status === 'active'"
-                  class="relative h-6 w-11 rounded-full transition-colors"
-                  :class="form.status === 'active' ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'"
-                  @click="form.status = form.status === 'active' ? 'disabled' : 'active'"
-                >
-                  <span
-                    class="block h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
-                    :class="form.status === 'active' ? 'translate-x-[22px]' : 'translate-x-[2px]'"
-                  />
-                </button>
+              <div>
+                <label class="mb-1.5 block text-sm font-medium text-foreground">{{ t('admin.users.editModal.officeAssignments') }}</label>
+                <p class="mb-2 text-xs text-muted-foreground">{{ t('admin.users.editModal.officeAssignmentsHint') }}</p>
+                <div class="grid max-h-40 gap-2 overflow-y-auto rounded-lg border border-border p-3">
+                  <label v-for="office in offices.items" :key="office.id" class="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+                    <input
+                      type="radio"
+                      name="edit_office_select"
+                      :checked="form.office_ids.includes(office.id)"
+                      class="rounded border-input text-primary focus:ring-primary cursor-pointer"
+                      @change="toggleOffice(office.id)"
+                    >
+                    <span class="cursor-pointer">{{ office.name }}</span>
+                  </label>
+                  <div v-if="offices.items.length === 0" class="text-sm text-muted-foreground italic py-2 text-center">
+                    No offices available
+                  </div>
+                </div>
               </div>
 
-              <FeedbackInput
-                v-show="['service_staff', 'office_admin'].includes(currentRole)"
-                :label="t('admin.users.editModal.officeAssignments')"
-                input-id="user-offices"
-                :hint="t('admin.users.editModal.officeAdminSingleHint', 'Users in this role can only be assigned to one office.')"
-              >
-                <template #default>
-                  <div class="grid max-h-48 gap-2 overflow-y-auto rounded-lg border border-border p-3">
-                    <label v-for="office in offices.items" :key="office.id" class="flex items-center gap-2 text-sm text-muted-foreground">
-                      <input
-                        type="radio"
-                        name="office_select"
-                        :checked="form.office_ids.includes(office.id)"
-                        class="rounded border-input text-primary focus:ring-primary"
-                        @change="selectOffice(office.id)"
-                      >
-                      {{ office.name }}
-                    </label>
-                  </div>
-                </template>
-              </FeedbackInput>
 
               <div v-if="saveError" class="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
                 <AlertCircle :size="18" aria-hidden="true" />
@@ -226,6 +215,78 @@
               <button type="submit" class="btn btn-primary" :disabled="users.saving">
                 <Loader2 v-if="users.saving" :size="14" class="animate-spin motion-reduce:animate-none" />
                 {{ t('admin.users.editModal.save') }}
+              </button>
+            </footer>
+          </form>
+        </div>
+      </div>
+    </AnimatedTransition>
+
+    <!-- Assign Office Modal -->
+    <AnimatedTransition variant="scale">
+      <div v-if="assignOfficeOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="assignOfficeOpen = false" role="dialog" aria-modal="true">
+        <div class="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
+          <header class="flex items-center justify-between border-b border-border px-5 py-4">
+            <div>
+              <h2 class="text-lg font-semibold text-foreground">Assign Office</h2>
+              <p class="mt-1 text-sm text-muted-foreground">Select an office for <strong class="text-foreground">{{ assignOfficeTarget?.name }}</strong>.</p>
+            </div>
+            <button type="button" class="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Close" @click="assignOfficeOpen = false">
+              <X :size="18" aria-hidden="true" />
+            </button>
+          </header>
+
+          <form class="flex min-h-0 flex-1 flex-col" style="max-height: 60vh;" @submit.prevent="saveAssignOffice">
+            <main class="flex min-h-0 flex-1 flex-col space-y-4 px-5 py-4">
+              <div class="relative shrink-0">
+                <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <input
+                  v-model="assignOfficeSearch"
+                  type="text"
+                  placeholder="Search offices..."
+                  class="input w-full pl-9"
+                />
+              </div>
+
+              <div class="flex-1 overflow-y-auto rounded-md border border-border p-1 bg-muted/20">
+                <label class="flex items-center gap-3 rounded-sm px-3 py-2 text-sm text-foreground hover:bg-muted/50 cursor-pointer transition-colors" :class="{ 'bg-muted/50 font-medium': assignOfficeIds.length === 0 }" title="Remove office assignment">
+                  <input
+                    type="radio"
+                    name="assign_office_select"
+                    :checked="assignOfficeIds.length === 0"
+                    class="rounded border-input text-primary focus:ring-primary cursor-pointer"
+                    @change="clearAssignOffice"
+                  >
+                  <span class="flex-1 cursor-pointer truncate text-muted-foreground">No office (remove assignment)</span>
+                </label>
+                <label v-for="office in filteredAssignOffices" :key="office.id" class="flex items-center gap-3 rounded-sm px-3 py-2 text-sm text-foreground hover:bg-muted/50 cursor-pointer transition-colors" :class="{ 'bg-muted/50 font-medium': assignOfficeIds.includes(office.id) }">
+                  <input
+                    type="radio"
+                    name="assign_office_select"
+                    :checked="assignOfficeIds.includes(office.id)"
+                    class="rounded border-input text-primary focus:ring-primary cursor-pointer"
+                    @change="toggleAssignOffice(office.id)"
+                  >
+                  <span class="flex-1 cursor-pointer truncate">{{ office.name }}</span>
+                </label>
+                <div v-if="filteredAssignOffices.length === 0" class="text-sm text-muted-foreground italic py-8 text-center">
+                  No offices found.
+                </div>
+              </div>
+
+              <div v-if="assignOfficeError" class="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
+                <AlertCircle :size="18" aria-hidden="true" />
+                <span>{{ assignOfficeError }}</span>
+              </div>
+            </main>
+
+            <footer class="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+              <button type="button" class="btn btn-ghost" @click="assignOfficeOpen = false">
+                {{ t('common.cancel') }}
+              </button>
+              <button type="submit" class="btn btn-primary" :disabled="assignOfficeSaving">
+                <Loader2 v-if="assignOfficeSaving" :size="14" class="animate-spin motion-reduce:animate-none" />
+                Save Assignment
               </button>
             </footer>
           </form>
@@ -319,6 +380,12 @@
         Are you sure you want to delete <strong class="text-foreground">{{ deleteTarget?.name }}</strong>? This action cannot be undone.
       </template>
     </AppConfirmDialog>
+    <StatusToggleModal
+      v-model:is-open="statusModalOpen"
+      v-model:status="statusModalValue"
+      :saving="statusSaving"
+      @save="saveStatus"
+    />
   </div>
 </template>
 
@@ -341,6 +408,7 @@ import {
     Pencil,
     Trash2,
     UserCog,
+    ToggleLeft,
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
@@ -351,6 +419,7 @@ import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import AppPagination from '@/components/AppPagination.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
+import StatusToggleModal from '@/components/StatusToggleModal.vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import { useOfficesStore } from '@/stores/offices';
@@ -375,8 +444,6 @@ const form = reactive({
     status: 'active',
     office_ids: [],
 });
-
-const currentRole = ref('');
 
 const roleOptions = computed(() => {
     if (rolesStore.roles.length > 0) return rolesStore.roles;
@@ -433,22 +500,46 @@ function openEdit(user) {
         status: user.status,
         office_ids: (user.offices ?? []).map((office) => office.id),
     });
-    currentRole.value = user.role;
     saveError.value = null;
     submitAttempted.value = false;
     modalOpen.value = true;
 }
 
-function selectOffice(id) {
-    form.office_ids = [id];
+const statusModalOpen = ref(false);
+const statusModalUser = ref(null);
+const statusModalValue = ref(false);
+const statusSaving = ref(false);
+
+function openStatusModal(user) {
+    statusModalUser.value = user;
+    statusModalValue.value = user.status === 'active';
+    statusModalOpen.value = true;
+}
+
+async function saveStatus() {
+    if (!statusModalUser.value) return;
+    statusSaving.value = true;
+    try {
+        const newStatus = statusModalValue.value ? 'active' : 'disabled';
+        await users.changeUserStatus(statusModalUser.value.id, { status: newStatus });
+        statusModalOpen.value = false;
+        ui.toastSuccess(t('admin.users.toast.statusUpdated', { status: newStatus }));
+        await loadUsers();
+    } catch (error) {
+        ui.toastError(apiErrorMessage(error, t('admin.users.errors.statusUpdate')));
+    } finally {
+        statusSaving.value = false;
+    }
+}
+
+function toggleAssignOffice(id) {
+    // A user is assigned to a single office only.
+    assignOfficeIds.value = [id];
 }
 
 function toggleOffice(id) {
-    if (form.office_ids.includes(id)) {
-        form.office_ids = form.office_ids.filter((officeId) => officeId !== id);
-    } else {
-        form.office_ids = [...form.office_ids, id];
-    }
+    // A user is assigned to a single office only.
+    form.office_ids = form.office_ids.includes(id) ? [] : [id];
 }
 
 async function save() {
@@ -460,7 +551,7 @@ async function save() {
         await users.updateUser(form.id, {
             name: form.name,
             status: form.status,
-            office_ids: ['service_staff', 'office_admin'].includes(currentRole.value) ? form.office_ids : [],
+            office_ids: form.office_ids,
         });
         modalOpen.value = false;
         ui.toastSuccess(t('admin.users.toast.saved', 'User updated successfully'));
@@ -469,6 +560,47 @@ async function save() {
     } catch (err) {
         saveError.value = apiErrorMessage(err, t('admin.users.errors.save'));
         ui.toastError(saveError.value);
+    }
+}
+
+const assignOfficeOpen = ref(false);
+const assignOfficeSaving = ref(false);
+const assignOfficeError = ref(null);
+const assignOfficeTarget = ref(null);
+const assignOfficeIds = ref([]);
+const assignOfficeSearch = ref('');
+
+const filteredAssignOffices = computed(() => {
+    if (!assignOfficeSearch.value) return offices.items;
+    const q = assignOfficeSearch.value.toLowerCase();
+    return offices.items.filter(o => o.name.toLowerCase().includes(q) || o.abbreviation?.toLowerCase().includes(q));
+});
+
+function openAssignOffice(user) {
+    assignOfficeTarget.value = user;
+    assignOfficeIds.value = (user.offices ?? []).map((office) => office.id);
+    assignOfficeError.value = null;
+    assignOfficeSearch.value = '';
+    assignOfficeOpen.value = true;
+}
+
+function clearAssignOffice() {
+    assignOfficeIds.value = [];
+}
+
+async function saveAssignOffice() {
+    if (!assignOfficeTarget.value) return;
+    assignOfficeError.value = null;
+    assignOfficeSaving.value = true;
+    try {
+        await users.updateUser(assignOfficeTarget.value.id, { office_ids: assignOfficeIds.value });
+        assignOfficeOpen.value = false;
+        ui.toastSuccess('Office assigned successfully');
+        await loadUsers();
+    } catch (err) {
+        assignOfficeError.value = apiErrorMessage(err, 'Failed to assign office');
+    } finally {
+        assignOfficeSaving.value = false;
     }
 }
 

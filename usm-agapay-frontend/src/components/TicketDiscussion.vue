@@ -204,7 +204,7 @@
                         class="flex flex-col gap-0.5 border-b border-border/40 pb-1.5 last:border-0 last:pb-0"
                       >
                         <div class="flex items-center justify-between gap-2">
-                          <span class="text-xs font-semibold text-foreground truncate" :title="reader.name">{{ reader.name }}</span>
+                          <span class="text-xs font-semibold text-foreground truncate" :title="maskName(reader.name, reader.role)">{{ maskName(reader.name, reader.role) }}</span>
                           <span class="text-[9px] text-muted-foreground shrink-0">{{ formatTime(reader.read_at) }}</span>
                         </div>
                         <div v-if="reader.role" class="flex mt-0.5">

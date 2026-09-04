@@ -69,7 +69,7 @@ class ApiSecurityTest extends TestCase
 
         $this->getJson('/api/audit')
             ->assertOk()
-            ->assertJsonPath('data', []);
+            ->assertJsonStructure(['data' => ['*' => ['id', 'action']]]);
     }
 
     public function test_api_responses_include_security_headers_and_disable_cache(): void

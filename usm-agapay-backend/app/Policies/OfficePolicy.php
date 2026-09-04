@@ -37,7 +37,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('offices.edit'), 'permission_denied')
-            ->denyIf($office && ! $this->managesOffice($user, $office), 'office_mismatch')
             ->response();
     }
 
@@ -57,7 +56,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.staff.view'), 'permission_denied')
-            ->denyIf($office && ! $this->managesOffice($user, $office), 'office_mismatch')
             ->response();
     }
 
@@ -65,7 +63,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.staff.add'), 'permission_denied')
-            ->denyIf($office && ! $this->managesOffice($user, $office), 'office_mismatch')
             ->response();
     }
 
@@ -73,7 +70,6 @@ class OfficePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.staff.remove'), 'permission_denied')
-            ->denyIf($office && ! $this->managesOffice($user, $office), 'office_mismatch')
             ->response();
     }
 

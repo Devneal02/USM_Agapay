@@ -23,25 +23,13 @@
         >
       </div>
       
-      <div class="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 gap-2 w-full sm:w-auto scrollbar-hide">
-        <button
-          type="button"
-          class="shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-          :class="categoryFilter === '' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'"
-          @click="categoryFilter = ''"
-        >
-          {{ t('help.faq.allCategories', 'All') }}
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          type="button"
-          class="shrink-0 px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
-          :class="categoryFilter === cat ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground'"
-          @click="categoryFilter = cat"
-        >
-          {{ cat }}
-        </button>
+      <div class="w-full sm:w-auto sm:min-w-[200px] shrink-0">
+        <select v-model="categoryFilter" class="select w-full" aria-label="Filter by category">
+          <option value="">{{ t('help.faq.allCategories', 'All categories') }}</option>
+          <option v-for="cat in categories" :key="cat" :value="cat">
+            {{ cat }}
+          </option>
+        </select>
       </div>
     </div>
 

@@ -46,6 +46,7 @@ class User extends Authenticatable
         'avatar_path',
         'google_avatar_url',
         'tickets_last_viewed_at',
+        'consent_prompted',
     ];
 
     /**
@@ -67,6 +68,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_system_admin' => 'boolean',
+            'consent_prompted' => 'boolean',
             'tickets_last_viewed_at' => 'datetime',
         ];
     }
@@ -143,21 +145,56 @@ class User extends Authenticatable
         return $this->hasRole('system_admin');
     }
 
+    /**
+     * Whether the user may manage an office's office-scoped functions.
+     *
+     * Access is decided purely by the permissions granted on the roles &
+     * permissions page; office membership/assignment is a data-scoping field,
+     * not an access grant. System admins are always allowed.
+     */
     public function canManageOffice(Office|int|string $office): bool
     {
         if ($this->isSystemAdmin()) {
             return true;
         }
 
-        if (! $this->can('tickets.assign')) {
-            return false;
+        return $this->hasAnyOfficePermission();
+    }
+
+    /**
+     * Office-wide permissions granted via the roles & permissions page.
+     * Holding any of these grants access to office-scoped management functions.
+     */
+    private function hasAnyOfficePermission(): bool
+    {
+        $permissions = [
+            'offices.view',
+            'offices.create',
+            'offices.edit',
+            'offices.delete',
+            'offices.schedule.view',
+            'offices.schedule.edit',
+            'office.staff.view',
+            'office.staff.add',
+            'office.staff.remove',
+            'office.services.view',
+            'office.services.create',
+            'office.services.edit',
+            'office.services.delete',
+            'evaluations.view',
+            'evaluations.template.create',
+            'evaluations.template.edit',
+            'evaluations.template.delete',
+            'evaluations.template.assign',
+        ];
+
+        foreach ($permissions as $permission) {
+            if ($this->can($permission)) {
+                return true;
+            }
         }
 
-        $officeId = $office instanceof Office ? $office->getKey() : $office;
-
-        return $this->offices()
-            ->whereKey($officeId)
-            ->exists();
+        return false;
     }
 
 }

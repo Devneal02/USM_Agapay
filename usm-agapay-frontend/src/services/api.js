@@ -59,11 +59,28 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// ── Response interceptor — handle 401 globally ───────────────
+// ── Response interceptor — handle 401 + consent_required globally ───────
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+    const body = error.response?.data;
+
+    // Consent enforcement safety net — if the backend reports that terms /
+    // privacy consent is pending (e.g. the user arrived via a deep link past
+    // the router guard, or the consent cache was stale), send them to the
+    // consent page. Consent endpoints themselves are excluded to avoid a loop.
+    if (status === 403 && body?.type === 'consent_required') {
+      const url = error.config?.url ?? '';
+      const isConsentEndpoint =
+        url.includes('/legal/consent/status') || url.includes('/legal/consent/accept');
+      if (!isConsentEndpoint && window.location.pathname !== '/consent') {
+        window.location.href = '/consent';
+      }
+      return Promise.reject(error);
+    }
+
+    if (status === 401) {
       // Don't intercept the OAuth token-exchange endpoint —
       // OAuthCallbackView handles those errors itself.
       const url = error.config?.url ?? '';
@@ -87,6 +104,38 @@ api.interceptors.response.use(
         // localStorage unavailable — treat as not impersonating
       }
       if (impersonating) {
+        return Promise.reject(error);
+      }
+
+      // A 401 can also arrive from a request that raced an impersonation
+      // STOP: the stop endpoint revokes the impersonation token, but any
+      // request already in flight (a ticket poll, a notification refresh, a
+      // Realtime channel subscription) still carries that revoked token and
+      // will be rejected with 401. By that point the impersonator banner flag
+      // has already been cleared and the admin token restored, so the guard
+      // above no longer applies. Such a stale 401 is NOT a session loss —
+      // the freshly-restored admin session is healthy.
+      //
+      // Detect it by comparing the bearer token the failing request used
+      // against the CURRENT token. If they differ, the request was issued
+      // with an outdated token (the revoked impersonation token) and must not
+      // destroy the restored session. Only when the failing token still
+      // matches the current one is this a genuine session loss.
+      let requestToken = null;
+      let currentToken = null;
+      try {
+        const auth = error.config?.headers?.Authorization ?? "";
+        requestToken = String(auth).replace(/^Bearer\s+/i, "") || null;
+      } catch {
+        // ignore malformed Authorization header
+      }
+      try {
+        currentToken = localStorage.getItem("agapay_token");
+      } catch {
+        // localStorage unavailable — treat as no current token
+      }
+
+      if (requestToken && currentToken && requestToken !== currentToken) {
         return Promise.reject(error);
       }
 

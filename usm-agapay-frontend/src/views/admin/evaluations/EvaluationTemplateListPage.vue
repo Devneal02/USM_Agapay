@@ -126,6 +126,10 @@
               </td>
               <td class="px-4 py-3 text-right align-middle">
                 <TableActionMenu v-slot="{ close }">
+                  <button type="button" @click="openStatusModal(template); close()">
+                    <ToggleLeft :size="14" />
+                    Change Status
+                  </button>
                   <button
                     type="button"
                     @click="openPreview(template); close()"
@@ -165,6 +169,16 @@
         </tbody>
       </table>
     </div>
+
+    <AppPagination
+      v-if="meta.last_page > 1"
+      :current-page="meta.current_page"
+      :total-pages="meta.last_page"
+      :total-items="meta.total"
+      item-label="templates"
+      :disabled="store.loading"
+      @change="(p) => page = p"
+    />
 
     <!-- ─── Assign Services Slide-over ─── -->
     <AnimatedTransition variant="slide-left">
@@ -285,6 +299,13 @@
         Are you sure you want to delete template <strong class="text-foreground">{{ templateToDelete?.name }}</strong>? This action cannot be undone.
       </template>
     </AppConfirmDialog>
+
+    <StatusToggleModal
+      v-model:is-open="statusModalOpen"
+      v-model:status="statusModalValue"
+      :saving="statusSaving"
+      @save="saveStatus"
+    />
   </div>
 </template>
 
@@ -304,14 +325,17 @@ import {
     Star,
     Trash2,
     X,
+    ToggleLeft
 } from 'lucide-vue-next';
 import AnimatedTransition from '@/components/animations/AnimatedTransition.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
+import AppPagination from '@/components/AppPagination.vue';
 import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
+import StatusToggleModal from '@/components/StatusToggleModal.vue';
 import TemplatePreviewModal from './TemplatePreviewModal.vue';
 import { useEvaluationTemplatesStore } from '@/stores/evaluationTemplates';
 import { useServicesStore } from '@/stores/services';
@@ -332,12 +356,16 @@ const originalAssignedServiceIds = ref([]);
 const isLoadingAssignments = ref(false);
 const isSavingAssignments = ref(false);
 const serviceSearch = ref('');
+const toggling = ref(null);
 
 const deleteModalOpen = ref(false);
-const templateToDelete = ref(null);
+const templates = computed(() => store.items || []);
+const meta = ref({ current_page: 1, last_page: 1, per_page: 15, total: 0 });
+const page = ref(1);
+
+const previewTemplate = ref(null);
 
 const previewOpen = ref(false);
-const previewTemplate = ref(null);
 
 let timer = null;
 let assignmentLoadToken = 0;
@@ -367,19 +395,24 @@ watch(search, () => {
     timer = window.setTimeout(load, 250);
 });
 
+watch(page, () => {
+  load();
+});
+
 // ── Lifecycle ──
 
 onMounted(() => {
-    load();
+  load();
+  servicesStore.fetchServices();
 });
 
 // ── Actions ──
 
-function load() {
-    return store.fetchTemplates({
-        search: search.value || undefined,
-        per_page: 100,
-    });
+async function load() {
+  const result = await store.fetchTemplates({ page: page.value, search: search.value || undefined });
+  if (result?.meta) {
+    meta.value = result.meta;
+  }
 }
 
 function confirmDelete(template) {
@@ -402,6 +435,36 @@ async function executeDelete() {
         ui.toastError('Failed to delete template');
     } finally {
         templateToDelete.value = null;
+    }
+}
+
+const statusModalOpen = ref(false);
+const statusModalItem = ref(null);
+const statusModalValue = ref(false);
+const statusSaving = ref(false);
+const templateToDelete = ref(null);
+
+function openStatusModal(template) {
+    statusModalItem.value = template;
+    statusModalValue.value = !!template.active;
+    statusModalOpen.value = true;
+}
+
+async function saveStatus() {
+    if (!statusModalItem.value) return;
+    statusSaving.value = true;
+    try {
+        const template = statusModalItem.value;
+        await api.patch(`/evaluation-templates/${template.id}`, {
+            active: statusModalValue.value,
+        });
+        ui.toastSuccess(`Template ${statusModalValue.value ? 'activated' : 'deactivated'} successfully`);
+        statusModalOpen.value = false;
+        await load();
+    } catch (e) {
+        ui.toastError(apiErrorMessage(e, 'Failed to update status'));
+    } finally {
+        statusSaving.value = false;
     }
 }
 

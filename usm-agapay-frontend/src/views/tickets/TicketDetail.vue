@@ -3,6 +3,7 @@
     <AppPageHeader
       :kicker="t('ticket.detail.kicker')"
       :title="ticket?.title ?? t('ticket.detail.fallbackTitle', { id })"
+      show-back
     >
       <template #title>
         <span>{{ ticket?.title ?? t('ticket.detail.fallbackTitle', { id }) }}</span>
@@ -281,7 +282,10 @@
                 )
               }}
               <span class="font-medium">{{
-                ticket.assignment?.assigned_by?.name
+                maskName(
+                  ticket.assignment?.assigned_by?.name,
+                  ticket.assignment?.assigned_by?.role,
+                )
               }}</span>
               {{ t("ticket.detail.assigned.on", " on ") }}
               <span class="font-medium">{{
@@ -587,6 +591,77 @@
       @close="isAssignModalOpen = false"
       @success="onAssigned"
     />
+
+    <!-- Pending Evaluation Modal -->
+    <Teleport to="body">
+      <Transition name="eval-modal">
+        <div
+          v-if="showEvalModal"
+          class="fixed inset-0 z-[60] flex items-center justify-center px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="eval-modal-title"
+        >
+          <div
+            class="absolute inset-0 bg-foreground/40 backdrop-blur-sm motion-reduce:backdrop-blur-0"
+            aria-hidden="true"
+          />
+          <div
+            class="editorial-card relative w-full max-w-md rounded-xl shadow-2xl outline-none grain flex flex-col overflow-hidden"
+          >
+            <div class="p-6 text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-900/30">
+                <Star :size="28" class="text-violet-500 dark:text-violet-400" fill="currentColor" />
+              </div>
+
+              <h2 id="eval-modal-title" class="text-lg font-semibold text-foreground">
+                {{ t('evaluationPrompt.modal.title') }}
+              </h2>
+              <p class="mt-2 text-sm text-muted-foreground leading-relaxed">
+                {{ t('evaluationPrompt.modal.description') }}
+              </p>
+
+              <!-- Pending ticket info -->
+              <div v-if="ticket" class="mt-4 rounded-lg border border-border bg-muted/30 p-3 text-left">
+                <p class="text-sm font-medium text-foreground truncate">{{ ticket.title || 'Untitled Ticket' }}</p>
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span v-if="ticket.service?.name" class="flex items-center gap-1">
+                    <Layers :size="11" class="shrink-0" />
+                    {{ ticket.service.name }}
+                  </span>
+                  <span v-if="ticket.current_office?.name || ticket.office?.name" class="flex items-center gap-1">
+                    <Building2 :size="11" class="shrink-0" />
+                    {{ ticket.current_office?.name || ticket.office?.name }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="mt-3 text-[11px] text-muted-foreground/70">
+                {{ t('evaluationPrompt.complianceNote') }}
+              </p>
+            </div>
+
+            <div class="px-6 pb-6 flex gap-3">
+              <button
+                type="button"
+                class="btn btn-ghost flex-1"
+                @click="showEvalModal = false"
+              >
+                {{ t('evaluationPrompt.modal.later') }}
+              </button>
+              <RouterLink
+                v-if="ticket"
+                :to="`/tickets/${ticket.id}/evaluate`"
+                class="btn btn-primary flex-1 inline-flex items-center justify-center gap-1.5"
+              >
+                <Star :size="14" />
+                {{ t('evaluationPrompt.modal.evaluate') }}
+              </RouterLink>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -686,6 +761,7 @@ const cancelReason = ref("");
 const cancelAtClientRequest = ref(false);
 const evaluationError = ref(null);
 const evaluationAnswers = reactive({});
+const showEvalModal = ref(false);
 
 const staffEvaluation = ref(null);
 const loadingStaffEvaluation = ref(false);
@@ -929,6 +1005,7 @@ async function loadTicket() {
     await tickets.fetchTicket(props.id);
     if (showEvaluation.value) {
       await loadEvaluationTemplate();
+      showEvalModal.value = true;
     }
   } catch (err) {
     actionError.value = apiErrorMessage(
@@ -1090,3 +1167,35 @@ const InfoRow = (props) =>
     ),
   ]);
 </script>
+
+<style scoped>
+.eval-modal-enter-active {
+  transition: opacity 200ms ease-out;
+}
+.eval-modal-leave-active {
+  transition: opacity 150ms ease-in;
+}
+.eval-modal-enter-from,
+.eval-modal-leave-to {
+  opacity: 0;
+}
+.eval-modal-enter-active > :last-child {
+  transition: transform 250ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.eval-modal-leave-active > :last-child {
+  transition: transform 150ms ease-in;
+}
+.eval-modal-enter-from > :last-child,
+.eval-modal-leave-to > :last-child {
+  transform: translateY(16px) scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eval-modal-enter-active,
+  .eval-modal-leave-active,
+  .eval-modal-enter-active > :last-child,
+  .eval-modal-leave-active > :last-child {
+    transition: none !important;
+  }
+}
+</style>

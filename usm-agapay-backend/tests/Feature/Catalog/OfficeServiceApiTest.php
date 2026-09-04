@@ -283,7 +283,8 @@ class OfficeServiceApiTest extends TestCase
         $this->deleteJson("/api/offices/{$office->id}")
             ->assertForbidden();
 
-        // Office admins still manage their assigned office's operating schedules.
+        // Office admins hold offices.schedule.edit, so they manage schedules
+        // of any office (permission-page-only, not membership-scoped).
         $this->putJson("/api/offices/{$office->id}/schedules", [
             'schedules' => [
                 ['day_of_week' => 1, 'open_time' => '08:00', 'close_time' => '17:00'],
@@ -297,10 +298,10 @@ class OfficeServiceApiTest extends TestCase
             'schedules' => [
                 ['day_of_week' => 1, 'open_time' => '08:00', 'close_time' => '17:00'],
             ],
-        ])->assertForbidden();
+        ])->assertOk();
     }
 
-    public function test_office_admin_can_manage_services_only_in_assigned_office(): void
+    public function test_office_admin_can_manage_services_for_any_office_by_permission(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
         $otherOffice = $this->createOffice('Other Office', 'OTH');
@@ -329,18 +330,20 @@ class OfficeServiceApiTest extends TestCase
             ->assertJsonPath('data.name', 'Updated Certification Request')
             ->assertJsonPath('data.priority_level', 'high');
 
+        // Access is permission-page-only (office_admin holds office.services.*),
+        // so the admin may manage services of any office, not just the assigned one.
         $this->postJson('/api/services', [
             'office_id' => $otherOffice->id,
-            'name' => 'Unauthorized Service',
+            'name' => 'Another Office Service',
             'arta_classification' => 'simple',
-        ])->assertForbidden();
+        ])->assertCreated();
 
         $this->putJson("/api/services/{$otherOfficeService->id}", [
-            'name' => 'Unauthorized Update',
-        ])->assertForbidden();
+            'name' => 'Updated Other Office Service',
+        ])->assertOk();
 
         $this->deleteJson("/api/services/{$otherOfficeService->id}")
-            ->assertForbidden();
+            ->assertNoContent();
 
         $this->deleteJson("/api/services/{$serviceId}")
             ->assertNoContent();

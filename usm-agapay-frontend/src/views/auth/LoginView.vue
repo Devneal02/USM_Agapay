@@ -168,11 +168,17 @@ onMounted(async () => {
       if (status === 403) {
         const reason = err.response?.data?.message ?? '';
         if (reason.toLowerCase().includes('suspend')) {
-          await router.replace('/auth/error?reason=suspended');
+          ui.toastError(t("login.errors.suspended"), 6000);
+          const query = { ...route.query };
+          delete query.code;
+          await router.replace({ query });
           return;
         }
         if (reason.toLowerCase().includes('disabled')) {
-          await router.replace('/auth/error?reason=disabled');
+          ui.toastError(t("login.errors.disabled"), 6000);
+          const query = { ...route.query };
+          delete query.code;
+          await router.replace({ query });
           return;
         }
       }
@@ -194,10 +200,18 @@ onMounted(async () => {
   const errorParam = route.query.error;
   if (errorParam) {
     if (errorParam === "account_exists") {
-      ui.toastWarning(t("login.errors.conflict"));
+      ui.toastWarning(t("login.errors.conflict"), 6000);
     } else if (errorParam === "account_not_found") {
       activeTab.value = "signup";
-      ui.toastWarning(t("login.errors.noAccount"));
+      ui.toastWarning(t("login.errors.noAccount"), 6000);
+    } else if (errorParam === "disabled") {
+      ui.toastError(t("login.errors.disabled"), 6000);
+    } else if (errorParam === "suspended") {
+      ui.toastError(t("login.errors.suspended"), 6000);
+    } else if (errorParam === "oauth_state") {
+      ui.toastError(t("login.errors.oauthState"), 6000);
+    } else if (errorParam === "oauth_failed") {
+      ui.toastError(t("login.errors.oauthFailed"), 6000);
     }
 
     const query = { ...route.query };

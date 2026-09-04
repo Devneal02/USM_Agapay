@@ -65,11 +65,7 @@
             >
               Date Created
             </th>
-            <th
-              class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-            >
-              Status
-            </th>
+
             <th
               class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
@@ -102,30 +98,13 @@
             <td class="hidden px-4 py-3 sm:table-cell text-muted-foreground">
               {{ formatDate(svc.created_at) }}
             </td>
-            <td class="px-4 py-3 text-center">
-              <button
-                type="button"
-                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors"
-                :class="
-                  svc.active
-                    ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400'
-                "
-                :disabled="toggling === svc.id"
-                @click="toggleActive(svc)"
-              >
-                <Loader2
-                  v-if="toggling === svc.id"
-                  :size="12"
-                  class="animate-spin"
-                />
-                <template v-else>
-                  {{ svc.active ? "Active" : "Inactive" }}
-                </template>
-              </button>
-            </td>
+
             <td class="px-4 py-3 text-right">
               <TableActionMenu v-slot="{ close }">
+                <button type="button" @click="openStatusModal(svc); close()">
+                  <ToggleLeft :size="14" />
+                  Change Status
+                </button>
                 <button
                   type="button"
                   v-can="'office.services.edit'"
@@ -191,6 +170,13 @@
         This action cannot be undone.
       </template>
     </AppConfirmDialog>
+
+    <StatusToggleModal
+      v-model:is-open="statusModalOpen"
+      v-model:status="statusModalValue"
+      :saving="statusSaving"
+      @save="saveStatus"
+    />
   </div>
 </template>
 
@@ -206,6 +192,7 @@ import {
   Trash2,
   Plus,
   Settings,
+  ToggleLeft
 } from "lucide-vue-next";
 import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
@@ -215,6 +202,7 @@ import AppPageHeader from "@/components/AppPageHeader.vue";
 import TableActionMenu from "@/components/TableActionMenu.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
+import StatusToggleModal from "@/components/StatusToggleModal.vue";
 import { apiErrorMessage, formatDate } from "@/utils/format";
 
 const props = defineProps({
@@ -297,18 +285,32 @@ function onSaved() {
   fetchServices({ force: true });
 }
 
-async function toggleActive(svc) {
-  toggling.value = svc.id;
+const statusModalOpen = ref(false);
+const statusModalItem = ref(null);
+const statusModalValue = ref(false);
+const statusSaving = ref(false);
+
+function openStatusModal(svc) {
+  statusModalItem.value = svc;
+  statusModalValue.value = !!svc.active;
+  statusModalOpen.value = true;
+}
+
+async function saveStatus() {
+  if (!statusModalItem.value) return;
+  statusSaving.value = true;
   try {
-    await api.patch(`/services/${svc.id}`, { active: !svc.active });
-    svc.active = !svc.active;
+    const svc = statusModalItem.value;
+    await api.patch(`/services/${svc.id}`, { active: statusModalValue.value });
+    svc.active = statusModalValue.value;
     ui.toastSuccess(`Service ${svc.active ? 'activated' : 'deactivated'} successfully`);
+    statusModalOpen.value = false;
   } catch (error) {
     const msg = apiErrorMessage(error, "Failed to toggle service status.");
     errorMessage.value = msg;
     ui.toastError(msg);
   } finally {
-    toggling.value = null;
+    statusSaving.value = false;
   }
 }
 </script>

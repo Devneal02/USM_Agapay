@@ -3,7 +3,6 @@
 namespace App\Policies\Concerns;
 
 use App\Domain\Auth\Models\User;
-use App\Domain\Office\Models\Office;
 use App\Domain\Ticket\Models\Ticket;
 
 /**
@@ -47,17 +46,6 @@ trait PolicyHelpers
     protected function belongsToOffice(User $user, Ticket $ticket): bool
     {
         return $user->offices()->whereKey($ticket->current_office_id)->exists();
-    }
-
-    protected function managesOffice(User $user, Office|int|string $office): bool
-    {
-        if (! $user->can('tickets.assign')) {
-            return false;
-        }
-
-        $officeId = $office instanceof Office ? $office->getKey() : $office;
-
-        return $user->offices()->whereKey($officeId)->exists();
     }
 
     protected function isAssignedStaff(User $user, Ticket $ticket): bool

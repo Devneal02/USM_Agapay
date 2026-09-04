@@ -83,7 +83,7 @@ class UserManagementApiTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_office_admin_can_manage_service_staff_only_for_assigned_office(): void
+    public function test_office_admin_can_manage_service_staff_for_any_office_by_permission(): void
     {
         $office = $this->createOffice('Registrar', 'REG');
         $otherOffice = $this->createOffice('Other Office', 'OTH');
@@ -112,9 +112,11 @@ class UserManagementApiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('user_id');
 
+        // Access is permission-page-only (office_admin holds office.staff.add),
+        // so staff may be added to any office, not just the assigned one.
         $this->postJson("/api/offices/{$otherOffice->id}/staff", [
             'user_id' => $staff->id,
-        ])->assertForbidden();
+        ])->assertCreated();
 
         $this->deleteJson("/api/offices/{$office->id}/staff/{$staff->id}")
             ->assertNoContent();

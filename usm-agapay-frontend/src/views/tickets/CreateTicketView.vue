@@ -4,6 +4,7 @@
       :kicker="t('ticket.create.kicker')"
       :title="t('ticket.create.title')"
       :subtitle="t('ticket.create.subtitle')"
+      show-back
     >
     </AppPageHeader>
 
@@ -444,6 +445,77 @@
       @confirm="confirmLeave"
       @cancel="cancelLeave"
     />
+
+    <!-- Pending Evaluation Modal -->
+    <Teleport to="body">
+      <Transition name="eval-modal">
+        <div
+          v-if="showEvalModal"
+          class="fixed inset-0 z-[60] flex items-center justify-center px-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="eval-modal-title"
+        >
+          <div
+            class="absolute inset-0 bg-foreground/40 backdrop-blur-sm motion-reduce:backdrop-blur-0"
+            aria-hidden="true"
+          />
+          <div
+            class="editorial-card relative w-full max-w-md rounded-xl shadow-2xl outline-none grain flex flex-col overflow-hidden"
+          >
+            <div class="p-6 text-center">
+              <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-900/30">
+                <Star :size="28" class="text-violet-500 dark:text-violet-400" fill="currentColor" />
+              </div>
+
+              <h2 id="eval-modal-title" class="text-lg font-semibold text-foreground">
+                {{ t('evaluationPrompt.modal.title') }}
+              </h2>
+              <p class="mt-2 text-sm text-muted-foreground leading-relaxed">
+                {{ t('evaluationPrompt.modal.description') }}
+              </p>
+
+              <!-- Pending ticket info -->
+              <div v-if="pendingEvalTicket" class="mt-4 rounded-lg border border-border bg-muted/30 p-3 text-left">
+                <p class="text-sm font-medium text-foreground truncate">{{ pendingEvalTicket.ticket_title || 'Untitled Ticket' }}</p>
+                <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span v-if="pendingEvalTicket.service_name" class="flex items-center gap-1">
+                    <Briefcase :size="11" class="shrink-0" />
+                    {{ pendingEvalTicket.service_name }}
+                  </span>
+                  <span v-if="pendingEvalTicket.office_name" class="flex items-center gap-1">
+                    <Building2 :size="11" class="shrink-0" />
+                    {{ pendingEvalTicket.office_name }}
+                  </span>
+                </div>
+              </div>
+
+              <p class="mt-3 text-[11px] text-muted-foreground/70">
+                {{ t('evaluationPrompt.complianceNote') }}
+              </p>
+            </div>
+
+            <div class="px-6 pb-6 flex gap-3">
+              <button
+                type="button"
+                class="btn btn-ghost flex-1"
+                @click="dismissEvalModal"
+              >
+                {{ t('evaluationPrompt.modal.later') }}
+              </button>
+              <RouterLink
+                v-if="pendingEvalTicket"
+                :to="`/tickets/${pendingEvalTicket.ticket_id}/evaluate`"
+                class="btn btn-primary flex-1 inline-flex items-center justify-center gap-1.5"
+              >
+                <Star :size="14" />
+                {{ t('evaluationPrompt.modal.evaluate') }}
+              </RouterLink>
+            </div>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
@@ -468,6 +540,7 @@ import {
     Paperclip,
     File,
     Layers,
+    Star,
 } from 'lucide-vue-next';
 import EmptyState from '@/components/EmptyState.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
@@ -481,6 +554,7 @@ import { useServicesStore } from '@/stores/services';
 import { useTicketsStore } from '@/stores/tickets';
 import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
+import { useEvaluationsStore } from '@/stores/evaluations';
 import { useI18n } from '@/composables/useI18n';
 import { useCollection } from '@/composables/useCollection';
 import { parseTime } from '@/composables/useARTACountdown';
@@ -492,6 +566,7 @@ const tickets = useTicketsStore();
 const offices = useOfficesStore();
 const ui = useUiStore();
 const auth = useAuthStore();
+const evalStore = useEvaluationsStore();
 const { t } = useI18n();
 
 const canAttach = computed(() => auth.hasPermission('tickets.add.attachments'));
@@ -636,6 +711,8 @@ function cancelLeave() {
 
 const isChecking = ref(true);
 const canCreateCheck = ref({ allowed: true, reason: null });
+const showEvalModal = ref(false);
+const pendingEvalTicket = ref(null);
 const selectedOfficeClosed = ref(false);
 const officeClosedName = ref('');
 const officeOpenTime = ref('');
@@ -756,8 +833,24 @@ onMounted(async () => {
         } catch {
             // Ignore parse errors
         }
+
+        // Check for pending evaluations
+        try {
+            await evalStore.fetchMyEvaluations();
+            const pending = evalStore.my?.pending;
+            if (pending && pending.length > 0) {
+                pendingEvalTicket.value = pending[0];
+                showEvalModal.value = true;
+            }
+        } catch {
+            // Non-critical — don't block ticket creation
+        }
     }
 });
+
+function dismissEvalModal() {
+    showEvalModal.value = false;
+}
 
 watch(
     [form, selectedService],
@@ -874,3 +967,35 @@ async function submit() {
 }
 
 </script>
+
+<style scoped>
+.eval-modal-enter-active {
+  transition: opacity 200ms ease-out;
+}
+.eval-modal-leave-active {
+  transition: opacity 150ms ease-in;
+}
+.eval-modal-enter-from,
+.eval-modal-leave-to {
+  opacity: 0;
+}
+.eval-modal-enter-active > :last-child {
+  transition: transform 250ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.eval-modal-leave-active > :last-child {
+  transition: transform 150ms ease-in;
+}
+.eval-modal-enter-from > :last-child,
+.eval-modal-leave-to > :last-child {
+  transform: translateY(16px) scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eval-modal-enter-active,
+  .eval-modal-leave-active,
+  .eval-modal-enter-active > :last-child,
+  .eval-modal-leave-active > :last-child {
+    transition: none !important;
+  }
+}
+</style>

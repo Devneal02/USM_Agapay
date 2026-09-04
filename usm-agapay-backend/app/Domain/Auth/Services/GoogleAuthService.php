@@ -83,6 +83,7 @@ class GoogleAuthService
             'google_avatar_url'  => $dto->avatar,
             'role'               => 'client',
             'status'             => 'active',
+            'consent_prompted'   => false,
         ]);
         $user->assignRole('client');
 

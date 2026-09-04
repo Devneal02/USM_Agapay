@@ -18,7 +18,7 @@
       <div
         v-for="toast in ui.toasts"
         :key="toast.id"
-        class="pointer-events-auto overflow-hidden relative rounded-xl border p-4 shadow-xl backdrop-blur-md flex items-start gap-3"
+        class="pointer-events-auto overflow-hidden relative rounded-xl border p-4 shadow-xl backdrop-blur-md flex items-center gap-3"
         :class="[
           toast.type === 'success' ? 'bg-emerald-50/90 border-emerald-200/50 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400' :
           toast.type === 'error' ? 'bg-red-50/90 border-red-200/50 text-red-800 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-400' :
@@ -27,7 +27,7 @@
         ]"
       >
         <!-- Icon -->
-        <div class="shrink-0 mt-0.5">
+        <div class="shrink-0">
           <CheckCircle2 v-if="toast.type === 'success'" size="18" class="text-emerald-600 dark:text-emerald-400" />
           <AlertCircle v-else-if="toast.type === 'error'" size="18" class="text-red-600 dark:text-red-400" />
           <AlertTriangle v-else-if="toast.type === 'warning'" size="18" class="text-amber-600 dark:text-amber-400" />
@@ -48,12 +48,6 @@
           <X size="14" />
         </button>
 
-        <!-- Progress bar visualizer -->
-        <div
-          v-if="toast.duration"
-          class="absolute bottom-0 left-0 h-1 bg-current opacity-20"
-          :style="`animation: toast-progress ${toast.duration}ms linear forwards; width: 100%;`"
-        />
       </div>
     </TransitionGroup>
   </div>

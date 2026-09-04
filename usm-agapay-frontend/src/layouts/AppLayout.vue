@@ -192,6 +192,17 @@
                           : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground',
                       ]"
                     >
+                      <component
+                        v-if="child.icon"
+                        :is="child.icon"
+                        :size="16"
+                        :class="[
+                          'shrink-0',
+                          isActive
+                            ? 'text-sidebar-accent-foreground'
+                            : 'text-sidebar-foreground/70',
+                        ]"
+                      />
                       <span class="flex-1 text-left truncate">{{
                         child.label
                       }}</span>
@@ -321,7 +332,12 @@
         </button>
 
         <!-- Notifications -->
-        <AppNotificationBell v-if="authStore.hasPermission('notifications.view')" />
+        <AppNotificationBell
+          v-if="
+            authStore.hasPermission('notifications.view') &&
+            !features.isNavigationHiddenForPermission('notifications.view')
+          "
+        />
 
         <!-- User Profile Dropdown -->
         <div class="relative" v-click-outside="() => (profileOpen = false)">
@@ -375,7 +391,7 @@
               class="absolute right-0 top-10 w-56 bg-popover border border-border rounded-lg shadow-lg py-1 z-50 text-popover-foreground"
             >
               <!-- User Info Header -->
-              <div class="px-3.5 py-2.5 border-b border-border mb-1">
+              <div class="sm:hidden px-3.5 py-2.5 border-b border-border mb-1">
                 <div class="font-semibold text-sm text-foreground truncate">
                   {{ authStore.fullName }}
                 </div>
@@ -463,6 +479,9 @@
         </div>
       </Transition>
     </Teleport>
+
+    <!-- Cookie consent banner -->
+    <CookieConsentBanner />
   </div>
 
 </template>
@@ -507,6 +526,7 @@ import {
 import { useUiStore } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
 import { useTicketsStore } from "@/stores/tickets";
+import { useFeaturesStore } from "@/stores/features";
 import { useAuth } from "@/composables/useAuth";
 import { useNotifications } from "@/composables/useNotifications";
 import { useSiteSettings } from "@/composables/useSiteSettings";
@@ -515,6 +535,7 @@ import { useRealtime } from "@/composables/useRealtime";
 import AppNotificationBell from "@/components/AppNotificationBell.vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
+import CookieConsentBanner from "@/components/CookieConsentBanner.vue";
 import {
   getCoreNavigation,
   getVisibleModules,
@@ -526,6 +547,7 @@ import { useDirtyStore } from "@/stores/dirty";
 const ui = useUiStore();
 const authStore = useAuthStore();
 const ticketsStore = useTicketsStore();
+const features = useFeaturesStore();
 const { logout } = useAuth();
 const notifications = useNotifications();
 const siteSettings = useSiteSettings();
@@ -619,12 +641,34 @@ const activeOfficeId = computed(() => {
 
 const navItems = computed(() => {
   const hasPermission = (perm) => authStore.hasPermission(perm);
-  const core = getCoreNavigation(authStore.role, authStore.presentationProfile).filter(
-    (item) => !item.permission || hasPermission(item.permission),
+
+  // Hide entries belonging to a disabled feature. Items under maintenance stay
+  // visible so the user reaches the in-app maintenance notice.
+  const featureVisible = (item) =>
+    !item.permission || !features.isNavigationHiddenForPermission(item.permission);
+  const filterByFeature = (items) =>
+    items
+      .map((item) => {
+        if (!featureVisible(item)) return null;
+        if (item.children?.length) {
+          const visibleChildren = item.children.filter(featureVisible);
+          if (!visibleChildren.length) return null;
+          return { ...item, children: visibleChildren };
+        }
+        return item;
+      })
+      .filter(Boolean);
+
+  const core = filterByFeature(
+    getCoreNavigation(authStore.role, authStore.presentationProfile).filter(
+      (item) => !item.permission || hasPermission(item.permission),
+    ),
   );
-  const modules = getVisibleModules(hasPermission);
-  const universal = UNIVERSAL_ITEMS.filter(
-    (item) => !item.permission || hasPermission(item.permission),
+  const modules = filterByFeature(getVisibleModules(hasPermission));
+  const universal = filterByFeature(
+    UNIVERSAL_ITEMS.filter(
+      (item) => !item.permission || hasPermission(item.permission),
+    ),
   );
   const all = [...core, ...modules, ...universal];
 
@@ -728,6 +772,7 @@ async function handleStopImpersonation() {
 
 onMounted(() => {
   siteSettings.fetchSettings();
+  features.ensureCatalog();
   if (authStore.hasPermission("notifications.view")) {
     notifications.fetchNotifications();
   }
@@ -754,6 +799,7 @@ watch(
   () => authStore.user?.id,
   (userId) => {
     if (userId) {
+      features.ensureCatalog();
       if (authStore.hasPermission("notifications.view")) {
         notifications.fetchNotifications();
       }

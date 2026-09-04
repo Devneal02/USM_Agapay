@@ -4,11 +4,13 @@ namespace Tests\Feature\Realtime;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Events\NotificationSent;
 use App\Events\TicketAssigned;
 use App\Events\TicketStatusChanged;
 use App\Events\TicketUpdated;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Laravel\Sanctum\Sanctum;
@@ -20,6 +22,8 @@ class BroadcastEventTest extends TestCase
 
     public function test_ticket_create_and_open_dispatch_realtime_events(): void
     {
+        $this->seed(RolePermissionSeeder::class);
+
         Event::fake([
             NotificationSent::class,
             TicketStatusChanged::class,
@@ -57,9 +61,19 @@ class BroadcastEventTest extends TestCase
         $office = Office::create([
             'name' => 'Registrar',
             'code' => 'REG',
-            'description' => 'Registrar description.',
+            'description' => 'Registrar office.',
             'active' => true,
         ]);
+
+        foreach (range(0, 6) as $day) {
+            OfficeSchedule::create([
+                'office_id' => $office->id,
+                'day_of_week' => $day,
+                'open_time' => '08:00',
+                'close_time' => '17:00',
+                'is_closed' => $day === 0 || $day === 6,
+            ]);
+        }
 
         return UniversityService::create([
             'office_id' => $office->id,

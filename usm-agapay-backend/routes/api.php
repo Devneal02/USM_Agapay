@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\ImpersonationController;
 use App\Http\Controllers\Evaluation\EvaluationController;
 use App\Http\Controllers\Evaluation\EvaluationTemplateController;
+use App\Http\Controllers\FeatureCatalogController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\Legal\AdminLegalController;
 use App\Http\Controllers\Legal\ConsentController;
@@ -74,8 +75,11 @@ Route::prefix('legal')->group(function () {
 });
 
 // ── Protected routes (requires valid Sanctum token) ──────────────────────
-Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-general'])->group(function () {
-
+// Auth + consent endpoints must be reachable BEFORE the user has accepted
+// terms/privacy — the frontend needs to authenticate and read the current
+// user in order to run the consent flow — so they live in a separate group
+// WITHOUT the consent middleware.
+Route::middleware(['auth:sanctum', CheckAccountStatus::class])->group(function () {
     // Auth
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
@@ -90,12 +94,20 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         Route::post('impersonation/stop', [ImpersonationController::class, 'stop']);
     });
 
+    // Feature catalog (any authenticated user — powers nav hiding + maintenance notices)
+    Route::get('features', [FeatureCatalogController::class, 'index']);
+
     // Consent
     Route::prefix('legal')->group(function () {
-        Route::get('consent/status', [ConsentController::class, 'status']);
-        Route::post('consent/accept', [ConsentController::class, 'accept']);
+        Route::get('consent/status', [ConsentController::class, 'status'])
+            ->middleware('permission:consent.view');
+        Route::post('consent/accept', [ConsentController::class, 'accept'])
+            ->middleware('permission:consent.accept');
     });
+});
 
+// ── Protected routes (requires valid Sanctum token + consent) ─────────────
+Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-general', 'feature.enabled', 'consent'])->group(function () {
     // Tickets
     Route::post('tickets/{ticket}/open', [TicketController::class, 'open'])
         ->middleware('permission:tickets.open');
@@ -187,7 +199,8 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         ->middleware('permission:users.edit');
 
     // University services
-    Route::get('services/available', [ServiceController::class, 'available']);
+    Route::get('services/available', [ServiceController::class, 'available'])
+        ->middleware('permission:services.available');
     Route::apiResource('services', ServiceController::class)->only(['index', 'show'])
         ->middleware('permission:office.services.view');
     Route::post('services', [ServiceController::class, 'store'])
@@ -360,5 +373,13 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
         // System logs viewer (read-only backend log)
         Route::get('system-logs', [\App\Http\Controllers\SystemAdmin\SystemLogController::class, 'index'])
             ->middleware('permission:system.logs.view');
+
+        // Feature Management (system admin — granular access)
+        Route::get('features', [\App\Http\Controllers\SystemAdmin\FeatureController::class, 'index'])
+            ->middleware('permission:features.view');
+        Route::put('features/{feature}/status', [\App\Http\Controllers\SystemAdmin\FeatureController::class, 'updateStatus'])
+            ->middleware('permission:features.status');
+        Route::get('features/{feature}/history', [\App\Http\Controllers\SystemAdmin\FeatureController::class, 'history'])
+            ->middleware('permission:features.history');
     });
 });

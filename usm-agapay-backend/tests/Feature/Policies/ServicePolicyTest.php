@@ -16,9 +16,9 @@ use Tests\TestCase;
  *
  * No viewAny ability exists on ServicePolicy. View is open to office
  * admins (office.services.view) and clients (tickets.create). Mutation
- * is office-admin only and scoped to the managing office. Users are
- * created with a `role` column and the UserObserver auto-syncs the
- * Spatie role.
+ * is permission-page-only: office admins holding the office.services.*
+ * permissions may manage services of any office. Users are created with
+ * a `role` column and the UserObserver auto-syncs the Spatie role.
  */
 class ServicePolicyTest extends TestCase
 {
@@ -52,7 +52,7 @@ class ServicePolicyTest extends TestCase
         $this->assertFalse(Gate::forUser($this->user('client'))->allows('create', Service::class));
     }
 
-    public function test_update_and_delete_require_managing_the_owning_office(): void
+    public function test_update_and_delete_require_the_office_services_permissions(): void
     {
         $service = $this->createService();
         $otherService = $this->createService('ICT', 'ICT');
@@ -61,9 +61,12 @@ class ServicePolicyTest extends TestCase
         $this->assertTrue(Gate::forUser($managingAdmin)->allows('update', $service));
         $this->assertTrue(Gate::forUser($managingAdmin)->allows('delete', $service));
 
+        // Access is permission-page-only: office_admin holds the
+        // office.services.edit/delete permissions regardless of membership,
+        // so they may mutate services of any office.
         $otherAdmin = $this->user('office_admin', $otherService->office);
-        $this->assertFalse(Gate::forUser($otherAdmin)->allows('update', $service));
-        $this->assertFalse(Gate::forUser($otherAdmin)->allows('delete', $service));
+        $this->assertTrue(Gate::forUser($otherAdmin)->allows('update', $service));
+        $this->assertTrue(Gate::forUser($otherAdmin)->allows('delete', $service));
 
         $staff = $this->user('service_staff', $service->office);
         $client = $this->user('client');

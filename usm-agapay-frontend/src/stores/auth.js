@@ -26,6 +26,8 @@ import { ref, computed } from 'vue';
 import api from '@/services/api';
 import { normalizeProfile } from '@/modules/presentation/profiles';
 import { getFirstAccessibleRoute } from '@/config/navigation';
+import { useFeaturesStore } from '@/stores/features';
+import { featureKeyForPermission } from '@/config/features';
 
 function readImpersonator() {
     try {
@@ -81,6 +83,7 @@ export const useAuthStore = defineStore('auth', () => {
             _setToken(data.token);
             user.value    = data.user;
             warning.value = !!data.warning;
+            await resetConsentGate();
             return data;
         } catch (err) {
             const status = err.response?.status;
@@ -113,6 +116,7 @@ export const useAuthStore = defineStore('auth', () => {
             _setToken(data.token);
             user.value    = data.user;
             warning.value = !!data.warning;
+            await resetConsentGate();
             return data;
         } catch (err) {
             const status = err.response?.status;
@@ -145,6 +149,7 @@ export const useAuthStore = defineStore('auth', () => {
             _setToken(data.token);
             user.value    = data.user;
             warning.value = !!data.warning;
+            await resetConsentGate();
             return data;
         } catch (err) {
             error.value = err.response?.data?.message ?? 'Administrator sign-in failed. Please try again.';
@@ -168,6 +173,7 @@ export const useAuthStore = defineStore('auth', () => {
             _setToken(data.token);
             user.value    = data.user;
             warning.value = !!data.warning;
+            await resetConsentGate();
             return data;
         } catch (err) {
             error.value = err.response?.data?.message ?? 'Demo sign-in failed. Please try again.';
@@ -189,6 +195,7 @@ export const useAuthStore = defineStore('auth', () => {
         } catch {
             // swallow — clear local state regardless
         } finally {
+            await resetConsentGate();
             _clearToken();
             user.value    = null;
             warning.value = false;
@@ -213,6 +220,7 @@ export const useAuthStore = defineStore('auth', () => {
             warning.value = !!data.warning;
             impersonator.value = data.impersonator ?? null;
             localStorage.setItem('agapay_impersonator', JSON.stringify(impersonator.value));
+            await resetConsentGate();
             return data;
         } catch (err) {
             localStorage.removeItem('agapay_admin_token');
@@ -249,6 +257,7 @@ export const useAuthStore = defineStore('auth', () => {
                 user.value    = null;
                 warning.value = false;
             }
+            await resetConsentGate();
             loading.value = false;
         }
     }
@@ -327,6 +336,18 @@ export const useAuthStore = defineStore('auth', () => {
         impersonator.value = null;
     }
 
+    // Invalidate the router's consent cache whenever the authenticated identity
+    // changes (login/logout/impersonation). Otherwise a stale cached "consent
+    // not required" result from one user suppresses the gate for the next user.
+    async function resetConsentGate() {
+        try {
+            const { default: router } = await import('@/router');
+            router.resetConsentCache?.();
+        } catch {
+            // best-effort — a lingering cache is only a minor UX delay
+        }
+    }
+
     /**
      * Check if user has a permission (local check, no API call).
      * @param {string} permissionName
@@ -343,6 +364,11 @@ export const useAuthStore = defineStore('auth', () => {
             hasPermission,
             userOffices: user.value?.offices ?? [],
             presentationProfile: user.value?.presentation_profile,
+            isFeatureEnabled: (permissionSlug) => {
+                if (!permissionSlug) return true;
+                const features = useFeaturesStore();
+                return features.statusOf(featureKeyForPermission(permissionSlug)) === "active";
+            },
         });
     }
 

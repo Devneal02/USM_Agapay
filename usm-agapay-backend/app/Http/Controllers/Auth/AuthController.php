@@ -90,6 +90,11 @@ class AuthController extends Controller
             );
         }
 
+        // A user is only considered to have completed the first-time consent
+        // flow once they actually accept the documents (LegalDocumentService
+        // sets consent_prompted = true on acceptance). Merely possessing a
+        // token must NOT mark them as prompted, otherwise the consent gate is
+        // silently skipped on first sign-in for anyone who never consented.
         $token = $this->authService->issueToken($user);
 
         return response()->json([

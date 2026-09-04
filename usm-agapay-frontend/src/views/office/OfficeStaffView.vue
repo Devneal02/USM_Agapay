@@ -4,6 +4,7 @@
       :kicker="t('office.staff.kicker')"
       :title="pageTitle"
       :subtitle="pageSubtitle"
+      show-back
     >
       <template #actions>
         <button

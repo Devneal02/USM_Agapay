@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RolePermissionSeeder::class,
+            FeatureSeeder::class,
             OfficeSeeder::class,
             UserSeeder::class,
             ServiceSeeder::class,
@@ -29,7 +30,6 @@ class DatabaseSeeder extends Seeder
             // non-Google admin login (skips when env is unset).
             SystemAdminSeeder::class,
             // NotificationSeeder::class,
-            // SpamAndRestrictionSeeder::class,
         ]);
     }
 }

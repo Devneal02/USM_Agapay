@@ -21,9 +21,11 @@ class TicketVisibilityService
      *
      * Scoping rules (permission/business-context driven):
      *   - System admins see every ticket.
-     *   - Users who can process tickets (open / transfer / resolve) see
+     *   - Users who manage or route tickets (assign / transfer / open) see
      *     tickets filed by themselves plus tickets currently in the offices
      *     they belong to.
+     *   - Users who only resolve tickets (service staff) see tickets they
+     *     filed plus tickets assigned to them — not the whole office pool.
      *   - Everyone else sees tickets they filed plus tickets assigned to
      *     them (e.g. staff assigned a ticket without the open permission).
      *
@@ -37,7 +39,7 @@ class TicketVisibilityService
             return $query;
         }
 
-        if ($user->hasAnyPermission(['tickets.transfer', 'tickets.open', 'tickets.resolve'])) {
+        if ($user->hasAnyPermission(['tickets.assign', 'tickets.transfer', 'tickets.open'])) {
             $officeIds = $user->offices()->pluck('offices.id');
 
             return $query->where(function (Builder $q) use ($user, $officeIds) {

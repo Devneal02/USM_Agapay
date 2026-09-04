@@ -71,6 +71,8 @@ const AdminLegalDocuments = () => import("@/views/admin/AdminLegalDocuments.vue"
 const SiteSettingsView = () => import("@/views/admin/SiteSettingsView.vue");
 const SystemLogsView = () => import("@/views/admin/SystemLogsView.vue");
 const SystemHealthView = () => import("@/views/admin/SystemHealthView.vue");
+const FeatureManagementView = () => import("@/views/admin/FeatureManagementView.vue");
+const FeatureMaintenanceView = () => import("@/views/FeatureMaintenanceView.vue");
 
 // Errors
 const NotFound = () => import("@/views/NotFound.vue");
@@ -537,8 +539,8 @@ const routes = [
       requiresAuth: true,
       permission: "settings.manage",
       layout: "app",
-      titleKey: "Site Settings",
-      breadcrumb: [{ label: "Admin" }, { label: "Site Settings" }],
+      titleKey: "Brand Settings",
+      breadcrumb: [{ label: "Admin" }, { label: "Brand Settings" }],
     },
   },
   {
@@ -564,6 +566,29 @@ const routes = [
       titleKey: "page.systemHealth",
       breadcrumb: [{ label: "Admin" }, { label: "System Health" }],
     },
+  },
+  {
+    path: "/admin/features",
+    name: "admin-features",
+    component: FeatureManagementView,
+    meta: {
+      requiresAuth: true,
+      permission: "features.view",
+      layout: "app",
+      titleKey: "page.featureManagement",
+      breadcrumb: [{ label: "System" }, { label: "Feature Management" }],
+    },
+  },
+
+  // ── Feature maintenance ────────────────────────────────────
+  // Reached via the router guard whenever an authenticated user lands on a
+  // feature that is currently under maintenance (non-admin roles only).
+  {
+    path: "/maintenance/:featureKey",
+    name: "feature-maintenance",
+    component: FeatureMaintenanceView,
+    props: true,
+    meta: { requiresAuth: true, layout: "app", titleKey: "maintenance.title" },
   },
 
   // ── Hidden page ─────────────────────────────────────────────
@@ -616,11 +641,36 @@ const router = createRouter({
 // ── Global navigation guards ──────────────────────────────────
 import { useRouteProgress } from '@/composables/useRouteProgress';
 import api from '@/services/api';
+import { useFeaturesStore } from '@/stores/features';
+import { featureKeyForPermission } from '@/config/features';
+import { useLegalStore } from '@/stores/legal';
 
 // Cache for consent status to avoid API calls on every navigation.
 // Reset on logout or after consent acceptance.
 let consentCache = { result: null, timestamp: 0 };
 const CONSENT_CACHE_TTL = 30_000; // 30 seconds
+
+async function checkConsentRequired() {
+    const now = Date.now();
+    if (consentCache.result !== null && now - consentCache.timestamp < CONSENT_CACHE_TTL) {
+        return consentCache.result;
+    }
+    try {
+        const legalStore = useLegalStore();
+        const status = await legalStore.fetchConsentStatus();
+        // The backend is authoritative: it only requires consent for a brand-new
+        // user's first signup session. Returning users are never re-prompted,
+        // even when a new document version is published.
+        const result = Boolean(status?.requires_consent);
+        consentCache = { result, timestamp: now };
+        return result;
+    } catch {
+        // If consent check fails, don't block the user — the backend
+        // middleware will enforce server-side as a safety net.
+        consentCache = { result: false, timestamp: now };
+        return false;
+    }
+}
 
 router.beforeEach(async (to) => {
   const { start } = useRouteProgress();
@@ -628,10 +678,13 @@ router.beforeEach(async (to) => {
 
   const auth = useAuthStore();
 
-  // Hydrate user on first navigation if token exists but user not loaded
-  // Skip for auth callback routes — the OAuth flow manages its own auth
-  // and a stale token should not interfere with the token-exchange request.
-  if (auth.token && !auth.user && !['auth-error', 'login', 'admin-login'].includes(to.name)) {
+  // Hydrate user on first navigation if token exists but user not loaded.
+  // Skip only the Google OAuth callback (a stale token should not interfere
+  // with the code-for-token exchange, which LoginView manages itself). Every
+  // other route — including /admin/login and /auth/error — is hydrated so
+  // authenticated users are reliably redirected away from auth pages.
+  const isOAuthCallback = to.name === 'login' && !!to.query.code;
+  if (auth.token && !auth.user && !isOAuthCallback) {
     try {
       await auth.fetchMe();
     } catch {
@@ -662,6 +715,34 @@ router.beforeEach(async (to) => {
     return auth.safeHome();
   }
 
+  // Consent enforcement — redirect to /consent if the user has not yet accepted
+  // the latest Terms & Conditions / Privacy Policy.  System admins bypass
+  // (mirrors the backend's EnsureConsentAccepted middleware), the consent
+  // page itself is excluded to avoid a redirect loop, and impersonation never
+  // prompts for consent — consent only appears on a real sign-up session.
+  if (!auth.isSystemAdmin && !auth.isImpersonating && !to.meta?.skipConsent) {
+    const needsConsent = await checkConsentRequired();
+    if (needsConsent) {
+      return { name: 'consent' };
+    }
+  }
+
+  // Feature enforcement — redirect when the feature governing this route is
+  // disabled or under maintenance. System administrators bypass enforcement
+  // (mirrors the backend's Gate::before behaviour), and routes without a
+  // governing feature are unaffected.
+  if (requiredPermission && !auth.isSystemAdmin) {
+    const featureKey = featureKeyForPermission(requiredPermission);
+    if (featureKey) {
+      const featuresStore = useFeaturesStore();
+      await featuresStore.ensureCatalog();
+      const status = featuresStore.statusOf(featureKey);
+
+      if (status === 'disabled' || status === 'maintenance') {
+        return { name: 'feature-maintenance', params: { featureKey } };
+      }
+    }
+  }
 
   return true;
 });
@@ -701,6 +782,12 @@ router.afterEach((to) => {
   if (document.documentElement.lang !== tag) {
     document.documentElement.lang = tag;
   }
+});
+
+router.onError((error) => {
+  const { done } = useRouteProgress();
+  done();
+  console.error('Router navigation error:', error);
 });
 
 // Reset consent cache on logout so next login re-checks.

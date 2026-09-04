@@ -7,6 +7,7 @@ use App\Domain\Office\Models\Office;
 use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use App\Domain\Ticket\Models\TicketAssignment;
 use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -78,7 +79,7 @@ class DashboardApiTest extends TestCase
             ->assertJsonPath('data.closed', 0);
     }
 
-    public function test_staff_with_resolve_permission_sees_their_office_tickets(): void
+    public function test_staff_with_resolve_permission_sees_only_their_assigned_tickets(): void
     {
         $staff = User::factory()->create(['role' => 'service_staff']);
         $registrar = $this->createOffice('Registrar', 'REG');
@@ -86,15 +87,24 @@ class DashboardApiTest extends TestCase
 
         $client = User::factory()->create(['role' => 'client']);
 
-        $this->createTicket($client, $this->createServiceForOffice($registrar), ['status' => 'open']);
+        $assigned = $this->createTicket($client, $this->createServiceForOffice($registrar), ['status' => 'open']);
+        $this->createTicket($client, $this->createServiceForOffice($registrar), ['status' => 'closed']);
         $this->createTicket($client, $this->createService('Admissions', 'ADM'), ['status' => 'closed']);
+
+        TicketAssignment::create([
+            'ticket_id' => $assigned->id,
+            'staff_id' => $staff->id,
+            'assigned_by' => $staff->id,
+            'assigned_at' => now(),
+        ]);
 
         Sanctum::actingAs($staff);
 
         $this->getJson('/api/dashboard/ticket-summary')
             ->assertOk()
             ->assertJsonPath('data.total', 1)
-            ->assertJsonPath('data.open', 1);
+            ->assertJsonPath('data.open', 1)
+            ->assertJsonPath('data.closed', 0);
     }
 
     public function test_system_admin_summary_sees_all_tickets(): void

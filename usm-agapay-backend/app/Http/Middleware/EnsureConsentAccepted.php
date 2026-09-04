@@ -25,13 +25,35 @@ class EnsureConsentAccepted
             return $next($request);
         }
 
+        // While impersonating a user, an admin is acting on that account's
+        // behalf. The signup-consent gate only applies to a user's own first
+        // sign-in session, never to an impersonation — so bypass it here.
+        // Impersonation tokens are named `impersonation:{adminId}`.
+        $token = $request->user()?->currentAccessToken();
+        if ($token && str_starts_with((string) $token->name, 'impersonation:')) {
+            return $next($request);
+        }
+
+        // Returning users have already been through the first-time signup
+        // consent flow; never force re-consent on later logins or when a new
+        // document version is published.
+        if ($user->consent_prompted) {
+            return $next($request);
+        }
+
         $status = $this->legalService->getConsentStatus($user);
 
         $requiredTypes = ['terms', 'privacy'];
         $pending = [];
 
         foreach ($requiredTypes as $type) {
-            if (! empty($status[$type]) && ! $status[$type]['consented']) {
+            // Only require consent for types that actually have a published
+            // document. If no document is published yet, nothing to accept.
+            if (
+                ! empty($status[$type])
+                && $status[$type]['document_version'] !== null
+                && ! $status[$type]['consented']
+            ) {
                 $pending[] = [
                     'type' => $type,
                     'title' => $status[$type]['document_title'],

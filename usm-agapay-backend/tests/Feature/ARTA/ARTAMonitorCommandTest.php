@@ -4,9 +4,11 @@ namespace Tests\Feature\ARTA;
 
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
+use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
 use Carbon\CarbonImmutable;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -18,6 +20,8 @@ class ARTAMonitorCommandTest extends TestCase
     public function test_arta_monitor_marks_warnings_and_breaches(): void
     {
         CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-06-10 09:00:00'));
+
+        $this->seed(RolePermissionSeeder::class);
 
         $client = User::factory()->create(['role' => 'client']);
         $staff = User::factory()->create(['role' => 'service_staff', 'status' => 'active']);
@@ -42,7 +46,7 @@ class ARTAMonitorCommandTest extends TestCase
             'breached' => false,
         ]);
 
-        $this->artisan('agapay:monitor-arta')
+        $this->artisan('arta:check')
             ->expectsOutput('Processed 2 ARTA metrics. Warnings: 2. Breaches: 1.')
             ->assertSuccessful();
 
@@ -81,6 +85,16 @@ class ARTAMonitorCommandTest extends TestCase
             'description' => 'Office description.',
             'active' => true,
         ]);
+
+        foreach (range(0, 6) as $day) {
+            OfficeSchedule::create([
+                'office_id' => $office->id,
+                'day_of_week' => $day,
+                'open_time' => '08:00',
+                'close_time' => '17:00',
+                'is_closed' => $day === 0 || $day === 6,
+            ]);
+        }
 
         return UniversityService::create([
             'office_id' => $office->id,

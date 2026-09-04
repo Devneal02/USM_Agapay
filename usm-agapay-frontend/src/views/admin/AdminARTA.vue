@@ -130,7 +130,6 @@ const TABLE_COLUMNS = [
   "Date Created",
   "ARTA Class",
   "Hours Used / Target",
-  "Status",
 ];
 const statusKeys = ["compliant", "warning", "breach"];
 
@@ -474,7 +473,7 @@ onBeforeUnmount(() => {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
               <p class="text-sm font-semibold text-foreground truncate">
-                {{ metric.ticket?.title || "Untitled" }}
+                {{ metric.ticket?.service?.name || "No Service" }}
               </p>
               <p class="font-mono-tabular text-xs text-muted-foreground">
                 {{ metric.ticket_id }}
@@ -565,12 +564,12 @@ onBeforeUnmount(() => {
           </thead>
           <tbody>
             <tr v-if="loading">
-              <td :colspan="8" class="p-0">
+              <td :colspan="7" class="p-0">
                 <SkeletonLoader type="table-row" :lines="4" />
               </td>
             </tr>
             <tr v-else-if="metrics.length === 0">
-              <td :colspan="8">
+              <td :colspan="7">
                 <EmptyState
                   variant="editorial"
                   title="No ARTA-tracked tickets found"
@@ -592,8 +591,8 @@ onBeforeUnmount(() => {
                 }}</span>
               </td>
               <td>
-                <span class="text-sm text-foreground">{{
-                  metric.ticket?.title || "Untitled"
+                <span class="text-sm text-foreground truncate max-w-[200px] md:max-w-[250px] inline-block align-bottom" :title="metric.ticket?.service?.name">{{
+                  metric.ticket?.service?.name || "No Service"
                 }}</span>
               </td>
               <td>
@@ -631,27 +630,6 @@ onBeforeUnmount(() => {
                     >{{ hoursUsed(metric) }} / {{ targetHours(metric) }}h</span
                   >
                 </div>
-              </td>
-              <td>
-                <span
-                  :class="[
-                    'inline-flex items-center gap-1.5 text-xs border rounded-full px-2.5 py-1 font-medium',
-                    STATUS_CONFIG[ticketStatus(metric)].bg,
-                    STATUS_CONFIG[ticketStatus(metric)].border,
-                    STATUS_CONFIG[ticketStatus(metric)].text,
-                  ]"
-                >
-                  <CheckCircle2
-                    v-if="ticketStatus(metric) === 'compliant'"
-                    :size="14"
-                  />
-                  <AlertTriangle
-                    v-else-if="ticketStatus(metric) === 'warning'"
-                    :size="14"
-                  />
-                  <XCircle v-else :size="14" />
-                  {{ STATUS_CONFIG[ticketStatus(metric)].label }}
-                </span>
               </td>
             </tr>
           </tbody>

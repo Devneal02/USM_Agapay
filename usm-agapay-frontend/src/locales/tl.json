@@ -1,4 +1,9 @@
 {
+  "cookieBanner": {
+    "title": "Gumagamit kami ng mga cookie",
+    "description": "Ang USM Agapay ay gumagamit lamang ng mga mahahalagang cookie — session, seguridad, at mga pampili na cookie — upang mapanatiling ligtas at gumagana ang serbisyo. Walang ginagamit na mga cookie para sa advertising, analytics, o pagsubaybay.",
+    "accept": "Tanggapin"
+  },
   "login": {
     "title": "Maligayang pagbabalik",
     "subtitle": "Gamitin ang iyong email account upang magpatuloy.",
@@ -165,8 +170,13 @@
       "myAssignedTickets": "Tickets",
       "allTickets": "Tickets",
       "systemLogs": "Mga System Log",
-      "systemHealth": "Kalusugan ng System",
-      "legalDocuments": "Legal"
+      "systemHealth": "Kalusugan ng Sistema",
+      "systemReports": "Sistema",
+      "faqManagement": "Mga FAQ",
+      "legalDocuments": "Legal",
+      "featureManagement": "Mga Feature",
+      "siteSettings": "Mga Setting ng Site",
+      "brandSettings": "Mga Setting ng Brand"
     },
     "mobile": {
       "home": "Home",
@@ -393,9 +403,10 @@
         "serviceHint": "Itinakda ang naka-assign na opisina nang awtomatiko mula sa serbisyo.",
         "serviceSearchPlaceholder": "hal., Pag-reset ng Password, Pagpalit ng ID, WiFi...",
         "title": "Titulo",
-        "titlePlaceholder": "hal., Request for ID Replacement, Hindi ma-access ang portal",
-        "description": "Deskripsiyon",
-        "descriptionPlaceholder": "hal., Na-lock ang aking portal account. Ang aking Student ID ay 2021-01234. Pakitulungan akong i-reset ang aking password.",
+        "titlePlaceholder": "Maglagay ng pamagat para sa iyong ticket",
+        "description": "Paglalarawan",
+        "descriptionPlaceholder": "Ipasok ang buong paglalarawan ng iyong ticket...",
+        "attachments": "Mga Attachment",
         "charactersCount": "{count}/5000 na character",
         "loadingServices": "Naglo-load ng mga serbisyo...",
         "allOffices": "Lahat ({count})",
@@ -730,6 +741,7 @@
     "manageRoles": "Pamahalaan ang mga Role",
     "manageUsers": "Pamahalaan ang mga User",
     "legalDocuments": "Legal",
+    "featureManagement": "Pamamahala ng Feature",
     "terms": "Mga Tuntunin",
     "privacy": "Patakaran sa Privacy",
     "cookies": "Patakaran sa Cookie",
@@ -772,8 +784,17 @@
     "warning-user": "May Babala",
     "suspended": "Suspendido",
     "disabled": "Hindi Aktibo",
+    "maintenance": "Maintenance",
     "inactive": "Hindi Aktibo",
     "waiting_for_evaluation": "Pending Evaluation"
+  },
+  "maintenance": {
+    "title": "Maintenance ang Feature",
+    "subtitle": "Pansamantalang hindi available ang bahaging ito ng system habang may ginagawang maintenance.",
+    "defaultMessage": "Kasalukuyan naming inaayos ito at babalik ito sa madaling panahon. Pakisubukang muli sa ibang pagkakataon.",
+    "genericMessage": "Hindi available ang feature na ito sa ngayon. Pakisubukang muli sa ibang pagkakataon.",
+    "disabledMessage": "Ang feature na ito ay hindi pinagana ng administrator at hindi na available.",
+    "backToHome": "Bumalik sa Home"
   },
   "role": {
     "client": "Kliyente",
@@ -1004,7 +1025,7 @@
         "nameRequired": "Kinakailangan ang pangalan ng user.",
         "status": "Status",
         "officeAssignments": "Mga assignment sa opisina",
-        "officeAssignmentsHint": "Ang service staff at office admin lang ang maaaring i-assign sa mga opisina.",
+        "officeAssignmentsHint": "Maaaring i-assign ang sinumang user sa mga opisina. Ang pag-assign ay nagbibigay ng access sa mga iskedyul at mga function ng opisina.",
         "save": "I-save ang User"
       },
       "assignRoleModal": {
@@ -1066,6 +1087,60 @@
         "onTrack": "Ayon sa iskedyul",
         "warning": "May babala",
         "breached": "Lampas na sa oras"
+      }
+    },
+    "features": {
+      "kicker": "Kontrol ng system",
+      "title": "Pamamahala ng Feature",
+      "subtitle": "Kontrolin ang access sa mga module, menu, at feature ng system — i-set bilang aktibo, hindi aktibo, o under maintenance.",
+      "searchPlaceholder": "Maghanap ng feature",
+      "filterGroupAria": "I-filter ayon sa grupo",
+      "allGroups": "Lahat ng grupo",
+      "table": {
+        "feature": "Feature",
+        "group": "Grupo",
+        "module": "Module",
+        "lastChanged": "Huling binago"
+      },
+      "changeStatus": "Palitan ang status",
+      "viewHistory": "Kasaysayan",
+      "summary": "{count} feature · {issueCount} hindi aktibo",
+      "maintenanceChip": "Maintenance",
+      "empty": {
+        "title": "Walang nakitang feature",
+        "description": "Ayusin ang iyong paghahanap o filter para makita ang catalog ng feature."
+      },
+      "statusModal": {
+        "title": "Palitan ang Status ng Feature",
+        "statusLabel": "Status",
+        "statusOptions": {
+          "active": "Aktibo",
+          "disabled": "Hindi Aktibo",
+          "maintenance": "Under Maintenance"
+        },
+        "maintenanceMessageLabel": "Mensahe ng Maintenance",
+        "maintenanceMessageHint": "Ipinapakita sa mga user habang under maintenance ang feature na ito.",
+        "maintenanceMessagePlaceholder": "Hal. Ina-update namin ang module na ito at babalik ito sa madaling panahon.",
+        "noteLabel": "Tala",
+        "noteHint": "Panloob na tala — nakikita ng mga admin sa kasaysayan.",
+        "notePlaceholder": "Opsyonal na dahilan para sa pagbabagong ito",
+        "disabledWarning": "Babala: ang pag-disable sa feature na ito ay itatago ang mga menu nito at haharangin ang access ng lahat ng hindi-admin na user kaagad."
+      },
+      "history": {
+        "title": "Kasaysayan — {feature}",
+        "byActor": "Ni {actor}",
+        "unknownActor": "Hindi Alam",
+        "entriesLabel": "entry",
+        "empty": {
+          "title": "Wala pang pagbabago sa status",
+          "description": "Makikita rito ang mga pagbabago na gagawin mo sa feature na ito."
+        }
+      },
+      "toast": {
+        "statusUpdated": "Na-update ang status ng feature."
+      },
+      "errors": {
+        "save": "Hindi ma-update ang status ng feature."
       }
     }
   },
@@ -1545,11 +1620,17 @@
     "evaluate": "I-evaluate",
     "evaluateTicket": "I-evaluate ang {id}",
     "backToDashboard": "Bumalik sa Dashboard",
-    "complianceNote": "Ayon sa pagsunod sa ARTA, ang mga evaluation ay mandatory bago magsumite ng bagong kahilingan sa serbisyo.",
+    "complianceNote": "Ang mga evaluation ay mandatory bago magsumite ng bagong kahilingan sa serbisyo.",
     "demo": {
       "title": "Pag-renew ng Library Card",
       "office": "Aklatang Unibersidad",
       "resolvedDate": "Dis 5, 2024"
+    },
+    "modal": {
+      "title": "May Naka-pending na Evaluation",
+      "description": "May naresolbang ticket na kailangan mong i-evaluate. Kumpletuhin ang evaluation para makatulong sa pagpapabuti ng aming mga serbisyo.",
+      "evaluate": "I-evaluate Ngayon",
+      "later": "Mamaya"
     }
   },
   "evaluationBuilder": {

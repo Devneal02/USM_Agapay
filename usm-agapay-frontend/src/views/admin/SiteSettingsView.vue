@@ -1,7 +1,7 @@
 <template>
   <div class="app-page">
     <AppPageHeader
-      title="Site Settings"
+      title="Brand Settings"
       subtitle="Manage your site branding, name, and footer."
     />
 

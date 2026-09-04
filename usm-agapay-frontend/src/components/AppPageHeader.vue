@@ -11,19 +11,45 @@
         <slot name="subtitle">{{ subtitle }}</slot>
       </div>
     </div>
-    <div v-if="$slots.actions" class="page-header-actions flex flex-row flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+    <div v-if="$slots.actions || showBack" class="page-header-actions flex flex-row flex-wrap items-center gap-2 sm:gap-3 shrink-0">
+      <button
+        v-if="showBack"
+        type="button"
+        class="btn btn-outline shrink-0"
+        @click="goBack"
+      >
+        <ArrowLeft :size="16" class="mr-1.5" aria-hidden="true" />
+        {{ t('common.back', 'Back') }}
+      </button>
       <slot name="actions" />
     </div>
   </header>
 </template>
 
 <script setup>
-defineProps({
+import { useRouter } from 'vue-router';
+import { useI18n } from '@/composables/useI18n';
+import { ArrowLeft } from 'lucide-vue-next';
+
+const router = useRouter();
+const { t } = useI18n();
+
+const props = defineProps({
   title: { type: String, required: true },
   subtitle: { type: String, default: '' },
   kicker: { type: String, default: '' },
   isDashboard: { type: Boolean, default: false },
+  showBack: { type: Boolean, default: false },
+  backRoute: { type: [String, Object], default: null },
 });
+
+function goBack() {
+  if (props.backRoute) {
+    router.push(props.backRoute);
+  } else {
+    router.back();
+  }
+}
 </script>
 
 

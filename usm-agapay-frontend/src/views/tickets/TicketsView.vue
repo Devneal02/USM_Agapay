@@ -203,6 +203,8 @@
         v-if="!tickets.loading && !tickets.items.length && !tickets.error"
         :title="t('ticket.list.noResults')"
         :description="t('ticket.list.noResultsDesc')"
+        :action-label="(auth.isClient || auth.hasPermission('tickets.create')) ? t('dashboard.client.newRequest', 'New Request') : ''"
+        @action="$router.push('/tickets/new')"
         class="col-span-full"
       >
         <template #icon><Inbox :size="22" /></template>
@@ -298,9 +300,17 @@
       >
         <Inbox size="32" class="mb-3 text-muted-foreground" />
         <h3 class="text-lg font-semibold text-foreground">{{ t('ticket.list.noResults') }}</h3>
-        <p class="mt-1 max-w-sm text-sm text-muted-foreground">
+        <p class="mt-1 max-w-sm text-sm text-muted-foreground mb-4">
           {{ t('ticket.list.noResultsDesc') }}
         </p>
+        <RouterLink
+          v-if="auth.isClient || auth.hasPermission('tickets.create')"
+          to="/tickets/new"
+          class="btn btn-primary"
+        >
+          <Plus :size="16" aria-hidden="true" />
+          {{ t('dashboard.client.newRequest', 'New Request') }}
+        </RouterLink>
       </div>
     </div>
 

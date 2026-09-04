@@ -3,6 +3,7 @@
 namespace Tests\Feature\Security;
 
 use App\Domain\Auth\Models\User;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,6 +27,10 @@ class RateLimitTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Roles must be seeded so factory users get their Spatie roles;
+        // without them, permission-gated routes return 403 instead of 200/401.
+        $this->seed(RolePermissionSeeder::class);
 
         // Each test gets a fresh cache so prior hits don't pollute counters.
         Cache::flush();

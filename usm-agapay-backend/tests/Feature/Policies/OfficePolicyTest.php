@@ -16,9 +16,10 @@ use Tests\TestCase;
  *
  * No viewAny ability exists on OfficePolicy. CRUD is system-admin only
  * (offices.* permissions are granted solely to system_admin). Schedule
- * and staff management are office-admin only and require membership in
- * the target office. Users are created with a `role` column and the
- * UserObserver auto-syncs the Spatie role.
+ * and staff management are permission-page-only: office admins hold the
+ * relevant office.staff.* / offices.schedule.* permissions, so they may
+ * manage any office regardless of membership. Users are created with a
+ * `role` column and the UserObserver auto-syncs the Spatie role.
  */
 class OfficePolicyTest extends TestCase
 {
@@ -101,13 +102,16 @@ class OfficePolicyTest extends TestCase
         $this->assertFalse(Gate::forUser($this->user('client'))->allows('removeStaff', $office));
     }
 
-    public function test_staff_management_denied_for_office_admin_outside_the_office(): void
+    public function test_office_admin_can_manage_staff_for_any_office_by_permission(): void
     {
         $office = $this->createOffice();
 
-        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('viewStaff', $office));
-        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('addStaff', $office));
-        $this->assertFalse(Gate::forUser($this->user('office_admin'))->allows('removeStaff', $office));
+        // Access is permission-page-only: office_admin holds the office.staff.*
+        // permissions, so they can manage staff of any office, not just an
+        // office they are assigned/membership of.
+        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('viewStaff', $office));
+        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('addStaff', $office));
+        $this->assertTrue(Gate::forUser($this->user('office_admin'))->allows('removeStaff', $office));
     }
 
     private function user(string $role, ?Office $office = null): User

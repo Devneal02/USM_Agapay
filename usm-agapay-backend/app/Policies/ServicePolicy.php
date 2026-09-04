@@ -39,7 +39,6 @@ class ServicePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.services.edit'), 'permission_denied')
-            ->denyIf($service && ! $this->managesOffice($user, $service->office_id), 'office_mismatch')
             ->response();
     }
 
@@ -52,7 +51,6 @@ class ServicePolicy
     {
         return (new PolicyGuard)
             ->denyIf(! $user->can('office.services.delete'), 'permission_denied')
-            ->denyIf($service && ! $this->managesOffice($user, $service->office_id), 'office_mismatch')
             ->response();
     }
 }

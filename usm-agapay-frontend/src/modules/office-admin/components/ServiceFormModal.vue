@@ -72,24 +72,7 @@
 
 
 
-          <!-- Active Toggle -->
-          <div class="flex items-center gap-3 rounded-lg border border-border bg-muted/20 px-4 py-3">
-            <label for="svc-active" class="flex-1 text-sm font-medium text-foreground">Active</label>
-            <button
-              id="svc-active"
-              type="button"
-              role="switch"
-              :aria-checked="form.active"
-              class="relative h-6 w-11 rounded-full transition-colors"
-              :class="form.active ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'"
-              @click="form.active = !form.active"
-            >
-              <span
-                class="block h-5 w-5 rounded-full bg-white shadow-sm transition-transform"
-                :class="form.active ? 'translate-x-[22px]' : 'translate-x-[2px]'"
-              />
-            </button>
-          </div>
+
 
           <!-- Error -->
           <p v-if="error" class="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">

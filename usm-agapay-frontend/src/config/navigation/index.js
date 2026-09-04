@@ -9,21 +9,28 @@ export { coreNavigation, getCoreNavigation, UNIVERSAL_ITEMS, adminModules, getVi
  * post-login / post-redirect destination when the primary page (e.g. the
  * dashboard) is not permitted.
  *
+ * Routes whose governing feature is disabled or under maintenance are skipped,
+ * so the destination is always an enabled, reachable page (prevents redirect
+ * loops into the feature-unavailable screen).
+ *
  * @param {object} ctx
  * @param {string} ctx.role        — user role slug (client, service_staff, ...)
  * @param {(perm: string) => boolean} ctx.hasPermission — permission check
  * @param {Array<{id: number|string}>} [ctx.userOffices] — user's offices for dynamic schedule links
  * @param {string} [ctx.presentationProfile] — role presentation profile (custom-role navigation fallback)
+ * @param {(perm: string) => boolean} [ctx.isFeatureEnabled] — feature-status check (skip blocked features)
  * @returns {string} first accessible route path, or '/login' if none
  */
-export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [], presentationProfile }) {
-    const activeOfficeId = userOffices.at(-1)?.id ?? null;
+export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [], presentationProfile, isFeatureEnabled }) {
+    const featureOk = isFeatureEnabled ?? (() => true);
     const core = getCoreNavigation(role, presentationProfile).filter(
-        (item) => !item.permission || hasPermission(item.permission),
+        (item) => (!item.permission || hasPermission(item.permission)) && featureOk(item.permission),
     );
-    const modules = getVisibleModules(hasPermission);
+    const modules = getVisibleModules(hasPermission).filter(
+        (item) => featureOk(item.permission),
+    );
     const universal = UNIVERSAL_ITEMS.filter(
-        (item) => !item.permission || hasPermission(item.permission),
+        (item) => (!item.permission || hasPermission(item.permission)) && featureOk(item.permission),
     );
 
     for (const item of [...core, ...modules, ...universal]) {
@@ -43,7 +50,7 @@ export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [],
         }
         if (!to && item.children?.length) {
             const firstChild = item.children.find(
-                (child) => !child.permission || hasPermission(child.permission),
+                (child) => (!child.permission || hasPermission(child.permission)) && featureOk(child.permission),
             );
             to = firstChild?.to;
         }

@@ -9,6 +9,7 @@ use App\Domain\Office\Models\Office;
 use App\Domain\Office\Models\OfficeSchedule;
 use App\Domain\Service\Models\Service as UniversityService;
 use App\Domain\Ticket\Models\Ticket;
+use App\Domain\Ticket\Models\TicketAssignment;
 use Carbon\Carbon;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -161,6 +162,12 @@ class TicketApiTest extends TestCase
 
         $staff = User::factory()->create(['role' => 'service_staff']);
         $staff->offices()->attach($serviceB->office);
+        TicketAssignment::create([
+            'ticket_id' => $ticketB->id,
+            'staff_id' => $staff->id,
+            'assigned_by' => $staff->id,
+            'assigned_at' => now(),
+        ]);
 
         Sanctum::actingAs($staff);
         $this->getJson('/api/tickets')
@@ -194,6 +201,12 @@ class TicketApiTest extends TestCase
 
         $officeStaff = User::factory()->create(['role' => 'service_staff']);
         $officeStaff->offices()->attach($service->office);
+        TicketAssignment::create([
+            'ticket_id' => $ticket->id,
+            'staff_id' => $officeStaff->id,
+            'assigned_by' => $officeStaff->id,
+            'assigned_at' => now(),
+        ]);
 
         Sanctum::actingAs($officeStaff);
         $this->getJson("/api/tickets/{$ticket->id}")
@@ -293,6 +306,12 @@ class TicketApiTest extends TestCase
 
         $staff = User::factory()->create(['role' => 'service_staff']);
         $staff->offices()->attach($service->office);
+        TicketAssignment::create([
+            'ticket_id' => $ticket->id,
+            'staff_id' => $staff->id,
+            'assigned_by' => $staff->id,
+            'assigned_at' => now(),
+        ]);
         Sanctum::actingAs($staff);
 
         $this->postJson("/api/tickets/{$ticket->id}/comments", [
