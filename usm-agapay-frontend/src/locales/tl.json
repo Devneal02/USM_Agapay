@@ -1,4 +1,14 @@
 {
+  "session": {
+    "timeout": {
+      "title": "Nari ka pa ba?",
+      "message": "Matagal kang hindi aktibo. Para sa iyong seguridad, ma-sign out ka agad kung walang aktibidad.",
+      "countdownLabel": "Segundo bago ma-sign out",
+      "seconds": "segundo",
+      "staySignedIn": "Manatiling naka-sign in",
+      "hint": "Awtomatikong ma-sign out ka"
+    }
+  },
   "cookieBanner": {
     "title": "Gumagamit kami ng mga cookie",
     "description": "Ang USM Agapay ay gumagamit lamang ng mga mahahalagang cookie — session, seguridad, at mga pampili na cookie — upang mapanatiling ligtas at gumagana ang serbisyo. Walang ginagamit na mga cookie para sa advertising, analytics, o pagsubaybay.",

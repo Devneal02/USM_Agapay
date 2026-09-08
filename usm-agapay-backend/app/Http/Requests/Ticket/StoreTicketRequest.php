@@ -33,6 +33,7 @@ class StoreTicketRequest extends FormRequest
             'files.*' => [
                 'file',
                 'max:10240', // 10MB per file
+                'mimes:pdf,docx,xlsx,xls,csv,jpg,jpeg,png,webp,gif,txt',
             ],
         ];
     }

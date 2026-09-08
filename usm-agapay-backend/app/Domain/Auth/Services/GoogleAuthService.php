@@ -106,6 +106,11 @@ class GoogleAuthService
     /**
      * Issue a Sanctum personal-access token for the given user.
      *
+     * The token carries an explicit absolute expiry (defaulting to
+     * `config('sanctum.expiration')`) so the lifespan is server-controlled
+     * rather than left to the framework default. Idle-session revocation is
+     * handled separately by the `session.active` middleware + `/auth/pulse`.
+     *
      * @return string  The plaintext token to send to the client.
      */
     public function issueToken(User $user): string
@@ -114,6 +119,8 @@ class GoogleAuthService
         // (comment out if you want multi-device support)
         // $user->tokens()->delete();
 
-        return $user->createToken('agapay-spa')->plainTextToken;
+        $expiresAt = now()->addMinutes((int) config('sanctum.expiration', 60 * 24 * 7));
+
+        return $user->createToken('agapay-spa', ['*'], $expiresAt)->plainTextToken;
     }
 }

@@ -223,6 +223,12 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
+        // public-limited: per-IP cap on cheap public read endpoints (site
+        // settings, legal documents) to prevent scraping / abuse.
+        RateLimiter::for('public-limited', function (Request $request) {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
         // api-uploads: lower limit for file uploads
         RateLimiter::for('api-uploads', function (Request $request) {
             return Limit::perMinute(30)->by(

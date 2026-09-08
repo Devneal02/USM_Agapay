@@ -454,6 +454,12 @@
       />
     </div>
 
+<!-- Idle-session timeout warning + countdown -->
+    <SessionTimeoutModal
+      :show="sessionTimeout.showWarning.value"
+      :seconds="sessionTimeout.secondsRemaining.value"
+      @stay="sessionTimeout.stayLoggedIn()"
+    />
     </div>
 
     <!-- Logging out overlay -->
@@ -536,6 +542,8 @@ import AppNotificationBell from "@/components/AppNotificationBell.vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
 import CookieConsentBanner from "@/components/CookieConsentBanner.vue";
+import SessionTimeoutModal from "@/components/SessionTimeoutModal.vue";
+import { useSessionTimeout } from "@/composables/useSessionTimeout";
 import {
   getCoreNavigation,
   getVisibleModules,
@@ -556,6 +564,8 @@ const { t } = useI18n();
 const realtime = useRealtime();
 const route = useRoute();
 const router = useRouter();
+
+const sessionTimeout = useSessionTimeout();
 
 const profileOpen = ref(false);
 const openMenus = ref({});
@@ -821,5 +831,18 @@ watch(
       mainContent.value.scrollTop = 0;
     }
   },
+);
+
+// Idle-session timeout: run while a token is present; restart (fresh clock)
+// whenever the session identity changes (login / impersonation swap / stop).
+watch(
+  () => authStore.token,
+  () => {
+    sessionTimeout.stop();
+    if (authStore.token) {
+      sessionTimeout.start();
+    }
+  },
+  { immediate: true },
 );
 </script>

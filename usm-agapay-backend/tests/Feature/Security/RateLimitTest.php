@@ -197,4 +197,87 @@ class RateLimitTest extends TestCase
         $this->assertInstanceOf(\Illuminate\Cache\RateLimiting\Limit::class, $resolved);
         $this->assertSame(10, $resolved->maxAttempts);
     }
+
+    // ── ticket-create: 5 per 10 min/user-or-ip ───────────────────────────
+
+    public function test_ticket_create_limiter_is_registered_with_correct_max_attempts(): void
+    {
+        $limit = RateLimiter::limiter('ticket-create');
+
+        $this->assertNotNull($limit, 'ticket-create limiter must be registered.');
+
+        $request = \Illuminate\Http\Request::create('/api/tickets', 'POST');
+        $resolved = $limit($request);
+
+        $this->assertInstanceOf(\Illuminate\Cache\RateLimiting\Limit::class, $resolved);
+        $this->assertSame(5, $resolved->maxAttempts);
+        $this->assertSame(600, $resolved->decaySeconds);
+    }
+
+    // ── public-limited: 60/min/IP ────────────────────────────────────────
+
+    public function test_public_limited_limiter_is_registered_with_correct_max_attempts(): void
+    {
+        $limit = RateLimiter::limiter('public-limited');
+
+        $this->assertNotNull($limit, 'public-limited limiter must be registered.');
+
+        $request = \Illuminate\Http\Request::create('/api/site', 'GET');
+        $resolved = $limit($request);
+
+        $this->assertInstanceOf(\Illuminate\Cache\RateLimiting\Limit::class, $resolved);
+        $this->assertSame(60, $resolved->maxAttempts);
+    }
+
+    // ── Route middleware assignment ──────────────────────────────────────
+
+    public function test_ticket_create_route_uses_ticket_create_throttle(): void
+    {
+        $routes = app('router')->getRoutes();
+
+        $matched = false;
+        foreach ($routes as $route) {
+            if ($route->uri() === 'api/tickets' && in_array('POST', $route->methods(), true)) {
+                $middleware = implode(',', $route->gatherMiddleware());
+                $this->assertStringContainsString('ticket-create', $middleware, "POST /api/tickets should use throttle:ticket-create, got: {$middleware}");
+                $matched = true;
+            }
+        }
+
+        $this->assertTrue($matched, 'Expected to find POST /api/tickets route');
+    }
+
+    public function test_pre_consent_authed_routes_use_api_general_throttle(): void
+    {
+        $routes = app('router')->getRoutes();
+        $checked = 0;
+
+        foreach ($routes as $route) {
+            $uri = $route->uri();
+            if (in_array($uri, ['api/auth/me', 'api/auth/logout', 'api/features', 'api/legal/consent/accept'], true)) {
+                $middleware = implode(',', $route->gatherMiddleware());
+                $this->assertStringContainsString('api-general', $middleware, "Route {$uri} should use throttle:api-general, got: {$middleware}");
+                $checked++;
+            }
+        }
+
+        $this->assertGreaterThanOrEqual(4, $checked, 'Expected to inspect at least the four pre-consent routes');
+    }
+
+    public function test_public_read_routes_use_public_limited_throttle(): void
+    {
+        $routes = app('router')->getRoutes();
+        $checked = 0;
+
+        foreach ($routes as $route) {
+            $uri = $route->uri();
+            if ($uri === 'api/site' || preg_match('#^api/legal/\{type\}#', $uri)) {
+                $middleware = implode(',', $route->gatherMiddleware());
+                $this->assertStringContainsString('public-limited', $middleware, "Route {$uri} should use throttle:public-limited, got: {$middleware}");
+                $checked++;
+            }
+        }
+
+        $this->assertGreaterThanOrEqual(2, $checked, 'Expected to inspect both public read routes');
+    }
 }

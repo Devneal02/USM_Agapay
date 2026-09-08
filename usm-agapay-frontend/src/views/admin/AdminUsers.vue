@@ -571,9 +571,12 @@ const assignOfficeIds = ref([]);
 const assignOfficeSearch = ref('');
 
 const filteredAssignOffices = computed(() => {
-    if (!assignOfficeSearch.value) return offices.items;
-    const q = assignOfficeSearch.value.toLowerCase();
-    return offices.items.filter(o => o.name.toLowerCase().includes(q) || o.abbreviation?.toLowerCase().includes(q));
+    let result = offices.items;
+    if (assignOfficeSearch.value) {
+        const q = assignOfficeSearch.value.toLowerCase();
+        result = result.filter(o => o.name.toLowerCase().includes(q) || o.abbreviation?.toLowerCase().includes(q));
+    }
+    return result.slice(0, 50);
 });
 
 function openAssignOffice(user) {

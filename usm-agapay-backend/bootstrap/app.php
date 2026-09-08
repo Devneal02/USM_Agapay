@@ -57,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
 
             'secure.upload' => \App\Http\Middleware\SecureUpload::class,
+            'session.active' => \App\Http\Middleware\EnsureSessionActive::class,
             'arta' => \App\Http\Middleware\ARTA::class,
             'audit.log' => \App\Http\Middleware\AuditLog::class,
             'activity.monitor' => \App\Http\Middleware\ActivityMonitor::class,

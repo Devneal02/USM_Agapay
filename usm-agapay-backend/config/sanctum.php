@@ -54,6 +54,42 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Idle Expiration Minutes
+    |--------------------------------------------------------------------------
+    |
+    | This value controls the number of minutes a bearer token may remain
+    | unused (no user-triggered activity that refreshes its `last_used_at`)
+    | before it is considered expired and revoked. This provides an idle
+    | session timeout on top of the absolute `expiration` cap above.
+    |
+    | Unlike `expiration`, this is enforced by the `session.active` middleware
+    | which compares each authenticated request's token `last_used_at` against
+    | this window and revokes stale tokens (401).
+    |
+    */
+
+    'idle_expiration' => (int) env('SANCTUM_IDLE_EXPIRATION', 60),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Track Last Used At
+    |--------------------------------------------------------------------------
+    |
+    | When enabled, Sanctum's guard automatically updates a token's
+    | `last_used_at` to `now()` on EVERY authenticated request. That would
+    | reset the idle clock on background polling / websocket traffic, which
+    | is not desired for a "user input only" idle session timeout.
+    |
+    | We disable it here so `last_used_at` is only advanced by the dedicated
+    | `POST /api/auth/pulse` endpoint (called exclusively on real user input).
+    | The `EnsureSessionActive` middleware reads it to enforce the idle window.
+    |
+    */
+
+    'last_used_at' => false,
+
+    /*
+    |--------------------------------------------------------------------------
     | Token Prefix
     |--------------------------------------------------------------------------
     |

@@ -66,10 +66,11 @@ Route::post('admin/login', [AdminAuthController::class, 'login'])
 Route::get('health', fn () => response()->json(['status' => 'ok']));
 
 // ── Public site settings ─────────────────────────────────────────
-Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show']);
+Route::get('site', [\App\Http\Controllers\Settings\SiteSettingController::class, 'show'])
+    ->middleware('throttle:public-limited');
 
 // ── Public legal document routes ────────────────────────────────────────
-Route::prefix('legal')->group(function () {
+Route::prefix('legal')->middleware('throttle:public-limited')->group(function () {
     Route::get('{type}', [PublicLegalController::class, 'show'])
         ->whereIn('type', ['terms', 'privacy', 'cookie']);
 });
@@ -79,7 +80,7 @@ Route::prefix('legal')->group(function () {
 // terms/privacy — the frontend needs to authenticate and read the current
 // user in order to run the consent flow — so they live in a separate group
 // WITHOUT the consent middleware.
-Route::middleware(['auth:sanctum', CheckAccountStatus::class])->group(function () {
+Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 'throttle:api-general'])->group(function () {
     // Auth
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
@@ -87,11 +88,16 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class])->group(function (
         Route::put('me', [AuthController::class, 'updateProfile'])
             ->middleware('permission:profile.edit');
         Route::post('me/avatar', [AuthController::class, 'updateAvatar'])
-            ->middleware('permission:profile.edit');
+            ->middleware(['permission:profile.edit', 'throttle:api-uploads', 'secure.upload']);
 
         // End impersonation — must be reachable by the impersonated user,
         // so it is NOT gated on users.impersonate.
         Route::post('impersonation/stop', [ImpersonationController::class, 'stop']);
+
+        // Idle-session "pulse" — refreshes last_used_at on real user activity.
+        // Lives here (pre-consent) so the SPA can keep a session alive before
+        // and after accepting terms/privacy.
+        Route::post('pulse', [AuthController::class, 'pulse']);
     });
 
     // Feature catalog (any authenticated user — powers nav hiding + maintenance notices)
@@ -107,7 +113,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class])->group(function (
 });
 
 // ── Protected routes (requires valid Sanctum token + consent) ─────────────
-Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-general', 'feature.enabled', 'consent'])->group(function () {
+Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 'throttle:api-general', 'feature.enabled', 'consent'])->group(function () {
     // Tickets
     Route::post('tickets/{ticket}/open', [TicketController::class, 'open'])
         ->middleware('permission:tickets.open');
@@ -145,7 +151,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'throttle:api-gene
     Route::patch('tickets/mark-viewed', [TicketController::class, 'markViewed'])
         ->middleware('permission:tickets.view');
     Route::post('tickets', [TicketController::class, 'store'])
-        ->middleware('permission:tickets.create');
+        ->middleware(['permission:tickets.create', 'throttle:ticket-create', 'secure.upload']);
     Route::apiResource('tickets', TicketController::class)->only(['index', 'show'])
         ->middleware('permission:tickets.view');
     // Offices: authorization handled by OfficeController via authorizeResource + OfficePolicy.

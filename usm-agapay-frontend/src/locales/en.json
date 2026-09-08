@@ -1,4 +1,14 @@
 {
+  "session": {
+    "timeout": {
+      "title": "Are you still there?",
+      "message": "You have been inactive for a while. For your security, you will be signed out soon if there is no activity.",
+      "countdownLabel": "Seconds until sign out",
+      "seconds": "seconds",
+      "staySignedIn": "Stay signed in",
+      "hint": "You will be signed out automatically"
+    }
+  },
   "cookieBanner": {
     "title": "We use cookies",
     "description": "USM Agapay uses essential cookies only — session, security, and preference cookies — to keep the service secure and functional. No advertising, analytics, or tracking cookies are used.",

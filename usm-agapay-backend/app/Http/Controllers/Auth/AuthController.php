@@ -164,6 +164,29 @@ class AuthController extends Controller
         return response()->json(['message' => __('Logged out successfully.')]);
     }
 
+    /**
+     * POST /api/auth/pulse
+     *
+     * Lightweight signal from the SPA that the user is actively interacting
+     * with the application. Touches the current token's `last_used_at` so the
+     * idle session timeout (`EnsureSessionActive`) does not revoke it.
+     *
+     * This endpoint is ONLY called on real user input (keyboard/mouse/touch),
+     * never by background polling or websocket traffic — those must not reset
+     * the idle clock. It intentionally does NOT extend the absolute token
+     * lifespan (`sanctum.expiration`).
+     */
+    public function pulse(Request $request): JsonResponse
+    {
+        $token = $request->user()->currentAccessToken();
+
+        if ($token) {
+            $token->forceFill(['last_used_at' => now()])->save();
+        }
+
+        return response()->json(null, 204);
+    }
+
     public function demo(Request $request): JsonResponse
     {
         abort_unless(app()->environment(['local', 'testing']), 404);

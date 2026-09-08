@@ -1,4 +1,14 @@
 {
+  "session": {
+    "timeout": {
+      "title": "Ania pa ka?",
+      "message": "Wala ka na aktibo og dugay. Para sa imong seguridad, ma-sign out ka og dili madugay kung walay kalihokan.",
+      "countdownLabel": "Segundo hangtud ma-sign out",
+      "seconds": "segundo",
+      "staySignedIn": "Magpabilin nga naka-sign in",
+      "hint": "Ma-sign out ka og awtomatiko"
+    }
+  },
   "cookieBanner": {
     "title": "Gamit kami og mga cookies",
     "description": "Ang USM Agapay naggamit lamang og mga kinahanglanon nga cookies — session, seguridad, ug mga preference cookies — aron masiguro ug magamit ang serbisyo. Wala kamoy gigamit nga mga cookies alang sa advertising, analytics, o pagsubay.",
