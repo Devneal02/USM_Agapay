@@ -12,9 +12,7 @@ trait SerializesTicketPayload
      */
     private function userAvatarUrl(User $user): ?string
     {
-        return $user->avatar_path
-            ? \Illuminate\Support\Facades\Storage::url($user->avatar_path)
-            : $user->google_avatar_url;
+        return $user->avatarUrl();
     }
 
     /**

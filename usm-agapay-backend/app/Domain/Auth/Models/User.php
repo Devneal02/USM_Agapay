@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -133,6 +134,22 @@ class User extends Authenticatable
     public function isClient(): bool
     {
         return $this->role === self::ROLE_CLIENT;
+    }
+
+    /**
+     * Fully-resolved avatar URL for display anywhere in the system.
+     *
+     * Uploaded avatars live on the public disk so the returned URL is a
+     * publicly serveable same-origin path (e.g. http://host/storage/...).
+     * Falls back to the Google account photo when no avatar was uploaded.
+     */
+    public function avatarUrl(): ?string
+    {
+        if ($this->avatar_path) {
+            return Storage::disk('public')->url($this->avatar_path);
+        }
+
+        return $this->google_avatar_url;
     }
 
     /**

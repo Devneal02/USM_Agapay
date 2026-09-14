@@ -6,12 +6,7 @@
       :subtitle="evaluation ? `Ticket #${evaluation.ticket_id.split('-')[0]} - ${evaluation.template?.name || 'Template'}` : 'Loading...'"
       show-back
     >
-      <template #actions>
-        <button class="btn btn-ghost" @click="$router.push('/admin/evaluations/results')">
-          <ArrowLeft :size="16" class="mr-1.5" />
-          Back to Results
-        </button>
-      </template>
+
     </AppPageHeader>
 
     <!-- Loading State -->
@@ -108,10 +103,18 @@
                   </div>
                   
                   <!-- Yes/No or Choice -->
-                  <div v-else-if="['yes_no', 'multiple_choice', 'likert'].includes(question.question_type)" class="inline-flex">
+                  <div v-else-if="['yes_no', 'multiple_choice'].includes(question.question_type)" class="inline-flex">
                     <span class="px-2.5 py-1 rounded-md bg-primary/10 text-primary text-sm font-medium border border-primary/20">
                       {{ getAnswer(question.id) }}
                     </span>
+                  </div>
+
+                  <!-- Likert Scale -->
+                  <div v-else-if="question.question_type === 'likert'" class="inline-flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-md bg-primary/10 text-primary text-sm font-medium border border-primary/20">
+                      {{ getLikertLabel(getAnswer(question.id)) }}
+                    </span>
+                    <span class="text-xs text-muted-foreground">{{ getAnswer(question.id) }} / 5</span>
                   </div>
                   
                   <!-- Multi Select -->
@@ -152,14 +155,16 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { useI18n } from '@/composables/useI18n';
 import { AlertCircle, Loader2, ArrowLeft, Star } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import { useEvaluationsStore } from '@/stores/evaluations';
 import { getAvatarInitials } from '@/utils/format';
 
 const route = useRoute();
+const { t } = useI18n();
 const store = useEvaluationsStore();
 const evaluation = ref(null);
 
@@ -179,6 +184,20 @@ function getAnswer(questionId) {
   const qid = Number(questionId);
   const resp = evaluation.value?.responses?.find(r => Number(r.question_id) === qid);
   return resp ? resp.answer_value : null;
+}
+
+const likertLabels = computed(() => [
+  t('ticket.detail.evaluation.likert.stronglyDisagree'),
+  t('ticket.detail.evaluation.likert.disagree'),
+  t('ticket.detail.evaluation.likert.neutral'),
+  t('ticket.detail.evaluation.likert.agree'),
+  t('ticket.detail.evaluation.likert.stronglyAgree'),
+]);
+
+function getLikertLabel(value) {
+  if (value === undefined || value === null || value === '') return '';
+  const idx = Number(value) - 1;
+  return likertLabels.value[idx] ?? String(value);
 }
 
 function parseMultiSelect(val) {

@@ -16,9 +16,7 @@ class UserResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'email' => $this->email,
-            'avatar_url' => $this->avatar_path
-                ? \Illuminate\Support\Facades\Storage::url($this->avatar_path)
-                : $this->google_avatar_url,
+            'avatar_url' => $this->avatarUrl(),
 
 
             'role' => $this->role,

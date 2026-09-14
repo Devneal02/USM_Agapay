@@ -3,6 +3,7 @@
 namespace Tests\Feature\SystemAdmin;
 
 use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Support\RoleDefaultPermissions;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -425,6 +426,55 @@ class RoleManagementTest extends TestCase
 
         $this->assertSame('service_staff', $target->fresh()->role);
         $this->assertTrue($target->fresh()->hasRole('service_staff'));
+    }
+
+    public function test_restore_defaults_resets_a_builtin_role_to_the_seeded_permissions(): void
+    {
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        $admin->assignRole('system_admin');
+        Sanctum::actingAs($admin);
+
+        $role = Role::where('name', 'client')->firstOrFail();
+        $role->syncPermissions([
+            'tickets.view', 'tickets.details', 'tickets.open', 'tickets.transfer',
+            'offices.schedule.view', 'offices.schedule.edit',
+        ]);
+
+        $this->postJson("/api/admin/roles/{$role->id}/restore-defaults")
+            ->assertOk();
+
+        $role->refresh();
+
+        $this->assertEqualsCanonicalizing(
+            RoleDefaultPermissions::for('client'),
+            $role->permissions->pluck('name')->all(),
+        );
+
+        foreach (RoleDefaultPermissions::for('client') as $permission) {
+            $this->assertTrue($role->hasPermissionTo($permission), "client role missing '{$permission}'.");
+        }
+
+        $this->assertFalse($role->hasPermissionTo('tickets.open'));
+        $this->assertFalse($role->hasPermissionTo('tickets.transfer'));
+        $this->assertFalse($role->hasPermissionTo('offices.schedule.view'));
+        $this->assertFalse($role->hasPermissionTo('offices.schedule.edit'));
+    }
+
+    public function test_restore_defaults_keeps_tickets_view_for_system_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        $admin->assignRole('system_admin');
+        Sanctum::actingAs($admin);
+
+        $role = Role::where('name', 'system_admin')->firstOrFail();
+
+        $this->postJson("/api/admin/roles/{$role->id}/restore-defaults")
+            ->assertOk();
+
+        $role->refresh();
+
+        $this->assertTrue($role->hasPermissionTo('tickets.view'));
+        $this->assertFalse($role->hasPermissionTo('tickets.create'));
     }
 
     public function test_duplicate_display_name_is_rejected(): void

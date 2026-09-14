@@ -310,13 +310,24 @@ export const useAuthStore = defineStore('auth', () => {
             const formData = new FormData();
             formData.append('avatar', file);
             
-            const { data } = await api.post('/auth/me/avatar', formData, {
+            await api.post('/auth/me/avatar', formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data'
                 }
             });
-            user.value = data;
-            return data;
+
+            // Re-fetch profile so the avatar_url is fully resolved by the
+            // server (signed URLs, correct host, etc.) and append a
+            // cache-busting timestamp so the browser doesn't show a stale
+            // cached version of the old image.
+            await fetchMe();
+            if (user.value?.avatar_url) {
+                const sep = user.value.avatar_url.includes('?') ? '&' : '?';
+                user.value = {
+                    ...user.value,
+                    avatar_url: `${user.value.avatar_url}${sep}v=${Date.now()}`,
+                };
+            }
         } finally {
             loading.value = false;
         }

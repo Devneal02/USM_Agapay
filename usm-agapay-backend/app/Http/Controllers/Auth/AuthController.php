@@ -239,7 +239,7 @@ class AuthController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
+            'phone' => ['nullable', 'string', 'max:50', 'regex:/^[0-9+\s().-]+$/'],
             'college_program' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -267,10 +267,10 @@ class AuthController extends Controller
 
         // Delete old avatar if exists
         if ($user->avatar_path) {
-            \Illuminate\Support\Facades\Storage::delete($user->avatar_path);
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar_path);
         }
 
-        $path = $request->file('avatar')->store('avatars');
+        $path = $request->file('avatar')->store('avatars', 'public');
         $user->update(['avatar_path' => $path]);
         $user->load('offices');
 
@@ -294,9 +294,7 @@ class AuthController extends Controller
             'email' => $user->email,
             'phone' => $user->phone,
             'college_program' => $user->college_program,
-            'avatar_url' => $user->avatar_path
-                ? \Illuminate\Support\Facades\Storage::url($user->avatar_path)
-                : $user->google_avatar_url,
+            'avatar_url' => $user->avatarUrl(),
             'role' => $user->role,
             'presentation_profile' => $user->roles()
                 ->where('name', $user->role)

@@ -84,7 +84,9 @@ services:
     command: >
       -c "mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-agapay_minio} ${MINIO_ROOT_PASSWORD:-Agapay_MinIO!2026}
       && mc mb -p local/${AWS_BUCKET:-usm-agapay}
-      && mc anonymous set none local/${AWS_BUCKET:-usm-agapay}"
+      && mc anonymous set none local/${AWS_BUCKET:-usm-agapay}
+      && printf '%s' '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::${AWS_BUCKET:-usm-agapay}/avatars/*\"]}]}' > /tmp/avatars-policy.json
+      && mc anonymous set-json /tmp/avatars-policy.json local/${AWS_BUCKET:-usm-agapay}"
     restart: "no"
 
   clamav:

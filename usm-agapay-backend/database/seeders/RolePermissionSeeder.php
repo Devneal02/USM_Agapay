@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Domain\Auth\Models\PermissionDependency;
 use App\Domain\Auth\Models\PermissionGroup;
+use App\Domain\Auth\Support\RoleDefaultPermissions;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -164,107 +165,18 @@ class RolePermissionSeeder extends Seeder
 
         // ── Role Permission Assignments ──────────────────────────────────
         //
-        // Hierarchy (from the permission catalog):
-        //   tickets.details → tickets.view
-        //   tickets.open/transfer/resolve/cancel/comment/add.attachments/evaluate/assign → tickets.view
-        //   offices.create/edit → offices.view;  offices.delete → offices.edit
-        //   offices.schedule.edit → offices.schedule.view
-        //   office.staff.add/remove → office.staff.view
-        //   office.services.create/edit/delete → office.services.view
-        //   users.edit/delete → users.view
-        //   reports.export → reports.view
-        //   evaluations.template.create/edit/delete/assign → evaluations.view
-        //   evaluations.results.view → evaluations.view
-        //   faq.edit/delete → faq.view
-        //   profile.edit → profile.view
-
-        $rolePermissions = [
-            'client' => [
-                'tickets.view',
-                'tickets.details',
-                'tickets.create',
-                'tickets.comment',
-                'tickets.add.attachments',
-                'tickets.cancel',
-                'tickets.evaluate',
-                'evaluations.submit',
-                'faq.view',
-                'dashboard.view',
-                'profile.view',
-                'profile.edit',
-                'notifications.view',
-                'settings.view',
-                'about.view',
-                'services.available',
-                'legal.public.view',
-                'consent.view',
-                'consent.accept',
-            ],
-            'service_staff' => [
-                'tickets.view',
-                'tickets.details',
-                'tickets.comment',
-                'tickets.add.attachments',
-                'faq.view',
-                'dashboard.view',
-                'profile.view',
-                'profile.edit',
-                'notifications.view',
-                'about.view',
-                'tickets.resolve',
-                'tickets.cancel',
-                'reports.view',
-                'settings.view',
-                'services.available',
-                'consent.view',
-                'consent.accept',
-
-            ],
-            'office_admin' => [
-                'tickets.view',
-                'tickets.details',
-                'tickets.comment',
-                'tickets.add.attachments',
-                'faq.view',
-                'dashboard.view',
-                'profile.view',
-                'profile.edit',
-                'notifications.view',
-                'about.view',
-                'tickets.open',
-                'tickets.transfer',
-                'tickets.assign',
-                'tickets.cancel',
-                'reports.view',
-                'reports.export',
-                'arta.view',
-                'settings.view',
-                'offices.schedule.view',
-                'offices.schedule.edit',
-                'office.staff.view',
-                'office.staff.add',
-                'office.staff.remove',
-                'office.services.view',
-                'office.services.create',
-                'office.services.edit',
-                'office.services.delete',
-                'services.available',
-                'consent.view',
-                'consent.accept',
-            ],
-            // System admin gets every permission except creating tickets as a
-            // client. tickets.view is granted so they can browse all tickets
-            // across the system (scope = all tickets via visibleTicketsQuery).
-            'system_admin' => Permission::query()->pluck('name')->reject(
-                fn (string $name) => in_array($name, ['tickets.create'], true),
-            )->values()->all(),
-        ];
-
+        // Defaults per built-in role live in
+        // App\Domain\Auth\Support\RoleDefaultPermissions (single source of
+        // truth, shared with the role "restore defaults" flow). Permission
+        // dependencies, hierarchy, and the system_admin note are documented
+        // alongside that class.
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        foreach ($rolePermissions as $roleSlug => $permSlugs) {
-            Role::findByName($roleSlug)->syncPermissions($permSlugs);
+        foreach (RoleDefaultPermissions::slugs() as $roleSlug) {
+            Role::findByName($roleSlug)->syncPermissions(RoleDefaultPermissions::for($roleSlug));
         }
+
+        Role::findByName('system_admin')->syncPermissions(RoleDefaultPermissions::for('system_admin'));
 
         // ── Permission Dependencies ──────────────────────────────────────
         //

@@ -16,7 +16,7 @@ import {
   SlidersHorizontal,
   LayoutTemplate,
   ClipboardList,
-  HeartPulse,
+  MonitorDot,
 } from "lucide-vue-next";
 
 export const adminModules = [
@@ -138,7 +138,7 @@ export const adminModules = [
         name: "system-health",
         labelKey: "nav.items.systemHealth",
         to: "/admin/health",
-        icon: HeartPulse,
+        icon: MonitorDot,
         permission: "health.view",
       },
     ],

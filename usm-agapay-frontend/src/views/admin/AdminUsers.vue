@@ -181,27 +181,6 @@
                 </template>
               </FeedbackInput>
 
-              <div>
-                <label class="mb-1.5 block text-sm font-medium text-foreground">{{ t('admin.users.editModal.officeAssignments') }}</label>
-                <p class="mb-2 text-xs text-muted-foreground">{{ t('admin.users.editModal.officeAssignmentsHint') }}</p>
-                <div class="grid max-h-40 gap-2 overflow-y-auto rounded-lg border border-border p-3">
-                  <label v-for="office in offices.items" :key="office.id" class="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
-                    <input
-                      type="radio"
-                      name="edit_office_select"
-                      :checked="form.office_ids.includes(office.id)"
-                      class="rounded border-input text-primary focus:ring-primary cursor-pointer"
-                      @change="toggleOffice(office.id)"
-                    >
-                    <span class="cursor-pointer">{{ office.name }}</span>
-                  </label>
-                  <div v-if="offices.items.length === 0" class="text-sm text-muted-foreground italic py-2 text-center">
-                    No offices available
-                  </div>
-                </div>
-              </div>
-
-
               <div v-if="saveError" class="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
                 <AlertCircle :size="18" aria-hidden="true" />
                 <span>{{ saveError }}</span>
@@ -442,7 +421,6 @@ const form = reactive({
     id: null,
     name: '',
     status: 'active',
-    office_ids: [],
 });
 
 const roleOptions = computed(() => {
@@ -498,7 +476,6 @@ function openEdit(user) {
         id: user.id,
         name: user.name,
         status: user.status,
-        office_ids: (user.offices ?? []).map((office) => office.id),
     });
     saveError.value = null;
     submitAttempted.value = false;
@@ -537,11 +514,6 @@ function toggleAssignOffice(id) {
     assignOfficeIds.value = [id];
 }
 
-function toggleOffice(id) {
-    // A user is assigned to a single office only.
-    form.office_ids = form.office_ids.includes(id) ? [] : [id];
-}
-
 async function save() {
     submitAttempted.value = true;
     if (!form.name) return;
@@ -551,7 +523,6 @@ async function save() {
         await users.updateUser(form.id, {
             name: form.name,
             status: form.status,
-            office_ids: form.office_ids,
         });
         modalOpen.value = false;
         ui.toastSuccess(t('admin.users.toast.saved', 'User updated successfully'));

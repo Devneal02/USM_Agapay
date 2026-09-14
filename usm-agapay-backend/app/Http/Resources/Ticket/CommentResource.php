@@ -19,9 +19,7 @@ class CommentResource extends JsonResource
                 'id' => $this->user->id,
                 'name' => $this->user->name,
                 'role' => $this->user->role,
-                'avatar_url' => $this->user->avatar_path
-                    ? \Illuminate\Support\Facades\Storage::url($this->user->avatar_path)
-                    : $this->user->google_avatar_url,
+                'avatar_url' => $this->user->avatarUrl(),
             ]),
         ];
     }

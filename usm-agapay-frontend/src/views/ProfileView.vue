@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { User, Mail, Phone, GraduationCap, Shield, Camera, Check, Loader2, Building2, Calendar, AlertCircle, Save } from 'lucide-vue-next'
 import AppPageHeader from '@/components/AppPageHeader.vue'
 import { useI18n } from '@/composables/useI18n'
@@ -38,6 +38,8 @@ const isSaving = ref(false)
 const isSaved = ref(false)
 const isUploadingAvatar = ref(false)
 const isAvatarUploaded = ref(false)
+const pendingAvatar = ref(null)
+const avatarPreviewUrl = ref(null)
 const saveError = ref(null)
 
 const formData = ref({
@@ -61,7 +63,20 @@ const nameError = computed(() => {
   return null
 })
 
-const canSave = computed(() => !nameError.value && isDirty.value)
+const phoneError = computed(() => {
+  const v = formData.value.phone.trim()
+  if (!v) return null
+  if (!/^[0-9+\s().-]+$/.test(v)) return 'Phone may only contain numbers, spaces, and + - ( ).'
+  if (v.length > 50) return 'Phone is too long.'
+  return null
+})
+
+const displayAvatarUrl = computed(() => {
+  if (avatarPreviewUrl.value) return avatarPreviewUrl.value
+  return authStore.user?.avatar_url || null
+})
+
+const canSave = computed(() => !nameError.value && !phoneError.value && (isDirty.value || pendingAvatar.value))
 
 const fileInput = ref(null)
 
@@ -69,28 +84,41 @@ const triggerAvatarUpload = () => {
   fileInput.value?.click()
 }
 
-const handleAvatarChange = async () => {
-  if (!fileInput.value?.files?.length) return
-  isUploadingAvatar.value = true
-  isAvatarUploaded.value = false
-  try {
-    await authStore.updateAvatar(fileInput.value.files[0])
-    isAvatarUploaded.value = true
-    ui.toastSuccess(t('profile.avatar.updated', 'Avatar updated successfully'))
-    setTimeout(() => { isAvatarUploaded.value = false }, 2000)
-  } catch (error) {
-    console.error('Failed to upload avatar', error)
-    ui.toastError(t('profile.avatar.failed', 'Failed to upload avatar'))
-  } finally {
-    isUploadingAvatar.value = false
-    fileInput.value.value = ''
+const clearPendingAvatar = () => {
+  pendingAvatar.value = null
+  if (avatarPreviewUrl.value) {
+    URL.revokeObjectURL(avatarPreviewUrl.value)
+    avatarPreviewUrl.value = null
   }
 }
+
+const handleAvatarChange = () => {
+  const file = fileInput.value?.files?.[0]
+  fileInput.value.value = ''
+  if (!file) return
+
+  if (!file.type.startsWith('image/')) {
+    ui.toastError(t('profile.avatar.invalidType', 'Only image files are allowed.'))
+    return
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    ui.toastError(t('profile.avatar.tooLarge', 'Image must be 5 MB or smaller.'))
+    return
+  }
+
+  if (avatarPreviewUrl.value) URL.revokeObjectURL(avatarPreviewUrl.value)
+  pendingAvatar.value = file
+  avatarPreviewUrl.value = URL.createObjectURL(file)
+  isAvatarUploaded.value = false
+}
+
+onUnmounted(clearPendingAvatar)
 
 const handleSave = async () => {
   if (!canSave.value || isSaving.value) return
   isSaving.value = true
   isSaved.value = false
+  isAvatarUploaded.value = false
   saveError.value = null
   try {
     await authStore.updateProfile({
@@ -98,13 +126,23 @@ const handleSave = async () => {
       phone: formData.value.phone.trim() || null,
       college_program: formData.value.college_program.trim() || null
     })
+    if (pendingAvatar.value) {
+      isUploadingAvatar.value = true
+      try {
+        await authStore.updateAvatar(pendingAvatar.value)
+        isAvatarUploaded.value = true
+      } finally {
+        isUploadingAvatar.value = false
+      }
+      clearPendingAvatar()
+    }
     originalData.value = { ...formData.value }
     isSaved.value = true
     ui.toastSuccess(t('profile.save.success', 'Profile updated successfully'))
     setTimeout(() => { isSaved.value = false }, 2000)
   } catch (error) {
     saveError.value = error.response?.data?.message || 'Failed to update profile'
-    ui.toastError(saveError.value)
+    ui.toastError(t('profile.avatar.failed', saveError.value))
   } finally {
     isSaving.value = false
   }
@@ -112,6 +150,8 @@ const handleSave = async () => {
 
 const resetForm = () => {
   formData.value = { ...originalData.value }
+  clearPendingAvatar()
+  isAvatarUploaded.value = false
   saveError.value = null
   isSaved.value = false
 }
@@ -166,26 +206,26 @@ const officeNames = computed(() => {
       <div class="flex items-center gap-4">
         <div class="relative">
           <div
-            v-if="!authStore.user?.avatar_url"
+            v-if="!displayAvatarUrl"
             :class="[
               'w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-2xl',
               'transition-all duration-300 ease-out motion-reduce:transition-none',
               isUploadingAvatar ? 'opacity-60 scale-95 motion-reduce:scale-100' : 'opacity-100 scale-100',
-              isAvatarUploaded ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : '',
+              pendingAvatar || isAvatarUploaded ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : '',
             ]"
           >
             {{ authStore.user?.name ? authStore.user.name.charAt(0).toUpperCase() : 'U' }}
           </div>
           <img
             v-else
-            :src="authStore.user.avatar_url"
+            :src="displayAvatarUrl"
             :alt="authStore.user.name"
             referrerpolicy="no-referrer"
             :class="[
               'w-16 h-16 rounded-full object-cover',
               'transition-all duration-300 ease-out motion-reduce:transition-none',
               isUploadingAvatar ? 'opacity-60 scale-95 motion-reduce:scale-100' : 'opacity-100 scale-100',
-              isAvatarUploaded ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : '',
+              pendingAvatar || isAvatarUploaded ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : '',
             ]"
           />
           <button
@@ -220,6 +260,10 @@ const officeNames = computed(() => {
         <p v-if="isUploadingAvatar" class="text-xs text-muted-foreground mt-3 flex items-center gap-1.5" role="status" aria-live="polite">
           <Loader2 :size="12" class="animate-spin motion-reduce:animate-none" />
           {{ t('profile.avatar.uploading', 'Uploading...') }}
+        </p>
+        <p v-else-if="pendingAvatar" class="text-xs text-amber-700 dark:text-amber-300 mt-3 flex items-center gap-1.5" role="status" aria-live="polite">
+          <AlertCircle :size="12" />
+          {{ t('profile.avatar.staged', 'New photo selected — it will be saved when you press Save Changes.') }}
         </p>
         <p v-else-if="isAvatarUploaded" class="text-xs text-emerald-700 dark:text-emerald-300 mt-3 flex items-center gap-1.5" role="status" aria-live="polite">
           <Check :size="12" />
@@ -292,7 +336,10 @@ const officeNames = computed(() => {
           <label class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5 mb-1 font-medium">
             <Phone :size="14" /> {{ t('profile.fields.phone', 'Phone') }}
           </label>
-          <input v-model="formData.phone" class="input" maxlength="50" placeholder="Optional" />
+          <input v-model="formData.phone" class="input" :class="phoneError ? 'border-red-500 focus:ring-red-500/50' : ''" maxlength="50" inputmode="tel" placeholder="Optional" />
+          <p v-if="phoneError" class="text-xs text-red-500 mt-1 flex items-center gap-1">
+            <AlertCircle :size="12" /> {{ phoneError }}
+          </p>
         </div>
         <div>
           <label class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5 mb-1 font-medium">
@@ -360,14 +407,14 @@ const officeNames = computed(() => {
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
       >
-        <span v-if="isDirty && !isSaved" class="text-xs text-muted-foreground mr-auto flex items-center gap-1.5">
+        <span v-if="(isDirty || pendingAvatar) && !isSaved" class="text-xs text-muted-foreground mr-auto flex items-center gap-1.5">
           <AlertCircle :size="12" /> Unsaved changes
         </span>
       </Transition>
       <button
         type="button"
         class="btn btn-ghost"
-        :disabled="isSaving || !isDirty"
+        :disabled="isSaving || (!isDirty && !pendingAvatar)"
         @click="resetForm"
       >
         {{ t('common.cancel', 'Cancel') }}

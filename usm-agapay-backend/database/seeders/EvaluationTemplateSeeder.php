@@ -40,9 +40,9 @@ class EvaluationTemplateSeeder extends Seeder
                 'required' => true,
             ],
             [
-                'question_text' => 'How quickly was your concern addressed?',
+                'question_text' => 'My concern was addressed quickly.',
                 'question_type' => 'likert',
-                'options' => ['Very Slow', 'Slow', 'Neutral', 'Fast', 'Very Fast'],
+                'options' => ['Strongly Disagree', 'Disagree', 'Neutral', 'Agree', 'Strongly Agree'],
                 'sort_order' => 3,
                 'required' => true,
             ],

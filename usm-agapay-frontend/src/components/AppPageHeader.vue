@@ -1,5 +1,5 @@
 <template>
-  <header class="mt-2 mb-4 flex items-start justify-between gap-4 min-w-0">
+  <header class="mt-2 mb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 min-w-0">
     <div class="min-w-0 flex-1">
       <p v-if="kicker && isDashboard" class="text-[10px] uppercase tracking-[0.14em] text-primary font-medium mb-1">
         {{ kicker }}

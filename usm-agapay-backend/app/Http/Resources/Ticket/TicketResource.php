@@ -53,9 +53,7 @@ class TicketResource extends JsonResource
                     'id' => $comment->user->id,
                     'name' => $comment->user->name,
                     'role' => $comment->user->role,
-                    'avatar_url' => $comment->user->avatar_path
-                        ? \Illuminate\Support\Facades\Storage::url($comment->user->avatar_path)
-                        : $comment->user->google_avatar_url,
+                    'avatar_url' => $comment->user->avatarUrl(),
                 ] : null,
             ])->values()),
             'attachments' => $this->whenLoaded('attachments', fn () => $this->attachments->map(fn ($attachment) => [
@@ -70,9 +68,7 @@ class TicketResource extends JsonResource
                     'id' => $attachment->user->id,
                     'name' => $attachment->user->name,
                     'role' => $attachment->user->role,
-                    'avatar_url' => $attachment->user->avatar_path
-                        ? \Illuminate\Support\Facades\Storage::url($attachment->user->avatar_path)
-                        : $attachment->user->google_avatar_url,
+                    'avatar_url' => $attachment->user->avatarUrl(),
                 ] : null,
             ])->values()),
             'transfers' => $this->whenLoaded('transfers', fn () => $this->transfers->map(fn ($transfer) => [
@@ -106,9 +102,7 @@ class TicketResource extends JsonResource
                     'id' => $activity->actor->id,
                     'name' => $activity->actor->name,
                     'role' => $activity->actor->role,
-                    'avatar_url' => $activity->actor->avatar_path
-                        ? \Illuminate\Support\Facades\Storage::url($activity->actor->avatar_path)
-                        : $activity->actor->google_avatar_url,
+                    'avatar_url' => $activity->actor->avatarUrl(),
                 ] : null,
             ])->values()),
             'evaluation' => $this->whenLoaded('evaluation', fn () => [
