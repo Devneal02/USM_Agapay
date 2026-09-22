@@ -227,8 +227,6 @@ services:
       backend-api:
         condition: service_healthy
     command: php artisan reverb:start --host=0.0.0.0 --port=8080
-    ports:
-      - "127.0.0.1:8080:8080"
     networks:
       - backend-net
       - data-net
