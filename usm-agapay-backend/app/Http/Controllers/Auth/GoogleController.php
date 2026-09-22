@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use Laravel\Socialite\Facades\Socialite;
 
 /**
@@ -88,15 +89,36 @@ class GoogleController extends Controller
         $mode = $stateData['mode'] ?? 'login';
 
         // ── 1. Exchange Google code for user data ────────────────────────
+        $oauthStart = microtime(true);
+
+        Log::info('Google OAuth: starting Socialite user()', [
+            'mode' => $mode,
+        ]);
+
         try {
             $socialiteUser = Socialite::driver('google')->stateless()->user();
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Google OAuth failed: ' . $e->getMessage(), ['exception' => $e]);
+
+            Log::info('Google OAuth: Socialite user() completed', [
+                'elapsed_seconds' => round(microtime(true) - $oauthStart, 3),
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Google OAuth: Socialite user() failed', [
+                'elapsed_seconds' => round(microtime(true) - $oauthStart, 3),
+                'exception_class' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
+
             return redirect("{$spaBase}/login?error=oauth_failed");
         }
 
         // ── 2. Find or register local user based on mode ─────────────────
         $dto = GoogleUserDTO::fromSocialite($socialiteUser);
+
+        $authStart = microtime(true);
+
+        Log::info('Google OAuth: starting local auth service', [
+            'mode' => $mode,
+        ]);
 
         try {
             if ($mode === 'signup') {
@@ -111,6 +133,10 @@ class GoogleController extends Controller
         } catch (\RuntimeException $e) {
             return redirect("{$spaBase}/login?error=account_exists");
         }
+
+        Log::info('Google OAuth: local auth service completed', [
+            'elapsed_seconds' => round(microtime(true) - $authStart, 3),
+        ]);
 
         // ── 3. Account status gate ────────────────────────────────────────
         if ($user->isSuspended()) {
@@ -134,6 +160,11 @@ class GoogleController extends Controller
         );
 
         // ── 5. Redirect SPA to the login page to complete the exchange ─
+        Log::info('Google OAuth: callback completed', [
+            'total_seconds' => round(microtime(true) - $oauthStart, 3),
+            'mode' => $mode,
+        ]);
+
         return redirect("{$spaBase}/login?code={$code}");
     }
 }
