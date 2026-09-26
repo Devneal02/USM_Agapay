@@ -37,10 +37,10 @@ class LegalSeeder extends Seeder
         ];
 
         foreach ($documents as $doc) {
-            DB::table('legal_documents')->updateOrInsert(
-                ['type' => $doc['type'], 'version' => $doc['version']],
-                $doc + ['created_at' => now(), 'updated_at' => now()],
-            );
+            // Never rewrite published history or resurrect an archived policy.
+            if (! DB::table('legal_documents')->where('type', $doc['type'])->exists()) {
+                DB::table('legal_documents')->insert($doc + ['created_at' => now(), 'updated_at' => now()]);
+            }
         }
     }
 
@@ -49,9 +49,7 @@ class LegalSeeder extends Seeder
         return <<<'MARKDOWN'
 # Terms and Conditions
 
-**Effective Date:** July 24, 2026
-
-Welcome to USM Agapay ("Platform"), operated by the University of San Miguel (USM). By using the Platform, you agree to these Terms.
+Welcome to USM Agapay ("Platform"), operated by the University of Southern Mindanao (USM). By using the Platform, you agree to these Terms.
 
 ## 1. Service
 
@@ -63,7 +61,7 @@ Available to USM students, alumni, employees, and other authorized individuals.
 
 ## 3. Your Account
 
-- Register via USM Google OAuth or local registration
+- Sign in or register with a Google account authorized to use this service
 - Keep your credentials confidential and notify us of any unauthorized use
 - One account per person; no credential sharing
 
@@ -105,15 +103,13 @@ MARKDOWN;
         return <<<'MARKDOWN'
 # Privacy Policy
 
-**Effective Date:** July 24, 2026
-
 This Privacy Policy explains how USM Agapay ("Platform") handles your personal information.
 
 ## 1. Information We Collect
 
 - **Identity:** Name, email, profile photo
 - **Academic:** College, program, student/employee ID
-- **Usage:** IP address, browser info, pages visited, login timestamps
+- **Security and activity:** IP address, browser information, authentication and administrative activity recorded by the service
 - **Ticket Data:** Descriptions, attachments, communications, evaluations
 - **Consent Records:** Documents accepted, version, timestamp, IP
 
@@ -134,15 +130,11 @@ This Privacy Policy explains how USM Agapay ("Platform") handles your personal i
 
 ## 4. Data Retention
 
-- **Account info:** Lifetime of account + 5 years after deactivation
-- **Tickets:** Retained permanently for institutional records
-- **Consent records:** Retained permanently for legal compliance
-- **Audit logs:** 7 years per institutional policy
-- **Session data:** 90 days
+Account, ticket, attachment, and audit records are held on the university's servers. Clearing browser storage or signing out does not delete those records. Retention and disposal are governed by the university's approved records schedule and applicable legal obligations. Contact the university for the schedule and to submit a request concerning your records.
 
 ## 5. Security
 
-We use TLS/HTTPS encryption, encrypted credential storage, role-based access control, and regular security audits. No method is 100% secure, but we strive to protect your data.
+Access is restricted by server-side permissions and account status. Sessions have expiry and inactivity limits. Production deployments must use HTTPS. Passwords, where provisioned for recovery, are stored as hashes. Sign out after using a shared device and report suspected unauthorized access through Help & Support.
 
 ## 6. Your Rights (RA 10173)
 
@@ -150,7 +142,7 @@ You may request access to, correction of, or deletion of your personal data, obj
 
 ## 7. Cookies
 
-We use only essential cookies (session, CSRF, security, preferences). No advertising or tracking cookies.
+The app uses a short-lived sign-in cookie, local storage for authentication and your selected language/theme, and session storage for unsubmitted ticket drafts. It does not include advertising or third-party analytics trackers. See the [Cookie Policy](/cookies) for purposes, lifetimes, and browser controls.
 
 ## 8. Contact
 
@@ -161,32 +153,37 @@ MARKDOWN;
     private function cookieContent(): string
     {
         return <<<'MARKDOWN'
-# Cookie Policy
+# Cookies and Browser Storage
 
-**Effective Date:** July 24, 2026
+## Sign-in and Security
 
-## What We Use
+A short-lived cookie named `agapay_oauth` binds a Google sign-in request to the browser that started it. Its lifetime is 10 minutes. It is HttpOnly, uses SameSite=Lax, and is Secure in production. Blocking this cookie can prevent sign-in.
 
-USM Agapay uses **essential cookies only** — no advertising, analytics, or tracking cookies.
+Agapay stores its access token in local storage (`agapay_token`). Closing a tab does not end the session. The server separately enforces token expiry, inactivity limits, and account status. Sign out to revoke the current session and remove its local credentials. Authorized administrator impersonation also uses temporary local entries to restore the operator's session.
 
-- **Session Cookies:** Keep you logged in (removed when browser closes)
-- **CSRF Tokens:** Protect against unauthorized form submissions (session-based)
-- **Security Cookies:** Rate limiting and request validation (session-based)
-- **Preference Cookies:** Remember your language and theme (30 days)
+Framework session and CSRF cookies may be used by server routes that require them. Their lifetime follows the deployment's session configuration. They are not advertising cookies.
 
-## What We Do NOT Do
+## Preferences and Drafts
 
-- No advertising or marketing cookies
-- No third-party analytics (no Google Analytics, Facebook Pixel, etc.)
-- No cross-site tracking
+- `agapay_locale` and `theme` store the language and appearance you select. They remain until changed or cleared; they do not have a 30-day automatic expiry.
+- `agapay_ticket_draft_<user id>` uses session storage to preserve an unsubmitted ticket within the browser tab. Submission removes it. Browser session restoration may restore tab data.
+- An older release saved `agapay_cookie_consent`. That entry no longer controls any behavior and may be removed by clearing site data.
 
-## Managing Cookies
+## Optional Tracking
 
-You can control cookies in your browser settings. Disabling essential cookies will prevent the Platform from functioning (you'll be logged out, forms won't submit, requests may be blocked).
+This application does not include advertising cookies or third-party analytics trackers. No optional tracking preference is currently requested. Essential sign-in storage is not controlled by an Accept/Reject banner.
 
-## Contact
+If optional tracking is introduced in a future release, it must remain disabled until the required permission is obtained, with equally accessible accept/reject choices and a way to change or withdraw that choice. Reading a policy or signing in does not record optional tracking consent.
 
-Questions? Reach us through the Help & Support page or email the system administrator.
+## Google Sign-in
+
+When you choose Google sign-in, Google handles authentication on its own service and may use its own cookies. See [Google's privacy policy](https://policies.google.com/privacy). Google OAuth permission is separate from Agapay's legal documents and browser storage.
+
+## Your Controls
+
+Sign out before leaving a shared device. To remove this site's local data, use your browser's site-data settings after signing out. This resets saved preferences and drafts and may require another sign-in. Clearing browser data does not delete submitted tickets or your account and is not a substitute for revoking a session by signing out.
+
+For questions or requests about your account or records, use Help & Support or contact the university administration.
 MARKDOWN;
     }
 }

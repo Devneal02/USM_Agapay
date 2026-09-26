@@ -2,13 +2,14 @@
 
 namespace App\Domain\Legal\Services;
 
-use App\Domain\Auth\Models\User;
 use App\Domain\Audit\Services\AuditLogger;
+use App\Domain\Auth\Models\User;
 use App\Domain\Legal\Models\LegalDocument;
 use App\Domain\Legal\Models\UserConsent;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class LegalDocumentService
 {
@@ -218,9 +219,9 @@ class LegalDocumentService
         return $consent;
     }
 
-    public function history(LegalDocument $doc): \Illuminate\Support\Collection
+    public function history(string $type): Collection
     {
-        return LegalDocument::where('type', $doc->type)
+        return LegalDocument::where('type', $type)
             ->with(['createdBy', 'updatedBy'])
             ->orderByDesc('version')
             ->get();

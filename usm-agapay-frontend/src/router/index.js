@@ -22,7 +22,6 @@ import { toBcp47 } from "@/i18n/locale-codes";
 // ── Lazy-loaded views ─────────────────────────────────────────
 // Auth
 const LoginView = () => import("@/views/auth/LoginView.vue");
-const AdminLoginView = () => import("@/views/auth/AdminLoginView.vue");
 const AccountErrorView = () => import("@/views/auth/AccountErrorView.vue");
 
 // Legal
@@ -105,14 +104,6 @@ const routes = [
     name: "login",
     component: LoginView,
     meta: { layout: "none", titleKey: "page.login" },
-  },
-  {
-    // Dedicated System Administrator login (non-Google). Not linked from
-    // any public page or nav — reached directly at /admin/login.
-    path: "/admin/login",
-    name: "admin-login",
-    component: AdminLoginView,
-    meta: { layout: "none", titleKey: "page.adminLogin" },
   },
   {
     // Account error page (suspended / disabled / conflict)
@@ -645,7 +636,7 @@ router.beforeEach(async (to) => {
   // Hydrate user on first navigation if token exists but user not loaded.
   // Skip only the Google OAuth callback (a stale token should not interfere
   // with the code-for-token exchange, which LoginView manages itself). Every
-  // other route — including /admin/login and /auth/error — is hydrated so
+  // other route — including /auth/error — is hydrated so
   // authenticated users are reliably redirected away from auth pages.
   const isOAuthCallback = to.name === 'login' && !!to.query.code;
   if (auth.token && !auth.user && !isOAuthCallback) {
@@ -659,9 +650,9 @@ router.beforeEach(async (to) => {
 
   // Public routes
   if (!to.meta?.requiresAuth) {
-    // Redirect authenticated users away from /login and /admin/login
+    // Redirect authenticated users away from /login
     // (but not if safeHome() would send them back here)
-    if (['login', 'admin-login'].includes(to.name) && auth.isAuthenticated) {
+    if (to.name === 'login' && auth.isAuthenticated) {
       const home = auth.safeHome();
       return home === '/login' ? true : home;
     }

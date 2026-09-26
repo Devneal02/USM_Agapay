@@ -4,6 +4,9 @@ use App\Domain\Auth\Models\User;
 
 return [
 
+    // Password access is an explicit emergency option outside local/testing.
+    'emergency_login_enabled' => (bool) env('EMERGENCY_LOGIN_ENABLED', false),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

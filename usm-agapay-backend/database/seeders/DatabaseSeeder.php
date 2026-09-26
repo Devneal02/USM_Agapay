@@ -14,11 +14,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        if (app()->environment('production')) {
+            $this->call(SystemAdminSeeder::class);
+
+            return;
+        }
+
         $this->call([
             RolePermissionSeeder::class,
             FeatureSeeder::class,
-            OfficeSeeder::class,
-            UserSeeder::class,
+            // Services only exist once offices and their services are
+            // configured from the UI; no offices or users are seeded.
             ServiceSeeder::class,
             // Creates the default evaluation template and assigns every
             // service to it (runs after ServiceSeeder so all services exist).
@@ -26,8 +32,7 @@ class DatabaseSeeder extends Seeder
             FaqSeeder::class,
             LegalSeeder::class,
             SiteSettingSeeder::class,
-            // Creates/updates the system_admin account used by the
-            // non-Google admin login (skips when env is unset).
+            // First-admin bootstrap (skips if an admin already exists).
             SystemAdminSeeder::class,
             // NotificationSeeder::class,
         ]);

@@ -139,7 +139,7 @@
                   "
                   :aria-label="item.label"
                   :class="[
-                    'w-full flex items-center px-2 py-1 rounded-md text-[14px] transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    'w-full flex items-center px-2 py-1 rounded-md text-[14px] font-medium transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                     ui.sidebarCollapsed && !ui.sidebarOpen
                       ? 'justify-center'
@@ -150,8 +150,8 @@
                     <component
                       v-if="item.icon"
                       :is="item.icon"
-                      :size="16"
-                      class="shrink-0 text-sidebar-foreground/70"
+                      :size="18"
+                      class="shrink-0 text-sidebar-foreground [stroke-width:2.25]"
                     />
                     <span
                       class="flex-1 text-left truncate"
@@ -186,21 +186,21 @@
                       :aria-label="child.label"
                       :aria-current="isActive ? 'page' : undefined"
                       :class="[
-                        'w-full flex items-center gap-2 px-2 py-1 rounded-md text-[14px] transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                        'w-full flex items-center gap-2 px-2 py-1 rounded-md text-[14px] font-medium transition-colors duration-150 relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                         isActive
-                          ? 'bg-sidebar-accent/50 text-sidebar-accent-foreground font-medium'
+                          ? 'bg-sidebar-accent/50 text-sidebar-accent-foreground font-semibold'
                           : 'text-sidebar-foreground/80 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground',
                       ]"
                     >
                       <component
                         v-if="child.icon"
                         :is="child.icon"
-                        :size="16"
+                        :size="18"
                         :class="[
-                          'shrink-0',
+                          'shrink-0 [stroke-width:2.25]',
                           isActive
                             ? 'text-sidebar-accent-foreground'
-                            : 'text-sidebar-foreground/70',
+                            : 'text-sidebar-foreground/80',
                         ]"
                       />
                       <span class="flex-1 text-left truncate">{{
@@ -226,9 +226,9 @@
                   :aria-label="item.label"
                   :aria-current="isActive ? 'page' : undefined"
                   :class="[
-                    'w-full flex items-center gap-2.5 px-2 py-1 rounded-md text-[14px] transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+                    'w-full flex items-center gap-2.5 px-2 py-1 rounded-md text-[14px] font-medium transition-colors duration-150 active:scale-[0.98] transform-gpu relative group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
                     isActive
-                      ? 'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
+                      ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                     ui.sidebarCollapsed && !ui.sidebarOpen
                       ? 'justify-center'
@@ -238,12 +238,12 @@
                   <component
                     v-if="item.icon"
                     :is="item.icon"
-                    :size="16"
+                    :size="18"
                     :class="[
-                      'shrink-0',
+                      'shrink-0 [stroke-width:2.25]',
                       isActive
                         ? 'text-sidebar-accent-foreground'
-                        : 'text-sidebar-foreground/70',
+                        : 'text-sidebar-foreground',
                     ]"
                   />
                   <span
@@ -430,6 +430,9 @@
         <!-- Footer -->
         <footer class="mt-auto pt-8 pb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground shrink-0">
           <span>{{ footerText || defaultFooterText }}</span>
+          <RouterLink to="/terms" class="hover:underline">{{ t("page.terms") }}</RouterLink>
+          <RouterLink to="/privacy" class="hover:underline">{{ t("page.privacy") }}</RouterLink>
+          <RouterLink to="/cookies" class="hover:underline">{{ t("page.cookies") }}</RouterLink>
 
         </footer>
       </main>

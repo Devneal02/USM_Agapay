@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Auth\Models\User;
 use App\Domain\Auth\Services\DemoAuthService;
 use App\Domain\Auth\Services\GoogleAuthService;
@@ -109,6 +110,9 @@ class AuthController extends Controller
      */
     public function login(Request $request): JsonResponse
     {
+        $emergency = ! app()->environment(['local', 'testing']);
+        abort_if($emergency && ! config('auth.emergency_login_enabled'), 404);
+
         $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -117,7 +121,8 @@ class AuthController extends Controller
         /** @var User|null $user */
         $user = User::where('email', $request->email)->first();
 
-        if (! $user || ! $user->password || ! Hash::check($request->password, $user->password)) {
+        if (! $user || ! $user->password || ! Hash::check($request->password, $user->password)
+            || ($emergency && ! $user->isSystemAdmin())) {
             return response()->json(['message' => __('Invalid credentials.')], 401);
         }
 
@@ -142,6 +147,14 @@ class AuthController extends Controller
         // We can reuse the GoogleAuthService's token issuer or just generate one natively.
         // GoogleAuthService::issueToken calls $user->createToken('auth-token') basically.
         $token = $this->authService->issueToken($user);
+        if ($emergency) {
+            app(AuditLogger::class)->log(
+                action: 'auth.emergency_login', module: 'Authentication',
+                entityType: 'User', entityId: (string) $user->id,
+                description: 'System administrator signed in through the emergency password API',
+                actor: $user, request: $request,
+            );
+        }
 
         return response()->json([
             'token' => $token,

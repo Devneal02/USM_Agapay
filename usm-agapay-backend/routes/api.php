@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ARTA\ARTAController;
 use App\Http\Controllers\Assignment\AssignmentController;
 use App\Http\Controllers\Audit\AuditController;
-use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\ImpersonationController;
@@ -48,18 +47,11 @@ Route::prefix('auth')->middleware('throttle:auth-limited')->group(function () {
     Route::get('google/callback', [GoogleController::class, 'callback']);
     // Google OAuth — Step 3: SPA exchanges one-time code for Sanctum token
     Route::post('token', [AuthController::class, 'issueToken']);
-    // Local Auth — standard email/password login
-    Route::post('login', [AuthController::class, 'login']);
+    // Password auth: local/testing, or explicitly enabled admin-only recovery.
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
     // Local QA only — creates demo users and issues a Sanctum token.
     Route::post('demo', [AuthController::class, 'demo']);
 });
-
-// ── System Admin login (public, non-Google) ──────────────────────────────
-// Dedicated authentication path restricted to the `system_admin` Spatie role.
-// Rate limited at least as strictly as the public auth group: per-email+IP
-// lockout (`throttle:login`) on top of the per-IP limit (`auth-limited`).
-Route::post('admin/login', [AdminAuthController::class, 'login'])
-    ->middleware(['throttle:auth-limited', 'throttle:login']);
 
 // ── Health (public basic check) ──────────────────────────────────────────
 // Lightweight liveness probe for load balancers / monitoring agents.

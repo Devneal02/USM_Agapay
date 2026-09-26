@@ -134,32 +134,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     /**
-     * POST /api/admin/login
-     *
-     * Authenticates the System Administrator via the dedicated non-Google
-     * endpoint. Restricted to the `system_admin` Spatie role server-side;
-     * on success the user flows through the exact same Sanctum token +
-     * presentation-profile pipeline as every other login path.
-     */
-    async function adminLogin(email, password) {
-        loading.value = true;
-        error.value   = null;
-        try {
-            const { data } = await api.post('/admin/login', { email, password });
-            _setToken(data.token);
-            user.value    = data.user;
-            warning.value = !!data.warning;
-            
-            return data;
-        } catch (err) {
-            error.value = err.response?.data?.message ?? 'Administrator sign-in failed. Please try again.';
-            throw err;
-        } finally {
-            loading.value = false;
-        }
-    }
-
-    /**
      * POST /api/auth/demo
      *
      * Local/testing-only QA login. Creates seeded demo users and returns
@@ -378,7 +352,7 @@ export const useAuthStore = defineStore('auth', () => {
         isAuthenticated, isImpersonating, role, isSystemAdmin, isOfficeAdmin, isAdmin, isStaff, isClient, fullName, permissions,
         presentationProfile,
         // actions
-        loginWithEmail, adminLogin, loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
+        loginWithEmail, loginWithGoogle, loginWithDemo, logout, fetchMe, updateProfile, updateAvatar,
         startImpersonation, stopImpersonation,
         // helpers
         hasPermission, safeHome,

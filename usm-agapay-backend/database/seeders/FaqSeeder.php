@@ -13,7 +13,7 @@ class FaqSeeder extends Seeder
             // ── Account ────────────────────────────────────────
             [
                 'question' => 'How do I log in to USM Agapay?',
-                'answer' => 'Visit the USM Agapay login page and click "Sign in with Google" to authenticate using your USM Google account. If you are a System Administrator, you can use the dedicated admin login at /admin/login with your username and password.',
+                'answer' => 'Visit the USM Agapay login page and click "Sign in with Google" using the Google account registered with Agapay. System administrators use the same Google sign-in page; their assigned role opens the System dashboard. Contact your deployment administrator if the first administrator account has not been created.',
                 'category' => 'Account',
                 'sort_order' => 1,
                 'active' => true,

@@ -10,6 +10,7 @@ use App\Domain\Auth\Services\UserPermissionService;
 use App\Domain\Notification\Models\Notification;
 use App\Events\NotificationSent;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\PreserveSystemAdmin;
 use App\Http\Requests\SystemAdmin\BulkUpdateUserRoleRequest;
 use App\Http\Requests\SystemAdmin\GrantPermissionRequest;
 use App\Http\Requests\SystemAdmin\RevokePermissionRequest;
@@ -42,7 +43,9 @@ class UserController extends Controller
     public function __construct(
         private readonly RoleSyncService $roleSyncService,
         private readonly UserPermissionService $permissionService,
-    ) {}
+    ) {
+        $this->middleware(PreserveSystemAdmin::class);
+    }
 
     public function index(Request $request): JsonResponse
     {

@@ -2,6 +2,8 @@
 
 **University Ticketing System**
 
+For production, follow the [first system administrator setup](docs/production-admin-bootstrap.md). The Docker quick start below seeds demo data and is for development only.
+
 USM Agapay is the official centralized service request platform for all stakeholders at the University of Southern Mindanao. The system enables clients to submit service requests, track progress, communicate with university offices, evaluate services, and receive real-time updates. The platform replaces fragmented request processes and improves accountability, transparency, ARTA compliance, and operational efficiency.
 
 ## 🏗️ Architecture Overview

@@ -96,11 +96,11 @@ class AdminLegalController extends Controller
         ]);
     }
 
-    public function history(LegalDocument $legal_document): JsonResponse
+    public function history(string $type): JsonResponse
     {
-        $this->authorize('view', $legal_document);
+        $this->authorize('viewAny', LegalDocument::class);
 
-        $versions = $this->legalService->history($legal_document);
+        $versions = $this->legalService->history($type);
 
         return response()->json([
             'data' => $versions->map(fn (LegalDocument $doc) => $this->payload($doc)),

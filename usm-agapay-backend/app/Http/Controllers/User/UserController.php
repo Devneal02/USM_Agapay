@@ -6,6 +6,7 @@ use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
 use App\Domain\Auth\Services\PrivilegeGuard;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\PreserveSystemAdmin;
 use App\Http\Requests\User\IndexUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
 use App\Http\Resources\UserResource;
@@ -23,6 +24,7 @@ class UserController extends Controller
     public function __construct()
     {
         $this->authorizeResource(User::class, 'user');
+        $this->middleware(PreserveSystemAdmin::class);
     }
 
     public function index(IndexUserRequest $request): JsonResponse

@@ -1,111 +1,80 @@
 <template>
-  <div class="min-h-screen bg-background">
-    <div class="mx-auto max-w-3xl px-6 py-12 lg:py-16">
-      <div v-if="legalStore.loading" class="flex justify-center py-20">
-        <Loader2 :size="28" class="animate-spin text-muted-foreground" />
+  <main class="min-h-screen bg-background">
+    <div class="mx-auto max-w-3xl px-6 py-10 lg:py-14">
+      <RouterLink :to="auth.isAuthenticated ? auth.safeHome() : '/login'" class="text-sm text-primary hover:underline">
+        &larr; {{ auth.isAuthenticated ? 'Back to Dashboard' : 'Back to Login' }}
+      </RouterLink>
+      <nav aria-label="Legal documents" class="flex flex-wrap gap-5 border-b border-border py-5 mb-8 text-sm">
+        <RouterLink v-for="link in links" :key="link.name" :to="{ name: link.name }" :aria-current="route.name === link.name ? 'page' : undefined" :class="route.name === link.name ? 'font-semibold text-primary underline underline-offset-8' : 'text-muted-foreground hover:text-foreground'">{{ link.label }}</RouterLink>
+      </nav>
+      <h1 class="text-3xl font-bold text-foreground">{{ doc?.title || typeLabel }}</h1>
+      <BrowserStorageNotice v-if="type === 'cookie'" />
+      <div v-if="loading" class="flex items-center gap-3 py-12 text-muted-foreground" role="status">
+        <Loader2 :size="24" class="animate-spin" aria-hidden="true" /> Loading document...
       </div>
-
-      <div v-else-if="legalStore.error" class="error-strip" role="alert">
-        <AlertCircle :size="18" aria-hidden="true" />
-        <span>{{ legalStore.error }}</span>
+      <div v-else-if="error" class="my-8 space-y-3" role="alert">
+        <p>{{ error }}</p>
+        <button class="btn btn-secondary" type="button" @click="reloadKey++">Try again</button>
       </div>
-
-      <template v-else-if="doc">
-        <div class="mb-8">
-          <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">
-            {{ typeLabel }}
-          </p>
-          <h1 class="mt-2 text-3xl font-bold text-foreground">{{ doc.title }}</h1>
-          <p v-if="doc.published_at" class="mt-2 text-sm text-muted-foreground">
-            Effective {{ formatDate(doc.published_at) }}
-          </p>
-        </div>
-
-        <div class="prose prose-sm max-w-none text-foreground prose-headings:font-semibold prose-a:text-primary hover:prose-a:underline" v-html="renderedContent" />
-
-        <div class="mt-12 pt-8 border-t border-border">
-          <router-link
-            :to="auth.isAuthenticated ? auth.safeHome() : '/login'"
-            class="text-sm text-primary hover:underline"
-          >
-            &larr; {{ auth.isAuthenticated ? 'Back to Dashboard' : 'Back to Login' }}
-          </router-link>
-        </div>
-      </template>
-
-      <div v-else class="text-center py-20">
-        <p class="text-muted-foreground">Document not available.</p>
-        <router-link to="/login" class="mt-4 inline-block text-sm text-primary hover:underline">
-          &larr; Back to Login
-        </router-link>
-      </div>
+      <article v-else-if="doc" class="mt-6">
+        <p class="text-sm text-muted-foreground mb-8">Version {{ doc.version }}<span v-if="doc.published_at"> &middot; Published {{ formatDate(doc.published_at) }}</span></p>
+        <div class="legal-content text-foreground" v-html="renderedContent" />
+      </article>
+      <p v-else class="py-8 text-muted-foreground">No published {{ typeLabel.toLowerCase() }} is available yet. Contact the university through Help &amp; Support for assistance.</p>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { AlertCircle, Loader2 } from 'lucide-vue-next';
-import { useLegalStore } from '@/stores/legal';
+import { Loader2 } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
+import BrowserStorageNotice from '@/components/BrowserStorageNotice.vue';
+import api from '@/services/api';
 import { formatDate } from '@/utils/format';
+import { renderLegalMarkdown } from '@/utils/legalMarkdown';
 
 const route = useRoute();
-const legalStore = useLegalStore();
 const auth = useAuthStore();
+const links = [
+  { name: 'terms', label: 'Terms & Conditions' },
+  { name: 'privacy', label: 'Privacy Policy' },
+  { name: 'cookies', label: 'Cookie Policy' },
+];
+const type = computed(() => route.name === 'cookies' ? 'cookie' : route.name);
+const typeLabel = computed(() => links.find(link => link.name === route.name)?.label || 'Legal Document');
+const doc = ref(null), error = ref(null), loading = ref(false), reloadKey = ref(0);
+const renderedContent = computed(() => renderLegalMarkdown(doc.value?.content));
 
-const doc = ref(null);
-
-const typeMap = {
-    terms: 'terms',
-    privacy: 'privacy',
-    cookies: 'cookie',
-};
-
-const typeLabels = {
-    terms: 'Terms & Conditions',
-    privacy: 'Privacy Policy',
-    cookies: 'Cookie Policy',
-};
-
-const type = computed(() => typeMap[route.name] || route.name);
-const typeLabel = computed(() => typeLabels[type.value] || 'Legal Document');
-
-function renderMarkdown(text) {
-    if (!text) return '';
-    let html = text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-    html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-    html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
-    html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
-    html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    html = html.replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-    html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
-    html = html.replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`);
-    html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
-    html = html.replace(/\n\n+/g, '</p><p>');
-    html = html.replace(/\n/g, '<br>');
-    html = `<p>${html}</p>`;
-    html = html.replace(/<p><(h[1-3]|ul|li)/g, '<$1');
-    html = html.replace(/<\/(h[1-3]|ul|li)><\/p>/g, '</$1>');
-    html = html.replace(/<p>\s*<\/p>/g, '');
-
-    return html;
-}
-
-const renderedContent = computed(() => renderMarkdown(doc.value?.content));
-
-onMounted(async () => {
-    try {
-        const result = await legalStore.fetchLatest(type.value);
-        doc.value = result;
-    } catch {
-        doc.value = null;
+// Vue reuses this component on navigation. Ignore responses for previous routes.
+watch([type, reloadKey], async ([documentType], _, onCleanup) => {
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  doc.value = null;
+  error.value = null;
+  loading.value = true;
+  try {
+    const { data } = await api.get(`/legal/${documentType}`, { signal: controller.signal });
+    if (!controller.signal.aborted) doc.value = data.data ?? data;
+  } catch (err) {
+    if (!controller.signal.aborted && err.response?.status !== 404) {
+      error.value = 'This document could not be loaded. Please try again.';
     }
-});
+  } finally {
+    if (!controller.signal.aborted) loading.value = false;
+  }
+}, { immediate: true });
 </script>
+
+<style scoped>
+.legal-content { line-height: 1.8; overflow-wrap: anywhere; }
+.legal-content :deep(h2), .legal-content :deep(h3), .legal-content :deep(h4) { font-weight: 600; margin: 1.75rem 0 .75rem; line-height: 1.4; }
+.legal-content :deep(h2) { font-size: 1.35rem; }
+.legal-content :deep(h3) { font-size: 1.15rem; }
+.legal-content :deep(p) { margin: .85rem 0; }
+.legal-content :deep(ul) { list-style: disc; padding-left: 1.5rem; }
+.legal-content :deep(ol) { list-style: decimal; padding-left: 1.5rem; }
+.legal-content :deep(a) { color: var(--color-primary); text-decoration: underline; }
+.legal-content :deep(a:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
+</style>

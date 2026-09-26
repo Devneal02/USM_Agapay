@@ -363,50 +363,95 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </header>
-      
-      <div v-if="loading && trendData.length === 0" class="h-[240px] flex items-center justify-center">
+
+      <div v-if="loading && trendData.length === 0" class="h-[280px] flex items-center justify-center">
         <p class="text-sm text-muted-foreground animate-pulse">Loading chart data...</p>
       </div>
-      <div v-else-if="monthlyTrend.length === 0" class="h-[240px] flex items-center justify-center border-2 border-dashed border-border rounded-xl">
+      <div v-else-if="monthlyTrend.length === 0" class="h-[280px] flex items-center justify-center border-2 border-dashed border-border rounded-xl">
         <p class="text-sm text-muted-foreground">No data available yet.</p>
       </div>
-      <div v-else class="flex items-end gap-1 sm:gap-2 md:gap-4 h-[240px] pt-4">
-        <div
-          v-for="item in monthlyTrend"
-          :key="item.month"
-          class="flex-1 min-w-0 flex flex-col items-center justify-end h-full gap-2 group cursor-pointer"
-        >
-          <div class="flex items-end justify-center w-full max-w-[40px] h-full bg-muted/20 rounded-lg group-hover:bg-muted/40 transition-colors p-1 pb-0 relative overflow-hidden">
-            <!-- Tooltip -->
-            <div class="absolute bottom-full mb-2 bg-popover text-popover-foreground text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-md border border-border pointer-events-none z-10">
-              <p class="font-bold mb-1">{{ item.month }}</p>
-              <div class="flex items-center gap-2 justify-between"><span class="text-emerald-500 font-medium">Compliant</span><span>{{item.compliant}}%</span></div>
-              <div class="flex items-center gap-2 justify-between"><span class="text-amber-500 font-medium">Warning</span><span>{{item.warning}}%</span></div>
-              <div class="flex items-center gap-2 justify-between"><span class="text-red-500 font-medium">Breach</span><span>{{item.breach}}%</span></div>
-            </div>
-            
-            <div class="w-full flex flex-col justify-end h-full gap-[1px]">
-              <div
-                v-if="item.breach > 0"
-                class="w-full bg-red-500 rounded-t-sm"
-                :class="{'rounded-b-sm': item.warning === 0 && item.compliant === 0}"
-                :style="{ height: (item.breach / 100) * 100 + '%' }"
-              />
-              <div
-                v-if="item.warning > 0"
-                class="w-full bg-amber-500"
-                :class="{'rounded-t-sm': item.breach === 0, 'rounded-b-sm': item.compliant === 0}"
-                :style="{ height: (item.warning / 100) * 100 + '%' }"
-              />
-              <div
-                v-if="item.compliant > 0"
-                class="w-full bg-emerald-500 rounded-b-sm"
-                :class="{'rounded-t-sm': item.breach === 0 && item.warning === 0}"
-                :style="{ height: (item.compliant / 100) * 100 + '%' }"
-              />
+
+      <!-- Chart with Y-axis -->
+      <div v-else class="flex gap-0">
+        <!-- Y-axis labels -->
+        <div class="flex flex-col justify-between h-[240px] pr-2 sm:pr-3 shrink-0 pb-[28px]">
+          <span class="text-[10px] sm:text-xs text-muted-foreground/70 font-medium text-right tabular-nums leading-none">100%</span>
+          <span class="text-[10px] sm:text-xs text-muted-foreground/70 font-medium text-right tabular-nums leading-none">75%</span>
+          <span class="text-[10px] sm:text-xs text-muted-foreground/70 font-medium text-right tabular-nums leading-none">50%</span>
+          <span class="text-[10px] sm:text-xs text-muted-foreground/70 font-medium text-right tabular-nums leading-none">25%</span>
+          <span class="text-[10px] sm:text-xs text-muted-foreground/70 font-medium text-right tabular-nums leading-none">0%</span>
+        </div>
+
+        <!-- Chart area -->
+        <div class="flex-1 min-w-0 relative">
+          <!-- Horizontal grid lines -->
+          <div class="absolute inset-x-0 top-0 h-[240px] pointer-events-none">
+            <div class="absolute inset-x-0 top-0 border-t border-border/40" />
+            <div class="absolute inset-x-0 top-1/4 border-t border-dashed border-border/30" />
+            <div class="absolute inset-x-0 top-1/2 border-t border-dashed border-border/30" />
+            <div class="absolute inset-x-0 top-3/4 border-t border-dashed border-border/30" />
+            <div class="absolute inset-x-0 bottom-0 border-t border-border/40" />
+          </div>
+
+          <!-- Bars -->
+          <div class="relative flex items-end gap-1 sm:gap-1.5 md:gap-3 h-[240px]">
+            <div
+              v-for="item in monthlyTrend"
+              :key="item.month"
+              class="flex-1 min-w-0 flex flex-col items-center justify-end h-full group relative"
+            >
+              <!-- Hover Tooltip -->
+              <div class="absolute bottom-full mb-3 left-1/2 -translate-x-1/2 bg-popover text-popover-foreground text-xs rounded-lg py-2 px-3 opacity-0 group-hover:opacity-100 transition-all duration-200 whitespace-nowrap shadow-lg border border-border pointer-events-none z-20 scale-95 group-hover:scale-100">
+                <p class="font-semibold mb-1.5 text-[13px] text-foreground">{{ item.month }}</p>
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500" />Compliant</span>
+                    <span class="font-semibold tabular-nums">{{ item.compliant }}%</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500" />Warning</span>
+                    <span class="font-semibold tabular-nums">{{ item.warning }}%</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-4">
+                    <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500" />Breach</span>
+                    <span class="font-semibold tabular-nums">{{ item.breach }}%</span>
+                  </div>
+                </div>
+                <!-- Tooltip arrow -->
+                <div class="absolute top-full left-1/2 -translate-x-1/2 w-2 h-2 bg-popover border-r border-b border-border rotate-45 -mt-1" />
+              </div>
+
+              <!-- Stacked bar -->
+              <div class="w-full max-w-[48px] flex flex-col justify-end h-full rounded-t-lg overflow-hidden transition-all duration-200 group-hover:shadow-md group-hover:shadow-primary/10">
+                <div
+                  v-if="item.breach > 0"
+                  class="w-full bg-gradient-to-t from-red-600 to-red-400 transition-all duration-700 ease-out group-hover:brightness-110"
+                  :style="{ height: item.breach + '%' }"
+                />
+                <div
+                  v-if="item.warning > 0"
+                  class="w-full bg-gradient-to-t from-amber-500 to-amber-400 transition-all duration-700 ease-out group-hover:brightness-110"
+                  :style="{ height: item.warning + '%' }"
+                />
+                <div
+                  v-if="item.compliant > 0"
+                  class="w-full bg-gradient-to-t from-emerald-600 to-emerald-400 transition-all duration-700 ease-out group-hover:brightness-110"
+                  :style="{ height: item.compliant + '%' }"
+                />
+              </div>
             </div>
           </div>
-          <span class="max-w-full truncate text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{{ item.month }}</span>
+
+          <!-- X-axis labels -->
+          <div class="flex gap-1 sm:gap-1.5 md:gap-3 mt-2">
+            <div
+              v-for="item in monthlyTrend"
+              :key="'label-' + item.month"
+              class="flex-1 min-w-0 text-center"
+            >
+              <span class="text-[10px] sm:text-xs font-medium text-muted-foreground truncate block">{{ item.month }}</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

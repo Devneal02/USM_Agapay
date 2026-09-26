@@ -24,7 +24,7 @@
           <option value="">All types</option>
           <option value="terms">Terms &amp; Conditions</option>
           <option value="privacy">Privacy Policy</option>
-          <option value="cookies">Cookie Policy</option>
+          <option value="cookie">Cookie Policy</option>
         </select>
 
         <select v-model="filters.status" class="select w-full sm:w-auto sm:max-w-[180px]" aria-label="Filter by status">
@@ -100,6 +100,9 @@
               </td>
               <td class="px-4 py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
+                  <button v-if="canCreate && doc.status !== 'draft'" type="button" @click="openRevision(doc); close()">
+                    <Plus :size="14" /> Create revision
+                  </button>
                   <button
                     v-if="canEdit && doc.status === 'draft'"
                     type="button"
@@ -128,6 +131,7 @@
                     Archive
                   </button>
                   <button
+                    v-if="authStore.hasPermission('legal.history')"
                     type="button"
                     @click="openHistory(doc); close()"
                   >
@@ -183,7 +187,7 @@
                 <option value="" disabled>Select type...</option>
                 <option value="terms">Terms &amp; Conditions</option>
                 <option value="privacy">Privacy Policy</option>
-                <option value="cookies">Cookie Policy</option>
+                <option value="cookie">Cookie Policy</option>
               </select>
             </div>
 
@@ -202,6 +206,10 @@
               />
             </div>
 
+            <details class="rounded border border-border p-3">
+              <summary class="cursor-pointer text-sm font-medium">Preview document</summary>
+              <div class="mt-4 space-y-3 text-sm break-words" v-html="renderLegalMarkdown(form.content)" />
+            </details>
             <div v-if="saveError" class="error-strip" role="alert">
               <AlertCircle :size="18" aria-hidden="true" />
               <span>{{ saveError }}</span>
@@ -325,6 +333,7 @@ import { useUiStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/auth';
 import { apiErrorMessage } from '@/utils/format';
 import { formatDate } from '@/utils/format';
+import { renderLegalMarkdown } from '@/utils/legalMarkdown';
 
 const legal = useLegalStore();
 const ui = useUiStore();
@@ -365,7 +374,7 @@ const form = reactive({
 const typeLabels = {
     terms: 'Terms & Conditions',
     privacy: 'Privacy Policy',
-    cookies: 'Cookie Policy',
+    cookie: 'Cookie Policy',
 };
 
 function typeLabel(type) {
@@ -398,6 +407,12 @@ function gotoPage(target) {
 
 function openCreate() {
     Object.assign(form, { id: null, type: '', title: '', content: '' });
+    saveError.value = null;
+    modalOpen.value = true;
+}
+
+function openRevision(doc) {
+    Object.assign(form, { id: null, type: doc.type, title: doc.title, content: doc.content });
     saveError.value = null;
     modalOpen.value = true;
 }
