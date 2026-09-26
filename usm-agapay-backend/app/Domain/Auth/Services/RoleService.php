@@ -4,6 +4,7 @@ namespace App\Domain\Auth\Services;
 
 use App\Domain\Audit\Services\AuditLogger;
 use App\Domain\Auth\Enums\PresentationProfile;
+use App\Http\Controllers\SystemAdmin\RoleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ use Spatie\Permission\PermissionRegistrar;
  *  - Clearing the Spatie permission cache after mutations
  *  - Writing an audit-log entry for every permission change
  *
- * Extracted from {@see \App\Http\Controllers\SystemAdmin\RoleController}
+ * Extracted from {@see RoleController}
  * so the same logic can be reused by the per-user permission override
  * flow and future administrative tooling.
  */
@@ -79,6 +80,11 @@ class RoleService
      */
     public function updatePermissions(Role $role, array $data, ?Request $request = null): Role
     {
+        if ($request) {
+            $guard = app(PrivilegeGuard::class);
+            $guard->role($request->user(), $role);
+            $guard->permissions($request->user(), $data['permissions'] ?? []);
+        }
         if ($this->isBuiltInRole($role)) {
             $currentDisplayName = $role->display_name ?: $role->name;
 
@@ -134,6 +140,10 @@ class RoleService
      */
     public function createRole(array $data, ?Request $request = null): Role
     {
+        if ($request) {
+            $guard = app(PrivilegeGuard::class);
+            $guard->permissions($request->user(), $data['permissions'] ?? []);
+        }
         $role = Role::create([
             'name' => $data['name'],
             'guard_name' => 'web',
@@ -173,8 +183,12 @@ class RoleService
      */
     public function cloneRole(Role $source, ?Request $request = null): Role
     {
+        if ($request) {
+            $guard = app(PrivilegeGuard::class);
+            $guard->role($request->user(), $source);
+        }
         $sourceName = $source->display_name ?: $source->name;
-        $displayName = mb_substr($sourceName, 0, 240) . ' (Clone)';
+        $displayName = mb_substr($sourceName, 0, 240).' (Clone)';
 
         $role = Role::create([
             'name' => $this->uniqueRoleName($source->name),
@@ -222,6 +236,10 @@ class RoleService
      */
     public function deleteRole(Role $role, ?Request $request = null): void
     {
+        if ($request) {
+            $guard = app(PrivilegeGuard::class);
+            $guard->role($request->user(), $role);
+        }
         $this->assertDeletable($role);
 
         DB::transaction(function () use ($role, $request): void {
@@ -263,7 +281,7 @@ class RoleService
         $violations = $this->dependencyService->validateDependencies($resolvedPermissions);
         if (! empty($violations)) {
             throw ValidationException::withMessages([
-                'permissions' => 'Missing required dependencies: ' . implode(', ', $violations),
+                'permissions' => 'Missing required dependencies: '.implode(', ', $violations),
             ]);
         }
 
@@ -281,11 +299,11 @@ class RoleService
      */
     private function uniqueRoleName(string $baseSlug): string
     {
-        $candidate = $baseSlug . '_clone';
+        $candidate = $baseSlug.'_clone';
         $i = 2;
 
         while (Role::where('guard_name', 'web')->where('name', $candidate)->exists()) {
-            $candidate = $baseSlug . '_clone_' . $i;
+            $candidate = $baseSlug.'_clone_'.$i;
             $i++;
         }
 

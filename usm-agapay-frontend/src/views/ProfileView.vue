@@ -10,29 +10,7 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 const ui = useUiStore()
 
-import { useLegalStore } from '@/stores/legal'
-import { formatDate, roleLabel as getRoleLabel } from '@/utils/format'
-
-const legalStore = useLegalStore()
-const consentStatus = ref(null)
-const consentLoading = ref(false)
-
-function consentDocLabel(type) {
-  const map = { terms: 'Terms & Conditions', privacy: 'Privacy Policy', cookies: 'Cookie Policy' }
-  return map[type] || type
-}
-
-onMounted(async () => {
-  consentLoading.value = true
-  try {
-    const result = await legalStore.fetchConsentStatus()
-    consentStatus.value = result
-  } catch {
-    consentStatus.value = null
-  } finally {
-    consentLoading.value = false
-  }
-})
+import { roleLabel as getRoleLabel } from '@/utils/format'
 
 const isSaving = ref(false)
 const isSaved = ref(false)
@@ -354,48 +332,7 @@ const officeNames = computed(() => {
       </div>
     </section>
 
-    <!-- Legal & Consent -->
-    <section class="editorial-card overflow-hidden">
-      <header class="px-5 py-4 border-b border-border">
-        <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">Legal &amp; Consent</p>
-        <h2 class="mt-0.5 text-lg font-semibold text-foreground">Accepted Legal Documents</h2>
-      </header>
-      <div class="p-5 space-y-4">
-        <div v-if="consentLoading" class="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 :size="14" class="animate-spin motion-reduce:animate-none" />
-          Loading consent status...
-        </div>
-        <div v-else-if="consentStatus && consentStatus.accepted_documents?.length" class="space-y-3">
-          <div
-            v-for="doc in consentStatus.accepted_documents"
-            :key="`consent-${doc.document_type}-${doc.version}`"
-            class="flex items-center justify-between p-3 rounded-lg bg-muted/50"
-          >
-            <div class="min-w-0 flex-1">
-              <p class="font-medium text-foreground">{{ consentDocLabel(doc.document_type) }}</p>
-              <p class="text-xs text-muted-foreground mt-0.5">
-                Version {{ doc.version }} &middot; Accepted {{ formatDate(doc.accepted_at) }}
-              </p>
-            </div>
-            <span class="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300 rounded-full px-2 py-0.5 font-medium">
-              <Check :size="10" /> Accepted
-            </span>
-          </div>
-        </div>
-        <p v-else class="text-sm text-muted-foreground">
-          No consent records found.
-        </p>
 
-        <div class="flex items-center gap-4 pt-2">
-          <a href="/terms" target="_blank" rel="noopener noreferrer" class="text-sm text-primary hover:underline">
-            View Current Terms
-          </a>
-          <a href="/privacy" target="_blank" rel="noopener noreferrer" class="text-sm text-primary hover:underline">
-            View Current Privacy Policy
-          </a>
-        </div>
-      </div>
-    </section>
 
     <!-- Actions -->
     <div v-can="'profile.edit'" class="flex items-center justify-end gap-3 pt-2">

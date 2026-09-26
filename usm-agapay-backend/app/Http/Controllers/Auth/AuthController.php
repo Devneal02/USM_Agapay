@@ -5,12 +5,13 @@ namespace App\Http\Controllers\Auth;
 use App\Domain\Auth\Models\User;
 use App\Domain\Auth\Services\DemoAuthService;
 use App\Domain\Auth\Services\GoogleAuthService;
+use App\Domain\Auth\Services\OAuthFlow;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 /**
@@ -50,7 +51,7 @@ class AuthController extends Controller
         $request->validate(['code' => ['required', 'string', 'size:64']]);
 
         $cacheKey = "oauth_code:{$request->code}";
-        $payload = Cache::get($cacheKey);
+        $payload = app(OAuthFlow::class)->consume($cacheKey, $request);
 
         if (! $payload) {
             return response()->json(
@@ -58,9 +59,6 @@ class AuthController extends Controller
                 410,
             );
         }
-
-        // Consume the one-time code immediately
-        Cache::forget($cacheKey);
 
         /** @var User|null $user */
         $user = User::find($payload['user_id']);
@@ -196,7 +194,7 @@ class AuthController extends Controller
                 'client_1', 'client_2',
                 'service_staff_1', 'service_staff_2',
                 'office_admin_1', 'office_admin_2',
-                'system_admin'
+                'system_admin',
             ])],
         ]);
 
@@ -267,7 +265,7 @@ class AuthController extends Controller
 
         // Delete old avatar if exists
         if ($user->avatar_path) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($user->avatar_path);
+            Storage::disk('public')->delete($user->avatar_path);
         }
 
         $path = $request->file('avatar')->store('avatars', 'public');

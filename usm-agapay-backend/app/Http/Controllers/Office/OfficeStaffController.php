@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Office;
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
 use App\Domain\Office\Models\Office;
-use App\Domain\Ticket\Models\Ticket;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Office\StoreOfficeStaffRequest;
 use App\Http\Resources\UserResource;
@@ -13,7 +12,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class OfficeStaffController extends Controller
@@ -63,7 +61,7 @@ class OfficeStaffController extends Controller
             $search = $request->input('q');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -77,6 +75,7 @@ class OfficeStaffController extends Controller
         $this->authorize('addStaff', $office);
 
         $user = User::findOrFail($request->validated('user_id'));
+        abort_if(! $request->user()->isSystemAdmin() && ($user->isSystemAdmin() || $request->user()->is($user)), 403);
 
         $oldOffice = $user->offices()->first();
         if ($oldOffice) {
@@ -118,6 +117,7 @@ class OfficeStaffController extends Controller
     public function destroy(Request $request, Office $office, User $user): Response
     {
         $this->authorize('removeStaff', $office);
+        abort_if(! $request->user()->isSystemAdmin() && $user->isSystemAdmin(), 403);
 
         $office->staff()->detach($user->id);
 

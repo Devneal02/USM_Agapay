@@ -4,13 +4,14 @@ namespace App\Http\Controllers\Auth;
 
 use App\Domain\Auth\DTOs\GoogleUserDTO;
 use App\Domain\Auth\Services\GoogleAuthService;
+use App\Domain\Auth\Services\OAuthFlow;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 /**
@@ -51,7 +52,11 @@ class GoogleController extends Controller
             : 'login';
 
         $state = Str::random(64);
-        Cache::put("oauth_state:{$state}", ['mode' => $mode], now()->addMinutes(10));
+        $browserSecret = Str::random(64);
+        Cache::put("oauth_state:{$state}", [
+            'mode' => $mode,
+            'binding' => hash('sha256', $browserSecret),
+        ], now()->addMinutes(10));
 
         /** @var string $url */
         $url = Socialite::driver('google')
@@ -60,7 +65,11 @@ class GoogleController extends Controller
             ->redirect()
             ->getTargetUrl();
 
-        return response()->json(['redirect_url' => $url]);
+        return response()->json(['redirect_url' => $url])->cookie(
+            OAuthFlow::COOKIE,
+            $browserSecret, 10, '/api/auth', null,
+            $request->isSecure() || app()->environment('production'), true, false, 'lax',
+        );
     }
 
     /**
@@ -80,7 +89,7 @@ class GoogleController extends Controller
             return redirect("{$spaBase}/login?error=oauth_state");
         }
 
-        $stateData = Cache::pull("oauth_state:{$state}");
+        $stateData = app(OAuthFlow::class)->consume("oauth_state:{$state}", $request);
 
         if (! $stateData) {
             return redirect("{$spaBase}/login?error=oauth_state");
@@ -155,6 +164,7 @@ class GoogleController extends Controller
             [
                 'user_id' => $user->id,
                 'warning' => $user->isWarning(),
+                'binding' => $stateData['binding'],
             ],
             now()->addSeconds(60),
         );

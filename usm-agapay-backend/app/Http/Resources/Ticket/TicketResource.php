@@ -93,7 +93,9 @@ class TicketResource extends JsonResource
                     'role' => $transfer->transferredBy->role,
                 ] : null,
             ])->values()),
-            'activities' => $this->whenLoaded('activities', fn () => $this->activities->map(fn ($activity) => [
+'activities' => $this->whenLoaded('activities', fn () => $this->activities
+            ->reject(fn ($activity) => str_starts_with((string) $activity->action, 'arta.'))
+            ->map(fn ($activity) => [
                 'id' => $activity->id,
                 'action' => $activity->action,
                 'payload' => $activity->payload,

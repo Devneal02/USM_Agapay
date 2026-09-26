@@ -33,6 +33,9 @@ class GoogleAuthService
      */
     public function find(GoogleUserDTO $dto): ?User
     {
+        if (! $dto->emailVerified || $dto->googleId === '' || $dto->email === '') {
+            return null;
+        }
         // 1  Try to find by google_id (most reliable — handles email changes)
         $user = User::where('google_id', $dto->googleId)->first();
 
@@ -40,12 +43,20 @@ class GoogleAuthService
         if (! $user) {
             $user = User::where('email', $dto->email)->first();
 
+            if ($user && $user->google_id && $user->google_id !== $dto->googleId) {
+                return null;
+            }
             if ($user) {
                 // Back-fill google_id so future lookups are faster
-                $user->update([
-                    'google_id'         => $dto->googleId,
+                // Compare-and-set prevents concurrent linking from replacing an identity.
+                User::whereKey($user->id)->whereNull('google_id')->update([
+                    'google_id' => $dto->googleId,
                     'google_avatar_url' => $dto->avatar,
                 ]);
+                $user->refresh();
+                if ($user->google_id !== $dto->googleId) {
+                    return null;
+                }
             }
         } else {
             // Refresh avatar URL on every login so it stays current
@@ -68,6 +79,9 @@ class GoogleAuthService
      */
     public function register(GoogleUserDTO $dto): User
     {
+        if (! $dto->emailVerified || $dto->googleId === '' || $dto->email === '') {
+            throw new \RuntimeException('A verified Google identity is required.');
+        }
         // Block if email already in use
         if (User::where('email', $dto->email)->exists()) {
             throw new \RuntimeException(
@@ -76,14 +90,14 @@ class GoogleAuthService
         }
 
         $user = User::create([
-            'google_id'          => $dto->googleId,
-            'name'               => $dto->name,
-            'email'              => $dto->email,
-            'email_verified_at'  => now(),
-            'google_avatar_url'  => $dto->avatar,
-            'role'               => 'client',
-            'status'             => 'active',
-            'consent_prompted'   => false,
+            'google_id' => $dto->googleId,
+            'name' => $dto->name,
+            'email' => $dto->email,
+            'email_verified_at' => now(),
+            'google_avatar_url' => $dto->avatar,
+            'role' => 'client',
+            'status' => 'active',
+            'consent_prompted' => false,
         ]);
         $user->assignRole('client');
 
@@ -111,7 +125,7 @@ class GoogleAuthService
      * rather than left to the framework default. Idle-session revocation is
      * handled separately by the `session.active` middleware + `/auth/pulse`.
      *
-     * @return string  The plaintext token to send to the client.
+     * @return string The plaintext token to send to the client.
      */
     public function issueToken(User $user): string
     {

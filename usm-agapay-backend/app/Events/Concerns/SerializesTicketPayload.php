@@ -50,7 +50,9 @@ trait SerializesTicketPayload
                     'avatar_url' => $this->userAvatarUrl($ticket->claim->claimedBy),
                 ] : null,
             ] : null,
-            'activities' => $ticket->relationLoaded('activities') ? $ticket->activities->map(fn ($activity) => [
+'activities' => $ticket->relationLoaded('activities') ? $ticket->activities
+            ->reject(fn ($activity) => str_starts_with((string) $activity->action, 'arta.'))
+            ->map(fn ($activity) => [
                 'id' => $activity->id,
                 'action' => $activity->action,
                 'payload' => $activity->payload,

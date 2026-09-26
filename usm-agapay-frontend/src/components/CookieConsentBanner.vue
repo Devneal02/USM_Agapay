@@ -59,13 +59,37 @@ import { useI18n } from '@/composables/useI18n';
 const { t } = useI18n();
 
 const STORAGE_KEY = 'agapay_cookie_consent';
+const REJECT_REPROMPT_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const visible = ref(false);
 
 onMounted(() => {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        visible.value = stored !== 'accepted';
-        localStorage.setItem(STORAGE_KEY, stored ?? 'pending');
+        if (stored === 'accepted') {
+            visible.value = false;
+        } else if (stored === 'rejected') {
+            // Legacy value — suppress so existing users aren't nagged.
+            visible.value = false;
+        } else if (typeof stored === 'string') {
+            try {
+                const parsed = JSON.parse(stored);
+                if (parsed?.status === 'accepted') {
+                    visible.value = false;
+                } else if (parsed?.status === 'rejected') {
+                    visible.value = Date.now() - (parsed.suppressedAt ?? 0) > REJECT_REPROMPT_MS;
+                } else {
+                    visible.value = true;
+                }
+            } catch {
+                visible.value = true;
+            }
+        } else {
+            visible.value = true;
+        }
+
+        if (stored === null) {
+            localStorage.setItem(STORAGE_KEY, 'pending');
+        }
     } catch {
         visible.value = true;
     }
@@ -73,7 +97,7 @@ onMounted(() => {
 
 function accept() {
     try {
-        localStorage.setItem(STORAGE_KEY, 'accepted');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ status: 'accepted' }));
     } catch {
         // localStorage unavailable — just hide for the session
     }
@@ -82,7 +106,7 @@ function accept() {
 
 function reject() {
     try {
-        localStorage.setItem(STORAGE_KEY, 'rejected');
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ status: 'rejected', suppressedAt: Date.now() }));
     } catch {
         // localStorage unavailable — just hide for the session
     }

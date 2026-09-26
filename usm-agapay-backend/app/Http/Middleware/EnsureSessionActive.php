@@ -2,9 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Services\PrivilegeGuard;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
-use Laravel\Sanctum\HasApiTokens;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -27,9 +29,6 @@ class EnsureSessionActive
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -45,6 +44,24 @@ class EnsureSessionActive
             return $next($request);
         }
 
+        if (str_starts_with((string) $token->name, 'impersonation:')) {
+            $actor = User::find((int) substr($token->name, strlen('impersonation:')));
+            $allowed = $actor && ! $actor->isSuspended() && ! $actor->isDisabled()
+                && $actor->can('users.impersonate') && ! $user->isSystemAdmin();
+            if ($allowed) {
+                try {
+                    app(PrivilegeGuard::class)->user($actor, $user);
+                } catch (AuthorizationException) {
+                    $allowed = false;
+                }
+            }
+            if (! $allowed) {
+                $token->delete();
+
+                return response()->json(['message' => 'Impersonation authorization has expired.'], 401);
+            }
+        }
+
         $idleMinutes = (int) config('sanctum.idle_expiration', 60);
 
         // A token that has never been used (no last_used_at) falls back to
@@ -56,10 +73,10 @@ class EnsureSessionActive
             $token->delete();
 
             return response()->json([
-                'type'    => '/errors/session-expired',
-                'title'   => 'Session Expired',
-                'status'  => 401,
-                'detail'  => 'Your session has expired due to inactivity. Please sign in again.',
+                'type' => '/errors/session-expired',
+                'title' => 'Session Expired',
+                'status' => 401,
+                'detail' => 'Your session has expired due to inactivity. Please sign in again.',
                 'message' => 'Your session has expired due to inactivity. Please sign in again.',
             ], 401, ['Content-Type' => 'application/problem+json']);
         }

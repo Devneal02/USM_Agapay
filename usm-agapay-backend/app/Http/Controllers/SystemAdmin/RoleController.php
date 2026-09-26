@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SystemAdmin;
 
 use App\Domain\Auth\Models\PermissionDependency;
 use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Services\PrivilegeGuard;
 use App\Domain\Auth\Services\RoleService;
 use App\Domain\Auth\Support\RoleDefaultPermissions;
 use App\Http\Controllers\Controller;
@@ -145,11 +146,14 @@ class RoleController extends Controller
      *
      * Reset a role's permissions to the seeder defaults.
      */
-    public function restoreDefaults(Role $role): JsonResponse
+    public function restoreDefaults(Role $role, Request $request): JsonResponse
     {
         $this->authorize('restoreDefaults', $role);
 
         $defaults = $this->getDefaultPermissions($role->name);
+        $guard = app(PrivilegeGuard::class);
+        $guard->role($request->user(), $role);
+        $guard->permissions($request->user(), $defaults);
 
         DB::transaction(function () use ($role, $defaults) {
             $role->syncPermissions($defaults);

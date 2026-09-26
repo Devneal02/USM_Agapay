@@ -3,7 +3,6 @@
 namespace App\Events;
 
 use App\Domain\Ticket\Models\Ticket;
-use App\Events\Concerns\SerializesTicketPayload;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
@@ -13,7 +12,7 @@ use Illuminate\Queue\SerializesModels;
 
 class TicketAssigned implements ShouldBroadcastNow, ShouldDispatchAfterCommit
 {
-    use Dispatchable, InteractsWithSockets, SerializesModels, SerializesTicketPayload;
+    use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public function __construct(
         public Ticket $ticket,
@@ -35,9 +34,8 @@ class TicketAssigned implements ShouldBroadcastNow, ShouldDispatchAfterCommit
      */
     public function broadcastWith(): array
     {
-        return [
-            'ticket_id' => $this->ticket->id,
-            'ticket' => $this->ticketPayload($this->ticket),
-        ];
+        // Existing sockets can outlive authorization. Never broadcast protected data;
+        // clients must re-fetch it through the authenticated, scoped API.
+        return ['refresh' => true];
     }
 }

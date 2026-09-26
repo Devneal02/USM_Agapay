@@ -59,26 +59,12 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// ── Response interceptor — handle 401 + consent_required globally ───────
+// ── Response interceptor — handle 401s globally ───────────────────────
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
     const body = error.response?.data;
-
-    // Consent enforcement safety net — if the backend reports that terms /
-    // privacy consent is pending (e.g. the user arrived via a deep link past
-    // the router guard, or the consent cache was stale), send them to the
-    // consent page. Consent endpoints themselves are excluded to avoid a loop.
-    if (status === 403 && body?.type === 'consent_required') {
-      const url = error.config?.url ?? '';
-      const isConsentEndpoint =
-        url.includes('/legal/consent/status') || url.includes('/legal/consent/accept');
-      if (!isConsentEndpoint && window.location.pathname !== '/consent') {
-        window.location.href = '/consent';
-      }
-      return Promise.reject(error);
-    }
 
     if (status === 401) {
       // Don't intercept the OAuth token-exchange endpoint —

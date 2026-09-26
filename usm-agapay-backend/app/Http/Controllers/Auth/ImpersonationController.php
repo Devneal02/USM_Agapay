@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Domain\Auth\Models\User;
 use App\Domain\Audit\Services\AuditLogger;
-use App\Http\Controllers\Auth\AuthController;
+use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Services\PrivilegeGuard;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -50,13 +50,14 @@ class ImpersonationController extends Controller
         }
 
         $this->authorize('impersonate', $user);
+        app(PrivilegeGuard::class)->user($actor, $user);
 
         $currentToken = $actor->currentAccessToken();
         if ($currentToken && str_starts_with((string) $currentToken->name, 'impersonation:')) {
             return response()->json(['message' => 'Nested impersonation is not allowed.'], 422);
         }
 
-        $token = $user->createToken('impersonation:'.$actor->id)->plainTextToken;
+        $token = $user->createToken('impersonation:'.$actor->id, ['*'], now()->addMinutes(60))->plainTextToken;
 
         try {
             $this->auditLogger->log(

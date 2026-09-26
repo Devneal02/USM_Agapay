@@ -1,48 +1,32 @@
 <?php
 
-use App\Domain\Ticket\Models\Ticket;
+use App\Domain\Ticket\Services\TicketService;
+use App\Http\Middleware\CheckAccountStatus;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Broadcast;
 
-Broadcast::routes(['middleware' => ['api', 'auth:sanctum']]);
+Broadcast::routes(['middleware' => [
+    'api', 'auth:sanctum', CheckAccountStatus::class,
+    'session.active', 'throttle:api-general',
+]]);
 
-Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
-});
-
-Broadcast::channel('users.{id}', function ($user, $id) {
-    return (int) $user->id === (int) $id;
-});
+Broadcast::channel('App.Models.User.{id}', fn ($user, $id) => (int) $user->id === (int) $id);
+Broadcast::channel('users.{id}', fn ($user, $id) => (int) $user->id === (int) $id);
 
 Broadcast::channel('tickets.{ticket}', function ($user, string $ticket) {
-    $ticket = Ticket::query()->find($ticket);
-
-    if (! $ticket) {
+    if (! $user->can('tickets.view') || ! $user->can('tickets.details')) {
         return false;
     }
+    try {
+        app(TicketService::class)->findVisible($user, $ticket);
 
-    if ($user->hasRole('system_admin')) {
         return true;
+    } catch (ModelNotFoundException) {
+        return false;
     }
-
-    if ($user->isClient()) {
-        return (int) $ticket->client_id === (int) $user->id;
-    }
-
-    if (in_array($user->role, ['service_staff', 'office_admin'], true)) {
-        return $user->offices()->whereKey($ticket->current_office_id)->exists();
-    }
-
-    return false;
 });
 
 Broadcast::channel('office.{officeId}', function ($user, $officeId) {
-    if ($user->hasRole('system_admin')) {
-        return true;
-    }
-
-    if (in_array($user->role, ['service_staff', 'office_admin'], true)) {
-        return $user->offices()->whereKey($officeId)->exists();
-    }
-
-    return false;
+    return $user->can('arta.view') && ($user->isSystemAdmin()
+        || $user->offices()->whereKey($officeId)->exists());
 });

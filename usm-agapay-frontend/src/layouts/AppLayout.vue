@@ -486,9 +486,6 @@
         </div>
       </Transition>
     </Teleport>
-
-    <!-- Cookie consent banner -->
-    <CookieConsentBanner />
   </div>
 
 </template>
@@ -542,7 +539,7 @@ import { useRealtime } from "@/composables/useRealtime";
 import AppNotificationBell from "@/components/AppNotificationBell.vue";
 import LanguageSwitcher from "@/components/LanguageSwitcher.vue";
 import AppConfirmDialog from "@/components/AppConfirmDialog.vue";
-import CookieConsentBanner from "@/components/CookieConsentBanner.vue";
+
 import SessionTimeoutModal from "@/components/SessionTimeoutModal.vue";
 import { useSessionTimeout } from "@/composables/useSessionTimeout";
 import {

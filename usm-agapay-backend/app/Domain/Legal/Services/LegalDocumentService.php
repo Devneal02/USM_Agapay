@@ -155,7 +155,14 @@ class LegalDocumentService
             ];
         }
 
-        $result['requires_consent'] = $requiresConsent && ! $user->consent_prompted;
+        // A recorded consent at ANY point means the user has already been
+        // through the signup-consent flow. Trust that over the `consent_prompted`
+        // flag so accepted users are never re-prompted, even if the flag was
+        // missing (e.g. accounts created before the flag existed).
+        $everConsented = UserConsent::where('user_id', $user->id)->exists();
+
+        $result['ever_consented'] = $everConsented;
+        $result['requires_consent'] = $requiresConsent && ! ($user->consent_prompted || $everConsented);
 
         return $result;
     }
@@ -164,6 +171,14 @@ class LegalDocumentService
     {
         if ($doc->status !== 'published') {
             abort(422, 'Only published documents can be accepted.');
+        }
+
+        // Any acceptance — even of an already-recorded document/version —
+        // completes the signup-consent flow. This is set up-front so users who
+        // accept (or simply have) a recorded consent are never prompted again,
+        // regardless of why the flag was previously missing.
+        if (! $user->consent_prompted) {
+            $user->update(['consent_prompted' => true]);
         }
 
         $existing = UserConsent::where('user_id', $user->id)
@@ -184,11 +199,6 @@ class LegalDocumentService
             'user_agent' => $request?->userAgent(),
             'created_at' => now(),
         ]);
-
-        // First acceptance completes the signup-consent flow; never prompt again.
-        if (! $user->consent_prompted) {
-            $user->update(['consent_prompted' => true]);
-        }
 
         $this->audit->log(
             action: 'legal.consent.accepted',

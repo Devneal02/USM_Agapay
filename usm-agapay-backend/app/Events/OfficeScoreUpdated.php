@@ -5,7 +5,6 @@ namespace App\Events;
 use App\Domain\Office\Models\OfficeStat;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -30,14 +29,14 @@ class OfficeScoreUpdated implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('office.' . $this->stat->office_id),
+            new PrivateChannel('office.'.$this->stat->office_id),
         ];
     }
 
     public function broadcastWith(): array
     {
-        return [
-            'stat' => $this->stat->toArray(),
-        ];
+        // Existing sockets can outlive authorization. Never broadcast protected data;
+        // clients must re-fetch it through the authenticated, scoped API.
+        return ['refresh' => true];
     }
 }

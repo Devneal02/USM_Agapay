@@ -3,6 +3,7 @@
 namespace App\Domain\Auth\Observers;
 
 use App\Domain\Auth\Models\User;
+use Laravel\Sanctum\PersonalAccessToken;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -30,6 +31,11 @@ class UserObserver
 
     public function saved(User $user): void
     {
+        if ($user->wasChanged('status') && ($user->isSuspended() || $user->isDisabled())) {
+            $user->tokens()->delete();
+            PersonalAccessToken::where('name', 'impersonation:'.$user->id)->delete();
+        }
+
         if (self::$disableSync) {
             return;
         }

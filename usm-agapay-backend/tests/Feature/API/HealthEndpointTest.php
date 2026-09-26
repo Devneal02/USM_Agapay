@@ -31,6 +31,9 @@ class HealthEndpointTest extends TestCase
         // /api/admin/health/detailed is gated on health.view; roles must be
         // seeded so the system_admin actor gets its Spatie role.
         $this->seed(RolePermissionSeeder::class);
+        // Never resolve a deployment's Reverb hostname from this isolated test.
+        config()->set('broadcasting.connections.reverb.options.host', '127.0.0.1');
+        config()->set('broadcasting.connections.reverb.options.port', 1);
     }
 
     public function test_detailed_endpoint_requires_system_admin(): void
@@ -100,17 +103,12 @@ class HealthEndpointTest extends TestCase
 
     public function test_detailed_endpoint_reports_degraded_when_storage_write_fails(): void
     {
-        // Use a fake disk that we make read-only to simulate a write failure.
-        config()->set('filesystems.disks.healthtest', [
-            'driver' => 'local',
-            'root' => sys_get_temp_dir().'/healthtest-'.uniqid(),
-            'throw' => true,
-        ]);
-        config()->set('filesystems.default', 'healthtest');
-
-        // Pre-create a read-only directory.
-        $root = config('filesystems.disks.healthtest.root');
-        @mkdir($root, 0500, true);
+        // Simulate the storage failure directly: Unix directory mode bits do
+        // not reliably prevent writes on Windows or when tests run as root.
+        $disk = \Mockery::mock(\Illuminate\Filesystem\FilesystemAdapter::class);
+        Storage::shouldReceive('disk')->once()->withNoArgs()->andReturn($disk);
+        $disk->shouldReceive('put')->once()
+            ->andThrow(new \RuntimeException('simulated storage outage'));
 
         $admin = User::factory()->create(['role' => 'system_admin']);
         Sanctum::actingAs($admin);
@@ -118,10 +116,8 @@ class HealthEndpointTest extends TestCase
         $response = $this->getJson('/api/admin/health/detailed');
 
         $response->assertOk();
+        $response->assertJsonPath('status', 'degraded');
         $response->assertJsonPath('checks.storage.ok', false);
-
-        // Best-effort cleanup; ignore failures.
-        @chmod($root, 0700);
-        @rmdir($root);
+        $response->assertJsonPath('checks.storage.error', 'unreachable');
     }
 }

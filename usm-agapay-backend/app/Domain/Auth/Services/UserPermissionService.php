@@ -7,7 +7,6 @@ use App\Domain\Auth\Models\User;
 use App\Domain\Notification\Models\Notification;
 use App\Events\NotificationSent;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
@@ -38,6 +37,11 @@ class UserPermissionService
      */
     public function grantPermission(User $user, string $permissionSlug, ?Request $request = null): User
     {
+        if ($request) {
+            $guard = app(PrivilegeGuard::class);
+            $guard->user($request->user(), $user);
+            $guard->permissions($request->user(), [$permissionSlug]);
+        }
         $permission = Permission::where('name', $permissionSlug)
             ->where('guard_name', 'web')
             ->first();
@@ -78,6 +82,11 @@ class UserPermissionService
      */
     public function revokePermission(User $user, string $permissionSlug, ?Request $request = null): User
     {
+        if ($request) {
+            $guard = app(PrivilegeGuard::class);
+            $guard->user($request->user(), $user);
+            $guard->permissions($request->user(), [$permissionSlug]);
+        }
         $permission = Permission::where('name', $permissionSlug)
             ->where('guard_name', 'web')
             ->first();
@@ -105,7 +114,7 @@ class UserPermissionService
 
         if (! empty($violations)) {
             throw ValidationException::withMessages([
-                'permission' => 'Cannot revoke: other direct permissions depend on it. ' . implode(', ', $violations),
+                'permission' => 'Cannot revoke: other direct permissions depend on it. '.implode(', ', $violations),
             ]);
         }
 
@@ -122,6 +131,7 @@ class UserPermissionService
      */
     private function logAuditAndNotify(User $user, string $action, array $permissionSlugs, ?Request $request): void
     {
+        $permissionSlug = implode(', ', $permissionSlugs);
         $this->auditLogger->log(
             action: $action,
             module: 'Access Control',

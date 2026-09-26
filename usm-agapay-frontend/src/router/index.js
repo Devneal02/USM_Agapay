@@ -27,7 +27,6 @@ const AccountErrorView = () => import("@/views/auth/AccountErrorView.vue");
 
 // Legal
 const LegalDocumentView = () => import("@/views/legal/LegalDocumentView.vue");
-const ConsentPage = () => import("@/views/legal/ConsentPage.vue");
 
 // Shared / client
 const DashboardView = () => import("@/views/DashboardView.vue");
@@ -121,13 +120,6 @@ const routes = [
     name: "auth-error",
     component: AccountErrorView,
     meta: { layout: "none", titleKey: "page.accountError" },
-  },
-  // Consent (authenticated, no permission required)
-  {
-    path: "/consent",
-    name: "consent",
-    component: ConsentPage,
-    meta: { requiresAuth: true, layout: "none", titleKey: "page.consent", skipConsent: true },
   },
   // ── Shared authenticated routes ────────────────────────────
   {
@@ -643,34 +635,6 @@ import { useRouteProgress } from '@/composables/useRouteProgress';
 import api from '@/services/api';
 import { useFeaturesStore } from '@/stores/features';
 import { featureKeyForPermission } from '@/config/features';
-import { useLegalStore } from '@/stores/legal';
-
-// Cache for consent status to avoid API calls on every navigation.
-// Reset on logout or after consent acceptance.
-let consentCache = { result: null, timestamp: 0 };
-const CONSENT_CACHE_TTL = 30_000; // 30 seconds
-
-async function checkConsentRequired() {
-    const now = Date.now();
-    if (consentCache.result !== null && now - consentCache.timestamp < CONSENT_CACHE_TTL) {
-        return consentCache.result;
-    }
-    try {
-        const legalStore = useLegalStore();
-        const status = await legalStore.fetchConsentStatus();
-        // The backend is authoritative: it only requires consent for a brand-new
-        // user's first signup session. Returning users are never re-prompted,
-        // even when a new document version is published.
-        const result = Boolean(status?.requires_consent);
-        consentCache = { result, timestamp: now };
-        return result;
-    } catch {
-        // If consent check fails, don't block the user — the backend
-        // middleware will enforce server-side as a safety net.
-        consentCache = { result: false, timestamp: now };
-        return false;
-    }
-}
 
 router.beforeEach(async (to) => {
   const { start } = useRouteProgress();
@@ -713,18 +677,6 @@ router.beforeEach(async (to) => {
   const requiredPermission = to.meta?.permission;
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
     return auth.safeHome();
-  }
-
-  // Consent enforcement — redirect to /consent if the user has not yet accepted
-  // the latest Terms & Conditions / Privacy Policy.  System admins bypass
-  // (mirrors the backend's EnsureConsentAccepted middleware), the consent
-  // page itself is excluded to avoid a redirect loop, and impersonation never
-  // prompts for consent — consent only appears on a real sign-up session.
-  if (!auth.isSystemAdmin && !auth.isImpersonating && !to.meta?.skipConsent) {
-    const needsConsent = await checkConsentRequired();
-    if (needsConsent) {
-      return { name: 'consent' };
-    }
   }
 
   // Feature enforcement — redirect when the feature governing this route is
@@ -789,14 +741,5 @@ router.onError((error) => {
   done();
   console.error('Router navigation error:', error);
 });
-
-// Reset consent cache on logout so next login re-checks.
-// Exposed via resetConsentCache() so the consent page can force-refresh.
-function resetConsentCache() {
-  consentCache = { result: null, timestamp: 0 };
-}
-
-// Expose for use by consent page and auth store logout
-router.resetConsentCache = resetConsentCache;
 
 export default router;

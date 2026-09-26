@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Services\PrivilegeGuard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\IndexUserRequest;
 use App\Http\Requests\User\UpdateUserRequest;
@@ -67,6 +68,12 @@ class UserController extends Controller
 
     public function update(UpdateUserRequest $request, User $user): JsonResponse
     {
+        app(PrivilegeGuard::class)->user($request->user(), $user);
+        if ($request->has('office_ids') && ! $request->user()->isSystemAdmin()) {
+            abort_if($request->user()->is($user), 403);
+            $allowed = $request->user()->offices()->pluck('offices.id')->all();
+            abort_if((bool) array_diff($request->validated('office_ids'), $allowed), 403);
+        }
         if ($request->user()->is($user) && $request->has('status') && $request->validated('status') !== 'active') {
             throw new ConflictHttpException('You cannot restrict your own account.');
         }

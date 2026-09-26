@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SystemAdmin;
 
 use App\Domain\Audit\Models\AuditLog;
 use App\Domain\Auth\Models\User;
+use App\Domain\Auth\Services\PrivilegeGuard;
 use App\Domain\Auth\Services\RoleSyncService;
 use App\Domain\Auth\Services\UserPermissionService;
 use App\Domain\Notification\Models\Notification;
@@ -87,6 +88,8 @@ class UserController extends Controller
     public function store(StoreUserRequest $request): JsonResponse
     {
         $data = $request->validated();
+        abort_unless($request->user()->can('roles.assign_role'), 403);
+        app(PrivilegeGuard::class)->role($request->user(), $data['role']);
 
         $user = User::create([
             'name' => $data['name'],
@@ -139,6 +142,7 @@ class UserController extends Controller
 
     public function destroy(User $user, Request $request): JsonResponse
     {
+        app(PrivilegeGuard::class)->user($request->user(), $user);
         if ($request->user()->is($user)) {
             throw new ConflictHttpException('You cannot delete your own account.');
         }
@@ -168,6 +172,7 @@ class UserController extends Controller
 
     public function updateStatus(Request $request, User $user): JsonResponse
     {
+        app(PrivilegeGuard::class)->user($request->user(), $user);
         $data = $request->validate([
             'status' => ['required', 'in:active,warning,suspended,disabled'],
             'reason' => ['nullable', 'string', 'max:500'],
@@ -212,7 +217,9 @@ class UserController extends Controller
 
     public function updateRole(UpdateUserRoleRequest $request, User $user): JsonResponse
     {
+        app(PrivilegeGuard::class)->user($request->user(), $user);
         $newRoleSlug = (string) $request->validated('role');
+        app(PrivilegeGuard::class)->role($request->user(), $newRoleSlug);
 
         if ($request->user()->is($user) && $newRoleSlug !== 'system_admin') {
             throw new ConflictHttpException('You cannot demote your own account.');
@@ -270,6 +277,11 @@ class UserController extends Controller
         $roleSlug = (string) $request->validated('role');
         $actor = $request->user();
         $affected = [];
+        $guard = app(PrivilegeGuard::class);
+        $guard->role($actor, $roleSlug);
+        foreach (User::whereIn('id', $userIds)->get() as $target) {
+            $guard->user($actor, $target);
+        }
 
         foreach ($userIds as $userId) {
             $user = User::find($userId);

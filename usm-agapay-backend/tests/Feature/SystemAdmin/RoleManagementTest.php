@@ -418,6 +418,12 @@ class RoleManagementTest extends TestCase
 
         $manager->givePermissionTo('roles.assign_role');
 
+        // Delegation also requires the operator to hold the role's privileges.
+        $this->putJson("/api/admin/users/{$target->id}/role", [
+            'role' => 'service_staff',
+        ])->assertForbidden();
+        $manager->givePermissionTo(Role::findByName('service_staff', 'web')->permissions);
+
         $this->putJson("/api/admin/users/{$target->id}/role", [
             'role' => 'service_staff',
         ])

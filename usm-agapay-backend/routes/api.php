@@ -76,10 +76,8 @@ Route::prefix('legal')->middleware('throttle:public-limited')->group(function ()
 });
 
 // ── Protected routes (requires valid Sanctum token) ──────────────────────
-// Auth + consent endpoints must be reachable BEFORE the user has accepted
-// terms/privacy — the frontend needs to authenticate and read the current
-// user in order to run the consent flow — so they live in a separate group
-// WITHOUT the consent middleware.
+// Auth + legal document endpoints are reachable by any authenticated user —
+// there is no consent gate anymore, so no special handling is needed.
 Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 'throttle:api-general'])->group(function () {
     // Auth
     Route::prefix('auth')->group(function () {
@@ -103,7 +101,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 
     // Feature catalog (any authenticated user — powers nav hiding + maintenance notices)
     Route::get('features', [FeatureCatalogController::class, 'index']);
 
-    // Consent
+    // Legal consent records (informational — the signup consent gate no longer exists).
     Route::prefix('legal')->group(function () {
         Route::get('consent/status', [ConsentController::class, 'status'])
             ->middleware('permission:consent.view');
@@ -112,8 +110,8 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 
     });
 });
 
-// ── Protected routes (requires valid Sanctum token + consent) ─────────────
-Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 'throttle:api-general', 'feature.enabled', 'consent'])->group(function () {
+// ── Protected routes (requires valid Sanctum token) ──────────────────────
+Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 'throttle:api-general', 'feature.enabled'])->group(function () {
     // Tickets
     Route::post('tickets/{ticket}/open', [TicketController::class, 'open'])
         ->middleware('permission:tickets.open');
@@ -122,7 +120,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 
     Route::post('tickets/{ticket}/resolve', [TicketController::class, 'resolve'])
         ->middleware('permission:tickets.resolve');
     Route::get('tickets/{ticket}/transfers', [TransferController::class, 'history'])
-        ->middleware('permission:tickets.view');
+        ->middleware(['permission:tickets.view', 'permission:tickets.details']);
     Route::post('tickets/{ticket}/cancel', [TicketController::class, 'cancel'])
         ->middleware('permission:tickets.cancel');
     Route::get('tickets/{ticket}/comments', [CommentController::class, 'index'])
@@ -153,7 +151,8 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 
     Route::post('tickets', [TicketController::class, 'store'])
         ->middleware(['permission:tickets.create', 'throttle:ticket-create', 'secure.upload']);
     Route::apiResource('tickets', TicketController::class)->only(['index', 'show'])
-        ->middleware('permission:tickets.view');
+        ->middleware('permission:tickets.view')
+        ->middlewareFor('show', 'permission:tickets.details');
     // Offices: authorization handled by OfficeController via authorizeResource + OfficePolicy.
     Route::apiResource('offices', OfficeController::class)->only(['index', 'show']);
     Route::post('offices', [OfficeController::class, 'store']);

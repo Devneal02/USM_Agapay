@@ -14,9 +14,7 @@
  *   offTicketUpdate(callback)        — unregister a callback
  *
  * Events handled internally:
- *   TicketUpdated      → patchTicketFromPush
- *   NotificationSent   → pushNotification
- *   TicketAssigned     → toastInfo
+ *   Events carry refresh signals only. Protected data always comes from the API.
  */
 
 import { onUnmounted }           from 'vue';
@@ -27,20 +25,6 @@ import { useNotificationsStore } from '@/stores/notifications';
 import { useServicesStore }      from '@/stores/services';
 import { useUiStore }            from '@/stores/ui';
 import { useAuthStore }          from '@/stores/auth';
-
-/**
- * Notification types whose arrival means the current user's roles or
- * permissions changed server-side. We refresh the auth snapshot and drop
- * any permission-sensitive caches so RBAC edits take effect immediately.
- */
-const RBAC_NOTIFICATION_TYPES = [
-    'rbac.role_permissions_changed',
-    'rbac.role_created',
-    'rbac.role_deleted',
-    'rbac.role_updated',
-    'user.permission_granted',
-    'user.permission_revoked',
-];
 
 export function useRealtime() {
     const ticketsStore       = useTicketsStore();
@@ -91,8 +75,10 @@ export function useRealtime() {
     function _startTicketPoll(ticketId) {
         if (_ticketPollTimers.has(ticketId)) return;
         const timer = setInterval(async () => {
+            const sessionToken = authStore.token;
             try {
                 const { data } = await api.get(`/tickets/${ticketId}`);
+                if (!_ticketPollTimers.has(ticketId) || authStore.token !== sessionToken) return;
                 const ticket = data.data ?? data;
                 ticketsStore.patchTicketFromPush(ticket);
                 _ticketUpdateCallbacks.forEach((cb) => cb(ticket));
@@ -153,20 +139,14 @@ export function useRealtime() {
         const channelName = `users.${userId}`;
         const channel = _subscribe(channelName);
 
-        channel.listen('.NotificationSent', (payload) => {
+        channel.listen('.NotificationSent', () => {
             _onWsConnected();
-            const n = payload.notification ?? {};
-            const type = String(n.type ?? n.data?.action ?? '').toLowerCase();
-            if (RBAC_NOTIFICATION_TYPES.includes(type)) {
-                _handleRbacChange();
-            }
-            notificationsStore.pushNotification(n);
+            _handleRbacChange();
+            notificationsStore.fetchNotifications();
         });
 
-        channel.listen('.TicketAssigned', (payload) => {
+        channel.listen('.TicketAssigned', () => {
             _onWsConnected();
-            uiStore.toastInfo(`Ticket #${payload.ticket_id} has been assigned to you.`);
-            ticketsStore.patchTicketFromPush(payload.ticket);
             ticketsStore.fetchAssignedTickets();
             ticketsStore.fetchQueue();
             ticketsStore.fetchNewTicketCount();
@@ -194,18 +174,39 @@ export function useRealtime() {
         const channelName = `tickets.${ticketId}`;
         const channel = _subscribe(channelName);
 
-        channel.listen('.TicketUpdated', (payload) => {
+        let refreshing = false;
+        let refreshAgain = false;
+        async function refreshTicket() {
+            if (refreshing) {
+                refreshAgain = true;
+                return;
+            }
+            refreshing = true;
             _onWsConnected();
-            ticketsStore.patchTicketFromPush(payload.ticket);
-            _ticketUpdateCallbacks.forEach((cb) => cb(payload.ticket));
-            _ackDelivered(payload.ticket);
-        });
-
-        channel.listen('.TicketStatusChanged', (payload) => {
-            _onWsConnected();
-            ticketsStore.patchTicketFromPush(payload.ticket);
-            uiStore.toastInfo(`Ticket status changed to: ${payload.status}`);
-        });
+            const sessionToken = authStore.token;
+            try {
+                do {
+                    refreshAgain = false;
+                    const { data } = await api.get(`/tickets/${ticketId}`);
+                    if (_channels.get(channelName) !== channel || authStore.token !== sessionToken) return;
+                    const ticket = data.data ?? data;
+                    ticketsStore.patchTicketFromPush(ticket);
+                    _ticketUpdateCallbacks.forEach((cb) => cb(ticket));
+                    _ackDelivered(ticket);
+                } while (refreshAgain);
+            } catch (err) {
+                if (_channels.get(channelName) !== channel || authStore.token !== sessionToken) return;
+                if ([401, 403, 404].includes(err.response?.status)) {
+                    _unsubscribe(channelName);
+                    _stopTicketPoll(ticketId);
+                    if (ticketsStore.current?.id === ticketId) ticketsStore.current = null;
+                }
+            } finally {
+                refreshing = false;
+            }
+        }
+        channel.listen('.TicketUpdated', refreshTicket);
+        channel.listen('.TicketStatusChanged', refreshTicket);
 
         // Start polling if WebSocket is not connected
         if (!_wsConnected) {
