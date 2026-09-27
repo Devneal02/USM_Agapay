@@ -24,6 +24,15 @@ class TicketReadService
      */
     public function markCommentSeen(TicketComment $comment, User $user): TicketCommentRead
     {
+        // System admin reads are never recorded; their oversight view of a
+        // discussion must not mark messages as seen or appear among readers.
+        if ($user->isSystemAdmin()) {
+            return TicketCommentRead::query()
+                ->where('ticket_comment_id', $comment->id)
+                ->where('user_id', $user->id)
+                ->firstOrNew();
+        }
+
         if ((int) $comment->user_id === (int) $user->id) {
             return TicketCommentRead::query()
                 ->where('ticket_comment_id', $comment->id)

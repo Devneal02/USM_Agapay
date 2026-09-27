@@ -43,10 +43,24 @@ export function useRealtime() {
     let _wsConnected            = false;
     const _ticketUpdateCallbacks = new Set();
     let _activeTicketId         = null;
+    let _activeUserId           = null;
+    let _connectionBound        = false;
+    const _connection = echo.connector?.pusher?.connection;
+
+    function _refreshNotifications() {
+        if (_activeUserId && String(authStore.user?.id) === String(_activeUserId)
+            && authStore.hasPermission('notifications.view')) {
+            notificationsStore.fetchNotifications();
+        }
+    }
+
+    function _connectionChanged({ current }) {
+        if (current !== 'connected') _onWsFailed();
+        // The private channel's subscribed callback handles reconnect catch-up.
+    }
 
     function _onWsConnected() {
         _wsConnected = true;
-        _stopNotificationPoll();
         _ticketPollTimers.forEach((timer, id) => {
             clearInterval(timer);
             _ticketPollTimers.delete(id);
@@ -59,9 +73,9 @@ export function useRealtime() {
     }
 
     function _startNotificationPoll() {
-        if (_notifPollTimer) return;
+        if (_notifPollTimer || !_activeUserId) return;
         _notifPollTimer = setInterval(() => {
-            notificationsStore.fetchNotifications();
+            _refreshNotifications();
         }, NOTIFICATION_POLL_MS);
     }
 
@@ -137,12 +151,26 @@ export function useRealtime() {
      */
     function subscribeToUserChannel(userId) {
         const channelName = `users.${userId}`;
+        if (_activeUserId === userId && _channels.has(channelName)) return _channels.get(channelName);
+        if (_activeUserId) _unsubscribe(`users.${_activeUserId}`);
+        _activeUserId = userId;
+        if (!_connectionBound && _connection) {
+            _connection.bind('state_change', _connectionChanged);
+            _connectionBound = true;
+        }
+        // Remain covered until private-channel authorization actually succeeds.
+        _startNotificationPoll();
         const channel = _subscribe(channelName);
+        channel.subscribed(() => {
+            if (_channels.get(channelName) !== channel) return;
+            _stopNotificationPoll();
+            _refreshNotifications();
+        });
 
         channel.listen('.NotificationSent', () => {
-            _onWsConnected();
+            if (_channels.get(channelName) !== channel) return;
             _handleRbacChange();
-            notificationsStore.fetchNotifications();
+            _refreshNotifications();
         });
 
         channel.listen('.TicketAssigned', () => {
@@ -262,6 +290,9 @@ export function useRealtime() {
         _ticketPollTimers.clear();
         _ticketUpdateCallbacks.clear();
         _activeTicketId = null;
+        _activeUserId = null;
+        if (_connectionBound) _connection.unbind('state_change', _connectionChanged);
+        _connectionBound = false;
         _wsConnected = false;
     }
 

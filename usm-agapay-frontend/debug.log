@@ -1,1 +1,2 @@
 [0927/230209.140:WARNING:net\spdy\spdy_session.cc:3142] Received HEADERS for invalid stream 3
+[0928/001348.125:ERROR:gpu\ipc\client\command_buffer_proxy_impl.cc:285] ContextResult::kTransientFailure: Failed to send GpuControl.CreateCommandBuffer.

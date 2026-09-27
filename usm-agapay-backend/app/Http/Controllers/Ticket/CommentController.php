@@ -65,7 +65,9 @@ class CommentController extends Controller
             ->whereKey($comment)
             ->firstOrFail();
 
-        if ($commentModel->user_id !== $request->user()->id) {
+        // System admins may view any discussion; their reads are never
+        // recorded so messages are not marked seen by oversight staff.
+        if (! $request->user()->isSystemAdmin() && $commentModel->user_id !== $request->user()->id) {
             $commentModel->forceFill([
                 'delivered_at' => $commentModel->delivered_at ?? now(),
                 'seen_at' => $commentModel->seen_at ?? now(),
@@ -101,6 +103,10 @@ class CommentController extends Controller
 
     private function markAsSeen(array $comments, $user): void
     {
+        if ($user->isSystemAdmin()) {
+            return;
+        }
+
         $now = now();
         $ids = [];
         foreach ($comments as $comment) {

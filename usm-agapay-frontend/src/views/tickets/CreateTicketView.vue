@@ -4,7 +4,6 @@
       :kicker="t('ticket.create.kicker')"
       :title="t('ticket.create.title')"
       :subtitle="t('ticket.create.subtitle')"
-      show-back
     >
     </AppPageHeader>
 

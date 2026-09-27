@@ -184,6 +184,11 @@ class TicketService
 
     public function markCommentsAsSeen(User $user, Ticket $ticket): void
     {
+        // System admins may read any discussion without marking replies seen.
+        if ($user->isSystemAdmin()) {
+            return;
+        }
+
         $now = now();
         $ids = [];
 
@@ -201,7 +206,13 @@ class TicketService
 
         if ($ids !== []) {
             TicketComment::whereIn('id', $ids)->update(['seen_at' => $now]);
-            $ticket->refresh();
+            // refresh() reloads top-level relations without their nested users,
+            // stripping discussion authors (and other nested ticket details).
+            // Update only the timestamps we wrote, preserving hydrated users.
+            foreach ($ticket->comments->whereIn('id', $ids) as $comment) {
+                $comment->seen_at = $now;
+                $comment->syncOriginalAttribute('seen_at');
+            }
         }
     }
 

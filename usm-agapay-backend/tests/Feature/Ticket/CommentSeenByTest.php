@@ -27,6 +27,30 @@ class CommentSeenByTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
     }
 
+    public function test_reading_new_discussion_messages_preserves_author_name_and_avatar(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $author = User::factory()->create([
+            'role' => 'service_staff',
+            'name' => 'Discussion Author',
+            'google_avatar_url' => 'https://lh3.googleusercontent.com/test-avatar',
+        ]);
+        $ticket = $this->createTicket($client, $this->createService());
+        $comment = $ticket->comments()->create(['user_id' => $author->id, 'body' => 'A new message']);
+        Sanctum::actingAs($client);
+
+        // First load (including a realtime refetch) marks the message seen.
+        // Both it and subsequent loads must retain the same author payload.
+        for ($read = 0; $read < 2; $read++) {
+            $response = $this->getJson("/api/tickets/{$ticket->id}")->assertOk()
+                ->assertJsonPath('data.comments.0.user.id', $author->id)
+                ->assertJsonPath('data.comments.0.user.name', 'Discussion Author')
+                ->assertJsonPath('data.comments.0.user.avatar_url', $author->avatarUrl());
+            $this->assertNotNull($response->json('data.comments.0.seen_at'));
+        }
+        $this->assertNotNull($comment->fresh()->seen_at);
+    }
+
     public function test_sender_can_list_who_has_read_their_comment(): void
     {
         $client = User::factory()->create(['role' => 'client']);
@@ -162,27 +186,70 @@ class CommentSeenByTest extends TestCase
             'body' => 'Report request.',
         ]);
 
-        // Both client and system admin read the discussion.
-        Sanctum::actingAs($client);
-        $this->getJson("/api/tickets/{$ticket->id}/comments")->assertOk();
+        // Neither the client nor the system admin has read yet.
+        $this->assertNull($comment->fresh()->seen_at);
 
+        // System admin reads the discussion; nothing is recorded because
+        // oversight reads must not mark messages as seen.
         $admin = User::factory()->create(['role' => 'system_admin']);
         $admin->assignRole('system_admin');
         Sanctum::actingAs($admin);
         $this->getJson("/api/tickets/{$ticket->id}/comments")->assertOk();
 
-        // The read record exists in the DB.
-        $this->assertDatabaseHas('ticket_comment_reads', [
+        $this->assertNull($comment->fresh()->seen_at);
+        $this->assertDatabaseMissing('ticket_comment_reads', [
             'ticket_comment_id' => $comment->id,
             'user_id' => $admin->id,
         ]);
 
-        // But the seen-by list only shows the client, not the system admin.
+        // The seen-by list is empty until a real participant reads.
+        Sanctum::actingAs($staff);
+        $this->getJson("/api/tickets/{$ticket->id}/comments/{$comment->id}/seen-by")
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        // A client reading the message marks it seen and records a read.
+        Sanctum::actingAs($client);
+        $this->getJson("/api/tickets/{$ticket->id}/comments")->assertOk();
+
+        $this->assertNotNull($comment->fresh()->seen_at);
+        $this->assertDatabaseHas('ticket_comment_reads', [
+            'ticket_comment_id' => $comment->id,
+            'user_id' => $client->id,
+        ]);
+
+        // The seen-by list only shows the client, not the system admin.
         Sanctum::actingAs($staff);
         $this->getJson("/api/tickets/{$ticket->id}/comments/{$comment->id}/seen-by")
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.user_id', $client->id);
+    }
+
+    public function test_system_admin_mark_seen_endpoint_does_not_mark_comment_seen(): void
+    {
+        $client = User::factory()->create(['role' => 'client']);
+        $service = $this->createService();
+        $ticket = $this->createTicket($client, $service);
+
+        $comment = $ticket->comments()->create([
+            'user_id' => $client->id,
+            'body' => 'Please respond.',
+        ]);
+
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        $admin->assignRole('system_admin');
+        Sanctum::actingAs($admin);
+
+        $this->postJson("/api/tickets/{$ticket->id}/comments/{$comment->id}/seen")
+            ->assertOk();
+
+        $this->assertNull($comment->fresh()->seen_at);
+        $this->assertNull($comment->fresh()->delivered_at);
+        $this->assertDatabaseMissing('ticket_comment_reads', [
+            'ticket_comment_id' => $comment->id,
+            'user_id' => $admin->id,
+        ]);
     }
 
     private function createService(): UniversityService

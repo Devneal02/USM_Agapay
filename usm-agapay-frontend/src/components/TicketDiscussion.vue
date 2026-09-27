@@ -98,7 +98,7 @@
           <!-- Attachment -->
           <div 
             v-else-if="item.type === 'attachment'" 
-            class="flex flex-col gap-1"
+            class="flex flex-col gap-1 max-w-full min-w-0"
           >
             <!-- Image Thumbnail -->
             <div 
@@ -120,7 +120,7 @@
             <!-- Non-Image Attachment (PDF, DOCX, etc.) -->
             <div 
               v-else 
-              class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-card shadow-sm max-w-sm transition-colors hover:bg-accent/50 group"
+              class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-card shadow-sm max-w-full sm:max-w-sm min-w-0 transition-colors hover:bg-accent/50 group"
               :class="[isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm', isPreviewable(item.mimeType) ? 'cursor-pointer' : '']"
               @click="isPreviewable(item.mimeType) && loadedUrls[item.id] && (selectedImage = item)"
             >
@@ -260,7 +260,7 @@
         <div 
           v-for="(file, index) in stagedFiles" 
           :key="file.id" 
-          class="flex items-center gap-2 bg-muted/50 border border-border rounded-md p-1.5 pr-2 w-[200px] shadow-sm group relative"
+          class="flex items-center gap-2 bg-muted/50 border border-border rounded-md p-1.5 pr-2 w-[200px] max-w-full shadow-sm group relative"
         >
           <img v-if="isImage(file.type)" :src="getStagedFileUrl(file)" class="w-9 h-9 rounded object-cover border border-border/50 shrink-0" />
           <div v-else class="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-border/50">

@@ -17,7 +17,8 @@ const echo = new Echo({
     authorizer: (channel, options) => {
         return {
             authorize: (socketId, callback) => {
-                axios.post(import.meta.env.VITE_API_URL.replace('/api', '/broadcasting/auth'), {
+                const apiBase = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+                axios.post(apiBase.replace(/\/api$/, '') + '/broadcasting/auth', {
                     socket_id: socketId,
                     channel_name: channel.name
                 }, {

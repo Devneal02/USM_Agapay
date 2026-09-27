@@ -144,7 +144,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { Bell } from 'lucide-vue-next';
 import { useNotificationsStore } from '@/stores/notifications';
@@ -177,7 +177,7 @@ const previewItems = computed(() => notifications.items.slice(0, PREVIEW_LIMIT))
 
 function toggle() {
   open.value = !open.value;
-  if (open.value && !notifications.items.length) {
+  if (open.value) {
     notifications.fetchNotifications();
   }
 }
@@ -236,10 +236,16 @@ const vClickOutside = {
 };
 
 onMounted(() => {
+  window.addEventListener('focus', refreshNotifications);
   if (!notifications.items.length) {
     notifications.fetchNotifications();
   }
 });
+
+function refreshNotifications() {
+  if (authStore.isAuthenticated && authStore.hasPermission('notifications.view')) notifications.fetchNotifications();
+}
+onUnmounted(() => window.removeEventListener('focus', refreshNotifications));
 </script>
 
 <style scoped>

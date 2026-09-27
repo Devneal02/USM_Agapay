@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import api from '@/services/api';
+import { useAuthStore } from '@/stores/auth';
 
 const HIDDEN_NOTIFICATION_TYPES = [
     'rbac.role_permissions_changed',
@@ -14,6 +15,8 @@ const isVisible = (n) =>
     !HIDDEN_NOTIFICATION_TYPES.includes((n.data?.action ?? '').toLowerCase());
 
 export const useNotificationsStore = defineStore('notifications', () => {
+    const auth = useAuthStore();
+    let requestVersion = 0;
     const items      = ref([]);
     const loading    = ref(false);
     const loadingMore = ref(false);
@@ -26,7 +29,18 @@ export const useNotificationsStore = defineStore('notifications', () => {
     const unreadCount = computed(() => items.value.filter((n) => !n.read_at).length);
     const hasUnread  = computed(() => unreadCount.value > 0);
 
+    watch(() => auth.token, () => {
+        requestVersion++;
+        items.value = [];
+        page.value = lastPage.value = 1;
+        total.value = 0;
+        loading.value = loadingMore.value = false;
+        error.value = null;
+    });
+
     async function fetchNotifications(reset = true) {
+        const version = ++requestVersion;
+        const token = auth.token;
         if (reset) {
             page.value = 1;
         }
@@ -38,6 +52,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
                 params: { page: page.value, per_page: 20 },
             });
             const body = response.data;
+            if (version !== requestVersion || token !== auth.token) return;
             const fetched = (body.data ?? body).filter(isVisible);
 
             if (reset) {
@@ -52,22 +67,26 @@ export const useNotificationsStore = defineStore('notifications', () => {
             total.value = body.total ?? fetched.length;
             lastPage.value = body.last_page ?? 1;
         } catch (err) {
+            if (version !== requestVersion || token !== auth.token) return;
             error.value = err.response?.data?.message ?? 'Failed to load notifications.';
             if (!reset) page.value--;
         } finally {
-            loading.value = false;
+            if (version === requestVersion) loading.value = false;
         }
     }
 
     async function fetchMore() {
         if (loadingMore.value || !hasMore.value) return;
         loadingMore.value = true;
+        const version = requestVersion;
+        const token = auth.token;
         page.value++;
         try {
             const response = await api.get('/notifications', {
                 params: { page: page.value, per_page: 20 },
             });
             const body = response.data;
+            if (version !== requestVersion || token !== auth.token) return;
             const fetched = (body.data ?? body).filter(isVisible);
             const existingIds = new Set(items.value.map((n) => n.id));
             for (const n of fetched) {
@@ -76,6 +95,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
             total.value = body.total ?? items.value.length;
             lastPage.value = body.last_page ?? 1;
         } catch (err) {
+            if (version !== requestVersion || token !== auth.token) return;
             page.value--;
             throw err;
         } finally {
