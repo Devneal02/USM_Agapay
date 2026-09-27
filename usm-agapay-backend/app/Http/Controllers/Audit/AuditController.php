@@ -24,7 +24,7 @@ class AuditController extends Controller
         ]);
 
         $query = AuditLog::query()
-            ->with('actor')
+            ->with(['actor' => fn ($q) => $q->withTrashed()])
             ->latest('created_at');
 
         if ($request->filled('actor_id')) {
@@ -63,7 +63,7 @@ class AuditController extends Controller
     public function show(string $id): JsonResponse
     {
         return response()->json([
-            'data' => $this->payload(AuditLog::query()->with('actor')->findOrFail($id)),
+            'data' => $this->payload(AuditLog::query()->with(['actor' => fn ($q) => $q->withTrashed()])->findOrFail($id)),
         ]);
     }
 

@@ -55,7 +55,7 @@
 </template>
 
 <script setup>
-import { computed, toRef } from "vue";
+import { toRef } from "vue";
 import api from "@/services/api";
 import WidgetShell from "@/modules/dashboard/widgets/WidgetShell.vue";
 import { usePageContext } from "@/composables/usePageContext";
@@ -69,14 +69,15 @@ const props = defineProps({
 const { context } = usePageContext();
 const { t } = useI18n();
 
-const officeId = computed(() => context.value.officeIds.at(-1) ?? null);
+
 
 const { loading, error, data, retry } = useWidgetLoader(
   async () => {
-    const res = await api.get(`/offices/${officeId.value}/staff`, {
-      params: { context: "assign" },
-    });
-    return Array.isArray(res.data.data) ? res.data.data : [];
+    const responses = await Promise.all(context.value.officeIds.map(id =>
+      api.get(`/offices/${id}/staff`, { params: { context: "assign" } })
+    ));
+    const members = responses.flatMap(res => Array.isArray(res.data.data) ? res.data.data : []);
+    return [...new Map(members.map(member => [member.id, member])).values()];
   },
   { initialData: [], refreshSignal: toRef(props, "refreshKey") },
 );

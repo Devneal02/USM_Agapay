@@ -145,12 +145,14 @@ class AuthBoundaryTest extends TestCase
         Socialite::shouldReceive('driver')->with('google')->once()->andReturn($provider);
         $state = str_repeat('d', 64);
         $secret = str_repeat('e', 64);
-        Cache::put('oauth_state:'.$state, ['mode' => 'login', 'binding' => hash('sha256', $secret)], 60);
-        $response = $this->withUnencryptedCookie(OAuthFlow::COOKIE, $secret)
+        $cookie = OAuthFlow::COOKIE.'_'.$state;
+        Cache::put('oauth_state:'.$state, ['mode' => 'login', 'binding' => hash('sha256', $secret), 'cookie' => $cookie], 60);
+        $response = $this->withUnencryptedCookie($cookie, $secret)
             ->get('/api/auth/google/callback?state='.$state)->assertRedirect();
         parse_str(parse_url($response->headers->get('Location'), PHP_URL_QUERY), $query);
         $this->assertArrayHasKey('code', $query);
-        $this->withCredentials()->postJson('/api/auth/token', ['code' => $query['code']])->assertOk()->assertJsonPath('user.id', $user->id);
+        $this->withCredentials()->postJson('/api/auth/token', ['code' => $query['code']])->assertOk()
+            ->assertJsonPath('user.id', $user->id)->assertCookieExpired($cookie);
         $this->assertFalse(Cache::has('oauth_state:'.$state));
         $this->assertFalse(Cache::has('oauth_code:'.$query['code']));
     }

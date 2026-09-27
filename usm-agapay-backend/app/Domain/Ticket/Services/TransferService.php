@@ -159,7 +159,7 @@ class TransferService
     {
         $this->visibleTicketsQuery($user)->findOrFail($ticketId);
 
-        return TicketTransfer::with(['originService', 'destinationService', 'originOffice', 'destinationOffice', 'transferredBy'])
+        return TicketTransfer::with(['originService', 'destinationService', 'originOffice', 'destinationOffice', 'transferredBy' => fn ($q) => $q->withTrashed()])
             ->where('ticket_id', $ticketId)
             ->orderByDesc('transferred_at')
             ->paginate($perPage);
@@ -185,19 +185,19 @@ class TransferService
     private function loadTicket(Ticket $ticket): Ticket
     {
         return $ticket->load([
-            'client',
+            'client' => fn ($q) => $q->withTrashed(),
             'service',
             'office',
             'originOffice',
             'currentOffice',
-            'assignment.staff',
-            'assignment.assignedBy',
+            'assignment.staff' => fn ($q) => $q->withTrashed(),
+            'assignment.assignedBy' => fn ($q) => $q->withTrashed(),
             'transfers.originService',
             'transfers.destinationService',
             'transfers.originOffice',
             'transfers.destinationOffice',
-            'transfers.transferredBy',
-            'activities.actor',
+            'transfers.transferredBy' => fn ($q) => $q->withTrashed(),
+            'activities.actor' => fn ($q) => $q->withTrashed(),
         ]);
     }
 }

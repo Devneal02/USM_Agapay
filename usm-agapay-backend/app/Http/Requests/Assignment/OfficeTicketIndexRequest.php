@@ -37,6 +37,7 @@ class OfficeTicketIndexRequest extends FormRequest
     {
         return [
             'status' => ['nullable', 'string', 'max:255'],
+            'office_id' => ['nullable', 'integer', 'exists:offices,id'],
             'assigned_staff_id' => ['nullable', 'integer', 'exists:users,id'],
             'arta_status' => ['nullable', 'string', 'in:on_track,warning,breach'],
             'search' => ['nullable', 'string', 'max:100'],

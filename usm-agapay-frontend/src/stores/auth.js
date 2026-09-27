@@ -22,20 +22,12 @@
  */
 
 import { defineStore } from 'pinia';
-import { ref, computed } from 'vue';
+import { ref, computed, onScopeDispose } from 'vue';
 import api from '@/services/api';
 import { normalizeProfile } from '@/modules/presentation/profiles';
 import { getFirstAccessibleRoute } from '@/config/navigation';
 import { useFeaturesStore } from '@/stores/features';
 import { featureKeyForPermission } from '@/config/features';
-
-function readImpersonator() {
-    try {
-        return JSON.parse(localStorage.getItem('agapay_impersonator') ?? 'null');
-    } catch {
-        return null;
-    }
-}
 
 export const useAuthStore = defineStore('auth', () => {
     // ── State ────────────────────────────────────────────────────
@@ -44,12 +36,12 @@ export const useAuthStore = defineStore('auth', () => {
     const loading = ref(false);
     const error   = ref(null);
     const warning = ref(false);
-    const impersonator = ref(readImpersonator());
+    const impersonator = ref(null);
 
     // ── Getters ──────────────────────────────────────────────────
     const isAuthenticated = computed(() => !!token.value);
 
-    const isImpersonating = computed(() => !!impersonator.value);
+    const isImpersonating = computed(() => !!token.value && !!user.value && !!impersonator.value);
 
     const role = computed(() => user.value?.role ?? null);
 
@@ -80,6 +72,7 @@ export const useAuthStore = defineStore('auth', () => {
         error.value   = null;
         try {
             const { data } = await api.post('/auth/login', { email, password });
+            _clearImpersonation();
             _setToken(data.token);
             user.value    = data.user;
             warning.value = !!data.warning;
@@ -113,6 +106,7 @@ export const useAuthStore = defineStore('auth', () => {
         error.value   = null;
         try {
             const { data } = await api.post('/auth/token', { code });
+            _clearImpersonation();
             _setToken(data.token);
             user.value    = data.user;
             warning.value = !!data.warning;
@@ -144,6 +138,7 @@ export const useAuthStore = defineStore('auth', () => {
         error.value   = null;
         try {
             const { data } = await api.post('/auth/demo', { role: roleName });
+            _clearImpersonation();
             _setToken(data.token);
             user.value    = data.user;
             warning.value = !!data.warning;
@@ -184,25 +179,36 @@ export const useAuthStore = defineStore('auth', () => {
      * so the session can be restored on stop, then swaps in the new token.
      */
     async function startImpersonation(userId) {
+        if (loading.value || isImpersonating.value) throw new Error('A session switch is already in progress.');
         loading.value = true;
-        error.value   = null;
+        error.value = null;
+        const adminToken = token.value;
+        let issuedToken = null;
         try {
-            localStorage.setItem('agapay_admin_token', token.value);
             const { data } = await api.post(`/admin/users/${userId}/impersonate`);
-            _setToken(data.token);
-            user.value    = data.user;
+            issuedToken = data.token;
+            // Validate using the new bearer token before changing active identity.
+            const profile = await api.get('/auth/me', { authToken: issuedToken, skipSessionHandling: true });
+            if (String(profile.data.id) !== String(userId) || !profile.data.impersonator) {
+                throw new Error('The impersonation session could not be verified.');
+            }
+            if (token.value !== adminToken || localStorage.getItem('agapay_token') !== adminToken) {
+                throw new Error('Your session changed. Please try again.');
+            }
+            localStorage.setItem('agapay_admin_token', adminToken);
+            localStorage.setItem('agapay_impersonator', JSON.stringify(profile.data.impersonator));
+            _setToken(issuedToken);
+            user.value = profile.data;
             warning.value = !!data.warning;
-            impersonator.value = data.impersonator ?? null;
-            localStorage.setItem('agapay_impersonator', JSON.stringify(impersonator.value));
-            
+            impersonator.value = profile.data.impersonator;
             return data;
         } catch (err) {
-            localStorage.removeItem('agapay_admin_token');
-            error.value = err.response?.data?.message ?? 'Could not impersonate that user.';
+            if (issuedToken) {
+                await api.post('/auth/impersonation/stop', {}, { authToken: issuedToken, skipSessionHandling: true }).catch(() => {});
+            }
+            error.value = err.response?.data?.message ?? err.message ?? 'Could not impersonate that user.';
             throw err;
-        } finally {
-            loading.value = false;
-        }
+        } finally { loading.value = false; }
     }
 
     /**
@@ -213,27 +219,23 @@ export const useAuthStore = defineStore('auth', () => {
      */
     async function stopImpersonation() {
         loading.value = true;
+        const adminToken = localStorage.getItem('agapay_admin_token');
         try {
-            await api.post('/auth/impersonation/stop');
-        } catch {
-            // swallow — restore local session regardless
-        } finally {
-            const adminToken = localStorage.getItem('agapay_admin_token');
-            localStorage.removeItem('agapay_admin_token');
-            localStorage.removeItem('agapay_impersonator');
-            impersonator.value = null;
-
+            try {
+                await api.post('/auth/impersonation/stop', {}, { skipSessionHandling: true });
+            } catch (err) {
+                if (![401, 403].includes(err.response?.status)) throw err;
+            }
+            _clearImpersonation();
+            user.value = null;
             if (adminToken) {
                 _setToken(adminToken);
                 await fetchMe();
             } else {
                 _clearToken();
-                user.value    = null;
                 warning.value = false;
             }
-            
-            loading.value = false;
-        }
+        } finally { loading.value = false; }
     }
 
     /**
@@ -243,18 +245,23 @@ export const useAuthStore = defineStore('auth', () => {
      */
     async function fetchMe() {
         if (!token.value) return;
+        const requestedToken = token.value;
         loading.value = true;
         try {
             const { data, headers } = await api.get('/auth/me');
-            user.value    = data;
+            if (token.value !== requestedToken) return;
+            user.value = data;
             warning.value = !!headers['x-account-warning'] || data.warning;
-        } catch {
-            _clearToken();
-            user.value    = null;
-            warning.value = false;
-        } finally {
-            loading.value = false;
-        }
+            impersonator.value = data.impersonator ?? null;
+            if (!impersonator.value) _clearImpersonation();
+        } catch (err) {
+            if (token.value !== requestedToken) return;
+            if ([401, 403].includes(err.response?.status)) {
+                _clearToken();
+                user.value = null;
+                warning.value = false;
+            } else throw err;
+        } finally { loading.value = false; }
     }
 
     /**
@@ -313,6 +320,12 @@ export const useAuthStore = defineStore('auth', () => {
         localStorage.setItem('agapay_token', t);
     }
 
+    function _clearImpersonation() {
+        localStorage.removeItem('agapay_admin_token');
+        localStorage.removeItem('agapay_impersonator');
+        impersonator.value = null;
+    }
+
     function _clearToken() {
         token.value = null;
         localStorage.removeItem('agapay_token');
@@ -332,7 +345,8 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     function safeHome() {
-        return getFirstAccessibleRoute({
+        if (!token.value) return '/login';
+        const destination = getFirstAccessibleRoute({
             role: role.value,
             hasPermission,
             userOffices: user.value?.offices ?? [],
@@ -343,7 +357,12 @@ export const useAuthStore = defineStore('auth', () => {
                 return features.statusOf(featureKeyForPermission(permissionSlug)) === "active";
             },
         });
+        return destination === '/login' ? '/no-access' : destination;
     }
+
+    const onSessionEnded = () => { _clearToken(); user.value = null; warning.value = false; };
+    window.addEventListener('agapay:session-ended', onSessionEnded);
+    onScopeDispose(() => window.removeEventListener('agapay:session-ended', onSessionEnded));
 
     return {
         // state

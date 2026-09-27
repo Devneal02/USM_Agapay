@@ -356,7 +356,7 @@
       @cancel="deleteModalOpen = false"
     >
       <template #description>
-        Are you sure you want to delete <strong class="text-foreground">{{ deleteTarget?.name }}</strong>? This action cannot be undone.
+        {{ t('admin.users.deleteModal.description', { name: deleteTarget?.name }) }}
       </template>
     </AppConfirmDialog>
     <StatusToggleModal
@@ -624,6 +624,7 @@ function confirmDelete(user) {
 }
 
 const canImpersonate = (user) =>
+    !auth.isImpersonating &&
     auth.hasPermission('users.impersonate') &&
     user.role !== 'system_admin' &&
     user.id !== auth.user?.id &&

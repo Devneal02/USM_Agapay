@@ -112,7 +112,7 @@ class AdminLegalController extends Controller
         $this->authorize('view', $legal_document);
 
         return response()->json([
-            'data' => $this->payload($legal_document->load(['createdBy', 'updatedBy'])),
+            'data' => $this->payload($legal_document->load(['createdBy' => fn ($q) => $q->withTrashed(), 'updatedBy' => fn ($q) => $q->withTrashed()])),
         ]);
     }
 

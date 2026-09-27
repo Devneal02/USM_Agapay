@@ -53,9 +53,11 @@ class GoogleController extends Controller
 
         $state = Str::random(64);
         $browserSecret = Str::random(64);
+        $cookie = OAuthFlow::COOKIE.'_'.$state;
         Cache::put("oauth_state:{$state}", [
             'mode' => $mode,
             'binding' => hash('sha256', $browserSecret),
+            'cookie' => $cookie,
         ], now()->addMinutes(10));
 
         /** @var string $url */
@@ -66,7 +68,7 @@ class GoogleController extends Controller
             ->getTargetUrl();
 
         return response()->json(['redirect_url' => $url])->cookie(
-            OAuthFlow::COOKIE,
+            $cookie,
             $browserSecret, 10, '/api/auth', null,
             $request->isSecure() || app()->environment('production'), true, false, 'lax',
         );
@@ -81,7 +83,7 @@ class GoogleController extends Controller
      */
     public function callback(Request $request): RedirectResponse
     {
-        $spaBase = rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/');
+        $spaBase = rtrim(config('services.google.frontend_url'), '/');
 
         $state = (string) $request->query('state', '');
 
@@ -165,6 +167,7 @@ class GoogleController extends Controller
                 'user_id' => $user->id,
                 'warning' => $user->isWarning(),
                 'binding' => $stateData['binding'],
+                'cookie' => $stateData['cookie'] ?? OAuthFlow::COOKIE,
             ],
             now()->addSeconds(60),
         );

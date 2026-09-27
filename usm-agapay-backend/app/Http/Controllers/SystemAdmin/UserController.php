@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
@@ -168,6 +169,8 @@ class UserController extends Controller
             'created_at' => now(),
         ]);
 
+        $user->tokens()->delete();
+        PersonalAccessToken::where('name', 'impersonation:'.$user->id)->delete();
         $user->delete();
 
         return response()->json(['message' => 'User deleted successfully.']);

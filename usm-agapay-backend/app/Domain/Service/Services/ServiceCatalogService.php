@@ -87,11 +87,14 @@ class ServiceCatalogService
     {
         $isManagementView = filter_var($filters['manage'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
-        if ($isManagementView && $actor->hasPermissionTo('office.services.edit')) {
-            $officeIds = $actor->offices()->pluck('offices.id');
-
-            if ($officeIds->isNotEmpty()) {
-                $query->whereIn('office_id', $officeIds);
+        if ($isManagementView && $actor->can('office.services.view')) {
+            // Preserve the assigned-office default for callers without an
+            // explicit selection. System admins can manage the full catalog.
+            if (empty($filters['office_id']) && ! $actor->isSystemAdmin()) {
+                $officeIds = $actor->offices()->pluck('offices.id');
+                if ($officeIds->isNotEmpty()) {
+                    $query->whereIn('office_id', $officeIds);
+                }
             }
 
             return;

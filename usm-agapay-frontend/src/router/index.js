@@ -79,6 +79,12 @@ const ZefrView = () => import("@/views/.hidden/ZefrView.vue");
 
 // ── Route definitions ─────────────────────────────────────────
 const routes = [
+  {
+    path: '/no-access',
+    name: 'no-access',
+    component: () => import('@/views/auth/NoAccessView.vue'),
+    meta: { requiresAuth: true, layout: 'app' },
+  },
   // ── Public / auth ─────────────────────────────────────────
   // Legal (public, no auth)
   {
@@ -650,6 +656,8 @@ router.beforeEach(async (to) => {
 
   // Public routes
   if (!to.meta?.requiresAuth) {
+    // The callback must exchange its code even when a previous token exists.
+    if (isOAuthCallback) return true;
     // Redirect authenticated users away from /login
     // (but not if safeHome() would send them back here)
     if (to.name === 'login' && auth.isAuthenticated) {

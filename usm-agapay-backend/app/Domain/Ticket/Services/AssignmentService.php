@@ -156,27 +156,27 @@ class AssignmentService
      */
     public function listForOffice(User $admin, array $filters, array $statuses, int $perPage): LengthAwarePaginator
     {
-        $officeIds = $admin->isSystemAdmin()
-            ? null
-            : $admin->offices()->pluck('offices.id');
+        $officeIds = $admin->offices()->pluck('offices.id');
 
         $query = Ticket::query()
             ->with([
-                'client',
+                'client' => fn ($q) => $q->withTrashed(),
                 'service',
                 'office',
                 'originOffice',
                 'currentOffice',
                 'artaMetric',
-                'claim.claimedBy',
-                'assignment.staff',
-                'assignment.assignedBy',
+                'claim.claimedBy' => fn ($q) => $q->withTrashed(),
+                'assignment.staff' => fn ($q) => $q->withTrashed(),
+                'assignment.assignedBy' => fn ($q) => $q->withTrashed(),
             ])
             ->latest();
 
-        // Scope to admin's offices (system admins see all)
-        if ($officeIds !== null) {
-            $query->whereIn('current_office_id', $officeIds);
+        // The office queue is membership-scoped for every role. Global ticket
+        // oversight remains available through the main tickets endpoint.
+        $query->whereIn('current_office_id', $officeIds);
+        if (! empty($filters['office_id'])) {
+            $query->where('current_office_id', $filters['office_id']);
         }
 
         // Filter by status
@@ -217,14 +217,14 @@ class AssignmentService
     {
         $query = Ticket::query()
             ->with([
-                'client',
+                'client' => fn ($q) => $q->withTrashed(),
                 'service',
                 'office',
                 'originOffice',
                 'currentOffice',
                 'artaMetric',
-                'assignment.staff',
-                'assignment.assignedBy',
+                'assignment.staff' => fn ($q) => $q->withTrashed(),
+                'assignment.assignedBy' => fn ($q) => $q->withTrashed(),
             ])
             ->whereHas('assignment', function (Builder $q) use ($staff): void {
                 $q->where('staff_id', $staff->id);
@@ -265,8 +265,8 @@ class AssignmentService
     private function validateStaffForOffice(int $staffId, Ticket $ticket): User
     {
         $staff = User::query()
-            ->where('role', 'service_staff')
-            ->where('status', 'active')
+            ->permission('tickets.resolve')
+            ->whereIn('status', ['active', 'warning'])
             ->findOrFail($staffId);
 
         $staffBelongsToOffice = $staff->offices()
@@ -401,23 +401,23 @@ class AssignmentService
     private function loadTicket(Ticket $ticket): Ticket
     {
         return $ticket->load([
-            'client',
+            'client' => fn ($q) => $q->withTrashed(),
             'service',
             'office',
             'originOffice',
             'currentOffice',
             'artaMetric',
-            'claim.claimedBy',
-            'assignment.staff',
-            'assignment.assignedBy',
-            'comments.user',
-            'attachments.user',
+            'claim.claimedBy' => fn ($q) => $q->withTrashed(),
+            'assignment.staff' => fn ($q) => $q->withTrashed(),
+            'assignment.assignedBy' => fn ($q) => $q->withTrashed(),
+            'comments.user' => fn ($q) => $q->withTrashed(),
+            'attachments.user' => fn ($q) => $q->withTrashed(),
             'transfers.originOffice',
             'transfers.destinationOffice',
             'transfers.originService',
             'transfers.destinationService',
-            'transfers.transferredBy',
-            'activities.actor',
+            'transfers.transferredBy' => fn ($q) => $q->withTrashed(),
+            'activities.actor' => fn ($q) => $q->withTrashed(),
         ]);
     }
 }

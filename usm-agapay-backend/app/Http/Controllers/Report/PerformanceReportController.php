@@ -110,23 +110,19 @@ class PerformanceReportController extends Controller
         $user = $request->user();
         $this->authorizeOfficeAccess($user);
 
-        $officeId = $request->input('office_id');
-        if (!$officeId) {
-            if ($user->hasRole('system_admin')) {
-                $officeId = Office::first()?->id;
-            } else {
-                $officeId = $user->offices()->first()?->id;
+        $validated = $request->validate(['office_id' => ['nullable', 'integer', 'exists:offices,id']]);
+        $officeId = $validated['office_id'] ?? null;
+        if (! $officeId) {
+            $memberships = $user->offices()->pluck('offices.id');
+            if ($memberships->count() !== 1) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'office_id' => 'Select an office explicitly. No single assigned office is available.',
+                ]);
             }
+            $officeId = $memberships->sole();
         }
-
-        if (!$officeId) {
-            return response()->json(['message' => 'No office found.'], 404);
-        }
-
-        if (!$user->hasRole('system_admin')) {
-            if (!$user->offices()->whereKey($officeId)->exists()) {
-                return response()->json(['message' => 'Forbidden.'], 403);
-            }
+        if (! $user->isSystemAdmin() && ! $user->offices()->whereKey($officeId)->exists()) {
+            abort(403, 'Forbidden.');
         }
 
         $metrics = $this->officeService->metricsForOffice((int) $officeId, $request->only([

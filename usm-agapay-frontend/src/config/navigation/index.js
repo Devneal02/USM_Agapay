@@ -22,6 +22,7 @@ export { coreNavigation, getCoreNavigation, UNIVERSAL_ITEMS, adminModules, getVi
  * @returns {string} first accessible route path, or '/login' if none
  */
 export function getFirstAccessibleRoute({ role, hasPermission, userOffices = [], presentationProfile, isFeatureEnabled }) {
+    const activeOfficeId = userOffices.at(-1)?.id ?? null;
     const featureOk = isFeatureEnabled ?? (() => true);
     const core = getCoreNavigation(role, presentationProfile).filter(
         (item) => (!item.permission || hasPermission(item.permission)) && featureOk(item.permission),

@@ -1106,7 +1106,7 @@
       },
       "deleteModal": {
         "title": "Delete User",
-        "description": "Are you sure you want to delete {name}? This action cannot be undone."
+        "description": "Deactivate {name}? They will no longer be able to sign in, but their tickets and history are kept."
       },
       "impersonate": "Impersonate",
       "impersonateModal": {
@@ -1125,7 +1125,7 @@
         "statusUpdated": "Status updated to {status}.",
         "roleAssigned": "Role updated to {role}.",
         "userCreated": "User created successfully.",
-        "userDeleted": "User deleted successfully.",
+        "userDeleted": "User deactivated.",
         "impersonated": "Now viewing as {name}"
       }
     },

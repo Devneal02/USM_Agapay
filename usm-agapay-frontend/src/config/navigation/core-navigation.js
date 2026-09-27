@@ -11,7 +11,7 @@ import {
   Settings,
   HelpCircle,
   UserCheck,
-  Wrench,
+  Layers,
   Star,
   ClipboardCheck,
   Info,
@@ -128,7 +128,7 @@ export const coreNavigation = {
       name: "office-services",
       labelKey: "nav.items.officeServices",
       to: "DYNAMIC_OFFICE_SERVICES",
-      icon: Wrench,
+      icon: Layers,
       group: "Office",
       permission: "office.services.view",
     },
@@ -259,5 +259,8 @@ export function getCoreNavigation(role, presentationProfile) {
     ? role
     : PROFILE_BASE_ROLE[normalizeProfile(presentationProfile)] ?? Roles.CLIENT;
 
-  return coreNavigation[key] ?? [];
+  // Office tools are available to every presentation profile. Callers filter
+  // each entry by permission; assignment only chooses the default office.
+  const officeTools = coreNavigation[Roles.OFFICE_ADMIN].filter(item => item.group === 'Office');
+  return [...(coreNavigation[key] ?? []).filter(item => item.group !== 'Office'), ...officeTools];
 }

@@ -50,7 +50,7 @@ const api = axios.create({
 
 // ── Request interceptor — attach Bearer token + sync locale ───
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("agapay_token");
+  const token = config.authToken ?? localStorage.getItem("agapay_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -67,46 +67,13 @@ api.interceptors.response.use(
     const body = error.response?.data;
 
     if (status === 401) {
-      // Don't intercept the OAuth token-exchange endpoint —
-      // OAuthCallbackView handles those errors itself.
+      // Identity probes and stop/recovery handle their own failures without
+      // tearing down the currently active session.
       const url = error.config?.url ?? '';
-      if (url.endsWith('/auth/token')) {
+      if (error.config?.skipSessionHandling || ['/auth/token', '/auth/login', '/auth/demo'].some(path => url.endsWith(path))) {
         return Promise.reject(error);
       }
 
-      // While impersonating, an otherwise-legit 401 can surface from a request
-      // that raced the admin→impersonation token swap (e.g. an in-flight poll
-      // or a request issued just around the swap). The impersonation token
-      // itself is valid server-side, so we must NOT treat this as a session
-      // loss: clearing the token and hard-reloading to /login would destroy
-      // the impersonation that was just started (and leave the "show banner
-      // again after re-login" mess). Instead, leave state untouched and let
-      // the caller handle the error.
-      let impersonating = false;
-      try {
-        const raw = localStorage.getItem("agapay_impersonator");
-        impersonating = !!raw && raw !== "null" && raw !== "undefined";
-      } catch {
-        // localStorage unavailable — treat as not impersonating
-      }
-      if (impersonating) {
-        return Promise.reject(error);
-      }
-
-      // A 401 can also arrive from a request that raced an impersonation
-      // STOP: the stop endpoint revokes the impersonation token, but any
-      // request already in flight (a ticket poll, a notification refresh, a
-      // Realtime channel subscription) still carries that revoked token and
-      // will be rejected with 401. By that point the impersonator banner flag
-      // has already been cleared and the admin token restored, so the guard
-      // above no longer applies. Such a stale 401 is NOT a session loss —
-      // the freshly-restored admin session is healthy.
-      //
-      // Detect it by comparing the bearer token the failing request used
-      // against the CURRENT token. If they differ, the request was issued
-      // with an outdated token (the revoked impersonation token) and must not
-      // destroy the restored session. Only when the failing token still
-      // matches the current one is this a genuine session loss.
       let requestToken = null;
       let currentToken = null;
       try {
@@ -121,11 +88,14 @@ api.interceptors.response.use(
         // localStorage unavailable — treat as no current token
       }
 
-      if (requestToken && currentToken && requestToken !== currentToken) {
+      if (!requestToken || requestToken !== currentToken) {
         return Promise.reject(error);
       }
 
       localStorage.removeItem("agapay_token");
+      localStorage.removeItem("agapay_admin_token");
+      localStorage.removeItem("agapay_impersonator");
+      window.dispatchEvent(new Event('agapay:session-ended'));
       // Avoid circular import — navigate via window.location
       if (window.location.pathname !== "/login") {
         window.location.href = "/login";

@@ -23,7 +23,7 @@ class CommentController extends Controller
 
         $perPage = min(max((int) $request->integer('per_page', 20), 1), 100);
         $comments = $ticket->comments()
-            ->with('user')
+            ->with(['user' => fn ($q) => $q->withTrashed()])
             ->latest()
             ->paginate($perPage);
 

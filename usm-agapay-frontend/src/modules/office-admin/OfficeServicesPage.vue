@@ -9,6 +9,8 @@
         <button
           type="button"
           class="btn btn-primary rounded-full transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          v-can="'office.services.create'"
+          :disabled="!resolvedOfficeId"
           @click="openForm(null)"
         >
           <Plus :size="16" />
@@ -16,6 +18,8 @@
         </button>
       </template>
     </AppPageHeader>
+
+    <OfficeAssignmentNotice />
 
     <!-- Loading -->
     <div
@@ -101,7 +105,7 @@
 
             <td class="px-4 py-3 text-right">
               <TableActionMenu v-slot="{ close }">
-                <button type="button" @click="openStatusModal(svc); close()">
+                <button type="button" v-can="'office.services.edit'" @click="openStatusModal(svc); close()">
                   <ToggleLeft :size="14" />
                   Change Status
                 </button>
@@ -183,8 +187,8 @@
 
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import OfficeAssignmentNotice from "@/components/OfficeAssignmentNotice.vue";
+import { computed, onMounted, ref, watch } from "vue";
 import {
   AlertCircle,
   Loader2,
@@ -205,13 +209,10 @@ import StatusBadge from "@/components/StatusBadge.vue";
 import StatusToggleModal from "@/components/StatusToggleModal.vue";
 import { apiErrorMessage, formatDate } from "@/utils/format";
 
-const props = defineProps({
-  officeId: { type: [String, Number], default: null },
-});
+
 
 const auth = useAuthStore();
 const ui = useUiStore();
-const route = useRoute();
 
 const services = ref([]);
 const isLoading = ref(false);
@@ -224,15 +225,15 @@ const editingService = ref(null);
 const deleteModalOpen = ref(false);
 const serviceToDelete = ref(null);
 
-const resolvedOfficeId = computed(() => {
-  if (props.officeId) return Number(props.officeId);
-  if (route.params.officeId) return Number(route.params.officeId);
-  return null;
-});
+const resolvedOfficeId = computed(() => Number(auth.user?.offices?.[0]?.id) || null);
 
+let loadSequence = 0;
 async function fetchServices() {
+  const requestId = ++loadSequence;
+  services.value = [];
+  errorMessage.value = "";
   if (!resolvedOfficeId.value) {
-    errorMessage.value = "No office selected. Please navigate from the sidebar.";
+    isLoading.value = false;
     return;
   }
 
@@ -241,18 +242,21 @@ async function fetchServices() {
 
   try {
     const { data } = await api.get("/services", {
-      params: { office_id: resolvedOfficeId.value, per_page: 100 },
+      params: { office_id: resolvedOfficeId.value, manage: true, per_page: 100 },
     });
+    if (requestId !== loadSequence) return;
     services.value = Array.isArray(data.data) ? data.data : [];
   } catch (error) {
+    if (requestId !== loadSequence) return;
     errorMessage.value =
       error.response?.data?.message || "Failed to load services.";
   } finally {
-    isLoading.value = false;
+    if (requestId === loadSequence) isLoading.value = false;
   }
 }
 
 onMounted(fetchServices);
+watch(resolvedOfficeId, () => { isFormOpen.value = false; statusModalOpen.value = false; deleteModalOpen.value = false; fetchServices(); });
 
 function openForm(svc) {
   editingService.value = svc;

@@ -8,7 +8,7 @@
     >
       <template #actions>
         <div class="flex items-center gap-2">
-          <ReportExportDropdown scope="office" :params="activeFilters" />
+          <ReportExportDropdown v-if="selectedOfficeId" scope="office" :params="activeFilters" />
           <button
             type="button"
             class="btn btn-ghost text-sm px-3 h-9 transition-transform duration-150 hover:scale-105 active:scale-95"
@@ -21,6 +21,14 @@
         </div>
       </template>
     </AppPageHeader>
+
+    <label class="block text-sm mb-4">
+      Office
+      <select v-model="selectedOfficeId" class="select w-full mt-1" @change="loadData">
+        <option value="" disabled>Select an assigned office</option>
+        <option v-for="office in assignedOffices" :key="office.id" :value="office.id">{{ office.name }}</option>
+      </select>
+    </label>
 
     <ReportFilters
       :statuses="statusOptions"
@@ -167,6 +175,10 @@ import { useI18n } from '@/composables/useI18n';
 import { titleCase } from '@/utils/format';
 
 
+import { useAuthStore } from '@/stores/auth';
+const auth = useAuthStore();
+const assignedOffices = computed(() => auth.user?.offices ?? []);
+const selectedOfficeId = ref(assignedOffices.value.length === 1 ? assignedOffices.value[0].id : '');
 const reports = usePerformanceReportsStore();
 const servicesStore = useServicesStore();
 const { t } = useI18n();
@@ -175,7 +187,8 @@ const { t } = useI18n();
 const loading = ref(false);
 const error = ref(null);
 const officeData = ref(null);
-const activeFilters = ref({});
+const filters = ref({});
+const activeFilters = computed(() => ({ ...filters.value, office_id: selectedOfficeId.value || undefined }));
 const statusOptions = [
   { value: 'open', label: t('status.open') },
   { value: 'in_progress', label: t('status.in_progress') },
@@ -197,6 +210,11 @@ onUnmounted(() => {
 
 async function loadData() {
   if (_unmounted) return;
+  officeData.value = null;
+  if (!selectedOfficeId.value) {
+    error.value = 'Select one of your assigned offices to view its performance.';
+    return;
+  }
   loading.value = true;
   error.value = null;
 
@@ -213,8 +231,8 @@ async function loadData() {
   }
 }
 
-function handleFilter(filters) {
-  activeFilters.value = filters;
+function handleFilter(nextFilters) {
+  filters.value = nextFilters;
   loadData();
 }
 

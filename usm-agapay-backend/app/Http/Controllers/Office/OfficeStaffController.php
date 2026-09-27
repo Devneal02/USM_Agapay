@@ -18,12 +18,23 @@ class OfficeStaffController extends Controller
 {
     public function index(Request $request, Office $office): JsonResponse
     {
-        $this->authorize('viewStaff', $office);
+        $assignmentContext = $request->input('context') === 'assign';
+        if ($assignmentContext) {
+            abort_unless($request->user()->can('tickets.assign'), 403);
+            abort_unless($request->user()->isSystemAdmin() || $request->user()->offices()->whereKey($office->id)->exists(), 403);
+        } else {
+            $this->authorize('viewStaff', $office);
+        }
 
         $query = $office->staff()
-            ->where('role', 'service_staff')
             ->with('offices')
             ->orderBy('name');
+
+        if ($assignmentContext) {
+            $query->permission('tickets.resolve')->whereIn('status', ['active', 'warning']);
+        } else {
+            $query->where('role', 'service_staff');
+        }
 
         if ($request->input('context') === 'assign') {
             $query->withCount([

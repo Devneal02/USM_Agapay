@@ -100,7 +100,7 @@ class AuthController extends Controller
             'token' => $token,
             'warning' => $payload['warning'] ?? false,
             'user' => self::formatUser($user->load('offices')),
-        ]);
+        ])->withoutCookie($payload['cookie'] ?? OAuthFlow::COOKIE, '/api/auth');
     }
 
     /**
@@ -238,7 +238,15 @@ class AuthController extends Controller
         /** @var User $user */
         $user = $request->user()->load('offices');
 
-        return response()->json(self::formatUser($user));
+        $data = self::formatUser($user);
+        $data['impersonator'] = null;
+        $tokenName = (string) $user->currentAccessToken()?->name;
+        if (str_starts_with($tokenName, 'impersonation:')) {
+            $actor = User::find((int) substr($tokenName, strlen('impersonation:')));
+            $data['impersonator'] = $actor ? $actor->only(['id', 'name', 'email']) : null;
+        }
+
+        return response()->json($data);
     }
 
     /**
@@ -319,16 +327,15 @@ class AuthController extends Controller
             'created_at' => $user->created_at?->toISOString(),
         ];
 
-        // Include office info for staff users
-        if (in_array($user->role, ['service_staff', 'office_admin', 'system_admin'], true)) {
-            $data['offices'] = $user->relationLoaded('offices')
-                ? $user->offices->map(fn ($o) => [
-                    'id' => $o->id,
-                    'name' => $o->name,
-                    'code' => $o->code ?? null,
-                ])->values()->all()
-                : [];
-        }
+        // Membership is independent of role: clients and custom roles may also
+        // be assigned an office and granted office-management permissions.
+        $data['offices'] = $user->relationLoaded('offices')
+            ? $user->offices->map(fn ($o) => [
+                'id' => $o->id,
+                'name' => $o->name,
+                'code' => $o->code ?? null,
+            ])->values()->all()
+            : [];
 
         return $data;
     }

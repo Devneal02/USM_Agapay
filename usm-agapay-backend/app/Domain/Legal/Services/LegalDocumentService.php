@@ -20,7 +20,7 @@ class LegalDocumentService
     public function list(array $filters, int $perPage): LengthAwarePaginator
     {
         $query = LegalDocument::query()
-            ->with(['createdBy', 'updatedBy'])
+            ->with(['createdBy' => fn ($q) => $q->withTrashed(), 'updatedBy' => fn ($q) => $q->withTrashed()])
             ->latest();
 
         $this->applyFilters($query, $filters);
@@ -30,7 +30,7 @@ class LegalDocumentService
 
     public function find(LegalDocument $doc): LegalDocument
     {
-        return $doc->load(['createdBy', 'updatedBy']);
+        return $doc->load(['createdBy' => fn ($q) => $q->withTrashed(), 'updatedBy' => fn ($q) => $q->withTrashed()]);
     }
 
     public function createDraft(array $data, ?User $user = null): LegalDocument
@@ -60,7 +60,7 @@ class LegalDocumentService
             'updated_by' => $user?->id,
         ]);
 
-        return $doc->refresh()->load(['createdBy', 'updatedBy']);
+        return $doc->refresh()->load(['createdBy' => fn ($q) => $q->withTrashed(), 'updatedBy' => fn ($q) => $q->withTrashed()]);
     }
 
     public function publish(LegalDocument $doc, ?Request $request = null): LegalDocument
@@ -89,7 +89,7 @@ class LegalDocumentService
                 request: $request,
             );
 
-            return $doc->refresh()->load(['createdBy', 'updatedBy']);
+            return $doc->refresh()->load(['createdBy' => fn ($q) => $q->withTrashed(), 'updatedBy' => fn ($q) => $q->withTrashed()]);
         });
     }
 
@@ -111,7 +111,7 @@ class LegalDocumentService
             request: $request,
         );
 
-        return $doc->refresh()->load(['createdBy', 'updatedBy']);
+        return $doc->refresh()->load(['createdBy' => fn ($q) => $q->withTrashed(), 'updatedBy' => fn ($q) => $q->withTrashed()]);
     }
 
     public function getLatestPublished(string $type): ?LegalDocument
@@ -222,7 +222,7 @@ class LegalDocumentService
     public function history(string $type): Collection
     {
         return LegalDocument::where('type', $type)
-            ->with(['createdBy', 'updatedBy'])
+            ->with(['createdBy' => fn ($q) => $q->withTrashed(), 'updatedBy' => fn ($q) => $q->withTrashed()])
             ->orderByDesc('version')
             ->get();
     }

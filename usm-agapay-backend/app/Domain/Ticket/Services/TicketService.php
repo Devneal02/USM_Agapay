@@ -51,7 +51,16 @@ class TicketService
     public function listFor(User $user, array $filters, array $statuses, int $perPage): LengthAwarePaginator
     {
         $query = $this->visibleTicketsQuery($user)
-            ->with(['client', 'service', 'office', 'originOffice', 'currentOffice', 'artaMetric', 'assignment.staff', 'assignment.assignedBy'])
+            ->with([
+                'client' => fn ($q) => $q->withTrashed(),
+                'service',
+                'office',
+                'originOffice',
+                'currentOffice',
+                'artaMetric',
+                'assignment.staff' => fn ($q) => $q->withTrashed(),
+                'assignment.assignedBy' => fn ($q) => $q->withTrashed(),
+            ])
             ->latest();
 
         $this->applyFilters($query, $filters, $statuses);
@@ -153,22 +162,22 @@ class TicketService
     {
         return $this->visibleTicketsQuery($user)
             ->with([
-                'client',
+                'client' => fn ($q) => $q->withTrashed(),
                 'service',
                 'office',
                 'originOffice',
                 'currentOffice',
                 'artaMetric',
-                'assignment.staff',
-                'assignment.assignedBy',
-                'comments.user',
-                'attachments.user',
+                'assignment.staff' => fn ($q) => $q->withTrashed(),
+                'assignment.assignedBy' => fn ($q) => $q->withTrashed(),
+                'comments.user' => fn ($q) => $q->withTrashed(),
+                'attachments.user' => fn ($q) => $q->withTrashed(),
                 'transfers.originOffice',
                 'transfers.destinationOffice',
                 'transfers.originService',
                 'transfers.destinationService',
-                'transfers.transferredBy',
-                'activities.actor',
+                'transfers.transferredBy' => fn ($q) => $q->withTrashed(),
+                'activities.actor' => fn ($q) => $q->withTrashed(),
             ])
             ->findOrFail($ticketId);
     }
@@ -691,22 +700,22 @@ class TicketService
     private function loadTicket(Ticket $ticket): Ticket
     {
         return $ticket->load([
-            'client',
+            'client' => fn ($q) => $q->withTrashed(),
             'service',
             'office',
             'originOffice',
             'currentOffice',
             'artaMetric',
-            'assignment.staff',
-            'assignment.assignedBy',
-            'comments.user',
-            'attachments.user',
+            'assignment.staff' => fn ($q) => $q->withTrashed(),
+            'assignment.assignedBy' => fn ($q) => $q->withTrashed(),
+            'comments.user' => fn ($q) => $q->withTrashed(),
+            'attachments.user' => fn ($q) => $q->withTrashed(),
             'transfers.originOffice',
             'transfers.destinationOffice',
             'transfers.originService',
             'transfers.destinationService',
-            'transfers.transferredBy',
-            'activities.actor',
+            'transfers.transferredBy' => fn ($q) => $q->withTrashed(),
+            'activities.actor' => fn ($q) => $q->withTrashed(),
             'evaluation',
         ]);
     }
@@ -752,19 +761,18 @@ class TicketService
     {
         $recipientIds = collect();
 
-        if (! $actor->hasPermissionTo('tickets.open') && ! $actor->hasPermissionTo('tickets.resolve')) {
-            $permission = $action === 'ticket.created' ? 'tickets.transfer' : 'tickets.open';
-
-            $recipientIds = clone User::permission($permission)
-                ->where('status', 'active')
+        // Delivery depends on the destination office, not the submitter's role.
+        if ($action === 'ticket.created' || $action === 'ticket.transferred') {
+            $recipientIds = User::permission('tickets.assign')
+                ->whereIn('status', ['active', 'warning'])
                 ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
                 ->pluck('id');
-        } else {
+        }
+        if ($action !== 'ticket.created') {
             $recipientIds->push($ticket->client_id);
-
-            if ($action === 'ticket.transferred') {
+            if (! $actor->hasPermissionTo('tickets.open') && ! $actor->hasPermissionTo('tickets.resolve')) {
                 $recipientIds = $recipientIds->merge(User::permission('tickets.open')
-                    ->where('status', 'active')
+                    ->whereIn('status', ['active', 'warning'])
                     ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
                     ->pluck('id'));
             }

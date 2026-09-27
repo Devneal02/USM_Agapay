@@ -19,7 +19,7 @@
           v-can="'offices.schedule.edit'"
           type="button"
           class="btn btn-primary"
-          :disabled="saving || loading"
+          :disabled="saving || loading || !resolvedOfficeId"
           @click="save"
         >
           <Save v-if="!saving" :size="15" aria-hidden="true" />
@@ -29,6 +29,9 @@
       </template>
     </AppPageHeader>
 
+    <OfficeAssignmentNotice />
+
+    <fieldset :disabled="!resolvedOfficeId || !auth.hasPermission('offices.schedule.edit')">
     <!-- Info note -->
     <div class="border border-border bg-muted/30 text-foreground p-4 rounded-xl mb-4 flex gap-3">
       <AlertCircle class="shrink-0 mt-0.5 text-blue-500" :size="18" />
@@ -43,10 +46,7 @@
       <span>{{ error }}</span>
     </div>
 
-    <div v-if="!officeMeta && !loading" class="warning-strip mb-4" role="alert">
-      <AlertCircle :size="18" aria-hidden="true" />
-      <span>{{ t('office.schedules.missingOfficeWarning') }}</span>
-    </div>
+
 
     <section class="panel">
       <div class="panel-header">
@@ -229,14 +229,15 @@
       </div>
 
     </section>
+    </fieldset>
   </div>
 </template>
 
 
 
 <script setup>
+import OfficeAssignmentNotice from "@/components/OfficeAssignmentNotice.vue";
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
 import {
   AlertCircle, ArrowRight, Ban, CalendarDays, Clock,
   Copy, Loader2, RefreshCcw, Save, Sunrise, Sunset,
@@ -246,7 +247,6 @@ import AppPageHeader from '@/components/AppPageHeader.vue';
 import SkeletonLoader from '@/components/animations/SkeletonLoader.vue';
 import api from '@/services/api';
 import { useAuthStore } from '@/stores/auth';
-import { useOfficesStore } from '@/stores/offices';
 import { useDirtyStore } from '@/stores/dirty';
 import { useUiStore } from '@/stores/ui';
 import { useI18n } from '@/composables/useI18n';
@@ -266,13 +266,9 @@ const dayLabels = computed(() => [
 
 
 
-const props = defineProps({
-  officeId: { type: String, default: null },
-});
 
-const route = useRoute();
+
 const auth = useAuthStore();
-const offices = useOfficesStore();
 const dirtyStore = useDirtyStore();
 const ui = useUiStore();
 
@@ -307,18 +303,9 @@ watch(rows, () => {
   dirtyStore.setScheduleDirty(dirty);
 }, { deep: true });
 
-const resolvedOfficeId = computed(() => {
-  if (props.officeId) return Number(props.officeId);
-  if (route.params.officeId) return Number(route.params.officeId);
-  return null;
-});
+const resolvedOfficeId = computed(() => Number(auth.user?.offices?.[0]?.id) || null);
 
-const officeMeta = computed(() => {
-  if (! resolvedOfficeId.value) return null;
-  return offices.items.find((o) => o.id === resolvedOfficeId.value)
-      ?? auth.user?.offices?.find((o) => o.id === resolvedOfficeId.value)
-      ?? null;
-});
+
 
 const pageTitle = computed(() => {
   return t('office.schedules.title');
@@ -416,17 +403,11 @@ function computeDuration(open, close) {
 
 /* ── Data ────────────────────────────────────────────────── */
 onMounted(async () => {
-  await Promise.all([offices.fetchOffices(), load()]);
+  await load();
 });
 
 // Skip the initial value — onMounted already calls load().
-let initialResolved = true;
-watch(resolvedOfficeId, async (id) => {
-  if (initialResolved) { initialResolved = false; return; }
-  if (id) {
-    try { await load(); } catch { /* load handles its own error state */ }
-  }
-});
+watch(resolvedOfficeId, () => load());
 
 onUnmounted(() => {
   dirtyStore.setScheduleDirty(false);
@@ -446,9 +427,12 @@ function applySchedule(incoming) {
   dirtyStore.setScheduleDirty(false);
 }
 
+let loadSequence = 0;
 async function load() {
+  const requestId = ++loadSequence;
+  applySchedule(Array.from({ length: 7 }, (_, day_of_week) => ({ day_of_week, is_closed: true })));
   if (! resolvedOfficeId.value) {
-    error.value = t('office.schedules.noOfficeSelected', 'No office selected.');
+    error.value = null;
     loading.value = false;
     return;
   }
@@ -456,12 +440,14 @@ async function load() {
   error.value = null;
   try {
     const { data } = await api.get(`/offices/${resolvedOfficeId.value}/schedules`);
+    if (requestId !== loadSequence) return;
     const incoming = data.data ?? [];
     applySchedule(incoming);
   } catch (err) {
+    if (requestId !== loadSequence) return;
     error.value = apiErrorMessage(err, t('office.schedules.errors.loadFailed', 'Failed to load schedule.'));
   } finally {
-    loading.value = false;
+    if (requestId === loadSequence) loading.value = false;
   }
 }
 

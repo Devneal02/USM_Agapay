@@ -773,7 +773,7 @@ async function handleStopImpersonation() {
     if (authStore.user?.id) {
       realtime.subscribeToUserChannel(authStore.user.id);
     }
-    router.push({ name: "admin-users" });
+    router.push(authStore.isAuthenticated ? authStore.safeHome() : '/login');
   } catch (err) {
     ui.toastError(
       t("auth.impersonation.stopError", "Could not end impersonation") + ": " + (err.response?.data?.message ?? ""),

@@ -160,7 +160,7 @@ onMounted(async () => {
   if (code) {
     isCompletingGoogleSignIn.value = true;
     try {
-      const data = await auth.loginWithGoogle(code);
+      await auth.loginWithGoogle(code);
       await router.replace(auth.safeHome());
       return;
     } catch (err) {
@@ -192,9 +192,14 @@ onMounted(async () => {
       localError.value = msg ?? t("login.errors.generic");
       ui.toastError(localError.value);
     } finally {
-      const query = { ...route.query };
-      delete query.code;
-      router.replace({ query });
+      isCompletingGoogleSignIn.value = false;
+      // Successful navigation already removed the code. Never start another
+      // navigation against the destination from the callback's cleanup.
+      if (route.name === 'login' && route.query.code === code) {
+        const query = { ...route.query };
+        delete query.code;
+        await router.replace({ query });
+      }
     }
   }
 

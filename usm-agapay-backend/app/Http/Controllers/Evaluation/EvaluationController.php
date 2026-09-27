@@ -17,7 +17,7 @@ class EvaluationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $query = TicketEvaluation::query()
-            ->with(['client', 'template', 'ticket.service'])
+            ->with(['client' => fn ($q) => $q->withTrashed(), 'template', 'ticket.service'])
             ->orderByDesc('submitted_at');
 
         if ($request->filled('template_id')) {
@@ -112,7 +112,7 @@ class EvaluationController extends Controller
     public function show(int $id): JsonResponse
     {
         $evaluation = TicketEvaluation::query()
-            ->with(['client', 'template.questions', 'ticket.service', 'responses'])
+            ->with(['client' => fn ($q) => $q->withTrashed(), 'template.questions', 'ticket.service', 'responses'])
             ->findOrFail($id);
 
         return (new \App\Http\Resources\TicketEvaluationResource($evaluation))->response();

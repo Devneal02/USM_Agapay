@@ -15,11 +15,32 @@ use Spatie\Permission\Models\Permission;
  * restoring a role in the UI always reproduces exactly the seeded set.
  *
  * The system-admin set is computed dynamically — every permission except
- * tickets.create. tickets.view is granted so system admins can browse all
- * tickets across the system (scope = all tickets via visibleTicketsQuery).
+ * the office tooling (schedule, services, staff) and ticket submission
+ * (tickets.create), because system admin is limited to oversight. tickets.view
+ * is granted so system admins can browse all tickets across the system
+ * (scope = all tickets via visibleTicketsQuery).
  */
 final class RoleDefaultPermissions
 {
+    /**
+     * Permissions never granted to the system_admin role by default. These
+     * may be granted ad hoc when a system admin also operates an office.
+     *
+     * @var array<string>
+     */
+    private const SYSTEM_ADMIN_EXCLUDED = [
+        'tickets.create',
+        'offices.schedule.view',
+        'offices.schedule.edit',
+        'office.staff.view',
+        'office.staff.add',
+        'office.staff.remove',
+        'office.services.view',
+        'office.services.create',
+        'office.services.edit',
+        'office.services.delete',
+        'services.available',
+    ];
     /**
      * Static default permission slugs for every built-in role except
      * system_admin, which is resolved dynamically by {@see for()}.
@@ -110,7 +131,7 @@ final class RoleDefaultPermissions
     {
         if ($roleSlug === 'system_admin') {
             return Permission::query()->pluck('name')->reject(
-                fn (string $name) => in_array($name, ['tickets.create'], true),
+                fn (string $name) => in_array($name, self::SYSTEM_ADMIN_EXCLUDED, true),
             )->values()->all();
         }
 

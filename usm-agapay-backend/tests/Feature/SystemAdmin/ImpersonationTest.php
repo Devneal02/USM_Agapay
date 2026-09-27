@@ -5,6 +5,7 @@ namespace Tests\Feature\SystemAdmin;
 use App\Domain\Auth\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -15,6 +16,25 @@ use Tests\TestCase;
 class ImpersonationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_production_bearer_session_identifies_impersonation_and_restores_admin(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+        $admin = User::factory()->create(['role' => 'system_admin']);
+        $target = User::factory()->create(['role' => 'client']);
+        $adminToken = $admin->createToken('admin-session')->plainTextToken;
+        $token = $this->withToken($adminToken)->postJson("/api/admin/users/{$target->id}/impersonate")
+            ->assertOk()->json('token');
+
+        Auth::forgetGuards();
+        $this->withToken($token)->getJson('/api/auth/me')->assertOk()
+            ->assertJsonPath('id', $target->id)->assertJsonPath('impersonator.id', $admin->id);
+        $this->withToken($token)->postJson('/api/auth/impersonation/stop')->assertOk();
+
+        Auth::forgetGuards();
+        $this->withToken($adminToken)->getJson('/api/auth/me')->assertOk()
+            ->assertJsonPath('id', $admin->id)->assertJsonPath('impersonator', null);
+    }
 
     protected function setUp(): void
     {
@@ -75,7 +95,7 @@ class ImpersonationTest extends TestCase
             'name' => 'impersonation:'.$admin->id,
         ]);
 
-        \Illuminate\Support\Facades\Auth::forgetGuards();
+        Auth::forgetGuards();
 
         $stopResponse = $this->withToken($impersonationToken)
             ->postJson('/api/auth/impersonation/stop');

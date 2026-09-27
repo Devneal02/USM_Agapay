@@ -14,6 +14,7 @@ import {
   FileWarning,
   Palette,
   SlidersHorizontal,
+  Wrench,
   LayoutTemplate,
   ClipboardList,
   MonitorDot,
@@ -48,7 +49,7 @@ export const adminModules = [
   {
     name: "admin-settings",
     labelKey: "nav.items.siteSettings",
-    icon: SlidersHorizontal,
+    icon: Wrench,
     group: "Management",
     children: [
       {

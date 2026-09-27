@@ -151,7 +151,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 
     Route::match(['put', 'patch'], 'offices/{office}', [OfficeController::class, 'update']);
     Route::delete('offices/{office}', [OfficeController::class, 'destroy']);
     Route::get('offices/{office}/staff', [OfficeStaffController::class, 'index'])
-        ->middleware('permission:office.staff.view');
+        ->middleware('permission:office.staff.view|tickets.assign');
     Route::get('offices/{office}/staff/search', [OfficeStaffController::class, 'search'])
         ->middleware('permission:office.staff.view');
     Route::post('offices/{office}/staff', [OfficeStaffController::class, 'store'])
@@ -167,7 +167,7 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 
     // Office-admin assignment queue (permission-gated per route)
     Route::prefix('office')->group(function () {
         Route::get('tickets', [AssignmentController::class, 'officeIndex'])
-            ->middleware('permission:tickets.view');
+            ->middleware(['permission:tickets.view', 'permission:tickets.assign']);
         Route::post('tickets/{ticket}/assign', [AssignmentController::class, 'assign'])
             ->middleware(['permission:tickets.assign', 'office.access']);
         Route::patch('tickets/{ticket}/reassign', [AssignmentController::class, 'reassign'])

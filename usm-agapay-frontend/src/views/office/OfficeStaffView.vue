@@ -11,6 +11,7 @@
           v-can="'office.staff.add'"
           type="button"
           class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          :disabled="!resolvedOfficeId"
           @click="openAddStaff"
         >
           <UserPlus :size="16" aria-hidden="true" />
@@ -32,15 +33,14 @@
       </template>
     </AppPageHeader>
 
+    <OfficeAssignmentNotice />
+
     <div v-if="error" class="error-strip mb-4" role="alert">
       <AlertCircle :size="18" aria-hidden="true" />
       <span>{{ error }}</span>
     </div>
 
-    <div v-if="!officeMeta && !loading" class="warning-strip mb-4" role="alert">
-      <AlertCircle :size="18" aria-hidden="true" />
-      <span>{{ t("office.staff.missingOfficeWarning") }}</span>
-    </div>
+
 
     <!-- Loading -->
     <div
@@ -267,8 +267,8 @@
 
 
 <script setup>
+import OfficeAssignmentNotice from "@/components/OfficeAssignmentNotice.vue";
 import { computed, onMounted, ref, watch } from "vue";
-import { useRoute } from "vue-router";
 import {
   AlertCircle,
   ArrowRightLeft,
@@ -289,18 +289,13 @@ import TableActionMenu from "@/components/TableActionMenu.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import api from "@/services/api";
 import { useAuthStore } from "@/stores/auth";
-import { useOfficesStore } from "@/stores/offices";
 import { useUiStore } from "@/stores/ui";
 import { useI18n } from "@/composables/useI18n";
 import { apiErrorMessage, formatDate, getAvatarInitials } from "@/utils/format";
 
-const props = defineProps({
-  officeId: { type: String, default: null },
-});
 
-const route = useRoute();
+
 const auth = useAuthStore();
-const offices = useOfficesStore();
 const ui = useUiStore();
 const { t } = useI18n();
 
@@ -317,20 +312,9 @@ const addingUserId = ref(null);
 const removeModalOpen = ref(false);
 const removingItem = ref(null);
 
-const resolvedOfficeId = computed(() => {
-  if (props.officeId) return Number(props.officeId);
-  if (route.params.officeId) return Number(route.params.officeId);
-  return null;
-});
+const resolvedOfficeId = computed(() => Number(auth.user?.offices?.[0]?.id) || null);
 
-const officeMeta = computed(() => {
-  if (!resolvedOfficeId.value) return null;
-  return (
-    offices.items.find((o) => o.id === resolvedOfficeId.value) ??
-    auth.user?.offices?.find((o) => o.id === resolvedOfficeId.value) ??
-    null
-  );
-});
+
 
 const pageTitle = computed(() => t("office.staff.title"));
 const pageSubtitle = computed(() => t("office.staff.subtitle"));
@@ -343,10 +327,22 @@ watch(searchQuery, () => {
 });
 
 onMounted(async () => {
-  await Promise.all([offices.fetchOffices(), loadStaff()]);
+  await loadStaff();
 });
 
+watch(resolvedOfficeId, () => {
+  addModalOpen.value = false;
+  removeModalOpen.value = false;
+  removingItem.value = null;
+  searchResults.value = [];
+  loadStaff();
+});
+
+let loadSequence = 0;
 async function loadStaff() {
+  const requestId = ++loadSequence;
+  staffItems.value = [];
+  error.value = null;
   if (!resolvedOfficeId.value) {
     loading.value = false;
     return;
@@ -356,14 +352,16 @@ async function loadStaff() {
   error.value = null;
   try {
     const { data } = await api.get(`/offices/${resolvedOfficeId.value}/staff`);
+    if (requestId !== loadSequence) return;
     staffItems.value = data.data ?? [];
   } catch (err) {
+    if (requestId !== loadSequence) return;
     error.value = apiErrorMessage(
       err,
       t("office.staff.errors.loadFailed", "Failed to load office staff."),
     );
   } finally {
-    loading.value = false;
+    if (requestId === loadSequence) loading.value = false;
   }
 }
 

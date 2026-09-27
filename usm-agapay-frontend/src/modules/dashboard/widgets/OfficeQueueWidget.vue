@@ -24,12 +24,11 @@
 </template>
 
 <script setup>
-import { computed, toRef } from "vue";
+import { toRef } from "vue";
 import { RouterLink } from "vue-router";
 import api from "@/services/api";
 import WidgetShell from "@/modules/dashboard/widgets/WidgetShell.vue";
 import TicketListItem from "@/modules/dashboard/widgets/TicketListItem.vue";
-import { usePageContext } from "@/composables/usePageContext";
 import { useWidgetLoader } from "@/composables/useWidgetLoader";
 import { useI18n } from "@/composables/useI18n";
 
@@ -37,17 +36,15 @@ const props = defineProps({
   refreshKey: { type: Number, default: 0 },
 });
 
-const { context } = usePageContext();
 const { t } = useI18n();
 
-const officeId = computed(() => context.value.officeIds.at(-1) ?? null);
+
 
 const { loading, error, data, retry } = useWidgetLoader(
   async () => {
-    const res = await api.get("/tickets", {
+    const res = await api.get("/office/tickets", {
       params: {
-        status: "open,in_progress",
-        office_id: officeId.value,
+        status: "submitted,open,in_progress",
         per_page: 10,
       },
     });
