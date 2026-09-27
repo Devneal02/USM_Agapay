@@ -44,12 +44,6 @@
           <div class="min-w-0">
             <h2 class="text-sm font-semibold text-foreground">
               {{ t('notifications.bell.title') }}
-              <span
-                v-if="notifications.unreadCount > 0"
-                class="ml-1 text-muted-foreground font-mono-tabular"
-              >
-                {{ t('notifications.bell.newSuffix', { count: notifications.unreadCount }) }}
-              </span>
             </h2>
           </div>
           <button

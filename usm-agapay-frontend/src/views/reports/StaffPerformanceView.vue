@@ -201,7 +201,7 @@ const servicesStore = useServicesStore();
 const { t } = useI18n();
 
 
-const loading = ref(false);
+const loading = ref(true);
 const error = ref(null);
 const staffData = ref(null);
 const activeFilters = ref({});
@@ -218,8 +218,10 @@ const categoryOptions = computed(() =>
 
 let _unmounted = false;
 onMounted(async () => {
-  try { await servicesStore.fetchServices({ per_page: 250 }); } catch { /* non-critical */ }
-  await loadData();
+  await Promise.allSettled([
+    servicesStore.fetchServices({ per_page: 250 }),
+    loadData(),
+  ]);
 });
 onUnmounted(() => {
   _unmounted = true;

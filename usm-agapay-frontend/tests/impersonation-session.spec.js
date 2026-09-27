@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 async function setup(page, { rejectTarget = false, stale = false } = {}) {
-  const admin = { id: 1, name: 'Administrator', role: 'system_admin', presentation_profile: 'SYSTEM', permissions: ['users.view', 'users.impersonate'], offices: [], impersonator: null };
+  const admin = { id: 1, name: 'Administrator', role: 'system_admin', presentation_profile: 'SYSTEM', permissions: ['dashboard.view', 'users.view', 'users.impersonate'], offices: [], impersonator: null };
   const target = { id: 2, name: 'Target user', role: 'client', presentation_profile: 'CLIENT', permissions: [], offices: [], impersonator: { id: 1, name: 'Administrator' } };
   await page.addInitScript(({ stale }) => {
     if (sessionStorage.getItem('impersonation-test-initialized')) return;

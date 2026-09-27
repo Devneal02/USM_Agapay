@@ -92,7 +92,7 @@
                 class="text-[11px] text-primary hover:text-primary-700 underline underline-offset-2 transition-colors font-medium"
                 >{{ t("login.privacyPolicy") }}</RouterLink
               >
-              <RouterLink to="/cookies" class="text-[11px] text-primary underline underline-offset-2 font-medium">{{ t("page.cookies") }}</RouterLink>
+
             </div>
           </div>
         </template>

@@ -66,10 +66,18 @@ class SystemAdminBootstrapTest extends TestCase
         $this->assertSame(1, DB::table('audit_logs')->where('action', 'system_admin.bootstrapped')->count());
     }
 
-    public function test_production_database_seeder_does_not_load_demo_data(): void
+    public function test_production_database_seeder_loads_baseline_without_demo_data(): void
     {
         $this->app->detectEnvironment(fn () => 'production');
         $this->artisan('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true])->assertSuccessful();
+        // Baseline configuration is seeded in every environment...
+        $this->assertGreaterThan(0, DB::table('roles')->count());
+        $this->assertGreaterThan(0, DB::table('permissions')->count());
+        $this->assertGreaterThan(0, DB::table('features')->count());
+        $this->assertGreaterThan(0, DB::table('faqs')->count());
+        $this->assertGreaterThan(0, DB::table('legal_documents')->count());
+        $this->assertGreaterThan(0, DB::table('evaluation_templates')->count());
+        // ...while demo/test users, offices, and services are never seeded.
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('offices', 0);
         $this->assertDatabaseCount('services', 0);

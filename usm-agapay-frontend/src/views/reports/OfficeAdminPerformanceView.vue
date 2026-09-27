@@ -184,7 +184,7 @@ const servicesStore = useServicesStore();
 const { t } = useI18n();
 
 
-const loading = ref(false);
+const loading = ref(true);
 const error = ref(null);
 const officeData = ref(null);
 const filters = ref({});
@@ -201,8 +201,10 @@ const categoryOptions = computed(() =>
 
 let _unmounted = false;
 onMounted(async () => {
-  try { await servicesStore.fetchServices({ per_page: 250 }); } catch { /* non-critical */ }
-  await loadData();
+  await Promise.allSettled([
+    servicesStore.fetchServices({ per_page: 250 }),
+    loadData(),
+  ]);
 });
 onUnmounted(() => {
   _unmounted = true;
@@ -212,6 +214,7 @@ async function loadData() {
   if (_unmounted) return;
   officeData.value = null;
   if (!selectedOfficeId.value) {
+    loading.value = false;
     error.value = 'Select one of your assigned offices to view its performance.';
     return;
   }

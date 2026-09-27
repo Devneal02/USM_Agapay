@@ -138,7 +138,7 @@ const officesStore = useOfficesStore();
 const { t } = useI18n();
 
 
-const loading = ref(false);
+const loading = ref(true);
 const error = ref(null);
 const data = ref(null);
 const activeFilters = ref({});
@@ -162,14 +162,16 @@ async function fetchServicesForOffice(officeId) {
 }
 
 function handleOfficeChange(officeId) {
-  fetchServicesForOffice(officeId);
+  fetchServicesForOffice(officeId).catch(() => { categoryServices.value = []; });
 }
 
 let _unmounted = false;
 onMounted(async () => {
-  await officesStore.fetchOffices();
-  await fetchServicesForOffice(null);
-  await loadData();
+  await Promise.allSettled([
+    officesStore.fetchOffices(),
+    fetchServicesForOffice(null),
+    loadData(),
+  ]);
 });
 onUnmounted(() => {
   _unmounted = true;

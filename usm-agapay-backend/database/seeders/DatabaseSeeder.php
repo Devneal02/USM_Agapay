@@ -14,12 +14,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        if (app()->environment('production')) {
-            $this->call(SystemAdminSeeder::class);
-
-            return;
-        }
-
         $this->call([
             RolePermissionSeeder::class,
             FeatureSeeder::class,

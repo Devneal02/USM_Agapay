@@ -13,6 +13,7 @@
   <ToastContainer />
   <LoadingOverlay />
   <CommandPalette />
+  <CookieNoticeBanner />
 </template>
 
 <script setup>
@@ -25,6 +26,7 @@ import ToastContainer from '@/components/ToastContainer.vue';
 import LoadingOverlay from '@/components/LoadingOverlay.vue';
 import CommandPalette from '@/components/CommandPalette.vue';
 import RouteProgressBar from '@/components/RouteProgressBar.vue';
+import CookieNoticeBanner from '@/components/CookieNoticeBanner.vue';
 
 const route = useRoute();
 const currentLayout = ref(null);

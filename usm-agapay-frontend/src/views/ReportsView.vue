@@ -15,14 +15,13 @@
 </template>
 
 <script setup>
-import { defineAsyncComponent } from 'vue';
 import { usePageContext } from '@/composables/usePageContext';
 import { useI18n } from '@/composables/useI18n';
 
 const { can, context } = usePageContext();
 const { t } = useI18n();
 
-const StaffPerformanceView = defineAsyncComponent(() => import('@/views/reports/StaffPerformanceView.vue'));
-const OfficeAdminPerformanceView = defineAsyncComponent(() => import('@/views/reports/OfficeAdminPerformanceView.vue'));
-const UniversityPerformanceView = defineAsyncComponent(() => import('@/views/reports/UniversityPerformanceView.vue'));
+import StaffPerformanceView from '@/views/reports/StaffPerformanceView.vue';
+import OfficeAdminPerformanceView from '@/views/reports/OfficeAdminPerformanceView.vue';
+import UniversityPerformanceView from '@/views/reports/UniversityPerformanceView.vue';
 </script>

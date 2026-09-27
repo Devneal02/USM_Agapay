@@ -53,10 +53,14 @@ class EvaluationTemplateApiTest extends TestCase
             ->assertJsonCount(2, 'data.questions')
             ->json('data.id');
 
+        // The system-wide default template is seeded as baseline
+        // application configuration, so the list shows it alongside the
+        // office template created above (ordered by name).
         $this->getJson('/api/evaluation-templates')
             ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $templateId);
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.name', 'Default Service Evaluation')
+            ->assertJsonPath('data.1.id', $templateId);
 
         $this->patchJson("/api/evaluation-templates/{$templateId}", [
             'name' => 'Updated Registrar Evaluation',
