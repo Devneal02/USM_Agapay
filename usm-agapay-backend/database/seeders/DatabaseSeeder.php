@@ -23,11 +23,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolePermissionSeeder::class,
             FeatureSeeder::class,
-            // Services only exist once offices and their services are
-            // configured from the UI; no offices or users are seeded.
-            ServiceSeeder::class,
-            // Creates the default evaluation template and assigns every
-            // service to it (runs after ServiceSeeder so all services exist).
+            // Offices and their services are configured from the UI; no
+            // offices, users, or services are seeded.
             EvaluationTemplateSeeder::class,
             FaqSeeder::class,
             LegalSeeder::class,
