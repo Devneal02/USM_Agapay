@@ -672,6 +672,11 @@ router.beforeEach(async (to) => {
     return { name: "login", query: { redirect: to.fullPath } };
   }
 
+  // Revalidate feature status on navigation: another admin/session may have
+  // changed it since this browser first loaded the catalog.
+  const featuresStore = useFeaturesStore();
+  await featuresStore.ensureCatalog({ force: true });
+
   // Permission guard — reads directly from route meta
   const requiredPermission = to.meta?.permission;
   if (requiredPermission && !auth.hasPermission(requiredPermission)) {
@@ -685,8 +690,6 @@ router.beforeEach(async (to) => {
   if (requiredPermission && !auth.isSystemAdmin) {
     const featureKey = featureKeyForPermission(requiredPermission);
     if (featureKey) {
-      const featuresStore = useFeaturesStore();
-      await featuresStore.ensureCatalog();
       const status = featuresStore.statusOf(featureKey);
 
       if (status === 'disabled' || status === 'maintenance') {

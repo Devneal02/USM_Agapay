@@ -22,12 +22,15 @@ export const useFeaturesStore = defineStore("features", () => {
   const adminCatalog = ref([]);
   const catalogLoaded = ref(false);
   const loading = ref(false);
+  const catalogLoading = ref(false);
   const saving = ref(false);
   const error = ref(null);
 
   const history = ref([]);
   const historyFeatureKey = ref(null);
   const historyLoading = ref(false);
+  const historyError = ref(null);
+  let historyRequest = 0;
   const pagination = reactive({
     current_page: 1,
     last_page: 1,
@@ -54,8 +57,8 @@ export const useFeaturesStore = defineStore("features", () => {
   }
 
   /** Best-effort load that never throws — used by the router guard. */
-  async function ensureCatalog() {
-    if (catalogLoaded.value) return catalog.value;
+  async function ensureCatalog({ force = false } = {}) {
+    if (catalogLoaded.value && !force) return catalog.value;
     try {
       await fetchCatalog();
     } catch {
@@ -65,18 +68,16 @@ export const useFeaturesStore = defineStore("features", () => {
   }
 
   async function fetchCatalog() {
-    loading.value = true;
-    error.value = null;
+    catalogLoading.value = true;
     try {
       const { data } = await api.get("/features");
       catalog.value = data.data ?? [];
       catalogLoaded.value = true;
       return catalog.value;
     } catch (err) {
-      error.value = apiErrorMessage(err, "Failed to load feature status.");
       throw err;
     } finally {
-      loading.value = false;
+      catalogLoading.value = false;
     }
   }
 
@@ -86,7 +87,10 @@ export const useFeaturesStore = defineStore("features", () => {
     try {
       const { data } = await api.get("/admin/features");
       adminCatalog.value = data.data ?? [];
-      await ensureCatalog();
+      // This response is authoritative too; Refresh must refresh navigation
+      // status instead of retaining an already-loaded public catalog.
+      catalog.value = adminCatalog.value.map(({ key, name, group, status, maintenance_message }) => ({ key, name, group, status, maintenance_message }));
+      catalogLoaded.value = true;
       return adminCatalog.value;
     } catch (err) {
       error.value = apiErrorMessage(err, "Failed to load feature catalog.");
@@ -117,13 +121,16 @@ export const useFeaturesStore = defineStore("features", () => {
   }
 
   async function fetchHistory(featureKey, { page = 1, per_page = 20 } = {}) {
+    const request = ++historyRequest;
     historyLoading.value = true;
-    error.value = null;
+    historyError.value = null;
+    historyFeatureKey.value = featureKey;
+    history.value = [];
     try {
       const { data } = await api.get(`/admin/features/${featureKey}/history`, {
         params: { page, per_page },
       });
-      historyFeatureKey.value = featureKey;
+      if (request !== historyRequest) return;
       history.value = data.data ?? [];
       Object.assign(pagination, {
         current_page: data.current_page ?? 1,
@@ -133,10 +140,11 @@ export const useFeaturesStore = defineStore("features", () => {
       });
       return history.value;
     } catch (err) {
-      error.value = apiErrorMessage(err, "Failed to load feature history.");
+      if (request !== historyRequest) return;
+      historyError.value = apiErrorMessage(err, "Failed to load feature history.");
       throw err;
     } finally {
-      historyLoading.value = false;
+      if (request === historyRequest) historyLoading.value = false;
     }
   }
 
@@ -145,11 +153,13 @@ export const useFeaturesStore = defineStore("features", () => {
     adminCatalog,
     catalogLoaded,
     loading,
+    catalogLoading,
     saving,
     error,
     history,
     historyFeatureKey,
     historyLoading,
+    historyError,
     pagination,
 
     statusOf,

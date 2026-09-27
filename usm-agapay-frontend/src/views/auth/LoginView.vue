@@ -104,12 +104,12 @@
     <Transition name="fade-overlay">
       <div
         v-if="isCompletingGoogleSignIn"
-        class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 backdrop-blur-md"
+        class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 backdrop-blur-md px-4"
         role="dialog"
         aria-modal="true"
         aria-label="Completing sign-in"
       >
-        <div class="relative w-full max-w-sm rounded-xl bg-card border border-border shadow-2xl p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in duration-200">
+        <div class="relative w-full max-w-sm rounded-xl bg-card border border-border shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in duration-200">
           <div class="relative w-14 h-14 flex items-center justify-center">
             <span class="absolute inset-0 rounded-full bg-primary/18 animate-ping" style="animation-duration: 1.6s;" />
             <Loader2 :size="28" class="animate-spin text-primary relative z-10" />

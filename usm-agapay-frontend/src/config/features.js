@@ -94,5 +94,7 @@ const PERMISSION_TO_FEATURE = new Map(
  * permission is not governed by any feature (always enabled).
  */
 export function featureKeyForPermission(permissionSlug) {
+  // Match the API's non-blockable recovery and consent routes.
+  if (permissionSlug?.startsWith('features.') || permissionSlug?.startsWith('consent.')) return null;
   return PERMISSION_TO_FEATURE.get(permissionSlug) ?? null;
 }

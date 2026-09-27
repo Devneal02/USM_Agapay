@@ -471,12 +471,12 @@
       <Transition name="fade-overlay">
         <div
           v-if="isLoggingOut"
-          class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 backdrop-blur-md"
+          class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 backdrop-blur-md px-4"
           role="dialog"
           aria-modal="true"
           aria-label="Signing out"
         >
-          <div class="relative w-full max-w-sm rounded-xl bg-card border border-border shadow-2xl p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in duration-200">
+          <div class="relative w-full max-w-sm rounded-xl bg-card border border-border shadow-2xl p-6 sm:p-8 flex flex-col items-center text-center gap-4 animate-in fade-in zoom-in duration-200">
             <div class="relative w-14 h-14 flex items-center justify-center">
               <span class="absolute inset-0 rounded-full bg-primary/18 animate-ping" style="animation-duration: 1.6s;" />
               <Loader2 :size="28" class="animate-spin text-primary relative z-10" />
@@ -494,7 +494,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, watch, ref } from "vue";
+import { computed, onMounted, onUnmounted, watch, ref } from "vue";
+import { featureKeyForPermission } from '@/config/features';
 import { useRoute, useRouter, RouterLink, RouterView } from "vue-router";
 import {
   BarChart3,
@@ -781,7 +782,29 @@ async function handleStopImpersonation() {
   }
 }
 
+let checkingFeatureAccess = false;
+async function refreshFeatureAccess() {
+  if (checkingFeatureAccess || !authStore.token || document.visibilityState === 'hidden') return;
+  checkingFeatureAccess = true;
+  const token = authStore.token;
+  try {
+    await features.ensureCatalog({ force: true });
+    if (authStore.token !== token || authStore.isSystemAdmin) return;
+    const key = featureKeyForPermission(route.meta?.permission);
+    if (key && ['disabled', 'maintenance'].includes(features.statusOf(key))) {
+      await router.replace({ name: 'feature-maintenance', params: { featureKey: key } });
+    }
+  } finally { checkingFeatureAccess = false; }
+}
+
+onUnmounted(() => {
+  window.removeEventListener('focus', refreshFeatureAccess);
+  document.removeEventListener('visibilitychange', refreshFeatureAccess);
+});
+
 onMounted(() => {
+  window.addEventListener('focus', refreshFeatureAccess);
+  document.addEventListener('visibilitychange', refreshFeatureAccess);
   siteSettings.fetchSettings();
   features.ensureCatalog();
   if (authStore.hasPermission("notifications.view")) {

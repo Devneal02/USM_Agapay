@@ -6,6 +6,10 @@
       :subtitle="t('admin.features.subtitle')"
     />
 
+    <p class="mb-4 rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground" role="note">
+      Maintenance and disabled statuses restrict non-system-admin users. System administrators retain access for recovery. Feature Management and consent remain accessible. To verify restrictions, use a non-system-admin account.
+    </p>
+
     <div class="toolbar">
       <div class="relative flex-1 min-w-0">
         <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -206,6 +210,10 @@
             <template v-if="features.historyLoading">
               <SkeletonLoader type="table-row" :lines="4" />
             </template>
+            <div v-else-if="features.historyError" role="alert" class="error-strip">
+              <span>{{ features.historyError }}</span>
+              <button type="button" class="btn btn-ghost" @click="gotoHistoryPage(1)">{{ t('common.refresh') }}</button>
+            </div>
             <template v-else-if="features.history.length === 0">
               <EmptyState
                 variant="editorial"
@@ -348,8 +356,9 @@ const grouped = computed(() => {
 
 onMounted(load);
 
-function load() {
-  return features.fetchAdminCatalog();
+async function load() {
+  try { await features.fetchAdminCatalog(); }
+  catch { /* The catalog error is displayed above the table. */ }
 }
 
 function openStatusModal(feature) {
@@ -383,10 +392,11 @@ async function saveStatus() {
 function openHistory(feature) {
   historyFeature.value = feature;
   historyModalOpen.value = true;
-  features.fetchHistory(feature.key, { page: 1 });
+  gotoHistoryPage(1);
 }
 
-function gotoHistoryPage(page) {
-  features.fetchHistory(historyFeature.value.key, { page });
+async function gotoHistoryPage(page) {
+  try { await features.fetchHistory(historyFeature.value.key, { page }); }
+  catch { /* Show the error inside the history dialog. */ }
 }
 </script>
