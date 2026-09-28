@@ -65,7 +65,7 @@
               </div>
 
               <!-- Yes/No -->
-              <div v-else-if="q.question_type === 'yes_no'" class="flex gap-3">
+              <div v-else-if="q.question_type === 'yes_no'" class="flex flex-col sm:flex-row gap-3">
                 <label class="cursor-pointer flex-1 sm:flex-none">
                   <input type="radio" :name="`preview_q_${index}`" value="yes" class="sr-only peer" />
                   <div class="px-6 py-3 border border-border rounded-lg text-center font-medium text-foreground peer-checked:border-primary peer-checked:bg-primary/10 hover:border-primary/50 transition-colors">

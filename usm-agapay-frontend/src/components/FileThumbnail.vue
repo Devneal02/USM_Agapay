@@ -105,7 +105,9 @@ async function renderPdf() {
   rendering.value = true;
   try {
     const pdfjsLib = await import('pdfjs-dist');
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+    // Previous production responses cached this asset as application/octet-stream
+    // for 30 days. Use a new URL so existing clients receive the corrected MIME type.
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `${pdfWorkerUrl}${pdfWorkerUrl.includes('?') ? '&' : '?'}preview-worker=2`;
 
     if (cancelled) return;
 

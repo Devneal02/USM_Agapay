@@ -57,12 +57,12 @@
                 <GripVertical :size="14" />
               </div>
               <div class="flex-1 min-w-0">
-                <div class="flex items-center gap-3 mb-3">
+                <div class="flex flex-wrap items-center gap-3 mb-3">
                   <!-- Type Dropdown -->
-                  <div class="relative inline-block">
+                  <div class="relative block sm:inline-block w-full sm:w-auto">
                     <select
                       v-model="q.question_type"
-                      class="select w-auto min-w-0"
+                      class="select w-full sm:w-auto min-w-0"
                     >
                       <option v-for="t_type in questionTypes" :key="t_type" :value="t_type">{{ typeLabels[t_type] }}</option>
                     </select>
@@ -96,9 +96,9 @@
                 <div v-if="['multiple_choice', 'multi_select'].includes(q.question_type)" class="mt-3 pl-2 border-l-2 border-muted">
                   <div class="space-y-2 mb-2">
                     <div v-for="(opt, oIdx) in q.options" :key="oIdx" class="flex items-center gap-2">
-                      <div :class="['w-3.5 h-3.5 border border-border shrink-0', q.question_type === 'multi_select' ? 'rounded-sm' : 'rounded-full']"></div>
-                      <input v-model="q.options[oIdx]" class="flex-1 py-1 px-2 text-sm h-8 bg-transparent border-0 border-b border-transparent hover:border-border focus:border-primary focus:outline-none" :placeholder="`Option ${oIdx + 1}`" />
-                      <button @click="confirmRemoveOption(q, oIdx)" class="p-1 text-muted-foreground hover:text-red-500">
+                      <div :class="['w-3.5 h-3.5 border border-border shrink-0 mt-2', q.question_type === 'multi_select' ? 'rounded-sm' : 'rounded-full']"></div>
+                      <input v-model="q.options[oIdx]" class="flex-1 min-w-0 py-1 px-2 text-sm h-8 bg-transparent border-0 border-b border-transparent hover:border-border focus:border-primary focus:outline-none" :placeholder="`Option ${oIdx + 1}`" />
+                      <button @click="confirmRemoveOption(q, oIdx)" class="p-1 shrink-0 text-muted-foreground hover:text-red-500">
                         <X :size="14" />
                       </button>
                     </div>
@@ -112,16 +112,16 @@
                 <div v-if="q.question_type === 'five_star'" class="flex gap-1 mt-3">
                   <Star v-for="n in 5" :key="n" :size="18" class="text-muted-foreground/30" />
                 </div>
-                <div v-if="q.question_type === 'likert'" class="flex gap-1 mt-3">
+                <div v-if="q.question_type === 'likert'" class="flex flex-wrap gap-1 mt-3">
                   <div v-for="(l, lIdx) in previewLikert" :key="lIdx" class="text-center">
                     <div class="w-8 h-8 border border-border rounded-full mx-auto mb-1" />
                     <div class="text-xs text-muted-foreground hidden sm:block" style="font-size: 9px; width: 40px;">{{ l }}</div>
                   </div>
                 </div>
-                <div v-if="q.question_type === 'numeric'" class="flex gap-1 mt-3">
+                <div v-if="q.question_type === 'numeric'" class="flex flex-wrap gap-1 mt-3">
                   <div v-for="n in 10" :key="n" class="w-6 h-6 border border-border rounded text-xs flex items-center justify-center text-muted-foreground">{{ n }}</div>
                 </div>
-                <div v-if="q.question_type === 'yes_no'" class="flex gap-2 mt-3">
+                <div v-if="q.question_type === 'yes_no'" class="flex flex-wrap gap-2 mt-3">
                   <div class="px-4 py-1.5 border border-border rounded-md text-sm text-muted-foreground">{{ t('evaluationBuilder.yesPreview') }}</div>
                   <div class="px-4 py-1.5 border border-border rounded-md text-sm text-muted-foreground">{{ t('evaluationBuilder.noPreview') }}</div>
                 </div>
@@ -144,8 +144,8 @@
           </button>
 
           <!-- Form Actions -->
-          <div class="flex items-center justify-end gap-3 pt-6 mt-6 border-t border-border">
-            <button type="button" @click="handleSave" :disabled="loading || saving" class="btn btn-primary shadow-sm disabled:opacity-70">
+          <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-6 mt-6 border-t border-border">
+            <button type="button" @click="handleSave" :disabled="loading || saving" class="btn btn-primary shadow-sm disabled:opacity-70 w-full sm:w-auto">
               <template v-if="saving">
                 <Loader2 :size="14" class="animate-spin" aria-hidden="true" />
                 Saving...

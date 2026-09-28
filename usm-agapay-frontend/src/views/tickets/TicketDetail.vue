@@ -450,7 +450,7 @@
       </div>
 
       <aside
-        class="panel flex h-[70dvh] min-h-[28rem] flex-col overflow-hidden xl:sticky xl:top-4 xl:h-[calc(100dvh-7rem)] order-1 xl:order-1 xl:col-span-8"
+        class="panel flex h-[90dvh] min-h-[36rem] flex-col overflow-hidden xl:sticky xl:top-4 xl:h-[calc(100dvh-7rem)] order-1 xl:order-1 xl:col-span-8"
       >
         <div class="panel-header shrink-0 flex items-center justify-between">
           <h2 class="panel-title text-lg font-semibold">
