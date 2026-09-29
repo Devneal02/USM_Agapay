@@ -63,7 +63,7 @@ test.afterAll(async () => { if (server) await new Promise(resolve => server.clos
 
 for (const kind of ['pdf', 'docx', 'png']) {
   for (const discussion of [false, true]) {
-    test(`${kind} preview in ${discussion ? 'ticket discussion' : 'ticket creation'} under production CSP`, async ({ page }, testInfo) => {
+    test(`${kind} ${discussion ? 'download-only attachment in ticket discussion' : 'preview in ticket creation'} under production CSP`, async ({ page }, testInfo) => {
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -82,17 +82,20 @@ for (const kind of ['pdf', 'docx', 'png']) {
         return route.fulfill({ json: { data: [] } });
       });
       await page.goto(`${baseURL}?kind=${kind}${discussion ? '&discussion' : ''}`);
-      if (!discussion) await page.locator('input[type=file]').setInputFiles({ name: `preview.${kind}`, mimeType: fixtures[kind].mime, buffer: fixtures[kind].body });
-      const thumbnail = page.locator('main img').last();
-      await expect(thumbnail).toBeVisible();
-      await expect.poll(() => thumbnail.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
       if (discussion) {
+        await expect(page.getByText(`preview.${kind}`, { exact: true })).toBeVisible();
+        await expect(page.locator('main img, main object, main canvas')).toHaveCount(0);
+        await expect(page.locator('main svg.lucide-file-text')).toBeVisible();
+        expect(downloads).toBe(0);
+        const downloaded = page.waitForEvent('download');
+        await page.getByRole('button', { name: 'Download file', exact: true }).click();
+        expect((await downloaded).suggestedFilename()).toBe(`preview.${kind}`);
         expect(downloads).toBe(1);
-        // SecureImage deliberately lets its wrapper handle pointer events.
-        await thumbnail.locator('..').click();
-        if (kind === 'pdf') await expect(page.locator('object[type="application/pdf"]')).toHaveAttribute('data', /^blob:/);
-        if (kind === 'docx') await expect(page.locator('section.docx')).toContainText('Attachment preview regression');
-        await expect(page.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
+      } else {
+        await page.locator('input[type=file]').setInputFiles({ name: `preview.${kind}`, mimeType: fixtures[kind].mime, buffer: fixtures[kind].body });
+        const thumbnail = page.locator('main img').last();
+        await expect(thumbnail).toBeVisible();
+        await expect.poll(() => thumbnail.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
       }
       await page.screenshot({ path: testInfo.outputPath(`${discussion ? 'discussion' : 'creation'}-${kind}.png`) });
       expect(await page.evaluate(() => window.previewViolations)).toEqual([]);
@@ -100,24 +103,6 @@ for (const kind of ['pdf', 'docx', 'png']) {
     });
   }
 }
-
-test('the previous connect-src policy reproduces the discussion fetch failure', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.blockedPreview = [];
-    document.addEventListener('securitypolicyviolation', e => {
-      if (e.blockedURI.startsWith('blob')) window.blockedPreview.push(e.effectiveDirective);
-    });
-  });
-  const previous = policy.replace(/connect-src ([^;]*)/, (_, sources) => `connect-src ${sources.replace('blob: ', '')}`);
-  await page.route('**/attachment-preview.html*', async route => {
-    const response = await route.fetch();
-    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': previous } });
-  });
-  await page.route('**/api/**', route => route.fulfill({ body: fixtures.pdf.body, contentType: fixtures.pdf.mime }));
-  await page.goto(`${baseURL}?kind=pdf&discussion`);
-  await expect.poll(() => page.evaluate(() => window.blockedPreview)).toContain('connect-src');
-  await expect(page.getByText(/Unexpected server response \(0\)/)).toBeVisible();
-});
 
 test('the previous worker MIME type reproduces the creation preview failure', async ({ page }) => {
   await page.route('**/*.mjs*', async route => {

@@ -1,6 +1,7 @@
 <template>
   <div class="app-page">
     <AppPageHeader
+      v-if="!tickets.loading || ticket"
       :kicker="t('ticket.detail.kicker')"
       :title="ticket?.title ?? t('ticket.detail.fallbackTitle', { id })"
       show-back
@@ -183,13 +184,7 @@
     </div>
 
     <div
-      v-if="tickets.loading && !ticket"
-      class="panel panel-body text-sm text-muted-foreground"
-    >
-      {{ t("ticket.detail.loading") }}
-    </div>
-    <div
-      v-else-if="!ticket && actionError"
+      v-if="!ticket && actionError"
       class="m-4 p-4 bg-red-100 text-red-900 border border-red-500 rounded-lg"
     >
       <h3 class="font-bold">
@@ -198,7 +193,7 @@
       <p class="mt-2 text-sm">{{ actionError }}</p>
     </div>
     <div
-      v-else-if="!ticket"
+      v-else-if="!ticket && !tickets.loading"
       class="panel panel-body text-sm text-muted-foreground"
     >
       {{ t("ticket.detail.notFound", "Ticket not found.") }}

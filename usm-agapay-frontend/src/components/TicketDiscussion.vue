@@ -100,44 +100,12 @@
             v-else-if="item.type === 'attachment'" 
             class="flex flex-col gap-1 max-w-full min-w-0"
           >
-            <!-- Image Thumbnail -->
+            <!-- Uploaded files are download-only, including images. -->
             <div 
-              v-if="isImage(item.mimeType)" 
-              class="relative rounded-xl overflow-hidden border border-border cursor-pointer w-[140px] h-[140px] sm:w-[160px] sm:h-[160px] group shadow-sm bg-muted/20 shrink-0"
-              :class="isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm'"
-              @click="loadedUrls[item.id] && (selectedImage = item)"
-            >
-              <SecureImage 
-                :ticketId="ticketId" 
-                :attachmentId="item.attachmentId" 
-                :mimeType="item.mimeType"
-                :alt="item.originalName"
-                class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                @load="handleImageLoad(item.id, $event)"
-              />
-            </div>
-            
-            <!-- Non-Image Attachment (PDF, DOCX, etc.) -->
-            <div 
-              v-else 
               class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-card shadow-sm max-w-full sm:max-w-sm min-w-0 transition-colors hover:bg-accent/50 group"
-              :class="[isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm', isPreviewable(item.mimeType) ? 'cursor-pointer' : '']"
-              @click="isPreviewable(item.mimeType) && loadedUrls[item.id] && (selectedImage = item)"
+              :class="isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm'"
             >
-              <div
-                v-if="isPreviewable(item.mimeType) && loadedUrls[item.id]"
-                class="shrink-0 w-12 h-12 rounded-lg overflow-hidden border border-border/50"
-              >
-                <FileThumbnail
-                  :src="loadedUrls[item.id]"
-                  :mime-type="item.mimeType"
-                  :file-name="item.originalName"
-                  :width="96"
-                  :height="96"
-                  class="w-full h-full"
-                />
-              </div>
-              <div v-else class="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
+              <div class="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
                 <FileText :size="18" />
               </div>
 
@@ -154,7 +122,7 @@
               <!-- Download Button -->
               <button
                 @click.stop="downloadAttachment(item)"
-                class="shrink-0 p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary opacity-0 group-hover:opacity-100"
+                class="shrink-0 p-1.5 text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label="Download file"
                 title="Download file"
               >
@@ -273,7 +241,7 @@
           <button 
             @click="removeStagedFile(index)" 
             type="button" 
-            class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-95 transition-all focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
+            class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-destructive text-destructive-foreground shadow-sm flex items-center justify-center hover:scale-110 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
             title="Remove attachment"
           >
             <X :size="12" />
@@ -319,102 +287,12 @@
 
     <!-- Staged File Preview Removed -->
 
-    <!-- Lightbox Modal -->
-    <Teleport to="body">
-    <Transition name="fade">
-      <div 
-        v-if="selectedImage" 
-        class="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-md"
-        @click="selectedImage = null"
-      >
-        <!-- Close Button -->
-        <button
-          class="absolute top-4 right-4 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
-          aria-label="Close"
-          @click="selectedImage = null"
-        >
-          <X :size="22" />
-        </button>
-
-        <!-- Download Button -->
-        <button
-          class="absolute top-4 right-16 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-10 h-10 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
-          aria-label="Download"
-          @click.stop="downloadAttachment(selectedImage)"
-        >
-          <Download :size="20" />
-        </button>
-
-        <!-- Prev Button -->
-        <button
-          v-if="hasPrev"
-          class="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
-          aria-label="Previous"
-          @click.stop="prevImage"
-        >
-          <ChevronLeft :size="26" />
-        </button>
-
-        <!-- Next Button -->
-        <button
-          v-if="hasNext"
-          class="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white hover:bg-gray-100 text-gray-900 rounded-full w-12 h-12 flex items-center justify-center transition-colors duration-150 active:scale-90 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shadow-lg border border-gray-300"
-          aria-label="Next"
-          @click.stop="nextImage"
-        >
-          <ChevronRight :size="26" />
-        </button>
-
-        <!-- Counter -->
-        <div
-          v-if="previewItems.length > 1"
-          class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 bg-black/60 text-white text-sm font-medium px-3 py-1.5 rounded-full"
-        >
-          {{ currentIndex + 1 }} / {{ previewItems.length }}
-        </div>
-
-        <!-- Image -->
-        <img 
-          v-if="!selectedImage.mimeType || selectedImage.mimeType.startsWith('image/')"
-          :src="loadedUrls[selectedImage.id]" 
-          :alt="selectedImage.originalName"
-          class="max-w-[90vw] max-h-[90vh] object-contain select-none"
-          @click.stop
-        />
-
-        <!-- PDF -->
-        <object 
-          v-else-if="selectedImage.mimeType === 'application/pdf'"
-          :data="loadedUrls[selectedImage.id]"
-          type="application/pdf"
-          class="w-[80vw] h-[85vh] border-0 bg-white rounded-lg"
-          @click.stop
-        >
-          <div class="flex items-center justify-center h-full text-white flex-col gap-2">
-            <p>Unable to display PDF file.</p>
-            <button @click="downloadAttachment(selectedImage)" class="btn btn-secondary btn-sm">Download PDF</button>
-          </div>
-        </object>
-
-        <!-- DOCX -->
-        <div 
-          v-else-if="selectedImage.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'"
-          class="w-[80vw] h-[85vh] bg-white overflow-auto rounded-lg"
-          @click.stop
-        >
-          <div :ref="el => { if (el && selectedImage) renderDocxLightbox(el, loadedUrls[selectedImage.id]) }" class="w-full min-h-full p-6"></div>
-        </div>
-      </div>
-    </Transition>
-    </Teleport>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { 
-  ChevronLeft,
-  ChevronRight,
   Paperclip, 
   Send, 
   MessageSquareDashed, 
@@ -433,8 +311,6 @@ import { useTicketsStore } from '@/stores/tickets';
 import { useI18n } from '@/composables/useI18n';
 import { useAttachmentDownload } from '@/composables/useAttachmentDownload';
 import { useFormat } from '@/composables/useFormat';
-import SecureImage from './SecureImage.vue';
-import FileThumbnail from './FileThumbnail.vue';
 import DragDropZone from './animations/DragDropZone.vue';
 import api from '@/services/api';
 
@@ -474,26 +350,8 @@ const emit = defineEmits(['submit-comment', 'submit-attachment']);
 const commentText = ref('');
 const feedContainer = ref(null);
 const dragDropZoneRef = ref(null);
-const selectedImage = ref(null);
 const dragActive = ref(false);
-const loadedUrls = ref({});
 const stagedFiles = ref([]);
-
-const previewItems = computed(() =>
-  mixedFeed.value.filter(item => item.type === 'attachment' && isPreviewable(item.mimeType))
-);
-const currentIndex = computed(() => {
-  if (!selectedImage.value) return -1;
-  return previewItems.value.findIndex(item => item.id === selectedImage.value.id);
-});
-const hasPrev = computed(() => currentIndex.value > 0);
-const hasNext = computed(() => currentIndex.value < previewItems.value.length - 1);
-function prevImage() {
-  if (hasPrev.value) selectedImage.value = previewItems.value[currentIndex.value - 1];
-}
-function nextImage() {
-  if (hasNext.value) selectedImage.value = previewItems.value[currentIndex.value + 1];
-}
 
 const authStore = useAuthStore();
 const ticketsStore = useTicketsStore();
@@ -584,16 +442,6 @@ onUnmounted(() => {
 
 let dragCounter = 0;
 
-// Watch ticketId and clear loadedUrls (with cleanup) on ticket switch
-watch(() => props.ticketId, () => {
-  Object.values(loadedUrls.value).forEach(url => {
-    if (url && url.startsWith('blob:')) {
-      URL.revokeObjectURL(url);
-    }
-  });
-  loadedUrls.value = {};
-});
-
 // Masking helpers — must be declared before mixedFeed computed
 const maskName = (name, role) => {
   if (!props.isClient || !name) return name;
@@ -610,14 +458,6 @@ const initials = (name) => {
 
 const isImage = (mimeType) => {
   return mimeType && mimeType.startsWith('image/');
-};
-
-const isPreviewable = (mimeType) => {
-  if (!mimeType) return false;
-  if (mimeType.startsWith('image/')) return true;
-  if (mimeType === 'application/pdf') return true;
-  if (mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') return true;
-  return false;
 };
 
 const { formatDateTime } = useFormat();
@@ -754,29 +594,6 @@ onMounted(() => {
   scrollToBottom(false);
 });
 
-// Cache loaded URLs and scroll
-const handleImageLoad = (itemId, objectUrl) => {
-  loadedUrls.value[itemId] = objectUrl;
-  scrollToBottom();
-};
-
-// Preload blob URLs for non-image previewable attachments so the lightbox can open them
-watch(mixedFeed, async (items) => {
-  const previewable = items.filter(
-    (item) => item.type === 'attachment' && isPreviewable(item.mimeType) && !isImage(item.mimeType) && !loadedUrls.value[item.id]
-  );
-  for (const item of previewable) {
-    try {
-      const { data } = await api.get(`/tickets/${props.ticketId}/attachments/${item.attachmentId}/download`, { responseType: 'blob' });
-      const blobType = item.mimeType || 'application/octet-stream';
-      const typedBlob = new Blob([data], { type: blobType });
-      loadedUrls.value[item.id] = URL.createObjectURL(typedBlob);
-    } catch {
-      // silent — preview will be unavailable
-    }
-  }
-}, { immediate: true });
-
 // File Attachment selection
 const triggerFileSelect = () => {
   dragDropZoneRef.value?.trigger();
@@ -851,26 +668,6 @@ const submit = () => {
   }
 };
 
-const renderDocxLightbox = async (el, objectUrl) => {
-  if (!el || !objectUrl || el.dataset.rendered === objectUrl) return;
-  el.dataset.rendered = objectUrl;
-  
-  try {
-    const docx = await import('docx-preview');
-    const response = await fetch(objectUrl);
-    const blob = await response.blob();
-    el.innerHTML = '';
-    await docx.renderAsync(blob, el, el, {
-        inWrapper: false,
-        ignoreWidth: false,
-        ignoreHeight: false,
-        ignoreFonts: false,
-        breakPages: true
-    });
-  } catch (err) {
-    console.error('Failed to render DOCX in lightbox:', err);
-  }
-};
 </script>
 
 <style scoped>
