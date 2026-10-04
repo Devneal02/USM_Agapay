@@ -45,7 +45,7 @@ const { loading, error, data, retry } = useWidgetLoader(
 const rows = computed(() => [
   {
     key: "completion",
-    label: t("widgets.evaluationSummary.completion"),
+    label: 'Tickets with feedback',
     value: `${data.value?.completion_rate ?? 0}%`,
     color: "text-primary",
   },
@@ -57,9 +57,9 @@ const rows = computed(() => [
   },
   {
     key: "rating",
-    label: t("widgets.evaluationSummary.rating"),
-    value: data.value?.average_rating
-      ? `${formatNumber(data.value.average_rating)} / 5`
+    label: 'Average numeric response',
+    value: data.value?.total && data.value?.average_satisfaction
+      ? formatNumber(data.value.average_satisfaction)
       : "—",
     color: "text-amber-600",
   },

@@ -35,6 +35,16 @@ import { resolveLayoutEntries } from "@/modules/layout/layout";
 
 export const dashboardWidgets = [
   {
+    id: 'resolved-follow-up', component: () => import('./widgets/FollowUpWidget.vue'),
+    permissions: ['tickets.view', 'tickets.details'], profiles: ['client'],
+    cols: 6, rows: 1, priority: 15,
+  },
+  {
+    id: 'work-outcomes', component: () => import('./widgets/WorkOutcomesWidget.vue'),
+    permissions: ['reports.view', 'tickets.view'], profiles: ['staff'],
+    cols: 6, rows: 1, priority: 40,
+  },
+  {
     id: "ticket-summary",
     titleKey: "widgets.ticketSummary.title",
     component: () => import("./widgets/TicketSummaryWidget.vue"),
@@ -61,7 +71,7 @@ export const dashboardWidgets = [
     id: "assigned-tickets",
     titleKey: "widgets.assignedTickets.title",
     component: () => import("./widgets/AssignedTicketsWidget.vue"),
-    permissions: ["tickets.resolve"],
+    permissions: ["tickets.resolve", "tickets.view", "tickets.details"],
     profiles: ["staff"],
     cols: 6,
     rows: 1,
@@ -82,7 +92,7 @@ export const dashboardWidgets = [
     id: "office-queue",
     titleKey: "widgets.officeQueue.title",
     component: () => import("./widgets/OfficeQueueWidget.vue"),
-    permissions: ["tickets.view", "tickets.assign"],
+    permissions: ["tickets.view", "tickets.details", "tickets.assign"],
     profiles: ["client", "staff", "office", "system"],
     context: (ctx) => ctx.hasOffice,
     cols: 6,
@@ -119,7 +129,7 @@ export const dashboardWidgets = [
     titleKey: "widgets.evaluationSummary.title",
     component: () => import("./widgets/EvaluationSummaryWidget.vue"),
     permissions: ["reports.view"],
-    profiles: ["office"],
+    profiles: ["office", "system"],
     // Feedback summary belongs to the OFFICE dashboard; any role that can
     // open reports may see it.
     context: (ctx) => ctx.canViewReports,
@@ -179,12 +189,12 @@ export const dashboardLayouts = {
   client: {
     // A lone recent-tickets list on the client dashboard — stretch it so
     // the row does not end with an empty half.
-    "recent-tickets": { cols: 12 },
+    "recent-tickets": { cols: 6 },
   },
   staff: {
     // No Recent Tickets on the staff dashboard — My Assigned Tickets is
     // the only list, so it stretches across the full row (6 -> 12).
-    "assigned-tickets": { cols: 12 },
+    "assigned-tickets": { cols: 6 },
   },
   office: {
     // Compliance + evaluation readouts pair with the half-width queue and
@@ -197,10 +207,11 @@ export const dashboardLayouts = {
     //   row 1 (12) Ticket Summary
     //   row 2 (6+6) Platform Users + System Health
     //   row 3 (6+6) Office Performance Leaderboard + ARTA Snapshot
-    "system-users": { priority: 30, cols: 6 },
-    "system-health": { priority: 40, cols: 6 },
-    "office-performance-leaderboard": { priority: 50, cols: 6 },
-    "arta-compliance": { priority: 60, cols: 6 },
+    "system-users": { priority: 70, cols: 6 },
+    "system-health": { priority: 80, cols: 6 },
+    "office-performance-leaderboard": { priority: 20, cols: 6 },
+    "arta-compliance": { priority: 30, cols: 6 },
+    "evaluation-summary": { priority: 60, cols: 12 },
   },
 };
 

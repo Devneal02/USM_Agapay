@@ -23,6 +23,7 @@ const props = defineProps({
   datasets: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
   height: { type: Number, default: 250 },
+  integerValues: { type: Boolean, default: false },
   emptyTitle: { type: String, default: 'No trend data' },
   emptyDescription: { type: String, default: 'There is no trend data available for this chart yet.' },
 });
@@ -94,6 +95,7 @@ function buildOptions() {
       labels: { style: { fontSize: '11px' } },
     },
     yaxis: {
+      ...(props.integerValues ? { min: 0, decimalsInFloat: 0 } : {}),
       labels: { style: { fontSize: '11px' } },
     },
     tooltip: { theme: 'dark' },
@@ -133,6 +135,7 @@ function updateChart() {
       series: options.series,
       colors: options.colors,
       xaxis: options.xaxis,
+      yaxis: options.yaxis,
       legend: options.legend,
       stroke: options.stroke,
       fill: options.fill,

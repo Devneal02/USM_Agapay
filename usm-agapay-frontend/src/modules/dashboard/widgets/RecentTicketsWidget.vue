@@ -44,7 +44,7 @@ const { loading, error, data, retry } = useWidgetLoader(
     const res = await api.get("/tickets", { params: { per_page: 8 } });
     return res.data.data ?? [];
   },
-  { initialData: [], refreshSignal: toRef(props, "refreshKey") },
+  { initialData: null, refreshSignal: toRef(props, "refreshKey") },
 );
 </script>
 

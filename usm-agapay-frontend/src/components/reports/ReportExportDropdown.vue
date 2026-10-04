@@ -32,6 +32,7 @@
         </button>
       </div>
     </Transition>
+    <p v-if="exportError" role="alert" class="text-sm text-red-600 mt-2 max-w-xs">{{ exportError }}</p>
   </div>
 </template>
 
@@ -59,7 +60,11 @@ const formats = [
 
 async function handleExport(type) {
   open.value = false;
-  await exportReport(type, { scope: props.scope, ...props.params });
+  try {
+    await exportReport(type, { scope: props.scope, ...props.params });
+  } catch {
+    // useExport exposes the message next to the export control.
+  }
 }
 
 function handleClickOutside(e) {

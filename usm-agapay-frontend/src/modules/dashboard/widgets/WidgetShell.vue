@@ -2,7 +2,7 @@
   <section class="bg-card border border-border rounded-lg overflow-hidden h-full flex flex-col">
     <header
       v-if="kicker || title || $slots.actions"
-      class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border"
+      class="flex flex-wrap items-end justify-between gap-3 px-4 sm:px-5 py-4 border-b border-border"
     >
       <div class="min-w-0">
         <p
@@ -11,7 +11,7 @@
         >
           {{ kicker }}
         </p>
-        <h2 v-if="title" class="mt-0.5 text-lg font-semibold text-foreground truncate">
+        <h2 v-if="title" class="mt-0.5 text-lg font-semibold text-foreground break-words">
           {{ title }}
         </h2>
       </div>

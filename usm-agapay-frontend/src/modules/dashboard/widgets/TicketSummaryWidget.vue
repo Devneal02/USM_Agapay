@@ -6,6 +6,7 @@
     :title="t('widgets.ticketSummary.title')"
     @retry="retry"
   >
+
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 p-5">
       <StatCard
         v-for="(card, i) in cards"
@@ -19,11 +20,14 @@
         :style="{ animationDelay: `${i * 80}ms` }"
       />
     </div>
+
   </WidgetShell>
 </template>
 
 <script setup>
 import { computed, toRef } from "vue";
+import { RouterLink } from 'vue-router';
+import { usePageContext } from '@/composables/usePageContext';
 import { Ticket, Clock, CheckCircle2, Archive, XCircle } from "lucide-vue-next";
 import api from "@/services/api";
 import StatCard from "@/components/StatCard.vue";
@@ -36,6 +40,7 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const { can } = usePageContext();
 
 const { loading, error, data, retry } = useWidgetLoader(
   async () => (await api.get("/dashboard/ticket-summary")).data.data,
@@ -53,7 +58,7 @@ const cards = computed(() => [
   },
   {
     key: "open",
-    label: t("widgets.ticketSummary.stats.open"),
+    label: 'Active',
     value: data.value?.open ?? 0,
     caption: t("widgets.ticketSummary.captions.open"),
     icon: Clock,

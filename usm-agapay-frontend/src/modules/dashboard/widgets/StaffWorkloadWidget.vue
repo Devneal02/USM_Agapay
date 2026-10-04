@@ -10,7 +10,7 @@
   >
     <template #actions>
       <span class="text-xs text-muted-foreground font-mono-tabular">
-        {{ data.length }} {{ t('widgets.staffWorkload.count') }}
+        {{ data?.length ?? 0 }} {{ t('widgets.staffWorkload.count') }}
       </span>
     </template>
 
@@ -79,7 +79,7 @@ const { loading, error, data, retry } = useWidgetLoader(
     const members = responses.flatMap(res => Array.isArray(res.data.data) ? res.data.data : []);
     return [...new Map(members.map(member => [member.id, member])).values()];
   },
-  { initialData: [], refreshSignal: toRef(props, "refreshKey") },
+  { initialData: null, refreshSignal: toRef(props, "refreshKey") },
 );
 
 function initials(name = "") {

@@ -46,7 +46,7 @@ const { loading, error, data, retry } = useWidgetLoader(
     });
     return res.data.data ?? [];
   },
-  { initialData: [], refreshSignal: toRef(props, "refreshKey") },
+  { initialData: null, refreshSignal: toRef(props, "refreshKey") },
 );
 </script>
 

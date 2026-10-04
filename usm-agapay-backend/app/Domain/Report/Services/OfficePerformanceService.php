@@ -45,11 +45,19 @@ class OfficePerformanceService
         $staffAnalytics = $this->staffAnalytics($staff, $officeId, $filters);
         $staffRankings = $this->rankStaff($staffAnalytics);
 
-        $monthlyVolume = $this->monthlyVolume($officeId, $filters);
-        $categories = $this->categoryBreakdown($officeId, $filters);
-        $trends = $this->ticketTrends($officeId, $filters);
-        $peakHours = $this->peakHours($officeId, $filters);
-        $resolutionTrends = $this->resolutionTrends($officeId, $filters);
+        // Use the same filtered cohort as the totals; separate queries previously
+        // ignored status/category filters and produced contradictory charts.
+        $monthlyVolume = $tickets->groupBy(fn ($ticket) => $ticket->created_at->format('Y-m'))
+            ->sortKeys()->map(fn ($group, $month) => ['month' => $month, 'total' => $group->count()])->values()->all();
+        $categories = $tickets->groupBy(fn ($ticket) => $ticket->service?->name ?? 'Unknown')
+            ->map(fn ($group, $category) => ['category' => $category, 'count' => $group->count()])->values()->all();
+        $trends = $tickets->groupBy(fn ($ticket) => $ticket->created_at->format('Y-m-d'))->sortKeys()
+            ->map(fn ($group, $date) => ['date' => $date, 'count' => $group->count()])->values()->all();
+        $peakHours = $tickets->groupBy(fn ($ticket) => $ticket->created_at->format('H:00'))->sortKeys()
+            ->map(fn ($group, $hour) => ['hour' => $hour, 'count' => $group->count()])->values()->all();
+        $resolutionTrends = $tickets->filter(fn ($ticket) => $ticket->resolved_at)
+            ->groupBy(fn ($ticket) => $ticket->resolved_at->format('Y-m'))->sortKeys()
+            ->map(fn ($group, $month) => ['month' => $month, 'count' => $group->count()])->values()->all();
         $aging = $this->ticketAging($tickets);
         $workload = $this->officeWorkload($tickets);
         $staffWorkloadDist = $this->staffWorkloadDistribution($staff, $officeId);
@@ -83,6 +91,8 @@ class OfficePerformanceService
             'resolution_trends' => $resolutionTrends,
             'ticket_aging' => $aging,
             'office_workload' => $workload,
+            'status_distribution' => $tickets->groupBy('status')
+                ->map(fn ($group, $status) => ['status' => $status, 'count' => $group->count()])->values()->all(),
             'staff_workload_distribution' => $staffWorkloadDist,
             'ticket_escalations' => $escalations,
             'ticket_reassignments' => $reassignments,
@@ -344,13 +354,15 @@ class OfficePerformanceService
 
     private function reassignments(int $officeId, array $filters): array
     {
-        $base = TicketTransfer::where('origin_office_id', $officeId)
-            ->orWhere('destination_office_id', $officeId);
+        $base = TicketTransfer::where(function ($query) use ($officeId) {
+            $query->where('origin_office_id', $officeId)
+                ->orWhere('destination_office_id', $officeId);
+        });
         if (isset($filters['date_from'])) {
-            $base->where('created_at', '>=', $filters['date_from']);
+            $base->where('transferred_at', '>=', $filters['date_from']);
         }
         if (isset($filters['date_to'])) {
-            $base->where('created_at', '<', Carbon::parse($filters['date_to'])->addDay());
+            $base->where('transferred_at', '<', Carbon::parse($filters['date_to'])->addDay());
         }
         return ['total_reassignments' => $base->count()];
     }

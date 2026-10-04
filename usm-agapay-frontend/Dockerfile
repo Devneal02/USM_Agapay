@@ -21,6 +21,8 @@ RUN npm install --no-audit --no-fund --prefer-offline
 
 FROM deps AS dev
 
+COPY . .
+
 ENV CHOKIDAR_USEPOLLING=true
 ENV CHOKIDAR_INTERVAL=300
 

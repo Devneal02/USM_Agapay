@@ -139,6 +139,96 @@ class DashboardApiTest extends TestCase
         $this->getJson('/api/dashboard/ticket-summary')->assertForbidden();
     }
 
+    public function test_office_report_charts_use_the_same_filtered_tickets_as_totals(): void
+    {
+        $admin = User::factory()->create(['role' => 'office_admin']);
+        $client = User::factory()->create(['role' => 'client']);
+        $office = $this->createOffice('Registrar', 'REG');
+        $admin->offices()->attach($office->id);
+        $service = $this->createServiceForOffice($office);
+        $otherService = $this->createServiceForOffice($office);
+        $otherService->update(['name' => 'Other service']);
+        $this->createTicket($client, $service, ['status' => 'open']);
+        $this->createTicket($client, $service, ['status' => 'resolved', 'resolved_at' => now()]);
+        $this->createTicket($client, $otherService, ['status' => 'open']);
+
+        Sanctum::actingAs($admin);
+        $response = $this->getJson('/api/reports/performance/office?' . http_build_query([
+            'office_id' => $office->id, 'status' => 'open', 'category' => $service->name,
+        ]))->assertOk()->assertJsonPath('data.total_tickets', 1);
+
+        $this->assertSame(1, array_sum(array_column($response->json('data.monthly_ticket_volume'), 'total')));
+        $this->assertSame(1, array_sum(array_column($response->json('data.ticket_categories'), 'count')));
+        $this->assertSame([['status' => 'open', 'count' => 1]], $response->json('data.status_distribution'));
+        $this->assertSame([], $response->json('data.resolution_trends'));
+    }
+
+    public function test_dated_office_report_counts_only_transfers_within_the_period(): void
+    {
+        $admin = User::factory()->create(['role' => 'office_admin']);
+        $office = $this->createOffice('Registrar', 'REG');
+        $other = $this->createOffice('Admissions', 'ADM');
+        $third = $this->createOffice('Finance', 'FIN');
+        $admin->offices()->attach($office->id);
+        $service = $this->createServiceForOffice($office);
+        $otherService = $this->createServiceForOffice($other);
+        $thirdService = $this->createServiceForOffice($third);
+        $ticket = $this->createTicket($admin, $service);
+        foreach ([
+            [$service, $otherService, '2026-06-14 23:59:59'],
+            [$service, $otherService, '2026-06-15 00:00:00'],
+            [$otherService, $service, '2026-06-15 23:59:59'],
+            [$service, $otherService, '2026-06-16 00:00:00'],
+            [$otherService, $service, '2026-06-14 23:59:59'],
+            [$otherService, $service, '2026-06-16 00:00:00'],
+            [$otherService, $thirdService, '2026-06-15 12:00:00'],
+        ] as [$origin, $destination, $at]) {
+            \App\Domain\Ticket\Models\TicketTransfer::create([
+                'ticket_id' => $ticket->id,
+                'origin_service_id' => $origin->id,
+                'origin_office_id' => $origin->office_id,
+                'destination_service_id' => $destination->id,
+                'destination_office_id' => $destination->office_id,
+                'transfer_reason' => 'Report regression test',
+                'transferred_by' => $admin->id,
+                'transferred_at' => $at,
+            ]);
+        }
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/reports/performance/office?' . http_build_query([
+            'office_id' => $office->id, 'date_from' => '2026-06-15', 'date_to' => '2026-06-15',
+        ]))->assertOk()->assertJsonPath('data.ticket_reassignments.total_reassignments', 2);
+    }
+
+    public function test_dated_staff_report_with_assigned_and_resolved_tickets(): void
+    {
+        $staff = User::factory()->create(['role' => 'service_staff']);
+        $service = $this->createService();
+        $staff->offices()->attach($service->office_id);
+        foreach (['open', 'resolved'] as $status) {
+            $ticket = $this->createTicket($staff, $service, [
+                'status' => $status,
+                'resolved_at' => $status === 'resolved' ? now()->addHours(2) : null,
+            ]);
+            TicketAssignment::create([
+                'ticket_id' => $ticket->id, 'staff_id' => $staff->id,
+                'assigned_by' => $staff->id, 'assigned_at' => now()->addHour(),
+            ]);
+        }
+        Sanctum::actingAs($staff);
+        $this->getJson('/api/reports/performance/staff?date_from=2026-06-15&date_to=2026-06-15')
+            ->assertOk()->assertJsonPath('data.total_assigned', 2)
+            ->assertJsonPath('data.total_resolved', 1)
+            ->assertJsonCount(2, 'data.recent_tickets');
+    }
+
+    public function test_performance_reports_require_authentication(): void
+    {
+        $this->getJson('/api/reports/performance/office?date_from=2026-06-15&date_to=2026-06-15')
+            ->assertUnauthorized();
+        $this->getJson('/api/reports/performance/staff?date_from=2026-06-15&date_to=2026-06-15')
+            ->assertUnauthorized();
+    }
     private function createService(string $officeName = 'Registrar', string $officeCode = 'REG'): UniversityService
     {
         return $this->createServiceForOffice($this->createOffice($officeName, $officeCode));

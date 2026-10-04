@@ -16,37 +16,38 @@
  * page knowing anything about the widget's data source.
  */
 
-import { ref, onMounted, watch } from "vue";
+import { ref, onMounted, onBeforeUnmount, watch } from "vue";
 
 export function useWidgetLoader(fetcher, options = {}) {
   const { initialData = null, autoLoad = true, refreshSignal = null } = options;
 
-  const loading = ref(false);
+  const loading = ref(autoLoad);
   const error = ref(null);
   const data = ref(initialData);
+  let generation = 0;
+  onBeforeUnmount(() => { generation++; });
 
   async function load() {
+    const current = ++generation;
     loading.value = true;
     error.value = null;
     try {
-      data.value = await fetcher();
+      const result = await fetcher();
+      if (current !== generation) return;
+      data.value = result;
       return data.value;
     } catch (err) {
+      if (current !== generation) return;
       error.value =
         err?.response?.data?.message ?? err?.message ?? "Failed to load widget data.";
       throw err;
     } finally {
-      loading.value = false;
+      if (current === generation) loading.value = false;
     }
   }
 
   if (refreshSignal) {
-    let firstRun = true;
     watch(refreshSignal, () => {
-      if (firstRun) {
-        firstRun = false;
-        return;
-      }
       load().catch(() => {});
     });
   }
@@ -57,5 +58,5 @@ export function useWidgetLoader(fetcher, options = {}) {
     });
   }
 
-  return { loading, error, data, load, retry: load };
+  return { loading, error, data, load, retry: () => load().catch(() => {}) };
 }

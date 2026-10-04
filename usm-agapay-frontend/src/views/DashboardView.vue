@@ -7,6 +7,7 @@
       :subtitle="subtitle"
     >
       <template #actions>
+        <button type="button" class="btn btn-ghost" @click="refreshNonce++"><RefreshCcw :size="16" />Refresh dashboard</button>
         <RouterLink
           v-if="context.canCreateTickets"
           to="/tickets/new"
@@ -17,6 +18,8 @@
         </RouterLink>
       </template>
     </AppPageHeader>
+
+    <div v-if="['office', 'staff'].includes(context.profileId) && !context.hasOffice" role="status" class="rounded-lg border border-amber-300 bg-amber-50 text-amber-950 p-4 mb-4 text-sm">You are not assigned to an office. Ask a system administrator to set your office assignment. Your permitted personal widgets remain available.</div>
 
     <!-- Registry-driven widget grid. The shared layout engine resolves
          cols/rows/priority from the registry (sorted by priority, merged
@@ -46,7 +49,7 @@
 <script setup>
 import { computed, defineAsyncComponent, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { Plus } from 'lucide-vue-next';
+import { Plus, RefreshCcw } from 'lucide-vue-next';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import RegistryGrid from '@/components/layout/RegistryGrid.vue';
 import { usePageContext } from '@/composables/usePageContext';

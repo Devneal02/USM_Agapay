@@ -6,6 +6,7 @@
     :title="t('widgets.artaCompliance.title')"
     @retry="retry"
   >
+
     <div class="p-5 space-y-2.5">
       <div
         v-for="row in rows"
