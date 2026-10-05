@@ -1,6 +1,6 @@
 <template>
   <div class="app-page w-full min-w-0 space-y-5" :aria-busy="loading">
-    <AppPageHeader kicker="REPORTS" :title="title" :subtitle="subtitle">
+    <AppPageHeader kicker="REPORTS" title="Reports" subtitle="View ticket activity, track progress, and understand service outcomes.">
       <template #actions>
         <ReportExportDropdown v-if="scope !== 'personal' && data && !loading && !error && can('reports.export')" :scope="scope" :params="applied" />
         <button class="btn btn-ghost" type="button" :disabled="loading || missingOffice" @click="load(applied)"><RefreshCcw :size="16" :class="{ 'animate-spin': loading }" />Refresh</button>
@@ -45,7 +45,6 @@
             <ReportBreakdown title="Current ticket status" :rows="model.statuses" description="Counts include only this report's selection." />
             <ReportBreakdown v-if="scope !== 'personal'" title="Demand by service" :rows="model.services" description="Most requested services first." />
             <ReportBreakdown v-if="scope === 'office'" title="Age of active tickets" :rows="aging" description="Elapsed calendar time since creation, not an ARTA deadline." />
-            <section v-if="scope !== 'personal'" class="panel p-5"><h2 class="panel-title">How to read this report</h2><ul class="mt-3 space-y-3 text-sm text-muted-foreground"><li>Completed includes both resolved and closed tickets. Cancelled tickets remain in the received total.</li><li>Completion rate measures this selection; it is not a staff rating or an ARTA compliance score.</li><li>Average resolution time: <strong class="text-foreground">{{ model.completed && data.average_resolution_time_hours != null ? `${Number(data.average_resolution_time_hours).toFixed(1)} hours` : 'Not available' }}</strong>. Measured from creation to resolution, where recorded.</li></ul></section>
           </div>
           <section v-if="scope === 'university' && data.office_comparisons?.length" class="panel min-w-0">
             <div class="panel-header"><div><h2 class="panel-title">Office comparison</h2><p class="text-sm text-muted-foreground mt-1">Compare volume and outcomes together. Small samples are not a ranking.</p></div></div>
@@ -74,9 +73,6 @@ import { count, datePreset, percent, reportModel, statusNames } from '@/modules/
 
 const props = defineProps({ scope: { type: String, required: true } });
 const { auth, can, context } = usePageContext();
-const titles = { staff: 'My work report', office: 'Office performance', university: 'University service overview', personal: 'My request overview' };
-const title = computed(() => titles[props.scope]);
-const subtitle = computed(() => props.scope === 'personal' ? 'Track the progress of requests visible to your account.' : 'Understand demand, track outcomes, and decide what needs attention.');
 const office = computed(() => context.value.offices[0]);
 const missingOffice = computed(() => props.scope === 'office' && !office.value);
 const presets = [{ label: 'Last 7 days', days: 7 }, { label: 'Last 30 days', days: 30 }, { label: 'Last 90 days', days: 90 }, { label: 'All time', days: 0 }];

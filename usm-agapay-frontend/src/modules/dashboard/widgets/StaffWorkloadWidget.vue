@@ -20,7 +20,17 @@
         :key="staff.id"
         class="flex items-center gap-3 px-5 py-3"
       >
+        <img
+          v-if="staff.avatar_url && failedAvatars[staff.id] !== staff.avatar_url"
+          :src="staff.avatar_url"
+          :alt="`${staff.name}'s profile photo`"
+          class="h-9 w-9 shrink-0 rounded-full object-cover"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          @error="failedAvatars[staff.id] = staff.avatar_url"
+        />
         <span
+          v-else
           class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground"
         >
           {{ initials(staff.name) }}
@@ -55,7 +65,7 @@
 </template>
 
 <script setup>
-import { toRef } from "vue";
+import { ref, toRef } from "vue";
 import api from "@/services/api";
 import WidgetShell from "@/modules/dashboard/widgets/WidgetShell.vue";
 import { usePageContext } from "@/composables/usePageContext";
@@ -68,6 +78,7 @@ const props = defineProps({
 
 const { context } = usePageContext();
 const { t } = useI18n();
+const failedAvatars = ref({});
 
 
 

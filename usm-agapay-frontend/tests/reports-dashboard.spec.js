@@ -32,7 +32,7 @@ async function setup(page, role, profile, offices = [{ id: 1, name: 'Student Rec
   return state;
 }
 
-for (const [role, profile, heading] of [['client', 'CLIENT', 'My request overview'], ['service_staff', 'STAFF', 'My work report'], ['office_admin', 'OFFICE', 'Office performance'], ['system_admin', 'SYSTEM', 'University service overview']]) {
+for (const [role, profile] of [['client', 'CLIENT'], ['service_staff', 'STAFF'], ['office_admin', 'OFFICE'], ['system_admin', 'SYSTEM']]) {
   test(`${profile} reports and dashboard on phone and desktop`, async ({ page }, testInfo) => {
     test.setTimeout(90000);
     const state = await setup(page, role, profile);
@@ -41,7 +41,7 @@ for (const [role, profile, heading] of [['client', 'CLIENT', 'My request overvie
     for (const width of [375, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/reports');
-      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
       await expect(page.getByRole('heading', { name: 'Completion rate', exact: true })).toBeVisible();
       expect(await page.locator('main').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       await page.screenshot({ path: testInfo.outputPath(`reports-${profile}-${width}.png`) });
