@@ -73,6 +73,7 @@ class RolePermissionSeeder extends Seeder
 
             // ── Offices (6) ───────────────────────────────────────────────
             ['slug' => 'offices.view', 'name' => 'View All Offices', 'description' => 'View all offices.', 'group' => 'offices'],
+            ['slug' => 'offices.view.details', 'name' => 'View Office Details', 'description' => 'Open the Office details summary.', 'group' => 'offices'],
             ['slug' => 'offices.create', 'name' => 'Create Offices', 'description' => 'Create new office.', 'group' => 'offices'],
             ['slug' => 'offices.edit', 'name' => 'Edit Offices', 'description' => 'Edit office details.', 'group' => 'offices'],
             ['slug' => 'offices.delete', 'name' => 'Delete Offices', 'description' => 'Delete an office.', 'group' => 'offices'],
@@ -93,6 +94,7 @@ class RolePermissionSeeder extends Seeder
 
             // ── Users (4) ─────────────────────────────────────────────────
             ['slug' => 'users.view', 'name' => 'View Users', 'description' => 'View all users.', 'group' => 'users'],
+            ['slug' => 'users.view.details', 'name' => 'View User Details', 'description' => 'Open the User details summary.', 'group' => 'users'],
             ['slug' => 'users.edit', 'name' => 'Edit Users', 'description' => 'Edit a user.', 'group' => 'users'],
             ['slug' => 'users.delete', 'name' => 'Delete Users', 'description' => 'Delete a user.', 'group' => 'users'],
             ['slug' => 'users.impersonate', 'name' => 'Impersonate Users', 'description' => 'Log in and act as another user.', 'group' => 'users'],
@@ -220,6 +222,7 @@ class RolePermissionSeeder extends Seeder
 
             // ── Offices ─────────────────────────────────────────────────
             ['permission' => 'offices.create',    'depends_on' => 'offices.view'],
+            ['permission' => 'offices.view.details', 'depends_on' => 'offices.view'],
             ['permission' => 'offices.edit',      'depends_on' => 'offices.view'],
             ['permission' => 'offices.delete',    'depends_on' => 'offices.view'],
             // schedule.edit requires offices.schedule.view
@@ -237,6 +240,7 @@ class RolePermissionSeeder extends Seeder
 
             // ── Users ───────────────────────────────────────────────────
             ['permission' => 'users.edit',   'depends_on' => 'users.view'],
+            ['permission' => 'users.view.details', 'depends_on' => 'users.view'],
             ['permission' => 'users.delete', 'depends_on' => 'users.view'],
             ['permission' => 'users.impersonate', 'depends_on' => 'users.view'],
 
@@ -303,8 +307,6 @@ class RolePermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         // ── Default System Settings ──────────────────────────────────────
-        $this->call(DetailPermissionSeeder::class);
-
         \App\Domain\Settings\Models\SystemSetting::updateOrCreate(
             ['key' => 'cancellation_flag_rate_threshold'],
             ['value' => '20'],

@@ -7,7 +7,6 @@ use App\Domain\Auth\Services\PermissionDependencyService;
 use App\Domain\Office\Models\Office;
 use App\Domain\Service\Models\Service;
 use App\Domain\Ticket\Models\Ticket;
-use Database\Seeders\DetailPermissionSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -98,7 +97,8 @@ class EntityDetailsTest extends TestCase
     {
         $role = Role::create(['name' => 'custom_observer', 'guard_name' => 'web']);
         $role->givePermissionTo('users.view');
-        $this->seed(DetailPermissionSeeder::class);
+        $migration = require database_path('migrations/2026_10_12_000001_add_detail_permissions.php');
+        $migration->up();
         $this->assertSame(['users.view'], $role->fresh()->permissions->pluck('name')->all());
         foreach (['users', 'offices'] as $group) {
             $resolved = app(PermissionDependencyService::class)->resolveDependencies(["$group.view.details"]);
