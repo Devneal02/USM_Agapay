@@ -110,7 +110,10 @@
                 {{ formatDate(user.created_at) }}
               </td>
               <td class="px-4 py-3 text-right">
-                <TableActionMenu v-slot="{ close }">
+                <TableActionMenu v-slot="{ close, trigger }">
+                  <button v-can.remove="'users.view.details'" type="button" @click="detailsTarget = { id: user.id, trigger }; close()">
+                    <Eye :size="14" /> View details
+                  </button>
                   <button v-can="'users.edit'" type="button" @click="openStatusModal(user); close()">
                     <ToggleLeft :size="14" />
                     Change Status
@@ -359,6 +362,7 @@
         {{ t('admin.users.deleteModal.description', { name: deleteTarget?.name }) }}
       </template>
     </AppConfirmDialog>
+    <EntityDetailsModal kind="user" :target="detailsTarget" @close="detailsTarget = null" />
     <StatusToggleModal
       v-model:is-open="statusModalOpen"
       v-model:status="statusModalValue"
@@ -372,6 +376,7 @@
 import { computed, onMounted, ref, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
+    Eye,
     AlertCircle,
     Building2,
     CheckCircle,
@@ -395,6 +400,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
+import EntityDetailsModal from '@/components/EntityDetailsModal.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import AppPagination from '@/components/AppPagination.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -414,6 +420,7 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const rolesStore = useSpotieRolesStore();
 const filters = reactive({ search: '', role: '', status: '' });
+const detailsTarget = ref(null);
 const modalOpen = ref(false);
 const saveError = ref(null);
 const submitAttempted = ref(false);

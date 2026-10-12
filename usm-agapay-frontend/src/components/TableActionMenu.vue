@@ -24,7 +24,7 @@
           class="fixed min-w-[140px] max-w-[calc(100vw-1rem)] max-h-[min(80vh,24rem)] overflow-y-auto bg-popover border border-border rounded-lg shadow-lg py-1 z-[60] text-popover-foreground flex flex-col"
           @click.stop
         >
-          <slot :close="closeDropdown"></slot>
+          <slot :close="closeDropdown" :trigger="dropdownRef"></slot>
         </div>
       </Transition>
     </Teleport>

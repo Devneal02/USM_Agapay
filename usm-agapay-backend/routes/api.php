@@ -187,6 +187,9 @@ Route::middleware(['auth:sanctum', CheckAccountStatus::class, 'session.active', 
             ->middleware('permission:tickets.view');
     });
 
+    Route::get('users/{user}/details', [\App\Http\Controllers\AdminDetailsController::class, 'user']);
+    Route::get('offices/{office}/details', [\App\Http\Controllers\AdminDetailsController::class, 'office']);
+
     // User management (permission-gated per route)
     Route::get('users', [UserController::class, 'index'])
         ->middleware('permission:users.view');

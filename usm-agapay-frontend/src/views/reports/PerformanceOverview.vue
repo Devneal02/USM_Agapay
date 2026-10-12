@@ -36,7 +36,7 @@
         <template v-else>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
-            <section v-if="scope !== 'personal'" class="panel min-w-0">
+            <section v-if="scope !== 'personal'" class="panel min-w-0 lg:col-span-2">
               <div class="panel-header"><div><h2 class="panel-title">Ticket activity</h2><p class="text-sm text-muted-foreground mt-1">Monthly totals for tickets in this selection.</p></div></div>
               <div class="panel-body"><LineChart :labels="model.trend.map(row => row.month)" :datasets="trendDatasets" :height="240" integer-values />
                 <details v-if="model.trend.length" class="mt-3 text-sm"><summary class="cursor-pointer text-primary py-2">View chart data</summary><div class="overflow-x-auto"><table class="w-full text-left"><caption class="sr-only">Monthly ticket activity</caption><thead><tr><th class="py-2">Month</th><th>Received</th><th v-if="model.hasResolutionTrend">Completed</th></tr></thead><tbody><tr v-for="row in model.trend" :key="row.month" class="border-t border-border"><td class="py-2">{{ row.month }}</td><td>{{ count(row.received) }}</td><td v-if="model.hasResolutionTrend">{{ count(row.resolved) }}</td></tr></tbody></table></div></details>

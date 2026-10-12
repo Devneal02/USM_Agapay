@@ -6,6 +6,11 @@ use App\Domain\Auth\Models\User;
 
 class UserPolicy
 {
+    public function viewDetails(User $user, User $targetUser): bool
+    {
+        return $user->can('users.view') && $user->can('users.view.details');
+    }
+
     /**
      * Determine whether the user can view any users.
      */

@@ -92,7 +92,10 @@
                 {{ formatDate(office.created_at) }}
               </td>
               <td class="px-4 py-3 text-right">
-                <TableActionMenu v-slot="{ close }">
+                <TableActionMenu v-slot="{ close, trigger }">
+                  <button v-can.remove="'offices.view.details'" type="button" @click="detailsTarget = { id: office.id, trigger }; close()">
+                    <Eye :size="14" /> View details
+                  </button>
                   <button v-can="'offices.edit'" type="button" @click="openStatusModal(office); close()">
                     <ToggleLeft :size="14" />
                     Change Status
@@ -211,6 +214,7 @@
         <p class="mt-2 font-medium text-foreground">{{ deletingItem?.name }}</p>
       </template>
     </AppConfirmDialog>
+    <EntityDetailsModal kind="office" :target="detailsTarget" @close="detailsTarget = null" />
     <StatusToggleModal
       v-model:is-open="statusModalOpen"
       v-model:status="statusModalValue"
@@ -223,6 +227,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import {
+    Eye,
     AlertCircle,
     Building2,
     Loader2,
@@ -240,6 +245,7 @@ import EmptyState from '@/components/EmptyState.vue';
 import AppPageHeader from '@/components/AppPageHeader.vue';
 import FeedbackInput from '@/components/animations/FeedbackInput.vue';
 import TableActionMenu from '@/components/TableActionMenu.vue';
+import EntityDetailsModal from '@/components/EntityDetailsModal.vue';
 import AppConfirmDialog from '@/components/AppConfirmDialog.vue';
 import AppPagination from '@/components/AppPagination.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
@@ -253,6 +259,7 @@ const { t } = useI18n();
 const offices = useOfficesStore();
 const ui = useUiStore();
 const search = ref('');
+const detailsTarget = ref(null);
 const modalOpen = ref(false);
 const saving = ref(false);
 const savingId = ref(null);

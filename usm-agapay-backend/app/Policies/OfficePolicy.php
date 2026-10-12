@@ -12,6 +12,11 @@ class OfficePolicy
 {
     use PolicyHelpers;
 
+    public function viewDetails(User $user, Office $office): bool
+    {
+        return $user->can('offices.view') && $user->can('offices.view.details');
+    }
+
     public function viewAny(User $user): Response
     {
         return (new PolicyGuard)

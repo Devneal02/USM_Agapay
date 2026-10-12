@@ -303,6 +303,8 @@ class RolePermissionSeeder extends Seeder
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         // ── Default System Settings ──────────────────────────────────────
+        $this->call(DetailPermissionSeeder::class);
+
         \App\Domain\Settings\Models\SystemSetting::updateOrCreate(
             ['key' => 'cancellation_flag_rate_threshold'],
             ['value' => '20'],
