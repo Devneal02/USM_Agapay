@@ -1,112 +1,78 @@
 # USM Agapay
 
-**University Ticketing System**
+University of Southern Mindanao service-request and ticketing application.
 
-For production, follow the [first system administrator setup](docs/production-admin-bootstrap.md). The Docker quick start below seeds demo data and is for development only.
+## Project layout
 
-USM Agapay is the official centralized service request platform for all stakeholders at the University of Southern Mindanao. The system enables clients to submit service requests, track progress, communicate with university offices, evaluate services, and receive real-time updates. The platform replaces fragmented request processes and improves accountability, transparency, ARTA compliance, and operational efficiency.
+Keep these sibling directories together: Compose builds images from their relative paths.
 
-## 🏗️ Architecture Overview
+| Directory | Purpose |
+| --- | --- |
+| [usm-agapay-backend](usm-agapay-backend/) | Laravel 13 API, Sanctum, authorization, jobs, and Reverb |
+| [usm-agapay-frontend](usm-agapay-frontend/) | Vue 3, Pinia, Vue Router, Vite, and Tailwind CSS |
+| [usm-agapay-deploy](usm-agapay-deploy/) | Development/production Compose files and reverse proxy |
 
-The project uses a monorepo approach with a split-repository architecture pattern, separated into three primary directories:
+Docker uses PHP 8.4 and Node 22. Development includes SQL Server 2022 and MinIO; production connects to external SQL Server. Redis has not been deployed.
 
-*   **[`usm-agapay-backend`](./usm-agapay-backend):** Laravel API backend (PHP 8.3+). Handles business logic, database interactions, authentication, and REST API endpoints.
-*   **[`usm-agapay-frontend`](./usm-agapay-frontend):** Vue 3 Single Page Application (SPA). Built with the Composition API, Pinia, Vue Router, Axios, and TailwindCSS v4.
-*   **[`usm-agapay-deploy`](./usm-agapay-deploy):** Docker Compose orchestration and proxy. Used to build images and run the full stack locally.
+## Features
 
-### Tech Stack
-- **Backend:** Laravel (API), PHP 8.3+
-- **Frontend:** Vue 3, TailwindCSS, Pinia, Vite
-- **Database:** Microsoft SQL Server (2022)
-- **Authentication:** Google OAuth, Laravel Sanctum
-- **Real-Time:** Laravel Reverb, WebSockets
-- **File Storage:** MinIO (S3-Compatible)
+- Google sign-in and permission-controlled pages and API actions.
+- Client, service-staff, office-admin, and system-admin dashboards.
+- Ticket submission, assignment, transfer, discussion, attachments, and evaluations.
+- Reverb-powered chat and notifications.
+- Office services, staff assignments, schedules, and ARTA monitoring.
+- Reports with a shared header, role-appropriate data, filters, and permitted exports.
+- User and office detail modals through **Actions > View details**.
+- Roles and permissions, feature availability controls, audit logs, legal pages, and cookie notices.
 
-## ✨ Key Features
+Uploaded discussion attachments use document icons and download actions rather than automatic previews.
 
-- **Role-Based Dashboards:** Dedicated dashboards for Clients, Staff, Executives, and Office Admins tailored to their respective responsibilities.
-- **Service Centralization:** A single portal for all university service requests across various departments.
-- **Transparency & Tracking:** Real-time request tracking from submission until completion with status pills and dynamic timelines.
-- **Real-Time Communication:** Live updates and WebSocket-powered discussions on tickets via Laravel Reverb.
-- **Accountability:** Full audit logging of actions performed by university personnel.
-- **ARTA Compliance:** Monitoring of service deadlines, processing times, and overall performance.
-- **Evaluations:** Mandatory feedback system and dynamic forms for continuous service improvement.
+## Getting started
 
-## 🚀 Getting Started
+Follow the [Docker Setup Guide](DOCKER_SETUP_GUIDE.md) for environment configuration, fresh setup, first-admin bootstrap, and deployment.
 
-The recommended way to run the application is using Docker Compose. A full local development environment is provided out of the box.
+Run Compose from **usm-agapay-deploy** and select one file explicitly:
 
-### Prerequisites
-- Docker & Docker Compose
-- Git
-- Node.js (for local frontend dev without Docker)
-
-### Quick Start (Docker)
-
-1. Clone the repository and configure your environment variables:
-   ```bash
-   # In the root, copy the environment examples for frontend and backend
-   cd usm-agapay-backend
-   cp .env.example .env
-   cd ../usm-agapay-frontend
-   cp .env.example .env
-   cd ..
-   ```
-2. Navigate to the deployment directory and spin up the services:
-   ```bash
-   cd usm-agapay-deploy
-   docker compose up -d --build
-   ```
-3. Initialize the database and MinIO storage (run these inside the `usm-agapay-deploy` folder):
-   ```bash
-   docker compose run --rm minio-init
-   docker compose run --rm db-init
-   docker compose run --rm app php artisan migrate:fresh --seed
-   ```
-4. Access the applications via the Nginx Reverse Proxy:
-   - **Frontend:** `http://localhost:8088` (or `http://localhost:5173` if running Vite locally)
-   - **Backend API:** `http://localhost:8000`
-
-For a more detailed deployment walkthrough, refer to the 👉 **[Docker Setup Guide](DOCKER_SETUP_GUIDE.md)**.
-
-## 💻 Local Development Workflow
-
-If you prefer to run the frontend locally for HMR (Hot Module Replacement):
-
-**1. Start the Backend (Docker):**
-```bash
+~~~bash
 cd usm-agapay-deploy
-docker compose up -d sqlserver minio app
-```
+docker compose -f docker-compose.dev.yml config --quiet
+~~~
 
-**2. Start the Frontend (Local Node):**
-```bash
-cd usm-agapay-frontend
-npm install
-npm run dev
-```
+There is no default docker-compose.yml and no service named app. The API service is **backend-api**. Configure the deployment directory's .env before following the guide's [fresh development setup](DOCKER_SETUP_GUIDE.md#fresh-development-installation).
 
-Ensure your `usm-agapay-frontend/.env` is pointing to the Docker backend:
-```env
-VITE_API_URL=http://localhost:8000/api
-```
+Google OAuth is the UI login path at **/login**. The dedicated /admin/login page and endpoint have been removed. Use a real Google account for SYSTEM_ADMIN_EMAIL and a recovery password of at least 16 characters for SYSTEM_ADMIN_PASSWORD. Follow the guide's role-catalog initialization and SystemAdminSeeder instructions.
 
-## 🔐 Authentication Flow
+## Updating existing production
 
-Google OAuth is backend-owned:
-1. Frontend calls `GET /api/auth/google/redirect`.
-2. Backend redirects to Google.
-3. Google redirects back to backend.
-4. Backend redirects to `/auth/callback?code=...` on the frontend.
-5. Frontend exchanges the code through `POST /api/auth/token`.
+After getting the latest committed source onto the server, run from usm-agapay-deploy. Continue only when each command succeeds:
 
-Make sure your backend `.env` is configured with the correct Google OAuth credentials and redirect URIs.
+~~~bash
+docker compose -f docker-compose.prod.yml build frontend backend-api
+docker compose -f docker-compose.prod.yml run --rm --no-deps backend-api php artisan migrate --force
+docker compose -f docker-compose.prod.yml up -d frontend backend-api backend-queue backend-scheduler backend-reverb reverse-proxy
+docker compose -f docker-compose.prod.yml ps
+~~~
 
-## 📚 Documentation
+See [production requirements](DOCKER_SETUP_GUIDE.md#production-deployment) before a first deployment. The production file contains host-specific database settings and needs production domain/TLS configuration.
 
-For a deep dive into the system's architecture, roles, and features, see the full implementation plans:
-- [Implementation Plan V6.0](USM_Agapay_Implementation_Plan_V6.md)
-- [Project Tasks](USM_Agapay_tasks_v3.md)
+**Do not rerun RolePermissionSeeder on an existing production database.** It recreates permissions and resets built-in role assignments. Existing databases receive the detail permissions through an additive migration; their fresh-install definitions are in RolePermissionSeeder. There is no separate DetailPermissionSeeder.
 
----
-*Developed for the University of Southern Mindanao.*
+**View details** requires users.view.details plus users.view, or offices.view.details plus offices.view. Office schedules in the modal additionally require offices.schedule.view. Refresh or sign in again after permissions change.
+
+## Validation
+
+From usm-agapay-frontend:
+
+~~~bash
+npm ci
+npm run build
+npx playwright install chromium
+npx playwright test tests/entity-details.spec.js --project=chromium
+~~~
+
+See [backend testing](DOCKER_SETUP_GUIDE.md#testing). Feature tests use isolated SQLite; browser tests mock APIs. Verify live SQL Server behavior and authentication separately.
+
+## Documentation
+
+- [Docker Setup Guide](DOCKER_SETUP_GUIDE.md): authoritative setup, deployment, maintenance, and troubleshooting.
+- [Deployment-folder entry point](usm-agapay-deploy/docs/DOCKER_SETUP_GUIDE.md): links to the same guide.

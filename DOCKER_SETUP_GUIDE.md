@@ -1,758 +1,329 @@
-# USM Agapay — Docker Setup Guide
+# USM Agapay Docker Setup Guide
 
-Complete guide to setting up the USM Agapay system using Docker Compose with the split-repository architecture.
+Updated against the checked-in application and deployment configuration, October 2026.
 
----
+## Layout and prerequisites
 
-## Table of Contents
+Keep usm-agapay-backend, usm-agapay-frontend, and usm-agapay-deploy as sibling directories. Compose uses relative build paths.
 
-1. [Architecture Overview](#architecture-overview)
-2. [Prerequisites](#prerequisites)
-3. [Repository Setup](#repository-setup)
-4. [First-Time Docker Setup](#first-time-docker-setup)
-5. [Running the Application](#running-the-application)
-6. [QA Demo Users](#qa-demo-users)
-7. [Google OAuth Setup (Optional)](#google-oauth-setup-optional)
-8. [Development Workflow](#development-workflow)
-9. [Running Tests](#running-tests)
-10. [Useful Commands](#useful-commands)
-11. [Troubleshooting](#troubleshooting)
-12. [Production Deployment](#production-deployment)
-13. [Architecture Reference](#architecture-reference)
+Install Git and Docker with Compose v2 (Linux containers on Windows). Host frontend development uses Node 22; Docker supplies PHP 8.4 and Node 22. Allow sufficient memory for SQL Server and the application.
 
----
+Run all Compose commands below from **usm-agapay-deploy**. Select **one** file explicitly: docker-compose.dev.yml or docker-compose.prod.yml. They are standalone files, not a base/override pair. No default docker-compose.yml is provided.
 
-## Architecture Overview
+Examples use Bash-style commands; PowerShell also supports the shown Docker commands and can use Copy-Item instead of cp. Do not overwrite an existing configured .env during an upgrade.
 
-USM Agapay uses a **split-repository architecture** with three Git repos:
+## Services and ports
 
-```
-Projects/
-├── usm-agapay-backend/     # Laravel 12 API (PHP 8.4)
-├── usm-agapay-frontend/    # Vue 3 SPA (Vite + Tailwind CSS)
-└── usm-agapay-deploy/      # Docker Compose orchestration & proxy
-```
+| Service | Development | Production |
+| --- | --- | --- |
+| frontend | Vite on internal port 80 | Built Vue assets served by Nginx on port 80 |
+| backend-api | Laravel on internal 8000; API_PORT defaults to host 8001 | Same |
+| backend-queue | Database-backed jobs by default | Same |
+| backend-scheduler | Laravel scheduler | Same |
+| backend-reverb | Internal 8080; host loopback 8080 | Internal 8080 |
+| reverse-proxy | Frontend/API/WebSocket routing | Adapt for production domain and TLS |
+| sqlserver | SQL Server 2022 Developer; host 1433 by default | Not defined; database is external |
+| minio | Named volume minio-data | Host directory /opt/usm-agapay-data/minio |
+| db-init / minio-init | One-off setup services | One-off setup services |
+| backend-test | Isolated SQLite tests | Also defined; use development/CI for tests |
 
-The `usm-agapay-deploy` repo orchestrates everything through Docker Compose. It builds images from the sibling `backend` and `frontend` repos and runs the full stack:
+The deployment .env.example sets HTTP_PORT=8088 and HTTPS_PORT=8443; Compose fallbacks are 8081 and 443. MinIO API/console default to loopback ports 9000/9001.
 
-| Service              | Internal Port | Proxy Hostname (Local)             |
-|----------------------|---------------|------------------------------------|
-| Frontend (Nginx+Vue) | 80            | `http://agapay.localhost:8088`     |
-| Backend API (PHP)    | 8000          | `http://agapay-api.localhost:8088` |
-| Reverb WebSocket     | 8080          | `http://agapay-ws.localhost:8088`  |
+**The checked-in Nginx file only listens on HTTP port 80.** Publishing an HTTPS port and mounting proxy/certs does not enable TLS.
 
-**Backend Reverb WebSocket Service**
+## Configure the environment
 
-The `backend-reverb` container runs Laravel Reverb, providing a WebSocket server for real‑time UI updates (e.g., notifications, live ticket feeds). It listens on internal port `8080` and is exposed to the host via the reverse proxy on `agapay-ws.localhost:8088`. The service is started automatically with `docker compose up -d`, but you can also start it manually with:
-```
-# Start the Reverb service only
-docker compose up -d backend-reverb
-```
-Reverb uses the same `.env` configuration for its Redis connection and broadcasting settings as the API.
+For a new setup only:
 
-| SQL Server 2022      | 1433          | `localhost:1433` (direct)          |
-| MinIO (S3-compat)    | 9000 / 9001   | `localhost:9000` / `localhost:9001`|
-
-```
-                     ┌──────────────────────────────────┐
-                     │    Nginx Reverse Proxy (:8088)    │
-                     └──┬──────────┬──────────┬─────────┘
-                        │          │          │
-            ┌───────────┘    ┌─────┘    ┌─────┘
-            ▼                ▼          ▼
-     ┌─────────────┐  ┌──────────┐  ┌──────────┐
-     │   Frontend   │  │ Backend  │  │  Reverb  │
-     │ (Nginx+Vue)  │  │   API    │  │(WebSocket│
-     └─────────────┘  └──┬──┬────┘  └──────────┘
-                          │  │
-                    ┌─────┘  └─────┐
-                    ▼              ▼
-              ┌──────────┐  ┌──────────┐
-              │SQL Server│  │  MinIO   │
-              │  2022    │  │(S3 Store)│
-              └──────────┘  └──────────┘
-```
-
----
-
-## Prerequisites
-
-### Required Software
-
-| Software          | Minimum Version | Check Command            |
-|-------------------|-----------------|--------------------------|
-| Docker Engine     | 24.0+           | `docker --version`       |
-| Docker Compose v2 | 2.20+           | `docker compose version` |
-| Git               | 2.30+           | `git --version`          |
-
-> **Note:** Docker Desktop (Windows/Mac) includes both Docker Engine and Compose. On Linux, install them separately if needed.
-
-### System Requirements
-
-- **RAM:** 4 GB minimum (8 GB recommended — SQL Server alone requires ~2 GB)
-- **Disk:** 10 GB free for images and volumes
-- **CPU:** 2+ cores recommended
-
-### Port Availability
-
-The default setup uses these ports. Make sure they're free:
-
-| Port  | Service              |
-|-------|----------------------|
-| 8088  | Reverse proxy (HTTP) |
-| 8443  | Reverse proxy (HTTPS)|
-| 1433  | SQL Server           |
-| 9000  | MinIO API            |
-| 9001  | MinIO Console        |
-
-Check if ports are in use:
-
-```bash
-# Linux/Mac
-sudo lsof -i :8088 -i :1433 -i :9000 -i :9001
-
-# Windows (PowerShell)
-netstat -ano | findstr "8088 1433 9000 9001"
-```
-
----
-
-## Repository Setup
-
-### 1. Clone All Three Repos
-
-Clone the repos so they sit side-by-side in the same parent directory:
-
-```bash
-cd ~/Desktop/Projects   # or wherever you keep your projects
-
-git clone https://github.com/De1m0z/usm-agapay-backend.git
-git clone https://github.com/De1m0z/usm-agapay-frontend.git
-git clone https://github.com/De1m0z/usm-agapay-deploy.git
-```
-
-Your directory structure should look like:
-
-```
-Projects/
-├── usm-agapay-backend/
-├── usm-agapay-frontend/
-└── usm-agapay-deploy/
-```
-
-> **Important:** The three repos MUST be sibling directories. The `docker-compose.yml` references `../usm-agapay-backend` and `../usm-agapay-frontend` for build contexts.
-
-### 2. Create Your Environment File
-
-```bash
+~~~bash
 cd usm-agapay-deploy
-
-# For local development:
-cp .env.local.example .env
-
-# For production deployment:
-# cp .env.production.example .env
-```
-
-> **Tip:** The `.env` file is gitignored. Your local secrets stay on your machine.
-
----
-
-## First-Time Docker Setup
-
-Run these commands **in order** from the `usm-agapay-deploy` directory:
-
-### Step 1 — Build the Docker Images
-
-```bash
-docker compose build
-```
-
-### Step 2 — Start the Database and Object Storage
-
-```bash
-docker compose up -d sqlserver minio
-```
-
-Wait ~15 seconds for SQL Server to finish starting. You can check its status:
-
-```bash
-docker compose logs -f sqlserver
-# Look for: "SQL Server is now ready for client connections"
-# Press Ctrl+C to stop following logs
-```
-
-#### Step 2b — Initialise Database and MinIO Buckets
-
-```bash
-# Create the USM_Agapay database in SQL Server
-docker compose --profile setup run --rm db-init
-
-# Create the MinIO storage bucket
-docker compose --profile setup run --rm minio-init
-```
-
-These one‑off containers run the necessary migrations and bucket creation, then exit.
-
-#### Step 2c — Start the Reverb WebSocket Service (if not already running)
-
-```bash
-docker compose up -d backend-reverb
-```
-
-The Reverb service is required for real‑time features such as live ticket updates.
-
-### Step 3 — Run Database Migrations
-
-```bash
-docker compose run --rm backend-api php artisan migrate --force
-```
-
-This creates all the application tables in SQL Server.
-
-### Step 4 — Seed Demo Users (Optional, Recommended)
-
-```bash
-docker compose run --rm backend-api php artisan db:seed --force
-```
-
-This seeds the QA demo users (see [QA Demo Users](#qa-demo-users) below).
-
-### Step 5 — Start Everything
-
-```bash
-docker compose up -d
-```
-
-This starts all services:
-- `reverse-proxy` — Nginx routing by hostname
-- `frontend` — Vue SPA served by Nginx
-- `backend-api` — Laravel API server
-- `backend-queue` — Laravel queue worker
-- `backend-scheduler` — Laravel task scheduler
-- `backend-reverb` — Laravel Reverb WebSocket server
-- `sqlserver` — Microsoft SQL Server 2022
-- `minio` — MinIO S3‑compatible object storage
-
-
-This builds two images:
-- **usm-agapay-frontend** — Multi-stage: builds the Vue app with Vite, then serves the static bundle with Nginx
-- **usm-agapay-backend** — PHP 8.4 with SQL Server drivers (`pdo_sqlsrv`), Composer dependencies installed
-
-> **Note:** The first build takes 5–10 minutes depending on your internet speed. Subsequent builds use Docker layer caching and are much faster.
-
-### Step 2 — Start the Database and Object Storage
-
-```bash
-docker compose up -d sqlserver minio
-```
-
-Wait ~15 seconds for SQL Server to finish starting. You can check its status:
-
-```bash
-docker compose logs -f sqlserver
-# Look for: "SQL Server is now ready for client connections"
-# Press Ctrl+C to stop following logs
-```
-
-### Step 3 — Create the Database and MinIO Bucket
-
-```bash
-# Create the USM_Agapay database in SQL Server
-docker compose --profile setup run --rm db-init
-
-# Create the MinIO storage bucket
-docker compose --profile setup run --rm minio-init
-```
-
-The `db-init` container connects to SQL Server (retrying up to 60 times with 2-second waits) and creates the `USM_Agapay` database if it doesn't exist.
-
-### Step 4 — Run Database Migrations
-
-```bash
-docker compose run --rm backend-api php artisan migrate --force
-```
-
-This creates all the application tables in SQL Server.
-
-### Step 5 — Seed Demo Users (Optional, Recommended)
-
-```bash
-docker compose run --rm backend-api php artisan db:seed --force
-```
-
-This seeds the QA demo users (see [QA Demo Users](#qa-demo-users) below).
-
-### Step 6 — Start Everything
-
-```bash
-docker compose up -d
-```
-
-This starts all services:
-- `reverse-proxy` — Nginx routing by hostname
-- `frontend` — Vue SPA served by Nginx
-- `backend-api` — Laravel API server
-- `backend-queue` — Laravel queue worker
-- `backend-scheduler` — Laravel task scheduler
-- `backend-reverb` — Laravel Reverb WebSocket server
-- `sqlserver` — Microsoft SQL Server 2022
-- `minio` — MinIO S3-compatible object storage
-
-### Step 7 — Verify
-
-Open your browser:
-
-| URL                                  | Expected Result                    |
-|--------------------------------------|------------------------------------|
-| http://agapay.localhost:8088         | USM Agapay login page              |
-| http://agapay-api.localhost:8088     | `{"name":"USM Agapay","service":"USM Agapay API","status":"ok"}` |
-| http://localhost:9001                | MinIO Console (login with `agapay_minio` / `Agapay_MinIO!2026`) |
-
-> **How `*.localhost` works:** Modern browsers resolve `*.localhost` to `127.0.0.1` automatically. No `/etc/hosts` editing needed.
-
----
-
-## QA Demo Users
-
-If you seeded the database, these test accounts are available. Use the **Demo Access** dropdown on the login page for quick access:
-
-| Email                        | Password   | Role          |
-|------------------------------|------------|---------------|
-| `client1@email.test`        | `password` | Client        |
-| `client2@email.test`        | `password` | Client        |
-| `aro.staff@email.test`      | `password` | ARO Staff     |
-| `icto.staff@email.test`     | `password` | ICTO Staff    |
-| `aro.admin@email.test`      | `password` | ARO Office Admin |
-| `icto.admin@email.test`     | `password` | ICTO Office Admin |
-| `system.admin@email.test`   | `password` | System Admin  |
-
----
-
-## Google OAuth Setup (Optional)
-
-The backend has Google OAuth wiring built in. To enable real Google sign-in:
-
-### 1. Create Google OAuth Credentials
-
-1. Go to [Google Cloud Console → Credentials](https://console.cloud.google.com/apis/credentials)
-2. Create a new **OAuth 2.0 Client ID** (Web application type)
-3. Add the authorized redirect URI:
-   ```
-   http://agapay-api.localhost:8088/api/auth/google/callback
-   ```
-
-### 2. Set the Credentials in `.env`
-
-Edit your `usm-agapay-deploy/.env`:
-
-```env
-GOOGLE_CLIENT_ID=your-client-id-here.apps.googleusercontent.com
-GOOGLE_CLIENT_SECRET=your-client-secret-here
-```
-
-### 3. Restart the Backend
-
-```bash
-docker compose restart backend-api
-```
-
----
-
-## Development Workflow
-
-### Frontend Development (Hot Reload)
-
-For active frontend development, you can run the Vite dev server outside Docker with hot module replacement:
-
-```bash
-cd ../usm-agapay-frontend
 cp .env.example .env
+~~~
 
-# Edit .env if needed:
-# VITE_API_URL=http://agapay-api.localhost:8088/api
+Deployment .env supplies Compose substitutions and backend container variables. Backend/frontend directory .env files are for running those apps on the host.
 
-npm install
-npm run dev
-```
+Replace placeholders before starting; do not commit credentials.
 
-This gives you instant hot-reloading at `http://localhost:5173`. The API calls go to the Docker-hosted backend.
+| Variables | Required configuration |
+| --- | --- |
+| APP_KEY | Generate once and preserve across deployments |
+| APP_ENV / APP_DEBUG | local / true for development; production / false for production |
+| DB_CONNECTION / DB_DATABASE | sqlsrv and the intended database name |
+| MSSQL_SA_PASSWORD | Strong SQL Server password; Compose supplies it as backend DB_PASSWORD |
+| MINIO_ROOT_USER / MINIO_ROOT_PASSWORD | Storage credentials |
+| AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY | Credentials valid on MinIO; local setup may use matching MinIO root credentials |
+| AWS_BUCKET / AWS_USE_PATH_STYLE_ENDPOINT | Bucket name / true |
+| AWS_ENDPOINT | Internal storage URL; Compose uses http://minio:9000 |
+| AWS_URL | Browser-reachable bucket URL, including for avatar access |
+| CACHE_STORE / SESSION_DRIVER / QUEUE_CONNECTION | Set each explicitly to database |
+| BROADCAST_CONNECTION | reverb |
+| GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_REDIRECT_URI | OAuth credentials and exact callback URL |
+| REVERB_APP_ID / REVERB_APP_KEY / REVERB_APP_SECRET | Matching server/browser application credentials; keep secret private |
+| REVERB_HOST / REVERB_PORT / REVERB_SCHEME | Browser-reachable WebSocket address |
+| SYSTEM_ADMIN_EMAIL / SYSTEM_ADMIN_PASSWORD | Bootstrap values, removed after provisioning |
+| INSTALL_DEV | true for development/tests; false for production |
 
-### Backend Development
+For a simple same-origin local setup, override these values from the example:
 
-For backend changes, you need to rebuild the backend image:
+~~~dotenv
+HTTP_PORT=8088
+APP_URL=http://localhost:8088
+FRONTEND_URL=http://localhost:8088
+FRONTEND_API_URL=/api
+CORS_ALLOWED_ORIGINS=http://localhost:8088
+GOOGLE_REDIRECT_URI=http://localhost:8088/api/auth/google/callback
+REVERB_HOST=localhost
+REVERB_PORT=8088
+REVERB_SCHEME=http
+AWS_URL=http://localhost:9000/usm-agapay
+~~~
 
-```bash
-# From usm-agapay-deploy/
-docker compose build backend-api
-docker compose up -d backend-api backend-queue backend-scheduler backend-reverb
-```
+Adjust AWS_URL if the bucket changes. The example's agapay.localhost, agapay-api.localhost, and agapay-ws.localhost names are also routed by Nginx; keep origins and callback settings consistent.
 
-### Quick Rebuild After Code Changes
+FRONTEND_API_URL becomes VITE_API_URL during the Docker frontend build. Browser URLs must not contain Docker-only service names. Changing frontend build-time values requires rebuilding the frontend.
 
-```bash
-# Rebuild and restart only what changed
-docker compose up -d --build backend-api
-docker compose up -d --build frontend
-```
+The dev Vite container uses API_PROXY_TARGET=http://backend-api:8000 and REVERB_PROXY_TARGET=http://backend-reverb:8080. Localhost inside that container means the frontend container itself.
 
-### Running Artisan Commands
+## Fresh development installation
 
-```bash
-# Run any artisan command inside the backend container
-docker compose exec backend-api php artisan <command>
+Use this sequence for a **new database**, not an upgrade.
 
-# Examples:
-docker compose exec backend-api php artisan migrate
-docker compose exec backend-api php artisan tinker
-docker compose exec backend-api php artisan route:list
-docker compose exec backend-api php artisan queue:restart
-```
+1. Configure the environment and OAuth settings, then validate/build:
 
-> **Note:** Use `exec` for running containers, `run --rm` for one-off containers.
+~~~bash
+docker compose -f docker-compose.dev.yml config --quiet
+docker compose -f docker-compose.dev.yml build frontend backend-api
+docker compose -f docker-compose.dev.yml run --rm --no-deps backend-api php artisan key:generate --show
+~~~
 
----
+Copy the generated key into deployment .env as APP_KEY. Do not regenerate an existing installation's key.
 
-## Running Tests
+2. Start dependencies and initialize database/storage:
 
-### Backend Tests (PHPUnit)
+~~~bash
+docker compose -f docker-compose.dev.yml up -d sqlserver minio
+docker compose -f docker-compose.dev.yml --profile setup run --rm db-init
+docker compose -f docker-compose.dev.yml --profile setup run --rm minio-init
+docker compose -f docker-compose.dev.yml run --rm --no-deps backend-api php artisan migrate --force
+~~~
 
-The `backend-test` service is preconfigured to run tests with SQLite in-memory (no SQL Server needed):
+db-init creates the database only if absent. minio-init creates the bucket, keeps ticket attachments private, and allows public reads only under avatars/*.
 
-```bash
-# Run all tests
-docker compose --profile test run --rm backend-test
+3. Initialize the role catalog on this fresh database only:
 
-# Run a specific test
-docker compose run --rm backend-api php artisan test --filter=TicketTest
-```
+~~~bash
+docker compose -f docker-compose.dev.yml run --rm --no-deps backend-api php artisan db:seed --class=RolePermissionSeeder --force
+~~~
 
-Test environment details:
-- Database: SQLite `:memory:` (fast, no SQL Server dependency)
-- Cache/Session/Queue: Array drivers
-- Mail: Array driver (no real emails sent)
+This is explicit because migrations can create detail permissions before any roles exist. SystemAdminSeeder initializes the catalog automatically only when **both** roles and permissions are empty.
 
-### Frontend Tests
+4. Supply first-admin values described below, then initialize the account and fresh-install defaults:
 
-```bash
-cd ../usm-agapay-frontend
-npm test
-```
+~~~bash
+docker compose -f docker-compose.dev.yml run --rm --no-deps backend-api php artisan db:seed --class=SystemAdminSeeder --force
+docker compose -f docker-compose.dev.yml run --rm --no-deps backend-api php artisan db:seed --class=LegalSeeder --force
+docker compose -f docker-compose.dev.yml run --rm --no-deps backend-api php artisan db:seed --class=SiteSettingSeeder --force
+docker compose -f docker-compose.dev.yml up -d frontend backend-api backend-queue backend-scheduler backend-reverb reverse-proxy
+docker compose -f docker-compose.dev.yml ps
+~~~
 
----
+Review legal/site defaults in the app. Feature, FAQ, and default evaluation initialization are handled by migrations. Do not repeatedly reseed legal or site defaults during upgrades.
 
-## Useful Commands
+Open **http://localhost:8088/login** with the environment above. The direct API address is http://localhost:8001/api; the browser normally uses /api through the proxy.
 
-### Service Management
+Create offices, services, and operational users through the app. The current DatabaseSeeder no longer seeds demo offices/users/services, but resets the permission catalog and seeds application defaults. Full db:seed is not an upgrade command.
 
-```bash
-# Start all services
-docker compose up -d
+## Google login and first administrator
 
-# Stop all services (data preserved in volumes)
-docker compose down
+Google OAuth is the UI sign-in method, including development. The dedicated /admin/login page and POST /api/admin/login endpoint are removed.
 
-# Stop and remove volumes (DELETES ALL DATA)
-docker compose down -v
+Configure the Google OAuth client with the exact GOOGLE_REDIRECT_URI. Keep browser origins and FRONTEND_URL consistent. The frontend requests a Google sign-in URL from GET /api/auth/google/redirect. After the Google callback, the backend redirects to /auth/callback?code=... on the frontend, which exchanges the short-lived code at POST /api/auth/token.
 
-# Restart a specific service
-docker compose restart backend-api
+Before SystemAdminSeeder runs, supply:
 
-# View running services
-docker compose ps
-```
+- SYSTEM_ADMIN_EMAIL: a real Google account.
+- SYSTEM_ADMIN_PASSWORD: recovery password of at least 16 characters.
+- Optional SYSTEM_ADMIN_NAME and SYSTEM_ADMIN_OPERATOR for display and audit attribution.
 
-### Logs
+Inject production values through deployment secrets. The seeder creates the first admin and an audit event. It skips if an admin exists, refuses to overwrite an existing email, and does not reset credentials or status.
 
-```bash
-# Follow all logs
-docker compose logs -f
+Remove bootstrap secrets after provisioning and recreate backend services. If maintaining a Laravel config cache, refresh it in the recreated service too. Editing the host environment file alone does not change a running container's environment.
 
-# Follow specific service logs
-docker compose logs -f backend-api
-docker compose logs -f backend-queue
-docker compose logs -f reverse-proxy
+Promote subsequent administrators through **Users > Assign Role**. Deletion, disabling, and demotion have a last-active-system-admin guardrail.
 
-# Show last 50 lines
-docker compose logs --tail=50 backend-api
-```
+POST /api/auth/login is an emergency API fallback controlled by EMERGENCY_LOGIN_ENABLED, default false. It is not the normal UI login flow.
 
-### Database Operations
+## Development workflow
 
-```bash
-# Run migrations
-docker compose exec backend-api php artisan migrate --force
+Images contain copies of source; the checked-in Compose files do not bind-mount application source. Host edits do not update running containers.
 
-# Fresh migration (DROPS ALL TABLES)
-docker compose exec backend-api php artisan migrate:fresh --seed
+Backend changes:
 
-# Database seed only
-docker compose exec backend-api php artisan db:seed --force
+~~~bash
+docker compose -f docker-compose.dev.yml build backend-api
+docker compose -f docker-compose.dev.yml run --rm --no-deps backend-api php artisan migrate --force
+docker compose -f docker-compose.dev.yml up -d backend-api backend-queue backend-scheduler backend-reverb
+~~~
 
-# Connect to SQL Server directly
-docker compose exec sqlserver /opt/mssql-tools18/bin/sqlcmd \
-  -S localhost -U sa -P 'Agapay_Strong!2026' \
-  -C -d USM_Agapay
-```
+Frontend changes:
 
-### MinIO Management
+~~~bash
+docker compose -f docker-compose.dev.yml build frontend
+docker compose -f docker-compose.dev.yml up -d frontend
+~~~
 
-```bash
-# Access MinIO Console (browser)
-# http://localhost:9001
-# Username: agapay_minio
-# Password: Agapay_MinIO!2026
+### Host Vite
 
-# List buckets via CLI
-docker compose exec minio mc alias set local http://localhost:9000 agapay_minio 'Agapay_MinIO!2026'
-docker compose exec minio mc ls local/
-```
+Keep Docker API, database, queue, scheduler, and Reverb running. From usm-agapay-frontend:
 
-### Cleanup
-
-```bash
-# Remove stopped containers
-docker compose rm -f
-
-# Remove images built by this compose file
-docker compose down --rmi local
+~~~bash
+cp .env.example .env
+npm ci
+npm run dev -- --port 5173
+~~~
 
-# Full cleanup (containers + volumes + images)
-docker compose down -v --rmi local
+For API and broadcasting access from host Vite, configure frontend .env:
 
-# Prune unused Docker resources system-wide
-docker system prune -af
-```
+~~~dotenv
+VITE_API_URL=http://localhost:8001/api
+VITE_FRONTEND_URL=http://localhost:5173
+VITE_HMR_HOST=localhost
+VITE_HMR_PORT=5173
+VITE_REVERB_HOST=localhost
+VITE_REVERB_PORT=8080
+VITE_REVERB_SCHEME=http
+~~~
 
----
+Set VITE_REVERB_APP_KEY to the server's public app key. In deployment .env, set FRONTEND_URL=http://localhost:5173, allow that origin in CORS_ALLOWED_ORIGINS, and set/register GOOGLE_REDIRECT_URI=http://localhost:8001/api/auth/google/callback. Recreate backend services after changing their environment. Use localhost consistently.
 
-## Troubleshooting
+Vite defaults to port 80; explicitly pass --port 5173. If using its relative /api proxy instead, the host default target is http://127.0.0.1:8001, configurable with API_PROXY_TARGET. Broadcasting also needs a reachable /broadcasting/auth endpoint.
 
-### "Connection refused" on `agapay.localhost:8088`
+## Production deployment
 
-1. Check that all containers are running:
-   ```bash
-   docker compose ps
-   ```
-2. If any service shows `Exit`, check its logs:
-   ```bash
-   docker compose logs <service-name>
-   ```
+The production Compose file contains host-specific settings:
 
-### Backend Returns SQLite Errors Instead of SQL Server
+- No sqlserver service exists. API, queue, scheduler, and db-init use **172.22.0.1**. Reverb uses **host.docker.internal** with a host-gateway mapping. Verify all reach the intended SQL Server or change the Compose entries.
+- Explicit Compose DB_HOST, DB_USERNAME, and DB_PASSWORD values override the same .env keys. Editing .env alone will not change an overridden host or username.
+- MinIO uses **/opt/usm-agapay-data/minio**; provision suitable ownership and storage.
+- Set APP_ENV=production, APP_DEBUG=false, INSTALL_DEV=false and actual HTTPS frontend, callback, storage, and WebSocket addresses.
+- Set FRONTEND_API_URL=/api for same-origin deployment. The production fallback still points to localhost; do not rely on it.
+- Configure domain/TLS at the proxy or upstream ingress. The supplied Nginx file has local hostnames and HTTP listeners only.
+- Preserve APP_KEY, persistent data, credentials, and deployment environment between releases.
 
-This happens when Docker environment variables aren't being passed correctly.
+### First production installation
 
-**Fix:** The deploy compose uses `php artisan serve --no-reload` specifically to prevent this. If you see SQLite errors:
+Prepare external SQL Server, TLS routing, storage, secrets, and deployment .env. Supply a generated APP_KEY before migrations; the development key-generation command works with the production filename too after building.
 
-1. Verify `DB_CONNECTION=sqlsrv` in your `.env`
-2. Restart the backend:
-   ```bash
-   docker compose restart backend-api
-   ```
-3. Check the runtime config:
-   ```bash
-   docker compose exec backend-api php artisan config:show database
-   ```
+~~~bash
+docker compose -f docker-compose.prod.yml config --quiet
+docker compose -f docker-compose.prod.yml build frontend backend-api
+docker compose -f docker-compose.prod.yml up -d minio
+docker compose -f docker-compose.prod.yml --profile setup run --rm db-init
+docker compose -f docker-compose.prod.yml --profile setup run --rm minio-init
+docker compose -f docker-compose.prod.yml run --rm --no-deps backend-api php artisan migrate --force
+~~~
 
-### SQL Server Won't Start (Insufficient Memory)
+On this **fresh database only**, initialize the catalog, administrator, and defaults:
 
-SQL Server requires at least 2 GB of RAM. If it crashes immediately:
+~~~bash
+docker compose -f docker-compose.prod.yml run --rm --no-deps backend-api php artisan db:seed --class=RolePermissionSeeder --force
+docker compose -f docker-compose.prod.yml run --rm --no-deps backend-api php artisan db:seed --class=SystemAdminSeeder --force
+docker compose -f docker-compose.prod.yml run --rm --no-deps backend-api php artisan db:seed --class=LegalSeeder --force
+docker compose -f docker-compose.prod.yml run --rm --no-deps backend-api php artisan db:seed --class=SiteSettingSeeder --force
+docker compose -f docker-compose.prod.yml up -d frontend backend-api backend-queue backend-scheduler backend-reverb reverse-proxy
+~~~
 
-```bash
-docker compose logs sqlserver
-# Look for: "sqlservr: This program requires a machine with at least 2000 megabytes of memory."
-```
+Review seeded legal content before opening the service to users.
 
-**Fix:** Increase Docker's memory allocation (Docker Desktop → Settings → Resources → Memory ≥ 4 GB).
+### Updating existing production
 
-### Frontend Shows Blank Page
+Get the intended committed release onto the server and retain a recoverable database/storage backup. Run each command only after the previous succeeds:
 
-1. Check the browser console for errors (F12 → Console)
-2. Verify the API URL is reachable:
-   ```bash
-   curl http://agapay-api.localhost:8088
-   ```
-3. Rebuild the frontend with the correct API URL:
-   ```bash
-   docker compose build --no-cache frontend
-   docker compose up -d frontend
-   ```
+~~~bash
+docker compose -f docker-compose.prod.yml build frontend backend-api
+docker compose -f docker-compose.prod.yml run --rm --no-deps backend-api php artisan migrate --force
+docker compose -f docker-compose.prod.yml up -d frontend backend-api backend-queue backend-scheduler backend-reverb reverse-proxy
+docker compose -f docker-compose.prod.yml ps
+~~~
 
-### Port Already in Use
+The one-off migration uses the new backend image. Recreating queue, scheduler, and Reverb updates their code too. Frontend-only deployment is insufficient for new backend endpoints or migrations.
 
-Change the ports in your `.env`:
+Check /up, Google login, reports, and changed pages after deployment. Recent migrations are additive; future schema changes may need a maintenance window and release-specific steps.
 
-```env
-HTTP_PORT=8089          # Change from 8088
-MSSQL_HOST_PORT=1434    # Change from 1433
-MINIO_API_PORT=9002     # Change from 9000
-MINIO_CONSOLE_PORT=9003 # Change from 9001
-```
+Do not run **migrate:fresh**, **migrate:refresh**, full **db:seed**, or **RolePermissionSeeder** on an existing production database. Do not delete persistent volumes to fix an application error.
 
-Then restart:
-```bash
-docker compose down
-docker compose up -d
-```
+### Detail permissions
 
-### Rebuild From Scratch
+Migration **2026_10_12_000001_add_detail_permissions** registers:
 
-If things are completely broken:
+- **users.view.details**, requiring **users.view**.
+- **offices.view.details**, requiring **offices.view**.
 
-```bash
-# Nuclear option — removes everything
-docker compose down -v --rmi local
-docker compose build --no-cache
-docker compose up -d sqlserver minio
-sleep 20
-docker compose --profile setup run --rm db-init
-docker compose --profile setup run --rm minio-init
-docker compose run --rm backend-api php artisan migrate --force
-docker compose run --rm backend-api php artisan db:seed --force
-docker compose up -d
-```
+It grants newly introduced permissions to System Administrator when the prerequisite exists, without resetting custom roles. Assign them to other roles in Roles & Permissions. Their fresh-install definitions live in RolePermissionSeeder; DetailPermissionSeeder has been removed.
 
----
+Use **Users/Offices > row Actions > View details**. Office schedules in the modal also require offices.schedule.view. Refresh or sign in again after deployment/permission changes.
 
-## Production Deployment
+Already-applied migrations are skipped. Seeder consolidation does not require reseeding a migrated database.
 
-### Environment Configuration
+## Testing
 
-```bash
-cp .env.production.example .env
-```
+Use development/CI, not production data. From usm-agapay-deploy:
 
-Edit `.env` with production values:
+~~~bash
+docker compose -f docker-compose.dev.yml --profile test build backend-test
+docker compose -f docker-compose.dev.yml --profile test run --rm --no-deps backend-test
+~~~
 
-```env
-APP_ENV=production
-APP_DEBUG=false
-INSTALL_DEV=false
+The test service uses SQLite :memory:, array cache/session, and synchronous queues. These overrides apply only to backend-test. It shares the backend image tag: do not build a test image over a production image on a production host.
 
-# Generate a new app key
-# docker compose run --rm backend-api php artisan key:generate --show
-APP_KEY=base64:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Focused checks:
 
-# Real domain names
-APP_URL=https://agapay-api.usm.edu.ph
-FRONTEND_URL=https://agapay.usm.edu.ph
+~~~bash
+docker compose -f docker-compose.dev.yml --profile test run --rm --no-deps backend-test php vendor/phpunit/phpunit/phpunit tests/Feature/EntityDetailsTest.php tests/Feature/SystemAdmin/RoleManagementTest.php
+~~~
 
-# Strong passwords
-MSSQL_SA_PASSWORD=<generate-a-strong-password>
-MINIO_ROOT_PASSWORD=<generate-a-strong-password>
+From usm-agapay-frontend:
 
-# Google OAuth
-GOOGLE_CLIENT_ID=<your-prod-client-id>
-GOOGLE_CLIENT_SECRET=<your-prod-client-secret>
-GOOGLE_REDIRECT_URI=https://agapay-api.usm.edu.ph/api/auth/google/callback
-```
+~~~bash
+npm ci
+npm run build
+npx playwright install chromium
+npx playwright test tests/entity-details.spec.js --project=chromium
+~~~
 
-### TLS / HTTPS
+Browser tests mock APIs. SQLite tests and frontend builds do not prove SQL Server compatibility or a complete Google sign-in; verify those after deployment.
 
-TLS certificate management is left to university ICT policy. Options:
+## Troubleshooting and operations
 
-1. Place real certificates in `proxy/certs/` and update `proxy/nginx.conf`
-2. Replace the Nginx proxy with the university's standard reverse proxy
-3. Use Let's Encrypt with a certbot sidecar
+Substitute the production filename when operating production:
 
-### Nginx Configuration for Production
+~~~bash
+docker compose -f docker-compose.dev.yml ps
+docker compose -f docker-compose.dev.yml logs --tail=100 frontend backend-api backend-queue backend-reverb reverse-proxy
+docker compose -f docker-compose.dev.yml exec -T backend-api php artisan migrate:status
+~~~
 
-Update `proxy/nginx.conf` with the production hostnames:
+| Symptom | Check |
+| --- | --- |
+| Vite ECONNREFUSED on Google redirect | Backend availability and proxy target: backend-api:8000 in Docker, published API port on the host |
+| Missing /app/package.json after moving the project | Rebuild/recreate from the current directory; check stale external bind mounts |
+| Details action absent | Updated frontend/backend images, migration, permissions, and refreshed login state |
+| Office report 500 | Logs; fixed transfer queries use transferred_at, while old images may query nonexistent created_at |
+| Bare API URL returns 401 | Address-bar navigation does not include the app's bearer token |
+| Google callback fails | Exact callback, consistent hostnames, cookies, frontend URL, credentials, shared database cache |
+| Chat/notifications do not update | Queue, Reverb, matching public key, browser WebSocket URL, broadcasting authorization |
+| Avatar/attachment failures | Browser AWS_URL, internal AWS_ENDPOINT, bucket policy, credentials, proxy CSP; discussion uploads intentionally use document icons |
+| HTTPS refused | Configure TLS termination; publishing the port alone is insufficient |
+| Production SQL connection fails | Explicit Compose hosts and database connectivity from every backend service |
 
-```nginx
-server_name agapay.usm.edu.ph;       # instead of agapay.localhost
-server_name agapay-api.usm.edu.ph;   # instead of agapay-api.localhost
-server_name agapay-ws.usm.edu.ph;    # instead of agapay-ws.localhost
-```
+The API entrypoint recreates the public-storage symlink. Clearing all cache is not routine deployment: cache also holds temporary OAuth state.
 
-### Backup Strategy
+Redis was discussed but is not deployed. Keep cache, sessions, and queues explicitly configured for the database unless deliberately deploying another backend.
 
-Before going live, complete the backup runbook in `backups/README.md`:
+### Persistent data and backups
 
-- SQL Server scheduled full backups
-- MinIO bucket replication/backup
-- Off-server retention
-- Monthly restore drills
+Development uses named volumes for SQL Server, MinIO, and public storage. Production uses external SQL Server, a MinIO host directory, and the public-storage volume. Preserve these independently of containers.
 
----
+Scripts under usm-agapay-deploy/backups are legacy helpers, not a verified production procedure. The database helper assumes a deploy-sqlserver-1 container, but production SQL Server is external; the storage helper also has legacy defaults. Adapt/test them before use. Use the external database's backup/restore procedure and a verified MinIO backup process.
 
-## Architecture Reference
-
-### Docker Compose Services
-
-| Service            | Image Source        | Role                           | Profile  |
-|--------------------|---------------------|--------------------------------|----------|
-| `reverse-proxy`    | `nginx:1.27-alpine` | Hostname-based routing         | default  |
-| `frontend`         | Built from `../usm-agapay-frontend` | Vue SPA static files  | default  |
-| `backend-api`      | Built from `../usm-agapay-backend`  | Laravel API server    | default  |
-| `backend-queue`    | Same backend image  | Queue worker                   | default  |
-| `backend-scheduler`| Same backend image  | Scheduled tasks                | default  |
-| `backend-reverb`   | Same backend image  | WebSocket server               | default  |
-| `sqlserver`        | `mcr.microsoft.com/mssql/server:2022-latest` | Database | default |
-| `minio`            | `minio/minio:latest`| S3-compatible file storage     | default  |
-| `db-init`          | Same backend image  | Creates SQL Server database    | `setup`  |
-| `minio-init`       | `minio/mc:latest`   | Creates MinIO bucket           | `setup`  |
-| `backend-test`     | Same backend image  | PHPUnit test runner            | `test`   |
-
-### Docker Volumes
-
-| Volume            | Purpose                      |
-|-------------------|------------------------------|
-| `sqlserver-data`  | SQL Server database files    |
-| `minio-data`      | MinIO object storage files   |
-
-### Key Configuration Files
-
-| File                                        | Purpose                              |
-|---------------------------------------------|--------------------------------------|
-| `usm-agapay-deploy/docker-compose.yml`     | Service orchestration                |
-| `usm-agapay-deploy/.env`                   | Environment variables (all services) |
-| `usm-agapay-deploy/proxy/nginx.conf`       | Reverse proxy routing rules          |
-| `usm-agapay-backend/docker/php/Dockerfile` | PHP image with SQL Server drivers    |
-| `usm-agapay-frontend/Dockerfile`           | Multi-stage Vue build + Nginx serve  |
-| `usm-agapay-frontend/nginx.conf`           | Frontend SPA routing (try_files)     |
-
-### Network Flow
-
-1. All HTTP traffic enters through the **reverse proxy** on port `8088`
-2. The proxy routes by hostname:
-   - `agapay.localhost` → `frontend:80` (Nginx serving Vue static files)
-   - `agapay-api.localhost` → `backend-api:8000` (Laravel PHP server)
-   - `agapay-ws.localhost` → `backend-reverb:8080` (WebSocket upgrade)
-3. The backend connects to `sqlserver:1433` and `minio:9000` on the internal Docker network
-4. The frontend SPA makes API calls to the backend through the proxy (via `VITE_API_URL`)
-
----
-
-## Quick Reference: Start to Finish
-
-```bash
-# 1. Clone
-git clone https://github.com/De1m0z/usm-agapay-backend.git
-git clone https://github.com/De1m0z/usm-agapay-frontend.git
-git clone https://github.com/De1m0z/usm-agapay-deploy.git
-
-# 2. Configure
-cd usm-agapay-deploy
-cp .env.local.example .env
-
-# 3. Build
-docker compose build
-
-# 4. Initialize infrastructure
-docker compose up -d sqlserver minio
-sleep 20
-docker compose --profile setup run --rm db-init
-docker compose --profile setup run --rm minio-init
-
-# 5. Initialize application
-docker compose run --rm backend-api php artisan migrate --force
-docker compose run --rm backend-api php artisan db:seed --force
-
-# 6. Launch
-docker compose up -d
-
-# 7. Open
-# http://agapay.localhost:8088
-```
+Compose down stops/removes containers and networks; adding -v removes Compose volumes and can destroy development data. Routine releases rebuild/recreate without deleting volumes.
