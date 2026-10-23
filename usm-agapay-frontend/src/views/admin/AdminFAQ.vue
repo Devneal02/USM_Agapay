@@ -9,35 +9,35 @@
         <button
           v-can="'faq.create'"
           type="button"
-          class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
         >
-          <Plus :size="16" aria-hidden="true" />
+          <Plus :size="15" aria-hidden="true" />
           {{ t("admin.faq.newFaq") }}
         </button>
       </template>
     </AppPageHeader>
 
-    <div class="toolbar">
+    <div class="toolbar p-2 sm:p-2.5 gap-2 sm:gap-2.5 mb-3 sm:mb-4">
       <div class="relative flex-1 min-w-0">
         <Search
-          :size="16"
+          :size="15"
           class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
           aria-hidden="true"
         />
         <input
           v-model.trim="search"
           type="search"
-          class="input pl-9 w-full"
+          class="input pl-8.5 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9"
           :placeholder="t('admin.faq.searchPlaceholder')"
           :aria-label="t('admin.faq.searchAria')"
         />
       </div>
 
-      <div class="flex gap-2 w-full sm:w-auto">
+      <div class="flex items-center gap-2 w-full sm:w-auto">
         <select
           v-model="categoryFilter"
-          class="select w-full sm:w-auto sm:max-w-[180px]"
+          class="select w-full sm:w-auto sm:max-w-[180px] text-xs sm:text-sm h-8.5 sm:h-9"
           :aria-label="t('admin.faq.filterCategoryAria')"
         >
           <option value="">{{ t("admin.faq.allCategories") }}</option>
@@ -48,36 +48,36 @@
 
         <button
           type="button"
-          class="btn btn-ghost shrink-0"
+          class="btn btn-ghost shrink-0 text-xs sm:text-sm px-2.5 py-1.5 h-8.5 sm:h-9"
           :disabled="faq.loading"
           @click="loadFaqs"
         >
           <RefreshCcw
-            :size="15"
+            :size="14"
             aria-hidden="true"
             :class="faq.loading ? 'animate-spin' : ''"
           />
-          {{ t("common.refresh") }}
+          <span class="hidden xs:inline sm:inline">{{ t("common.refresh") }}</span>
         </button>
       </div>
     </div>
 
-    <div v-if="faq.error" class="error-strip mb-4" role="alert">
-      <AlertCircle :size="18" aria-hidden="true" />
+    <div v-if="faq.error" class="error-strip mb-3 sm:mb-4 text-xs sm:text-sm" role="alert">
+      <AlertCircle :size="16" aria-hidden="true" />
       <span>{{ faq.error }}</span>
     </div>
 
     <!-- Responsive Data Table -->
-    <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+    <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-xl border border-border bg-card shadow-sm">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
-          <tr class="sticky top-0 z-10 border-b border-border bg-muted">
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t("admin.faq.table.question") }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-16">{{ t("admin.faq.table.order") }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t("admin.faq.table.category") }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t("common.status") }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t("common.dateCreated") }}</th>
-            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t("common.actions") }}</th>
+          <tr class="sticky top-0 z-10 border-b border-border bg-muted/90 backdrop-blur-sm">
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t("admin.faq.table.question") }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-16">{{ t("admin.faq.table.order") }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t("admin.faq.table.category") }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t("common.status") }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t("common.dateCreated") }}</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t("common.actions") }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
@@ -98,35 +98,35 @@
                   :action-label="t('admin.faq.newFaq')"
                   @action="openCreate"
                 >
-                  <template #icon><HelpCircle :size="22" /></template>
+                  <template #icon><HelpCircle :size="20" /></template>
                 </EmptyState>
               </td>
             </tr>
           </template>
           <template v-else>
             <tr v-for="item in faq.items" :key="item.id" class="transition-colors hover:bg-muted/20">
-              <td class="px-4 py-3">
-                <p class="font-medium text-foreground">{{ item.question }}</p>
-                <p class="mt-0.5 text-xs text-muted-foreground line-clamp-2">{{ item.answer }}</p>
+              <td class="px-3 sm:px-4 py-2.5 sm:py-3">
+                <p class="font-medium text-xs sm:text-sm text-foreground">{{ item.question }}</p>
+                <p class="mt-0.5 text-[11px] sm:text-xs text-muted-foreground line-clamp-2 leading-relaxed">{{ item.answer }}</p>
                 <!-- Mobile details -->
-                <div class="mt-1 flex flex-wrap items-center gap-1.5 sm:hidden">
+                <div class="mt-1.5 flex flex-wrap items-center gap-1.5 sm:hidden">
                   <span v-if="item.category" class="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{{ item.category }}</span>
                   <StatusBadge :status="item.active" size="sm" />
                 </div>
               </td>
-              <td class="hidden px-4 py-3 font-mono text-xs tabular-nums text-muted-foreground sm:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2.5 sm:py-3 font-mono text-[11px] sm:text-xs tabular-nums text-muted-foreground sm:table-cell">
                 {{ item.sort_order }}
               </td>
-              <td class="hidden px-4 py-3 text-sm text-muted-foreground sm:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-muted-foreground sm:table-cell">
                 {{ item.category || "—" }}
               </td>
-              <td class="hidden px-4 py-3 md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2.5 sm:py-3 md:table-cell">
                 <StatusBadge :status="item.active" />
               </td>
-              <td class="hidden px-4 py-3 text-sm text-muted-foreground lg:table-cell whitespace-nowrap">
+              <td class="hidden px-3 sm:px-4 py-2.5 sm:py-3 text-xs text-muted-foreground lg:table-cell whitespace-nowrap">
                 {{ formatDate(item.created_at) }}
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-3 sm:px-4 py-2.5 sm:py-3 text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button v-can="'faq.create'" type="button" @click="openStatusModal(item); close()">
                     <ToggleLeft :size="14" />

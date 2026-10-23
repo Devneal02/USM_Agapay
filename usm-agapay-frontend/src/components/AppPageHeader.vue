@@ -1,13 +1,13 @@
 <template>
-  <header class="mt-2 mb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 min-w-0">
+  <header class="mt-1 sm:mt-2 mb-3 sm:mb-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4 min-w-0">
     <div class="min-w-0 flex-1">
-      <p v-if="kicker && isDashboard" class="text-[10px] uppercase tracking-[0.14em] text-primary font-medium mb-1">
+      <p v-if="kicker && isDashboard" class="text-[10px] uppercase tracking-[0.14em] text-primary font-medium mb-0.5 sm:mb-1">
         {{ kicker }}
       </p>
-      <h1 class="text-2xl font-semibold text-foreground leading-tight flex flex-wrap items-center gap-3">
+      <h1 class="text-xl sm:text-2xl font-semibold text-foreground leading-tight flex flex-wrap items-center gap-2 sm:gap-3">
         <slot name="title">{{ title }}</slot>
       </h1>
-      <div v-if="subtitle || $slots.subtitle" class="mt-0.5 text-[13px] text-muted-foreground/90 sm:max-w-2xl leading-relaxed">
+      <div v-if="subtitle || $slots.subtitle" class="mt-0.5 text-xs sm:text-[13px] text-muted-foreground/90 sm:max-w-2xl leading-relaxed">
         <slot name="subtitle">{{ subtitle }}</slot>
       </div>
     </div>
@@ -15,10 +15,10 @@
       <button
         v-if="showBack"
         type="button"
-        class="btn btn-outline shrink-0"
+        class="btn btn-outline shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
         @click="goBack"
       >
-        <ArrowLeft :size="16" class="mr-1.5" aria-hidden="true" />
+        <ArrowLeft :size="15" class="mr-1.5" aria-hidden="true" />
         {{ t('common.back', 'Back') }}
       </button>
       <slot name="actions" />

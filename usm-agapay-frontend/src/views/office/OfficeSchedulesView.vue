@@ -8,22 +8,22 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost"
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
           :disabled="loading"
           @click="load()"
         >
-          <RefreshCcw :size="15" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
-          {{ t('common.refresh') }}
+          <RefreshCcw :size="14" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
+          <span class="hidden xs:inline sm:inline">{{ t('common.refresh') }}</span>
         </button>
         <button
           v-can="'offices.schedule.edit'"
           type="button"
-          class="btn btn-primary"
+          class="btn btn-primary text-xs sm:text-sm px-3 sm:px-3.5 py-1.5 sm:py-2"
           :disabled="saving || loading || !resolvedOfficeId"
           @click="save"
         >
-          <Save v-if="!saving" :size="15" aria-hidden="true" />
-          <Loader2 v-else :size="15" class="animate-spin motion-reduce:animate-none" />
+          <Save v-if="!saving" :size="14" aria-hidden="true" />
+          <Loader2 v-else :size="14" class="animate-spin motion-reduce:animate-none" />
           {{ t('office.schedules.saveButton') }}
         </button>
       </template>
@@ -33,44 +33,42 @@
 
     <fieldset :disabled="!resolvedOfficeId || !auth.hasPermission('offices.schedule.edit')">
     <!-- Info note -->
-    <div class="border border-border bg-muted/30 text-foreground p-4 rounded-xl mb-4 flex gap-3">
-      <AlertCircle class="shrink-0 mt-0.5 text-blue-500" :size="18" />
+    <div class="border border-border bg-muted/30 text-foreground p-3 sm:p-4 rounded-xl mb-3 sm:mb-4 flex gap-2.5 sm:gap-3">
+      <AlertCircle class="shrink-0 mt-0.5 text-blue-500" :size="16" />
       <div>
-        <h4 class="font-medium text-sm text-foreground">About ARTA schedules</h4>
-        <p class="text-xs mt-1 text-muted-foreground">Office schedules determine how ARTA deadlines are calculated. Only working days (non-closed days) count toward the processing time limit.</p>
+        <h4 class="font-medium text-xs sm:text-sm text-foreground">About ARTA schedules</h4>
+        <p class="text-[11px] sm:text-xs mt-0.5 sm:mt-1 text-muted-foreground leading-relaxed">Office schedules determine how ARTA deadlines are calculated. Only working days (non-closed days) count toward the processing time limit.</p>
       </div>
     </div>
 
-    <div v-if="error" class="error-strip mb-4" role="alert">
-      <AlertCircle :size="18" aria-hidden="true" />
+    <div v-if="error" class="error-strip mb-3 sm:mb-4 text-xs sm:text-sm" role="alert">
+      <AlertCircle :size="16" aria-hidden="true" />
       <span>{{ error }}</span>
     </div>
 
-
-
-    <section class="panel">
-      <div class="panel-header">
+    <section class="panel rounded-xl overflow-hidden">
+      <div class="panel-header px-3.5 py-3 sm:px-5 sm:py-4">
         <div>
-          <h2 class="panel-title text-lg font-semibold">{{ t('office.schedules.sectionTitle') }}</h2>
-          <p class="text-xs text-muted-foreground mt-0.5">{{ t('office.schedules.formatHint') }}</p>
+          <h2 class="panel-title text-base sm:text-lg font-semibold">{{ t('office.schedules.sectionTitle') }}</h2>
+          <p class="text-[11px] sm:text-xs text-muted-foreground mt-0.5">{{ t('office.schedules.formatHint') }}</p>
         </div>
-        <div class="flex items-center gap-3">
-          <span class="text-xs text-muted-foreground tabular-nums">
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span class="text-xs text-muted-foreground tabular-nums px-2 py-0.5 rounded-full bg-muted/60">
             {{ t('office.schedules.openClosedCount', { open: openDaysCount, closed: closedDaysCount }) }}
           </span>
         </div>
       </div>
 
       <!-- Quick Preset Bar -->
-      <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-border bg-muted/30">
-        <span class="text-xs font-medium text-muted-foreground mr-1">
-          <Zap :size="12" class="inline -mt-0.5 mr-0.5" />Quick Set:
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 border-b border-border bg-muted/30">
+        <span class="text-[11px] sm:text-xs font-medium text-muted-foreground mr-0.5 sm:mr-1">
+          <Zap :size="11" class="inline -mt-0.5 mr-0.5 text-primary" />Quick Set:
         </span>
         <button
           v-for="preset in presets"
           :key="preset.label"
           type="button"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer"
+          class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-medium border transition-colors cursor-pointer"
           :class="isPresetActive(preset)
             ? 'bg-primary/10 border-primary/30 text-primary dark:bg-primary/20 dark:text-emerald-400'
             : 'bg-card border-border text-muted-foreground hover:bg-muted hover:text-foreground'"
@@ -79,10 +77,10 @@
           <Clock :size="11" class="opacity-60" />
           {{ preset.label }}
         </button>
-        <span class="text-muted-foreground/40 mx-1">|</span>
+        <span class="hidden xs:inline text-muted-foreground/30 mx-0.5">|</span>
         <button
           type="button"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+          class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
           @click="applyWeekdayDefaults"
         >
           <CalendarDays :size="11" class="opacity-60" />
@@ -90,7 +88,7 @@
         </button>
         <button
           type="button"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+          class="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md text-[11px] sm:text-xs font-medium border border-border text-muted-foreground bg-card hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
           @click="closeAllDays"
         >
           <XCircle :size="11" class="opacity-60" />
@@ -98,9 +96,9 @@
         </button>
       </div>
 
-      <div class="p-4 space-y-2">
+      <div class="p-3 sm:p-4 space-y-2">
         <template v-if="loading">
-          <SkeletonLoader v-for="i in 7" :key="i" type="table-row" class="h-20 rounded-xl" />
+          <SkeletonLoader v-for="i in 7" :key="i" type="table-row" class="h-16 sm:h-20 rounded-xl" />
         </template>
         <template v-else>
           <!-- Day Row -->
@@ -114,101 +112,124 @@
               'schedule-day-row--open': !row.is_closed,
             }"
           >
-            <!-- Left: Day label + today badge -->
+            <!-- Day header on mobile / Left label on desktop -->
             <div class="schedule-day-label">
               <div class="flex items-center gap-2">
                 <span
                   v-if="isToday(i)"
-                  class="w-2 h-2 rounded-full bg-primary animate-pulse"
+                  class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary animate-pulse"
                   aria-hidden="true"
                 />
-                <span class="font-semibold text-sm text-foreground">{{ dayLabels[i] }}</span>
+                <span class="font-semibold text-xs sm:text-sm text-foreground">{{ dayLabels[i] }}</span>
+                <span
+                  v-if="isToday(i)"
+                  class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wide bg-primary/10 text-primary dark:bg-primary/20 dark:text-emerald-400"
+                >
+                  Today
+                </span>
               </div>
-              <span
-                v-if="isToday(i)"
-                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-primary/10 text-primary dark:bg-primary/20 dark:text-emerald-400"
-              >
-                Today
-              </span>
+
+              <!-- Mobile-only Toggle Switch in the row header for instant accessibility -->
+              <div class="schedule-toggle-area-mobile flex sm:hidden items-center gap-2">
+                <span class="text-[11px] font-medium" :class="row.is_closed ? 'text-red-500 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'">
+                  {{ row.is_closed ? 'Closed' : 'Open' }}
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  :aria-checked="!row.is_closed"
+                  :aria-label="t('office.schedules.aria.closedAllDayOn', { day: dayLabels[i] })"
+                  class="schedule-toggle"
+                  :class="row.is_closed ? 'schedule-toggle--off' : 'schedule-toggle--on'"
+                  @click="toggleDay(row)"
+                >
+                  <span class="schedule-toggle-thumb" :class="row.is_closed ? 'translate-x-0.5' : 'translate-x-[22px]'" />
+                </button>
+              </div>
             </div>
 
             <!-- Center: Time controls -->
             <div class="schedule-time-controls">
               <template v-if="!row.is_closed">
-                <!-- Opens At -->
-                <div class="schedule-time-field">
-                  <label :for="`open-${i}`" class="schedule-time-label">
-                    <Sunrise :size="13" class="opacity-50" />
-                    Opens
-                  </label>
-                  <div class="schedule-time-input-wrap">
-                    <input
-                      type="time"
-                      :id="`open-${i}`"
-                      v-model="row.open_time"
-                      class="schedule-time-input schedule-time-select cursor-pointer"
-                      :aria-label="t('office.schedules.aria.opensAtFor', { day: dayLabels[i] })"
-                      :disabled="row.is_closed || loading"
-                      @change="markDirty"
-                    />
+                <div class="w-full flex flex-col xs:flex-row sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+                  <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:items-center sm:gap-2.5 flex-1 min-w-0">
+                    <!-- Opens At -->
+                    <div class="schedule-time-field min-w-0 flex-1 sm:flex-initial">
+                      <label :for="`open-${i}`" class="schedule-time-label">
+                        <Sunrise :size="12" class="opacity-60" />
+                        Opens
+                      </label>
+                      <div class="schedule-time-input-wrap">
+                        <input
+                          type="time"
+                          :id="`open-${i}`"
+                          v-model="row.open_time"
+                          class="schedule-time-input cursor-pointer"
+                          :aria-label="t('office.schedules.aria.opensAtFor', { day: dayLabels[i] })"
+                          :disabled="row.is_closed || loading"
+                          @change="markDirty"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Divider Arrow -->
+                    <div class="schedule-arrow">
+                      <ArrowRight :size="13" class="text-muted-foreground/40" />
+                    </div>
+
+                    <!-- Closes At -->
+                    <div class="schedule-time-field min-w-0 flex-1 sm:flex-initial">
+                      <label :for="`close-${i}`" class="schedule-time-label">
+                        <Sunset :size="12" class="opacity-60" />
+                        Closes
+                      </label>
+                      <div class="schedule-time-input-wrap">
+                        <input
+                          type="time"
+                          :id="`close-${i}`"
+                          v-model="row.close_time"
+                          class="schedule-time-input cursor-pointer"
+                          :aria-label="t('office.schedules.aria.closesAtFor', { day: dayLabels[i] })"
+                          :disabled="row.is_closed || loading"
+                          @change="markDirty"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Duration chip & Apply to all -->
+                  <div class="flex items-center gap-2 pt-0.5 sm:pt-3.5 shrink-0 justify-between xs:justify-start">
+                    <span
+                      v-if="row.open_time && row.close_time"
+                      class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 tabular-nums"
+                    >
+                      {{ computeDuration(row.open_time, row.close_time) }}
+                    </span>
+
+                    <button
+                      type="button"
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium text-muted-foreground border border-border/70 hover:border-border hover:bg-muted transition-colors cursor-pointer sm:opacity-0 sm:group-hover:opacity-100"
+                      title="Apply this time to all open days"
+                      @click="copyTimeToAllOpen(row)"
+                    >
+                      <Copy :size="10" />
+                      <span>Apply to all</span>
+                    </button>
                   </div>
                 </div>
-
-                <!-- Divider Arrow -->
-                <div class="schedule-arrow">
-                  <ArrowRight :size="14" class="text-muted-foreground/40" />
-                </div>
-
-                <!-- Closes At -->
-                <div class="schedule-time-field">
-                  <label :for="`close-${i}`" class="schedule-time-label">
-                    <Sunset :size="13" class="opacity-50" />
-                    Closes
-                  </label>
-                  <div class="schedule-time-input-wrap">
-                    <input
-                      type="time"
-                      :id="`close-${i}`"
-                      v-model="row.close_time"
-                      class="schedule-time-input schedule-time-select cursor-pointer"
-                      :aria-label="t('office.schedules.aria.closesAtFor', { day: dayLabels[i] })"
-                      :disabled="row.is_closed || loading"
-                      @change="markDirty"
-                    />
-                  </div>
-                </div>
-
-                <!-- Duration chip -->
-                <span
-                  v-if="row.open_time && row.close_time"
-                  class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 tabular-nums"
-                >
-                  {{ computeDuration(row.open_time, row.close_time) }}
-                </span>
-
-                <!-- Copy to all button -->
-                <button
-                  type="button"
-                  class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-medium text-muted-foreground border border-transparent hover:border-border hover:bg-muted transition-colors cursor-pointer opacity-0 group-hover:opacity-100"
-                  title="Apply this time to all open days"
-                  @click="copyTimeToAllOpen(row)"
-                >
-                  <Copy :size="10" />
-                  Apply to all
-                </button>
               </template>
 
               <!-- Closed state -->
               <template v-else>
-                <div class="flex items-center gap-2 text-sm text-muted-foreground italic">
-                  <Ban :size="14" class="opacity-40" />
-                  Closed all day
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground italic py-0.5 sm:py-0">
+                  <Ban :size="13" class="opacity-40 text-red-500/70" />
+                  <span>Closed all day</span>
                 </div>
               </template>
             </div>
 
-            <!-- Right: Toggle -->
-            <div class="schedule-toggle-area">
+            <!-- Right: Desktop Toggle (hidden on mobile, shown on sm+) -->
+            <div class="schedule-toggle-area hidden sm:flex">
               <span class="text-xs font-medium" :class="row.is_closed ? 'text-red-500 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'">
                 {{ row.is_closed ? 'Closed' : 'Open' }}
               </span>
@@ -484,8 +505,8 @@ async function save() {
 .schedule-day-row {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem;
+  gap: 0.625rem;
+  padding: 0.75rem 0.875rem;
   border-radius: 0.75rem;
   border: 1.5px solid var(--color-border);
   background: var(--color-card);
@@ -497,6 +518,7 @@ async function save() {
     flex-direction: row;
     align-items: center;
     gap: 1rem;
+    padding: 0.875rem 1rem;
   }
 }
 
@@ -529,10 +551,11 @@ async function save() {
 
 @media (min-width: 640px) {
   .schedule-day-label {
-    width: 9rem;
+    width: 8.5rem;
     flex-shrink: 0;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     gap: 0.25rem;
   }
 }
@@ -540,9 +563,7 @@ async function save() {
 /* ── Time Controls ───────────────────────────────────────── */
 .schedule-time-controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.625rem;
   flex: 1;
   min-width: 0;
 }
@@ -568,17 +589,18 @@ async function save() {
 
 .schedule-time-input-wrap {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  width: 100%;
 }
 
 .schedule-time-input {
-  width: 8rem;
-  height: 2.375rem;
-  padding: 0 2.25rem 0 0.75rem;
+  width: 100%;
+  height: 2.125rem;
+  padding: 0 0.5rem;
   border: 1.5px solid var(--color-border);
   border-radius: 0.5rem;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--color-input-background);
@@ -594,44 +616,21 @@ async function save() {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent);
 }
 
-.schedule-time-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-}
-
-.schedule-time-picker-btn {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 2.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-muted-foreground);
-  background: none;
-  border: none;
-  border-left: 1px solid var(--color-border);
-  border-radius: 0 0.5rem 0.5rem 0;
-  cursor: pointer;
-  transition: color 150ms, background-color 150ms;
-}
-.schedule-time-picker-btn:hover {
-  color: var(--color-foreground);
-  background: var(--color-muted);
+@media (min-width: 640px) {
+  .schedule-time-input {
+    width: 7.5rem;
+    height: 2.25rem;
+    padding: 0 0.625rem;
+    font-size: 0.875rem;
+  }
 }
 
 /* ── Arrow ───────────────────────────────────────────────── */
 .schedule-arrow {
-  display: none;
-}
-@media (min-width: 640px) {
-  .schedule-arrow {
-    display: flex;
-    align-items: center;
-    padding-top: 1rem;
-  }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 1rem;
 }
 
 /* ── Toggle Area ─────────────────────────────────────────── */
@@ -640,11 +639,7 @@ async function save() {
   align-items: center;
   gap: 0.625rem;
   flex-shrink: 0;
-}
-@media (min-width: 640px) {
-  .schedule-toggle-area {
-    margin-left: auto;
-  }
+  margin-left: auto;
 }
 
 .schedule-toggle {

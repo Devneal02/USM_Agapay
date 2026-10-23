@@ -6,37 +6,37 @@
       :subtitle="t('notifications.page.subtitle')"
     >
       <template #actions>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             :disabled="notifications.loading || !notifications.hasUnread"
             @click="handleMarkAllRead"
           >
-            <CheckCheck :size="16" aria-hidden="true" />
-            {{ t('notifications.page.markAllRead') }}
+            <CheckCheck :size="15" aria-hidden="true" />
+            <span>{{ t('notifications.page.markAllRead') }}</span>
           </button>
         </div>
       </template>
     </AppPageHeader>
 
-    <div v-if="notifications.error" class="error-strip mb-4" role="alert">
-      <AlertCircle :size="18" aria-hidden="true" />
-      <span>{{ notifications.error }}</span>
+    <div v-if="notifications.error" class="error-strip mb-3 sm:mb-4" role="alert">
+      <AlertCircle :size="16" aria-hidden="true" />
+      <span class="text-xs sm:text-sm">{{ notifications.error }}</span>
     </div>
 
-    <section class="editorial-card overflow-hidden">
-      <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border">
+    <section class="editorial-card overflow-hidden rounded-xl">
+      <header class="flex items-center justify-between gap-3 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-border">
         <div>
-          <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('notifications.page.activity') }}</p>
-          <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ t('notifications.page.recentActivity') }}</h2>
+          <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">{{ t('notifications.page.activity') }}</p>
+          <h2 class="mt-0.5 text-base sm:text-lg font-semibold text-foreground">{{ t('notifications.page.recentActivity') }}</h2>
         </div>
-        <span class="font-mono-tabular text-sm text-muted-foreground">
+        <span class="font-mono-tabular text-xs sm:text-sm text-muted-foreground px-2 py-0.5 rounded-full bg-muted/60">
           {{ t('notifications.page.unreadCount', { count: notifications.unreadCount }) }}
         </span>
       </header>
 
-      <div v-if="notifications.loading && !notifications.items.length" class="p-5 text-sm text-muted-foreground">
+      <div v-if="notifications.loading && !notifications.items.length" class="p-4 sm:p-5 text-xs sm:text-sm text-muted-foreground">
         {{ t('notifications.page.loading') }}
       </div>
 
@@ -44,7 +44,7 @@
         v-else-if="notifications.items.length"
         tag="ul"
         name="notification"
-        class="divide-y divide-slate-200 notification-list"
+        class="divide-y divide-border notification-list"
         enter-active-class="notification-enter-active"
         enter-from-class="notification-enter-from"
         enter-to-class="notification-enter-to"
@@ -56,7 +56,7 @@
         <li
           v-for="notification in notifications.items"
           :key="notification.id"
-          class="flex items-start gap-3 px-5 py-4 notification-item cursor-pointer focus:outline-none focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          class="flex items-start gap-2.5 sm:gap-3.5 px-3.5 sm:px-5 py-3 sm:py-3.5 notification-item cursor-pointer focus:outline-none focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary transition-colors hover:bg-muted/30"
           :class="{ 'is-fading': fadingIds.has(notification.id) }"
           :style="swipeStyle(notification.id)"
           tabindex="0"
@@ -72,36 +72,36 @@
         >
             <span
               :class="[
-                'mt-1 flex size-8 items-center justify-center rounded-lg transition-colors duration-300',
+                'mt-0.5 flex size-7 sm:size-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-300',
                 getNotificationColor(formatNotification(notification).actionKey, !!notification.read_at)
               ]"
               aria-hidden="true"
             >
-              <component :is="getNotificationIcon(formatNotification(notification).actionKey)" :size="16" />
+              <component :is="getNotificationIcon(formatNotification(notification).actionKey)" :size="15" />
             </span>
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2">
-                <p class="text-[15px] font-medium text-foreground text-pretty">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <p class="text-xs sm:text-sm font-semibold sm:font-medium text-foreground text-pretty leading-snug">
                   {{ formatNotification(notification).title }}
                 </p>
                 <span
                   v-if="notification.message_count > 1"
-                  class="px-1.5 py-0.5 text-[11px] font-semibold rounded-full bg-primary/10 text-primary shrink-0"
+                  class="px-1.5 py-0.2 rounded-full text-[10px] sm:text-[11px] font-semibold bg-primary/10 text-primary shrink-0"
                 >
                   {{ notification.message_count }}
                 </span>
               </div>
-              <div class="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground text-pretty">
+              <div class="mt-0.5 sm:mt-1 flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted-foreground text-pretty leading-relaxed">
                 <span>{{ formatNotification(notification).message }}</span>
               </div>
-              <p class="mt-1 font-mono-tabular text-xs text-muted-foreground">
+              <p class="mt-1 font-mono-tabular text-[11px] sm:text-xs text-muted-foreground/80">
                 {{ formatDateTime(notification.created_at) }}
               </p>
             </div>
             <button
               v-if="!notification.read_at"
               type="button"
-              class="btn btn-ghost"
+              class="btn btn-ghost text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 h-auto min-h-0 shrink-0 self-start sm:self-center font-medium text-primary hover:text-primary hover:bg-primary/10 rounded-md"
               @click.stop="handleMarkReadOnly(notification.id)"
             >
               {{ t('notifications.page.read') }}
@@ -116,12 +116,12 @@
         :title="t('notifications.page.empty')"
         :description="t('notifications.page.emptyDesc')"
       >
-        <template #icon><Bell :size="22" /></template>
+        <template #icon><Bell :size="20" /></template>
       </EmptyState>
     </section>
 
-    <div ref="sentinelRef" class="flex items-center justify-center py-6">
-      <Loader2 v-if="notifications.loadingMore" :size="18" class="animate-spin text-muted-foreground" aria-hidden="true" />
+    <div ref="sentinelRef" class="flex items-center justify-center py-4 sm:py-6">
+      <Loader2 v-if="notifications.loadingMore" :size="16" class="animate-spin text-muted-foreground" aria-hidden="true" />
     </div>
   </div>
 </template>
