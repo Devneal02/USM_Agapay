@@ -1,6 +1,6 @@
 <template>
   <div class="app-page max-w-3xl">
-    <div class="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 p-8 sm:p-10 text-center">
+    <div class="rounded-xl border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 p-5 sm:p-8 md:p-10 text-center">
       <div
         class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400 shadow-sm"
         aria-hidden="true"
@@ -8,7 +8,7 @@
         <Wrench :size="26" />
       </div>
 
-      <h1 class="mt-5 text-2xl font-bold tracking-tight text-foreground">
+      <h1 class="mt-4 sm:mt-5 text-xl sm:text-2xl font-bold tracking-tight text-foreground">
         {{ t("maintenance.title") }}
       </h1>
 
@@ -40,7 +40,7 @@
       </p>
 
       <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <RouterLink :to="authStore.safeHome()" class="btn btn-primary">
+        <RouterLink :to="authStore.safeHome()" class="btn btn-primary text-xs sm:text-sm px-3.5 py-1.5 sm:py-2">
           <ArrowLeft :size="16" aria-hidden="true" />
           {{ t("maintenance.backToHome") }}
         </RouterLink>

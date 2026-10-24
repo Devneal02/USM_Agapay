@@ -18,10 +18,10 @@
           <Monitor :size="16" class="text-muted-foreground" />
           <div>
 
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">Theme</h3>
+            <h3 class="mt-0.5 text-base sm:text-lg font-semibold text-foreground">Theme</h3>
           </div>
         </header>
-        <div class="p-4 sm:p-6">
+        <div class="p-3.5 sm:p-5 md:p-6">
           <div class="flex flex-col gap-4 max-w-xl">
             <div>
               <h3 class="text-lg font-semibold text-foreground">Appearance settings</h3>
@@ -31,21 +31,21 @@
             <div class="inline-flex items-center p-1 bg-muted rounded-xl border border-border w-fit mt-2">
               <button 
                 @click="ui.setTheme('light')"
-                class="flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
                 :class="ui.theme === 'light' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Sun :size="16" /> Light
               </button>
               <button 
                 @click="ui.setTheme('dark')"
-                class="flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
                 :class="ui.theme === 'dark' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Moon :size="16" /> Dark
               </button>
               <button 
                 @click="ui.setTheme('system')"
-                class="flex items-center gap-2 px-3 sm:px-5 py-2 rounded-lg text-sm font-medium transition-colors"
+                class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors"
                 :class="ui.theme === 'system' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'"
               >
                 <Monitor :size="16" /> System
@@ -66,12 +66,12 @@
           <Globe :size="16" class="text-muted-foreground" />
           <div>
 
-            <h3 class="mt-0.5 text-lg font-semibold text-foreground">
+            <h3 class="mt-0.5 text-base sm:text-lg font-semibold text-foreground">
               Language & Region
             </h3>
           </div>
         </header>
-        <div class="p-4 sm:p-6">
+        <div class="p-3.5 sm:p-5 md:p-6">
           <div class="form-field max-w-sm">
             <label class="form-label" for="system-language"
               >System Language</label

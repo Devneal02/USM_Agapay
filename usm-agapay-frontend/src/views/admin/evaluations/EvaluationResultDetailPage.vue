@@ -20,10 +20,10 @@
       <span>{{ store.error }}</span>
     </div>
 
-    <div v-else-if="evaluation" class="grid gap-6 md:grid-cols-3 mt-6">
+    <div v-else-if="evaluation" class="grid gap-4 sm:gap-6 md:grid-cols-3 mt-4 sm:mt-6">
       <!-- Left Column: Details -->
       <div class="space-y-6">
-        <div class="panel p-5">
+        <div class="panel p-3.5 sm:p-5">
           <h3 class="text-sm font-semibold text-foreground mb-4">Evaluation Info</h3>
           <dl class="space-y-3 text-sm">
             <div>

@@ -12,14 +12,14 @@
 
     <div class="toolbar">
       <div class="relative flex-1 min-w-0">
-        <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <input v-model.trim="search" type="search" class="input pl-9 w-full" :placeholder="t('admin.features.searchPlaceholder')">
+        <Search :size="15" class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <input v-model.trim="search" type="search" class="input pl-8 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9" :placeholder="t('admin.features.searchPlaceholder')">
       </div>
-      <select v-model="groupFilter" class="input w-auto max-w-xs" :aria-label="t('admin.features.filterGroupAria')">
+      <select v-model="groupFilter" class="input w-auto max-w-xs text-xs sm:text-sm h-8.5 sm:h-9" :aria-label="t('admin.features.filterGroupAria')">
         <option value="">{{ t('admin.features.allGroups') }}</option>
         <option v-for="g in groups" :key="g" :value="g">{{ g }}</option>
       </select>
-      <button type="button" class="btn btn-ghost shrink-0" :disabled="features.loading" @click="load">
+      <button type="button" class="btn btn-ghost shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2" :disabled="features.loading" @click="load">
         <RefreshCcw :size="15" aria-hidden="true" :class="features.loading ? 'animate-spin' : ''" />
         {{ t('common.refresh') }}
       </button>
@@ -32,15 +32,15 @@
 
     <!-- Responsive Data Table -->
     <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('admin.features.table.feature') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.features.table.group') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.features.table.module') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('common.status') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.features.table.lastChanged') }}</th>
-            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('admin.features.table.feature') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.features.table.group') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.features.table.module') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('common.status') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.features.table.lastChanged') }}</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
@@ -67,7 +67,7 @@
           <template v-else>
             <template v-for="section in grouped" :key="'g-' + section.group">
               <tr class="sticky top-10 z-[5] border-b border-border bg-muted/80 backdrop-blur">
-                <td :colspan="6" class="px-4 py-2">
+                <td :colspan="6" class="px-3 sm:px-4 py-1.5 sm:py-2">
                   <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span class="text-xs font-semibold uppercase tracking-wide text-foreground">{{ section.group }}</span>
                     <span class="text-xs text-muted-foreground">
@@ -85,7 +85,7 @@
                 class="transition-colors hover:bg-muted/20"
                 :class="feature.status === 'disabled' ? 'text-muted-foreground/70' : ''"
               >
-                <td class="px-4 py-3">
+                <td class="px-3 sm:px-4 py-2 sm:py-2.5">
                   <span class="inline-flex items-center gap-2">
                     <span class="font-medium text-foreground">{{ feature.name }}</span>
                   </span>
@@ -95,19 +95,19 @@
                     <StatusBadge :status="feature.status" size="sm" />
                   </div>
                 </td>
-                <td class="hidden px-4 py-3 text-muted-foreground sm:table-cell">{{ feature.group }}</td>
-                <td class="hidden px-4 py-3 text-muted-foreground lg:table-cell">{{ feature.module || '—' }}</td>
-                <td class="hidden px-4 py-3 md:table-cell">
+                <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-muted-foreground sm:table-cell">{{ feature.group }}</td>
+                <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-muted-foreground lg:table-cell">{{ feature.module || '—' }}</td>
+                <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 md:table-cell">
                   <StatusBadge :status="feature.status" />
                 </td>
-                <td class="hidden px-4 py-3 text-muted-foreground whitespace-nowrap lg:table-cell">
+                <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-muted-foreground whitespace-nowrap lg:table-cell">
                   <template v-if="feature.latest_history">
                     <span class="text-foreground">{{ feature.latest_history.actor?.name || t('admin.features.history.unknownActor') }}</span>
                     <span class="ml-1.5 text-xs">{{ formatDateTime(feature.latest_history.created_at) }}</span>
                   </template>
                   <span v-else class="text-xs">—</span>
                 </td>
-                <td class="px-4 py-3 text-right">
+                <td class="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
                   <TableActionMenu v-slot="{ close }">
                     <button type="button" v-can="'features.status'" @click="openStatusModal(feature); close()">
                       <SlidersHorizontal :size="14" />

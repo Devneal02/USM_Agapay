@@ -8,15 +8,15 @@
 
     <div class="toolbar">
       <div class="relative flex-1 min-w-0">
-        <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <input v-model.trim="filters.search" type="search" class="input pl-9 w-full" :placeholder="t('admin.users.searchPlaceholder')">
+        <Search :size="15" class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <input v-model.trim="filters.search" type="search" class="input pl-8 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9" :placeholder="t('admin.users.searchPlaceholder')">
       </div>
       <div class="flex flex-col sm:flex-row gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-        <select v-model="filters.role" class="select w-full sm:w-auto sm:max-w-[155px]" :aria-label="t('admin.users.filterRoleAria')">
+        <select v-model="filters.role" class="select w-full sm:w-auto sm:max-w-[155px] text-xs sm:text-sm h-8.5 sm:h-9" :aria-label="t('admin.users.filterRoleAria')">
           <option value="">{{ t('admin.users.allRoles') }}</option>
           <option v-for="role in roleOptions" :key="role.slug" :value="role.slug">{{ role.name }}</option>
         </select>
-        <select v-model="filters.status" class="select w-full sm:w-auto sm:max-w-[155px]" :aria-label="t('admin.users.filterStatusAria')">
+        <select v-model="filters.status" class="select w-full sm:w-auto sm:max-w-[155px] text-xs sm:text-sm h-8.5 sm:h-9" :aria-label="t('admin.users.filterStatusAria')">
           <option value="">{{ t('admin.users.allStatuses') }}</option>
           <option value="active">{{ t('status.active') }}</option>
           <option value="warning">{{ t('status.warning-user') }}</option>
@@ -33,15 +33,15 @@
 
     <!-- Responsive Data Table -->
     <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('admin.users.columnUser') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.users.columnRole') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('admin.users.columnStatus') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.users.columnOffices') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:table-cell">{{ t('common.dateCreated') }}</th>
-            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('admin.users.columnUser') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.users.columnRole') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('admin.users.columnStatus') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.users.columnOffices') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:table-cell">{{ t('common.dateCreated') }}</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
@@ -67,18 +67,18 @@
           </template>
           <template v-else>
             <tr v-for="user in users.items" :key="user.id" class="transition-colors hover:bg-muted/20">
-              <td class="px-4 py-3">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5">
                 <div class="flex items-center gap-3">
                   <img
                     v-if="user.avatar_url"
                     :src="user.avatar_url"
                     :alt="user.name"
-                    class="h-8 w-8 shrink-0 rounded-full object-cover"
+                    class="h-7 w-7 sm:h-8 sm:w-8 shrink-0 rounded-full object-cover"
                     referrerpolicy="no-referrer"
                   />
                   <div
                     v-else
-                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary"
+                    class="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-primary"
                   >
                     <span class="text-xs font-semibold text-primary-foreground">{{ getAvatarInitials(user.name, user.email) }}</span>
                   </div>
@@ -95,21 +95,21 @@
                   </div>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 sm:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 sm:table-cell">
                 <span :class="['inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium', roleColor(user.role)]">
                   {{ roleLabel(user.role) }}
                 </span>
               </td>
-              <td class="hidden px-4 py-3 md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 md:table-cell">
                 <StatusBadge :status="user.status" />
               </td>
-              <td class="hidden px-4 py-3 lg:table-cell text-muted-foreground">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 lg:table-cell text-muted-foreground">
                 {{ (user.offices ?? []).map((office) => office.code).join(', ') || '—' }}
               </td>
-              <td class="hidden px-4 py-3 xl:table-cell text-muted-foreground whitespace-nowrap">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 xl:table-cell text-muted-foreground whitespace-nowrap">
                 {{ formatDate(user.created_at) }}
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
                 <TableActionMenu v-slot="{ close, trigger }">
                   <button v-can.remove="'users.view.details'" type="button" @click="detailsTarget = { id: user.id, trigger }; close()">
                     <Eye :size="14" /> View details
@@ -159,11 +159,11 @@
     />
 
     <AnimatedTransition variant="scale">
-      <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="modalOpen = false" role="dialog" aria-modal="true">
+      <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4" @click.self="modalOpen = false" role="dialog" aria-modal="true">
         <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
-          <header class="flex items-center justify-between border-b border-border px-5 py-4">
+          <header class="flex items-center justify-between border-b border-border px-3.5 sm:px-5 py-3 sm:py-4">
             <div>
-              <h2 class="text-lg font-semibold text-foreground">{{ t('admin.users.editModal.title') }}</h2>
+              <h2 class="text-base sm:text-lg font-semibold text-foreground">{{ t('admin.users.editModal.title') }}</h2>
             </div>
             <button type="button" class="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" :aria-label="t('admin.users.editModal.closeAria')" @click="modalOpen = false">
               <X :size="18" aria-hidden="true" />
@@ -171,7 +171,7 @@
           </header>
 
           <form class="flex min-h-0 flex-1 flex-col overflow-y-auto" @submit.prevent="save">
-            <main class="space-y-4 px-5 py-4">
+            <main class="space-y-3 sm:space-y-4 px-3.5 sm:px-5 py-3 sm:py-4">
               <FeedbackInput
                 :label="t('admin.users.editModal.name')"
                 input-id="user-name"
@@ -190,7 +190,7 @@
               </div>
             </main>
 
-            <footer class="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+            <footer class="flex items-center justify-end gap-2 border-t border-border px-3.5 sm:px-5 py-3 sm:py-4">
               <button type="button" class="btn btn-ghost" @click="modalOpen = false">
                 {{ t('common.cancel') }}
               </button>
@@ -206,11 +206,11 @@
 
     <!-- Assign Office Modal -->
     <AnimatedTransition variant="scale">
-      <div v-if="assignOfficeOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="assignOfficeOpen = false" role="dialog" aria-modal="true">
+      <div v-if="assignOfficeOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4" @click.self="assignOfficeOpen = false" role="dialog" aria-modal="true">
         <div class="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
-          <header class="flex items-center justify-between border-b border-border px-5 py-4">
+          <header class="flex items-center justify-between border-b border-border px-3.5 sm:px-5 py-3 sm:py-4">
             <div>
-              <h2 class="text-lg font-semibold text-foreground">Assign Office</h2>
+              <h2 class="text-base sm:text-lg font-semibold text-foreground">Assign Office</h2>
               <p class="mt-1 text-sm text-muted-foreground">Select an office for <strong class="text-foreground">{{ assignOfficeTarget?.name }}</strong>.</p>
             </div>
             <button type="button" class="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" aria-label="Close" @click="assignOfficeOpen = false">
@@ -221,7 +221,7 @@
           <form class="flex min-h-0 flex-1 flex-col" style="max-height: 60vh;" @submit.prevent="saveAssignOffice">
             <main class="flex min-h-0 flex-1 flex-col space-y-4 px-5 py-4">
               <div class="relative shrink-0">
-                <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <Search :size="15" class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                 <input
                   v-model="assignOfficeSearch"
                   type="text"
@@ -262,7 +262,7 @@
               </div>
             </main>
 
-            <footer class="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+            <footer class="flex items-center justify-end gap-2 border-t border-border px-3.5 sm:px-5 py-3 sm:py-4">
               <button type="button" class="btn btn-ghost" @click="assignOfficeOpen = false">
                 {{ t('common.cancel') }}
               </button>
@@ -278,11 +278,11 @@
 
     <!-- Assign Role Modal -->
     <AnimatedTransition variant="scale">
-      <div v-if="assignRoleOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="assignRoleOpen = false" role="dialog" aria-modal="true">
+      <div v-if="assignRoleOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4" @click.self="assignRoleOpen = false" role="dialog" aria-modal="true">
         <div class="flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
-          <header class="flex items-center justify-between border-b border-border px-5 py-4">
+          <header class="flex items-center justify-between border-b border-border px-3.5 sm:px-5 py-3 sm:py-4">
             <div>
-              <h2 class="text-lg font-semibold text-foreground">{{ t('admin.users.assignRoleModal.title') }}</h2>
+              <h2 class="text-base sm:text-lg font-semibold text-foreground">{{ t('admin.users.assignRoleModal.title') }}</h2>
               <p class="mt-1 text-sm text-muted-foreground">{{ t('admin.users.assignRoleModal.description', { name: assignRoleTarget?.name }, 'Assign a new role to {name}.') }}</p>
             </div>
             <button type="button" class="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" :aria-label="t('admin.users.editModal.closeAria')" @click="assignRoleOpen = false">
@@ -291,7 +291,7 @@
           </header>
 
           <form class="flex min-h-0 flex-1 flex-col overflow-y-auto" @submit.prevent="saveAssignRole">
-            <main class="space-y-4 px-5 py-4">
+            <main class="space-y-3 sm:space-y-4 px-3.5 sm:px-5 py-3 sm:py-4">
               <FeedbackInput
                 :label="t('admin.users.assignRoleModal.role')"
                 input-id="assign-role"
@@ -318,7 +318,7 @@
               </div>
             </main>
 
-            <footer class="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+            <footer class="flex items-center justify-end gap-2 border-t border-border px-3.5 sm:px-5 py-3 sm:py-4">
               <button type="button" class="btn btn-ghost" @click="assignRoleOpen = false">
                 {{ t('common.cancel') }}
               </button>

@@ -8,7 +8,7 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           :disabled="audit.loading"
           @click="load"
         >
@@ -22,11 +22,11 @@
       <!-- ── Filter Toolbar ──────────────────────────────────── -->
       <div class="toolbar" aria-label="Audit log filters">
         <div class="relative flex-1 min-w-0">
-          <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search :size="15" class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             v-model.trim="filters.action"
             type="search"
-            class="input pl-9 w-full"
+            class="input pl-8 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9"
             placeholder="Search action…"
             list="audit-action-suggestions"
           >
@@ -36,20 +36,20 @@
         </div>
 
         <div class="flex flex-wrap gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-          <select v-model="filters.module" class="select w-full sm:w-auto sm:max-w-[155px]" aria-label="Filter by module">
+          <select v-model="filters.module" class="select w-full sm:w-auto sm:max-w-[155px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="Filter by module">
             <option value="">All modules</option>
             <option v-for="mod in moduleOptions" :key="mod" :value="mod">{{ mod }}</option>
           </select>
 
-          <select v-model="filters.entity_type" class="select w-full sm:w-auto sm:max-w-[155px]" aria-label="Filter by entity type">
+          <select v-model="filters.entity_type" class="select w-full sm:w-auto sm:max-w-[155px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="Filter by entity type">
             <option value="">All entities</option>
             <option v-for="et in entityTypeOptions" :key="et" :value="et">{{ et }}</option>
           </select>
 
           <div class="flex items-center gap-1.5 w-full sm:w-auto">
-            <input v-model="filters.from_date" type="date" class="input w-[calc(50%-6px)] sm:max-w-[150px]" aria-label="From date">
+            <input v-model="filters.from_date" type="date" class="input w-[calc(50%-6px)] sm:max-w-[150px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="From date">
             <span class="text-xs text-muted-foreground shrink-0">–</span>
-            <input v-model="filters.to_date" type="date" class="input w-[calc(50%-6px)] sm:max-w-[150px]" aria-label="To date">
+            <input v-model="filters.to_date" type="date" class="input w-[calc(50%-6px)] sm:max-w-[150px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="To date">
           </div>
         </div>
 
@@ -84,7 +84,7 @@
             v-for="log in audit.items"
             v-else
             :key="`audit-mob-${log.id}`"
-            class="rounded-lg border border-border bg-card p-4 space-y-2.5"
+            class="rounded-xl border border-border bg-card p-3.5 sm:p-4 space-y-2.5"
           >
             <div class="flex items-start justify-between gap-2">
               <p class="font-medium text-foreground truncate">{{ log.actor?.name ?? 'System' }}</p>

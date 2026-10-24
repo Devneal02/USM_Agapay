@@ -14,7 +14,7 @@
       </div>
 
       <!-- Template Settings -->
-      <div class="bg-card border border-border rounded-lg p-4 mb-4 space-y-4">
+      <div class="bg-card border border-border rounded-xl p-3.5 sm:p-5 mb-4 space-y-3 sm:space-y-4">
           <SectionLabel tag="h3" mb="2">Template Settings</SectionLabel>
           <div class="space-y-3">
             <div>
@@ -50,7 +50,7 @@
             @drop="onDrop($event, idx)"
             @dragenter.prevent
             @dragover.prevent
-            class="bg-card border rounded-lg p-4 transition-all relative border-border hover:border-primary/30"
+            class="bg-card border rounded-xl p-3.5 sm:p-4 transition-all relative border-border hover:border-primary/30"
           >
             <div class="flex items-start gap-3">
               <div class="text-muted-foreground/40 cursor-grab mt-1 shrink-0 hover:text-foreground">
@@ -145,7 +145,7 @@
 
           <!-- Form Actions -->
           <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-6 mt-6 border-t border-border">
-            <button type="button" @click="handleSave" :disabled="loading || saving" class="btn btn-primary shadow-sm disabled:opacity-70 w-full sm:w-auto">
+            <button type="button" @click="handleSave" :disabled="loading || saving" class="btn btn-primary shadow-sm disabled:opacity-70 w-full sm:w-auto text-xs sm:text-sm px-3.5 py-1.5 sm:py-2">
               <template v-if="saving">
                 <Loader2 :size="14" class="animate-spin" aria-hidden="true" />
                 Saving...

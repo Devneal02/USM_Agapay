@@ -48,7 +48,7 @@
           <input
             v-model.trim="filters.search"
             type="search"
-            class="input pl-9 w-full"
+            class="input pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9"
             :placeholder="auth.isClient ? t('ticket.list.searchPlaceholderClient') : t('ticket.list.searchPlaceholder')"
             :aria-label="t('ticket.list.searchAria')"
           >
@@ -57,7 +57,7 @@
         <select
           v-show="viewMode !== 'kanban'"
           v-model="filters.status"
-          class="select status-select"
+          class="select status-select text-xs sm:text-sm h-8.5 sm:h-9"
           :aria-label="t('ticket.list.filterStatus')"
         >
           <option value="">{{ t('ticket.list.allStatuses') }}</option>
@@ -211,8 +211,8 @@
       </EmptyState>
     </div>
 
-    <div class="space-y-4 md:hidden">
-      <div v-if="tickets.loading && !tickets.items.length" class="space-y-4" aria-busy="true" aria-live="polite">
+    <div class="space-y-3 sm:space-y-4 md:hidden">
+      <div v-if="tickets.loading && !tickets.items.length" class="space-y-3 sm:space-y-4" aria-busy="true" aria-live="polite">
         <SkeletonLoader
           v-for="n in 4"
           :key="'mobile-skel-' + n"
@@ -238,8 +238,8 @@
         :to="`/tickets/${ticket.id}`"
         class="block rounded-xl border border-border bg-card transition-all duration-200 hover:border-emerald-500/50 hover:shadow-md motion-reduce:transition-none flex flex-col overflow-hidden group relative"
       >
-        <div class="p-5 flex-1 flex flex-col">
-          <div class="flex justify-between items-center mb-4">
+        <div class="p-3.5 sm:p-5 flex-1 flex flex-col">
+          <div class="flex justify-between items-center mb-2.5 sm:mb-4">
             <div class="flex items-center gap-1.5 flex-wrap">
               <StatusBadge :status="ticket.status" size="sm" />
               <StatusBadge type="arta" :status="ticket.service?.arta_classification" size="sm" />
@@ -247,33 +247,33 @@
             </div>
           </div>
           
-          <div class="flex justify-between items-start gap-4 mb-2">
-            <h3 class="font-semibold text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+          <div class="flex justify-between items-start gap-3 sm:gap-4 mb-2">
+            <h3 class="font-semibold text-sm sm:text-base text-foreground line-clamp-2 leading-tight group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
               {{ ticket.title }}
             </h3>
-            <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 mt-0.5">
+            <span class="text-[11px] sm:text-xs text-muted-foreground whitespace-nowrap shrink-0 mt-0.5">
               {{ formatDate(ticket.created_at) }}
             </span>
           </div>
           
-          <p class="text-sm text-muted-foreground flex items-center gap-1.5 mb-4">
-            <User :size="14" class="opacity-70" />
+          <p class="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 mb-3 sm:mb-4">
+            <User :size="14" class="opacity-70 shrink-0" />
             <span class="truncate">{{ ticket.client?.name ?? t('common.currentUser') }}</span>
           </p>
           
-          <div class="mt-auto pt-4 border-t border-border/40 space-y-1">
-            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 min-w-0">
+          <div class="mt-auto pt-3 sm:pt-4 border-t border-border/40 space-y-1">
+            <p class="font-medium text-xs sm:text-sm text-foreground flex items-center gap-1.5 min-w-0">
               <Layers :size="14" class="text-muted-foreground shrink-0" /> 
               <span class="truncate">{{ ticket.service?.name ?? '—' }}</span>
             </p>
-            <p class="font-medium text-sm text-foreground flex items-center gap-1.5 min-w-0">
+            <p class="font-medium text-xs sm:text-sm text-foreground flex items-center gap-1.5 min-w-0">
               <Building2 :size="14" class="text-muted-foreground shrink-0" />
               <span class="truncate">{{ ticket.current_office?.name ?? ticket.office?.name ?? '—' }}</span>
             </p>
           </div>
         </div>
 
-        <div class="px-5 py-3 bg-muted/20 border-t border-border flex justify-between items-center gap-2">
+        <div class="px-3.5 sm:px-5 py-2.5 sm:py-3 bg-muted/20 border-t border-border flex justify-between items-center gap-2">
            <div class="flex items-center text-xs text-muted-foreground shrink-0">
                <span class="font-mono text-xs bg-background px-1.5 py-0.5 rounded border border-border/50" :title="ticket.id">#{{ ticket.id.slice(-8) }}</span>
            </div>

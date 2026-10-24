@@ -28,7 +28,7 @@
             class="flex items-end justify-between border-b border-border pb-4"
           >
             <div>
-              <h2 class="text-3xl font-bold text-foreground tracking-tight">
+              <h2 class="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
                 {{
                   activeTab === "login" ? "Welcome back." : "Create an account."
                 }}

@@ -1,15 +1,15 @@
 <template>
-  <div class="p-6 max-w-[1000px] mx-auto">
+  <div class="p-3.5 sm:p-6 max-w-[1000px] mx-auto">
     <AppPageHeader
       :title="t('admin.evaluations.services.bulkAssignTitle')"
       :subtitle="t('admin.evaluations.services.bulkAssignSubtitle')"
       show-back
     >
       <template #actions>
-        <button type="button" @click="$router.push('/admin/evaluations')" class="px-3 py-2 border border-border rounded-lg text-sm text-muted-foreground hover:bg-muted transition-colors">
+        <button type="button" @click="$router.push('/admin/evaluations')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 border border-border rounded-lg text-xs sm:text-sm text-muted-foreground hover:bg-muted transition-colors">
           Cancel
         </button>
-        <button type="button" @click="handleSave" :disabled="loading || saving" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
+        <button type="button" @click="handleSave" :disabled="loading || saving" class="px-3 sm:px-4 py-1.5 sm:py-2 bg-primary text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
           <Loader2 v-if="saving" :size="16" class="animate-spin" />
           {{ saving ? 'Saving...' : 'Save Assignments' }}
         </button>
@@ -25,7 +25,7 @@
       <Loader2 class="animate-spin text-muted-foreground" :size="24" />
     </div>
 
-    <div v-else-if="template" class="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col md:flex-row h-[600px]">
+    <div v-else-if="template" class="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col md:flex-row h-auto md:h-[600px] min-h-[450px]">
       
       <!-- Available Services -->
       <div class="flex-1 border-b md:border-b-0 md:border-r border-border flex flex-col">

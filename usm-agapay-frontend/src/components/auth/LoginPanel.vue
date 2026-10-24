@@ -4,15 +4,15 @@
       <slot name="tabs" />
     </div>
 
-    <div class="mt-10 motion-safe:animate-slide-up" style="animation-delay: 140ms">
+    <div class="mt-6 sm:mt-10 motion-safe:animate-slide-up" style="animation-delay: 140ms">
       <slot name="heading" />
     </div>
 
-    <div class="mt-8 motion-safe:animate-slide-up" style="animation-delay: 200ms">
+    <div class="mt-5 sm:mt-8 motion-safe:animate-slide-up" style="animation-delay: 200ms">
       <slot name="actions" />
     </div>
 
-    <div class="mt-6 motion-safe:animate-slide-up" style="animation-delay: 260ms">
+    <div class="mt-4 sm:mt-6 motion-safe:animate-slide-up" style="animation-delay: 260ms">
       <slot name="extra" />
     </div>
   </div>

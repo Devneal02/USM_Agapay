@@ -12,14 +12,14 @@
     <form v-else @submit.prevent="save" class="mt-6 space-y-6 max-w-none">
       <!-- Site Identity -->
       <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 0ms">
-        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-3">
+        <header class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border flex items-center gap-3">
           <Type :size="16" class="text-muted-foreground shrink-0" />
           <div>
-            <h3 class="text-lg font-semibold text-foreground">Site Identity</h3>
+            <h3 class="text-base sm:text-lg font-semibold text-foreground">Site Identity</h3>
             <p class="text-xs text-muted-foreground mt-0.5">Set the name and tagline displayed across the platform.</p>
           </div>
         </header>
-        <div class="p-4 sm:p-6 space-y-4">
+        <div class="p-3.5 sm:p-5 md:p-6 space-y-3 sm:space-y-4">
           <div class="form-field max-w-md">
             <label class="form-label" for="site-name">Site Name</label>
             <input id="site-name" v-model="form.site_name" type="text" class="input" maxlength="255" />
@@ -34,14 +34,14 @@
 
       <!-- Logos & Favicon -->
       <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 60ms">
-        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-3">
+        <header class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border flex items-center gap-3">
           <ImageIcon :size="16" class="text-muted-foreground shrink-0" />
           <div>
-            <h3 class="text-lg font-semibold text-foreground">Logos & Favicon</h3>
+            <h3 class="text-base sm:text-lg font-semibold text-foreground">Logos & Favicon</h3>
             <p class="text-xs text-muted-foreground mt-0.5">Upload your light/dark mode logos and browser favicon.</p>
           </div>
         </header>
-        <div class="p-4 sm:p-6">
+        <div class="p-3.5 sm:p-5 md:p-6">
           <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
             <!-- Logo Light -->
@@ -166,14 +166,14 @@
 
       <!-- Footer -->
       <section class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up" style="animation-delay: 120ms">
-        <header class="px-4 sm:px-5 py-4 border-b border-border flex items-center gap-3">
+        <header class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border flex items-center gap-3">
           <PanelBottom :size="16" class="text-muted-foreground shrink-0" />
           <div>
-            <h3 class="text-lg font-semibold text-foreground">Footer</h3>
+            <h3 class="text-base sm:text-lg font-semibold text-foreground">Footer</h3>
             <p class="text-xs text-muted-foreground mt-0.5">Customize the text shown at the bottom of every page.</p>
           </div>
         </header>
-        <div class="p-4 sm:p-6">
+        <div class="p-3.5 sm:p-5 md:p-6">
           <div class="form-field max-w-md">
             <label class="form-label" for="footer-text">Footer Text</label>
             <input type="text" id="footer-text" v-model="form.footer_text" class="input" maxlength="255" placeholder="e.g. © 2026 University of Southern Mindanao" />

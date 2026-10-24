@@ -9,7 +9,7 @@
         <button
           v-can="'offices.create'"
           type="button"
-          class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
         >
           <Plus :size="16" aria-hidden="true" />
@@ -20,10 +20,10 @@
 
     <div class="toolbar">
       <div class="relative flex-1 min-w-0">
-        <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-        <input v-model.trim="search" type="search" class="input pl-9 w-full" :placeholder="t('admin.offices.searchPlaceholder')">
+        <Search :size="15" class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <input v-model.trim="search" type="search" class="input pl-8 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9" :placeholder="t('admin.offices.searchPlaceholder')">
       </div>
-      <button type="button" class="btn btn-ghost shrink-0" :disabled="offices.loading" @click="load">
+      <button type="button" class="btn btn-ghost shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2" :disabled="offices.loading" @click="load">
         <RefreshCcw :size="15" aria-hidden="true" :class="offices.loading ? 'animate-spin' : ''" />
         {{ t('common.refresh') }}
       </button>
@@ -35,17 +35,17 @@
     </div>
 
     <!-- Responsive Data Table -->
-    <div class="overflow-x-hidden overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+    <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('admin.offices.table.office') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.offices.table.code') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('common.status') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.offices.table.services') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.offices.table.staff') }}</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:table-cell">{{ t('common.dateCreated') }}</th>
-            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('admin.offices.table.office') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">{{ t('admin.offices.table.code') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">{{ t('common.status') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.offices.table.services') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">{{ t('admin.offices.table.staff') }}</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:table-cell">{{ t('common.dateCreated') }}</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">{{ t('common.actions') }}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
@@ -73,7 +73,7 @@
           </template>
           <template v-else>
             <tr v-for="office in offices.items" :key="office.id" class="transition-colors hover:bg-muted/20">
-              <td class="px-4 py-3">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5">
                 <p class="font-medium text-foreground">{{ office.name }}</p>
                 <p class="max-w-[14rem] sm:max-w-[26rem] truncate text-xs text-muted-foreground">{{ office.description || t('common.noDescription') }}</p>
                 <!-- Mobile details -->
@@ -82,16 +82,16 @@
                   <StatusBadge :status="office.active" size="sm" />
                 </div>
               </td>
-              <td class="hidden px-4 py-3 text-sm tabular-nums text-muted-foreground sm:table-cell">{{ office.code }}</td>
-              <td class="hidden px-4 py-3 md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-sm tabular-nums text-muted-foreground sm:table-cell">{{ office.code }}</td>
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 md:table-cell">
                 <StatusBadge :status="office.active" />
               </td>
-              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.services_count ?? '—' }}</td>
-              <td class="hidden px-4 py-3 tabular-nums lg:table-cell">{{ office.staff_count ?? '—' }}</td>
-              <td class="hidden px-4 py-3 xl:table-cell text-muted-foreground whitespace-nowrap">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 tabular-nums lg:table-cell">{{ office.services_count ?? '—' }}</td>
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 tabular-nums lg:table-cell">{{ office.staff_count ?? '—' }}</td>
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 xl:table-cell text-muted-foreground whitespace-nowrap">
                 {{ formatDate(office.created_at) }}
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
                 <TableActionMenu v-slot="{ close, trigger }">
                   <button v-can.remove="'offices.view.details'" type="button" @click="detailsTarget = { id: office.id, trigger }; close()">
                     <Eye :size="14" /> View details
@@ -129,11 +129,11 @@
     />
 
     <AnimatedTransition variant="scale">
-      <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" @click.self="modalOpen = false" role="dialog" aria-modal="true">
-        <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl">
-          <header class="flex items-center justify-between border-b border-border px-5 py-4">
+      <div v-if="modalOpen" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4" @click.self="modalOpen = false" role="dialog" aria-modal="true">
+        <div class="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-border bg-background shadow-xl">
+          <header class="flex items-center justify-between border-b border-border px-3.5 sm:px-5 py-3 sm:py-4">
             <div>
-              <h2 class="text-lg font-semibold text-foreground">{{ form.id ? t('admin.offices.editTitle') : t('admin.offices.newTitle') }}</h2>
+              <h2 class="text-base sm:text-lg font-semibold text-foreground">{{ form.id ? t('admin.offices.editTitle') : t('admin.offices.newTitle') }}</h2>
             </div>
             <button type="button" class="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground" :aria-label="t('common.close')" @click="modalOpen = false">
               <X :size="18" aria-hidden="true" />
@@ -141,7 +141,7 @@
           </header>
 
           <form class="flex min-h-0 flex-1 flex-col overflow-y-auto" @submit.prevent="save">
-            <main class="space-y-4 px-5 py-4">
+            <main class="space-y-3 sm:space-y-4 px-3.5 sm:px-5 py-3 sm:py-4">
               <FeedbackInput
                 :label="t('admin.offices.form.name')"
                 input-id="office-name"
@@ -185,7 +185,7 @@
               </div>
             </main>
 
-            <footer class="flex items-center justify-end gap-2 border-t border-border px-5 py-4">
+            <footer class="flex items-center justify-end gap-2 border-t border-border px-3.5 sm:px-5 py-3 sm:py-4">
               <button type="button" class="btn btn-ghost" @click="modalOpen = false">
                 {{ t('common.cancel') }}
               </button>

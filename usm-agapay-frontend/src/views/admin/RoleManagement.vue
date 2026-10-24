@@ -7,13 +7,13 @@
     />
 
     <div
-      class="h-[calc(100vh-14rem)] min-h-[600px] flex flex-col lg:flex-row rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-6 overflow-hidden relative"
+      class="h-auto lg:h-[calc(100vh-14rem)] min-h-[500px] lg:min-h-[600px] flex flex-col lg:flex-row rounded-xl lg:rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl shadow-black/5 mt-4 sm:mt-6 overflow-hidden relative"
     >
       <!-- Left Sidebar: Roles List -->
       <aside
         class="w-full lg:w-72 flex flex-col border-b lg:border-b-0 lg:border-r border-border/50 bg-background/40 shrink-0 z-10"
       >
-        <header class="px-5 h-14 border-b border-border/50 shrink-0 bg-background/20 flex items-center justify-between gap-2">
+        <header class="px-3.5 sm:px-5 h-12 sm:h-14 border-b border-border/50 shrink-0 bg-background/20 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <Shield class="text-muted-foreground" :size="16" />
             <h2 class="text-lg font-semibold text-foreground">Roles</h2>
@@ -29,7 +29,7 @@
           </button>
         </header>
 
-        <div class="lg:hidden h-14 px-3 border-b border-border/50 shrink-0 min-w-0 flex items-center">
+        <div class="lg:hidden h-12 sm:h-14 px-3 border-b border-border/50 shrink-0 min-w-0 flex items-center">
           <div class="relative w-full min-w-0">
             <Shield
               :size="16"
@@ -156,7 +156,7 @@
           <!-- Main Header — two-row layout for breathing room -->
           <header class="border-b border-border/50 bg-card/40 shrink-0 backdrop-blur-sm z-10">
             <!-- Row 1: Role context + permission count -->
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-2 sm:h-14">
+            <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2 px-3.5 sm:px-5 py-2 sm:h-14">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="flex items-center gap-2 min-w-0">
                   <Key class="text-primary shrink-0" :size="16" />
@@ -198,19 +198,19 @@
             </div>
 
             <!-- Row 2: Action toolbar — uniform grid on mobile, inline on desktop -->
-            <div class="border-t border-border/30 bg-muted/10 px-5 py-3">
+            <div class="border-t border-border/30 bg-muted/10 px-3.5 sm:px-5 py-2.5 sm:py-3">
               <div class="grid grid-cols-2 gap-2 md:flex md:items-center md:justify-between md:gap-4">
                 <div class="relative col-span-2 md:col-span-1 md:w-80 shrink-0">
                   <Search
                     :size="15"
-                    class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
+                    class="absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/60"
                     aria-hidden="true"
                   />
                   <input
                     v-model="searchQuery"
                     type="search"
                     placeholder="Search permissions..."
-                    class="w-full bg-muted/40 border border-border/50 rounded-full pl-10 pr-4 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
+                    class="w-full bg-muted/40 border border-border/50 rounded-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/50 transition-all placeholder:text-muted-foreground/50"
                   />
                 </div>
                 <div class="flex flex-wrap gap-2 col-span-2 md:flex-none md:flex-nowrap md:items-center">
@@ -535,14 +535,14 @@
             aria-labelledby="rr-title"
             class="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl flex flex-col max-h-[90vh]"
           >
-            <header class="px-6 pt-6 pb-3 border-b border-border shrink-0">
+            <header class="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 border-b border-border shrink-0">
               <h2 id="rr-title" class="text-lg font-semibold text-foreground">Create New Role</h2>
               <p class="mt-1 text-xs text-muted-foreground text-pretty">
                 Define a new role. Permissions can be assigned after creation.
               </p>
             </header>
 
-            <form class="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1" @submit.prevent="createRole">
+            <form class="px-4 sm:px-6 py-3.5 sm:py-4 space-y-3 sm:space-y-4 overflow-y-auto custom-scrollbar flex-1" @submit.prevent="createRole">
               <div v-if="createRoleError" class="error-strip" role="alert">
                 <AlertCircle :size="16" />
                 <span>{{ createRoleError }}</span>
@@ -636,7 +636,7 @@
             aria-labelledby="rr-edit-title"
             class="relative w-full max-w-lg rounded-xl bg-card border border-border shadow-2xl flex flex-col max-h-[90vh]"
           >
-            <header class="px-6 pt-6 pb-3 border-b border-border shrink-0">
+            <header class="px-4 sm:px-6 pt-4 sm:pt-6 pb-3 border-b border-border shrink-0">
               <h2 id="rr-edit-title" class="text-lg font-semibold text-foreground">Edit Role Details</h2>
               <p class="mt-1 text-xs text-muted-foreground text-pretty">
                 Update the display name and description. Permissions are managed
@@ -644,7 +644,7 @@
               </p>
             </header>
 
-            <form class="px-6 py-4 space-y-4 overflow-y-auto custom-scrollbar flex-1" @submit.prevent="saveRoleMetadata">
+            <form class="px-4 sm:px-6 py-3.5 sm:py-4 space-y-3 sm:space-y-4 overflow-y-auto custom-scrollbar flex-1" @submit.prevent="saveRoleMetadata">
               <div v-if="editRoleError" class="error-strip" role="alert">
                 <AlertCircle :size="16" />
                 <span>{{ editRoleError }}</span>

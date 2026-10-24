@@ -180,13 +180,13 @@ const officeNames = computed(() => {
     />
 
     <!-- Avatar + Identity -->
-    <section class="editorial-card p-5">
+    <section class="editorial-card p-3.5 sm:p-5">
       <div class="flex items-center gap-4">
         <div class="relative">
           <div
             v-if="!displayAvatarUrl"
             :class="[
-              'w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-2xl',
+              'w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-2xl',
               'transition-all duration-300 ease-out motion-reduce:transition-none',
               isUploadingAvatar ? 'opacity-60 scale-95 motion-reduce:scale-100' : 'opacity-100 scale-100',
               pendingAvatar || isAvatarUploaded ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : '',
@@ -200,7 +200,7 @@ const officeNames = computed(() => {
             :alt="authStore.user.name"
             referrerpolicy="no-referrer"
             :class="[
-              'w-16 h-16 rounded-full object-cover',
+              'w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover',
               'transition-all duration-300 ease-out motion-reduce:transition-none',
               isUploadingAvatar ? 'opacity-60 scale-95 motion-reduce:scale-100' : 'opacity-100 scale-100',
               pendingAvatar || isAvatarUploaded ? 'ring-2 ring-primary ring-offset-2 ring-offset-card' : '',
@@ -252,11 +252,11 @@ const officeNames = computed(() => {
 
     <!-- Account Details (read-only) -->
     <section class="editorial-card overflow-hidden">
-      <header class="px-5 py-4 border-b border-border">
+      <header class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border">
         <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('profile.account.kicker', 'Account') }}</p>
         <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ t('profile.account.title', 'Account Details') }}</h2>
       </header>
-      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="p-3.5 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div class="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
           <Mail :size="16" class="text-muted-foreground shrink-0" />
           <div class="min-w-0">
@@ -290,11 +290,11 @@ const officeNames = computed(() => {
 
     <!-- Personal Information (editable) -->
     <section class="editorial-card overflow-hidden">
-      <header class="px-5 py-4 border-b border-border">
+      <header class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border">
         <p class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-medium">{{ t('profile.personal.kicker', 'Personal Information') }}</p>
         <h2 class="mt-0.5 text-lg font-semibold text-foreground">{{ t('profile.personal.title', 'Personal Details') }}</h2>
       </header>
-      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="p-3.5 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div>
           <label class="text-[11px] uppercase tracking-[0.14em] text-muted-foreground flex items-center gap-1.5 mb-1 font-medium">
             <User :size="14" /> {{ t('profile.fields.fullName', 'Full Name') }} <span class="text-red-500">*</span>

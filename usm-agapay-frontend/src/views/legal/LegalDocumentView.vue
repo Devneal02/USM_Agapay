@@ -1,13 +1,13 @@
 <template>
   <main class="min-h-screen bg-background">
-    <div class="mx-auto max-w-3xl px-6 py-10 lg:py-14">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 py-6 sm:py-10 lg:py-14">
       <RouterLink :to="auth.isAuthenticated ? auth.safeHome() : '/login'" class="text-sm text-primary hover:underline">
         &larr; {{ auth.isAuthenticated ? 'Back to Dashboard' : 'Back to Login' }}
       </RouterLink>
       <nav aria-label="Legal documents" class="flex flex-wrap gap-5 border-b border-border py-5 mb-8 text-sm">
         <RouterLink v-for="link in links" :key="link.name" :to="{ name: link.name }" :aria-current="route.name === link.name ? 'page' : undefined" :class="route.name === link.name ? 'font-semibold text-primary underline underline-offset-8' : 'text-muted-foreground hover:text-foreground'">{{ link.label }}</RouterLink>
       </nav>
-      <h1 class="text-3xl font-bold text-foreground">{{ doc?.title || typeLabel }}</h1>
+      <h1 class="text-2xl sm:text-3xl font-bold text-foreground">{{ doc?.title || typeLabel }}</h1>
       <BrowserStorageNotice v-if="type === 'cookie'" />
       <div v-if="loading" class="flex items-center gap-3 py-12 text-muted-foreground" role="status">
         <Loader2 :size="24" class="animate-spin" aria-hidden="true" /> Loading document...

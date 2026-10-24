@@ -2,7 +2,7 @@
   <div class="max-w-[1200px] mx-auto pb-8 sm:pb-12 space-y-12 sm:space-y-16">
     <!-- Hero -->
     <section
-      class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-background border border-border/60 p-8 sm:p-12 md:p-16"
+      class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-500/10 via-emerald-500/5 to-background border border-border/60 p-5 sm:p-8 md:p-12"
     >
       <div
         class="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"
@@ -64,7 +64,7 @@
         <div
           v-for="member in team"
           :key="member.name"
-          class="rounded-2xl border border-border/60 bg-card p-6 shadow-sm hover:shadow-lg transition-all duration-300"
+          class="rounded-xl sm:rounded-2xl border border-border/60 bg-card p-4 sm:p-6 shadow-sm hover:shadow-lg transition-all duration-300"
         >
           <div class="flex flex-col items-center text-center">
             <div

@@ -305,7 +305,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Summary Cards -->
-    <section class="panel p-6 rounded-2xl bg-card border-border shadow-sm flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border">
+    <section class="panel p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl bg-card border-border shadow-sm flex flex-col md:flex-row divide-y md:divide-y-0 md:divide-x divide-border">
       <div
         v-for="(status, idx) in statusKeys"
         :key="status"
@@ -324,7 +324,7 @@ onBeforeUnmount(() => {
         
         <div class="flex items-baseline gap-3 mb-4">
           <div v-if="loading && !reportsStore.arta" class="w-16 h-10 rounded bg-muted/50 animate-pulse" />
-          <span v-else :class="['text-4xl md:text-5xl font-bold tracking-tight', STATUS_CONFIG[status].text]">
+          <span v-else :class="['text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight', STATUS_CONFIG[status].text]">
             {{ counts[status] }}
           </span>
           <span class="text-sm text-muted-foreground font-medium">
@@ -343,7 +343,7 @@ onBeforeUnmount(() => {
     </section>
 
     <!-- Monthly Trend Chart -->
-    <section class="editorial-card p-6 rounded-2xl shadow-sm border border-border bg-card">
+    <section class="editorial-card p-3.5 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl shadow-sm border border-border bg-card">
       <header class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <SectionLabel>Trend</SectionLabel>
@@ -459,7 +459,7 @@ onBeforeUnmount(() => {
     <!-- Filters & Active Tickets Table -->
     <section class="editorial-card overflow-hidden">
       <div
-        class="pl-4 pr-6 py-5 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-4"
+        class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4"
       >
         <div>
           <CardHeading tag="h3" size="lg">Active Tickets &mdash; Compliance Status</CardHeading>
@@ -485,7 +485,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Mobile ticket cards -->
-      <div class="md:hidden px-5 py-4 space-y-3">
+      <div class="md:hidden px-3.5 sm:px-5 py-3 sm:py-4 space-y-3">
         <div
           v-if="loading && metrics.length === 0"
           class="space-y-3"

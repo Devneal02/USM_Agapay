@@ -8,7 +8,7 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           :disabled="loading"
           @click="refreshNow"
         >
@@ -59,7 +59,7 @@
           class="editorial-card"
           :aria-label="t('health.checkStatusAria', { label: check.label })"
         >
-          <header class="flex items-start justify-between gap-3 px-5 py-4 border-b border-border">
+          <header class="flex items-start justify-between gap-3 px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border">
             <div class="flex items-center gap-2.5 min-w-0">
               <component :is="check.icon" :size="18" class="text-muted-foreground shrink-0" aria-hidden="true" />
               <div class="min-w-0">
@@ -77,7 +77,7 @@
             </span>
           </header>
 
-          <div class="px-5 py-4">
+          <div class="px-3.5 sm:px-5 py-3 sm:py-4">
             <p class="text-sm text-muted-foreground leading-relaxed">
               {{ check.description }}
             </p>

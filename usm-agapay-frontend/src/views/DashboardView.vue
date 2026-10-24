@@ -7,13 +7,20 @@
       :subtitle="subtitle"
     >
       <template #actions>
-        <button type="button" class="btn btn-ghost" @click="refreshNonce++"><RefreshCcw :size="16" />Refresh dashboard</button>
+        <button
+          type="button"
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+          @click="refreshNonce++"
+        >
+          <RefreshCcw :size="14" class="sm:size-[15px]" />
+          <span class="hidden xs:inline sm:inline">Refresh</span>
+        </button>
         <RouterLink
           v-if="context.canCreateTickets"
           to="/tickets/new"
-          class="btn btn-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
         >
-          <Plus :size="16" aria-hidden="true" />
+          <Plus :size="14" class="sm:size-[15px]" aria-hidden="true" />
           {{ t('dashboard.client.newRequest') }}
         </RouterLink>
       </template>

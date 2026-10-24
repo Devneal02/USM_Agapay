@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'bg-card border border-border rounded-lg p-4 flex flex-col gap-3 min-w-0',
+      'bg-card border border-border rounded-xl p-3 sm:p-4 flex flex-col gap-2.5 sm:gap-3 min-w-0',
       'transition-all duration-150 ease-out transform-gpu',
       'animate-scale-in',
       interactive ? 'hover:scale-[1.02] hover:shadow-md active:scale-[0.98] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary' : '',
@@ -9,26 +9,26 @@
     ]"
   >
     <div class="flex items-start justify-between">
-      <div class="text-muted-foreground text-sm font-medium">{{ label }}</div>
-      <div v-if="$slots.icon || icon" :class="['w-8 h-8 rounded-lg flex items-center justify-center', iconBgClass]">
+      <div class="text-muted-foreground text-xs sm:text-sm font-medium">{{ label }}</div>
+      <div v-if="$slots.icon || icon" :class="['w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center', iconBgClass]">
         <slot name="icon">
           <component :is="icon" v-if="icon" />
         </slot>
       </div>
     </div>
     <div>
-      <div class="text-foreground font-semibold break-words tabular-nums" style="font-size: 26px; line-height: 1.1;">{{ value }}</div>
-      <div v-if="sublabel" class="text-muted-foreground text-xs mt-0.5">{{ sublabel }}</div>
+      <div class="text-foreground font-semibold break-words tabular-nums text-xl sm:text-2xl leading-tight">{{ value }}</div>
+      <div v-if="sublabel" class="text-muted-foreground text-[11px] sm:text-xs mt-0.5">{{ sublabel }}</div>
     </div>
     <div v-if="change !== undefined" class="flex items-center gap-1">
       <TrendingUp v-if="isPositive" size="12" class="text-emerald-600" />
       <TrendingDown v-else-if="isNegative" size="12" class="text-red-500" />
       <Minus v-else size="12" class="text-muted-foreground" />
 
-      <span :class="['text-xs font-medium', isPositive ? 'text-emerald-600' : isNegative ? 'text-red-500' : 'text-muted-foreground']">
+      <span :class="['text-[11px] sm:text-xs font-medium', isPositive ? 'text-emerald-600' : isNegative ? 'text-red-500' : 'text-muted-foreground']">
         {{ isPositive ? '+' : '' }}{{ change }}%
       </span>
-      <span v-if="changeLabel" class="text-xs text-muted-foreground">{{ changeLabel }}</span>
+      <span v-if="changeLabel" class="text-[11px] sm:text-xs text-muted-foreground">{{ changeLabel }}</span>
     </div>
   </div>
 </template>

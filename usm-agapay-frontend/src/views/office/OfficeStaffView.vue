@@ -10,7 +10,7 @@
         <button
           v-can="'office.staff.add'"
           type="button"
-          class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           :disabled="!resolvedOfficeId"
           @click="openAddStaff"
         >
@@ -66,31 +66,31 @@
 
     <!-- Table -->
     <div v-else class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
             <th
-              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
               {{ t("office.staff.table.name") }}
             </th>
             <th
-              class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
+              class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
             >
               {{ t("office.staff.table.email") }}
             </th>
             <th
-              class="hidden px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
+              class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-center text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell"
             >
               {{ t("office.staff.table.status") }}
             </th>
             <th
-              class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell"
+              class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell"
             >
               {{ t("common.dateCreated") }}
             </th>
             <th
-              class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground"
             >
               {{ t("common.actions") }}
             </th>
@@ -102,7 +102,7 @@
             :key="staff.id"
             class="transition-colors hover:bg-muted/20"
           >
-            <td class="px-4 py-3">
+            <td class="px-3 sm:px-4 py-2 sm:py-2.5">
               <div class="flex items-center gap-3">
                 <img
                   v-if="staff.avatar_url"
@@ -127,12 +127,12 @@
                 </div>
               </div>
             </td>
-            <td class="hidden px-4 py-3 text-muted-foreground sm:table-cell">{{ staff.email }}</td>
-            <td class="hidden px-4 py-3 text-center sm:table-cell">
+            <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-muted-foreground sm:table-cell">{{ staff.email }}</td>
+            <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-center sm:table-cell">
               <StatusBadge :status="staff.status" />
             </td>
-            <td class="hidden px-4 py-3 text-muted-foreground md:table-cell">{{ formatDate(staff.created_at) }}</td>
-            <td class="px-4 py-3 text-right">
+            <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-muted-foreground md:table-cell">{{ formatDate(staff.created_at) }}</td>
+            <td class="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
               <TableActionMenu v-slot="{ close }">
                 <button
                   v-can="'office.staff.remove'"
@@ -237,7 +237,7 @@
           </div>
 
           <footer class="flex items-center justify-end border-t border-border px-5 py-3">
-            <button type="button" class="btn btn-ghost" @click="closeAddModal">
+            <button type="button" class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2" @click="closeAddModal">
               {{ t('common.close') }}
             </button>
           </footer>

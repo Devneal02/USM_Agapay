@@ -103,7 +103,7 @@
             v-if="canOpen"
             v-can="'tickets.open'"
             type="button"
-            class="btn btn-primary"
+            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
             :disabled="tickets.loading"
             @click="openTicket"
           >
@@ -114,7 +114,7 @@
             v-if="canAssign"
             v-can="'tickets.assign'"
             type="button"
-            class="btn btn-primary"
+            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
             :disabled="tickets.loading"
             @click="openAssignModal('assign')"
           >
@@ -125,7 +125,7 @@
             v-if="canReassign"
             v-can="'tickets.assign'"
             type="button"
-            class="btn btn-primary"
+            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
             :disabled="tickets.loading"
             @click="openAssignModal('reassign')"
           >
@@ -136,7 +136,7 @@
             v-if="canTransfer"
             v-can="'tickets.transfer'"
             type="button"
-            class="btn btn-warning"
+            class="btn btn-warning text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
             :disabled="tickets.loading"
             @click="transferDialogOpen = true"
           >
@@ -147,7 +147,7 @@
             v-if="canResolve"
             v-can="'tickets.resolve'"
             type="button"
-            class="btn btn-primary"
+            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
             :disabled="tickets.loading"
             @click="openResolveModal"
           >
@@ -161,7 +161,7 @@
             "
             v-can="'tickets.cancel'"
             type="button"
-            class="btn btn-danger"
+            class="btn btn-danger text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
             :disabled="tickets.loading"
             @click="modal = 'cancel'"
           >
@@ -203,7 +203,7 @@
         <section
           v-if="ticket.arta_metric && !auth.isClient && ['open', 'in_progress', 'submitted'].includes(ticket.status)"
           :class="[
-            'relative overflow-hidden rounded-xl border px-5 py-4 flex items-start gap-3',
+            'relative overflow-hidden rounded-xl border px-3.5 sm:px-5 py-3 sm:py-4 flex items-start gap-3',
             ticket.arta_metric.breached
               ? 'border-red-300/60 bg-red-50 dark:bg-red-500/10'
               : ticket.arta_metric.warned_at
@@ -256,7 +256,7 @@
             ticket.assignment?.staff?.id === auth.user?.id &&
             auth.isStaff
           "
-          class="relative overflow-hidden rounded-xl border border-blue-300/60 bg-blue-50 px-5 py-4 flex items-start gap-3 dark:border-blue-500/30 dark:bg-blue-500/10"
+          class="relative overflow-hidden rounded-xl border border-blue-300/60 bg-blue-50 px-3.5 sm:px-5 py-3 sm:py-4 flex items-start gap-3 dark:border-blue-500/30 dark:bg-blue-500/10"
         >
           <div
             class="shrink-0 mt-0.5 flex items-center justify-center w-8 h-8 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300"

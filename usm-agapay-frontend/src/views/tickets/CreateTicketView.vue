@@ -39,7 +39,7 @@
       </div>
 
       <!-- Horizontal Stepper -->
-      <div class="px-6 py-6 border-b bg-transparent">
+      <div class="px-3.5 sm:px-6 py-4 sm:py-6 border-b bg-transparent">
         <div class="flex items-start justify-between relative max-w-2xl mx-auto">
           <!-- Background Line -->
           <div class="absolute left-0 top-4 -translate-y-1/2 w-full h-1 bg-muted rounded-full"></div>
@@ -47,15 +47,15 @@
           <div class="absolute left-0 top-4 -translate-y-1/2 h-1 bg-primary rounded-full transition-all duration-300" :style="{ width: `${(currentStep - 1) * 50}%` }"></div>
 
           <!-- Steps -->
-          <div v-for="step in 3" :key="step" class="relative z-10 flex flex-col items-center gap-3 w-16 -ml-4 first:ml-0 last:-mr-4">
+          <div v-for="step in 3" :key="step" class="relative z-10 flex flex-col items-center gap-2 sm:gap-3 w-16 -ml-4 first:ml-0 last:-mr-4">
             <div 
-              class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300 ring-4 ring-card"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all duration-300 ring-4 ring-card"
               :class="currentStep > step ? 'bg-primary text-primary-foreground' : currentStep === step ? 'bg-primary text-primary-foreground' : 'bg-background border-2 border-border text-muted-foreground'"
             >
-              <Check v-if="currentStep > step" :size="16" stroke-width="3" />
+              <Check v-if="currentStep > step" :size="14" class="sm:size-4" stroke-width="3" />
               <span v-else>{{ step }}</span>
             </div>
-            <span class="text-xs font-medium text-center leading-tight px-1" :class="currentStep === step ? 'text-foreground font-semibold' : currentStep > step ? 'text-foreground' : 'text-muted-foreground'">
+            <span class="text-[10px] sm:text-xs font-medium text-center leading-tight px-0.5 sm:px-1" :class="currentStep === step ? 'text-foreground font-semibold' : currentStep > step ? 'text-foreground' : 'text-muted-foreground'">
               {{ [t('ticket.create.sections.service'), t('ticket.create.sections.detailsAttachments'), t('ticket.create.review.review')][step - 1] }}
             </span>
           </div>
@@ -63,12 +63,12 @@
       </div>
 
       <!-- Main Content Area -->
-      <div class="p-6 md:p-8 flex-1 min-h-[400px]">
+      <div class="p-4 sm:p-6 md:p-8 flex-1 min-h-[350px] sm:min-h-[400px]">
         
         <!-- Step 1: Select Service -->
-        <div v-if="currentStep === 1" class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div v-if="currentStep === 1" class="space-y-4 sm:space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
           <div>
-            <h2 class="text-xl font-semibold mb-1">{{ t('ticket.create.sections.service') }}</h2>
+            <h2 class="text-lg sm:text-xl font-semibold mb-1">{{ t('ticket.create.sections.service') }}</h2>
             <p class="text-sm text-muted-foreground">Select the office and service for your request.</p>
           </div>
 
@@ -263,7 +263,7 @@
                 <textarea
                   id="ticket-description"
                   v-model.trim="form.description"
-                  class="input min-h-[200px] resize-y text-lg py-2.5"
+                  class="input min-h-[160px] sm:min-h-[200px] resize-y text-xs sm:text-sm py-2 sm:py-2.5"
                   maxlength="5000"
                   :placeholder="t('ticket.create.fields.descriptionPlaceholder')"
                 />
@@ -397,23 +397,23 @@
       </div> <!-- /Main Content Area -->
 
       <!-- Footer Actions -->
-      <div class="px-4 py-3 sm:px-6 md:px-8 border-t bg-muted/5 flex flex-row items-center justify-between gap-2 min-w-0">
+      <div class="px-3.5 sm:px-6 md:px-8 py-2.5 sm:py-3 border-t bg-muted/5 flex flex-row items-center justify-between gap-2 min-w-0">
         <button 
           v-if="currentStep > 1" 
           type="button" 
-          class="btn btn-ghost" 
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2" 
           @click="prevStep"
         >
           Previous
         </button>
         <div v-else></div> <!-- Spacer -->
 
-        <div class="flex items-center gap-3 flex-wrap justify-end">
-          <RouterLink to="/tickets" class="btn btn-ghost text-muted-foreground">Cancel</RouterLink>
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
+          <RouterLink to="/tickets" class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 text-muted-foreground">Cancel</RouterLink>
           <button 
             v-if="currentStep < 3" 
             type="button" 
-            class="btn btn-primary min-w-[100px]" 
+            class="btn btn-primary text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 min-w-[80px] sm:min-w-[100px]" 
             @click="nextStep"
           >
             Next
@@ -421,12 +421,12 @@
           <button 
             v-else
             type="submit" 
-            class="btn btn-primary min-w-[120px]" 
+            class="btn btn-primary text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 min-w-[100px] sm:min-w-[120px]" 
             :class="{ 'animate-pulse motion-reduce:animate-none': submitSuccess }"
             :disabled="tickets.loading || selectedOfficeClosed"
           >
-            <Loader2 v-if="tickets.loading" :size="16" class="animate-spin" aria-hidden="true" />
-            <Send v-else :size="16" aria-hidden="true" class="mr-1.5" />
+            <Loader2 v-if="tickets.loading" :size="14" class="animate-spin" aria-hidden="true" />
+            <Send v-else :size="14" aria-hidden="true" class="mr-1.5" />
             {{ t('ticket.create.review.submit') }}
           </button>
         </div>

@@ -17,13 +17,13 @@
         <input
           v-model.trim="search"
           type="search"
-          class="input pl-9 w-full"
+          class="input pl-8 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9"
           placeholder="Search by ticket or client..."
           aria-label="Search results"
         >
       </div>
 
-      <button type="button" class="btn btn-ghost shrink-0" :disabled="store.loading" @click="load">
+      <button type="button" class="btn btn-ghost shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2" :disabled="store.loading" @click="load">
         <RefreshCcw :size="15" aria-hidden="true" :class="store.loading ? 'animate-spin' : ''" />
         Refresh
       </button>
@@ -37,16 +37,16 @@
 
     <!-- Responsive Data Table -->
     <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ticket ID</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">Client</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Template</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Service</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">Date Created</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Date Submitted</th>
-            <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
+            <th scope="col" class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ticket ID</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">Client</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Template</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Service</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">Date Created</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Date Submitted</th>
+            <th scope="col" class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
@@ -72,7 +72,7 @@
           </template>
           <template v-else>
             <tr v-for="evaluation in filteredEvaluations" :key="evaluation.id" class="transition-colors hover:bg-muted/20">
-              <td class="px-4 py-3 align-middle">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5 align-middle">
                 <div class="font-medium text-foreground font-mono-tabular">
                   <router-link :to="`/tickets/${evaluation.ticket_id}`" class="hover:text-primary hover:underline font-semibold">
                     #{{ evaluation.ticket_id.split('-')[0] }}
@@ -98,7 +98,7 @@
                   </div>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 align-middle sm:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 align-middle sm:table-cell">
                 <div class="flex items-center gap-2">
                   <img
                     v-if="evaluation.client?.avatar_url"
@@ -116,19 +116,19 @@
                   <span class="text-foreground truncate max-w-[150px]">{{ evaluation.client?.name || 'Unknown' }}</span>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 align-middle text-muted-foreground md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 align-middle text-muted-foreground md:table-cell">
                 {{ evaluation.template?.name || 'N/A' }}
               </td>
-              <td class="hidden px-4 py-3 align-middle text-muted-foreground truncate max-w-[150px] md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 align-middle text-muted-foreground truncate max-w-[150px] md:table-cell">
                 {{ evaluation.ticket?.service?.name || 'N/A' }}
               </td>
-              <td class="hidden px-4 py-3 align-middle text-muted-foreground whitespace-nowrap lg:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 align-middle text-muted-foreground whitespace-nowrap lg:table-cell">
                 {{ formatDate(evaluation.created_at) }}
               </td>
-              <td class="hidden px-4 py-3 align-middle text-muted-foreground whitespace-nowrap md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 align-middle text-muted-foreground whitespace-nowrap md:table-cell">
                 {{ formatDate(evaluation.submitted_at) }}
               </td>
-              <td class="px-4 py-3 align-middle text-right">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5 align-middle text-right">
                 <TableActionMenu v-slot="{ close }">
                   <router-link
                     :to="`/admin/evaluations/results/${evaluation.id}`"

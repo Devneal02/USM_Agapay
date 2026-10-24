@@ -1,8 +1,8 @@
 <template>
-  <div class="not-found-page" style="text-align:center; padding: 4rem 2rem;">
-    <h1 style="font-size: 4rem; font-weight: 800; color: var(--color-primary-800); margin: 0;">404</h1>
-    <p style="color: #6b7280; margin-top: 0.5rem;">{{ t('notFound.message') }}</p>
-    <RouterLink :to="auth.safeHome()" style="color: var(--color-primary-800); font-weight: 600; text-decoration: none;">
+  <div class="not-found-page flex flex-col items-center justify-center text-center px-4 py-12 sm:py-20">
+    <h1 class="text-5xl sm:text-7xl font-extrabold text-primary tracking-tight">404</h1>
+    <p class="text-sm sm:text-base text-muted-foreground mt-2 max-w-md">{{ t('notFound.message') }}</p>
+    <RouterLink :to="auth.safeHome()" class="btn btn-primary mt-6 text-xs sm:text-sm px-4 py-2">
       ← {{ t('notFound.backHome') }}
     </RouterLink>
   </div>

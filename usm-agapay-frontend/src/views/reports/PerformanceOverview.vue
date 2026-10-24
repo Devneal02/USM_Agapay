@@ -12,25 +12,25 @@
     </div>
     <template v-else>
       <p v-if="scope === 'office'" class="text-sm font-medium">Office: {{ office.name }}</p>
-      <form v-if="scope !== 'personal'" class="panel p-4 sm:p-5 space-y-4" @submit.prevent="apply">
-        <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-medium mr-1">Period</span><button v-for="preset in presets" :key="preset.label" type="button" class="btn btn-ghost text-sm" @click="setPeriod(preset.days)">{{ preset.label }}</button></div>
+      <form v-if="scope !== 'personal'" class="panel p-3.5 sm:p-5 space-y-3 sm:space-y-4" @submit.prevent="apply">
+        <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-medium mr-1">Period</span><button v-for="preset in presets" :key="preset.label" type="button" class="btn btn-ghost text-xs sm:text-sm px-2.5 py-1 sm:py-1.5" @click="setPeriod(preset.days)">{{ preset.label }}</button></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 items-end">
-          <label class="text-sm space-y-1">From<input v-model="draft.date_from" aria-label="From" type="date" class="input w-full" :max="draft.date_to || undefined" /></label>
-          <label class="text-sm space-y-1">To<input v-model="draft.date_to" aria-label="To" type="date" class="input w-full" :min="draft.date_from || undefined" /></label>
-          <label class="text-sm space-y-1">Status<select v-model="draft.status" aria-label="Status" class="select w-full"><option value="">All statuses</option><option v-for="(label, key) in statusNames" v-show="!['active', 'cancelled'].includes(key)" :key="key" :value="key">{{ label }}</option></select></label>
-          <label v-if="scope === 'university'" class="text-sm space-y-1">Office<select v-model="draft.office_id" aria-label="Office" class="select w-full"><option value="">All offices</option><option v-for="item in offices" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
-          <div class="flex flex-wrap gap-2"><button type="submit" class="btn btn-primary" :disabled="loading">Apply filters</button><button type="button" class="btn btn-ghost" :disabled="loading" @click="reset">Reset</button></div>
+          <label class="text-sm space-y-1">From<input v-model="draft.date_from" aria-label="From" type="date" class="input w-full text-xs sm:text-sm h-8.5 sm:h-9" :max="draft.date_to || undefined" /></label>
+          <label class="text-sm space-y-1">To<input v-model="draft.date_to" aria-label="To" type="date" class="input w-full text-xs sm:text-sm h-8.5 sm:h-9" :min="draft.date_from || undefined" /></label>
+          <label class="text-sm space-y-1">Status<select v-model="draft.status" aria-label="Status" class="select w-full text-xs sm:text-sm h-8.5 sm:h-9"><option value="">All statuses</option><option v-for="(label, key) in statusNames" v-show="!['active', 'cancelled'].includes(key)" :key="key" :value="key">{{ label }}</option></select></label>
+          <label v-if="scope === 'university'" class="text-sm space-y-1">Office<select v-model="draft.office_id" aria-label="Office" class="select w-full text-xs sm:text-sm h-8.5 sm:h-9"><option value="">All offices</option><option v-for="item in offices" :key="item.id" :value="item.id">{{ item.name }}</option></select></label>
+          <div class="flex flex-wrap gap-2"><button type="submit" class="btn btn-primary text-xs sm:text-sm px-3 py-1.5 sm:py-2" :disabled="loading">Apply filters</button><button type="button" class="btn btn-ghost text-xs sm:text-sm px-3 py-1.5 sm:py-2" :disabled="loading" @click="reset">Reset</button></div>
         </div>
         <p v-if="validation" role="alert" class="text-sm text-red-600">{{ validation }}</p>
         <p class="text-xs text-muted-foreground">Dates select tickets by creation date. Statuses show their current state; completion can happen after the selected period.</p>
       </form>
 
-      <div v-if="error" role="alert" class="error-strip flex flex-wrap items-center gap-3"><AlertCircle :size="18" /><span class="flex-1">{{ error }}</span><button type="button" class="btn btn-ghost" @click="load(applied)">Try again</button></div>
+      <div v-if="error" role="alert" class="error-strip flex flex-wrap items-center gap-3"><AlertCircle :size="18" /><span class="flex-1">{{ error }}</span><button type="button" class="btn btn-ghost text-xs sm:text-sm px-3 py-1.5 sm:py-2" @click="load(applied)">Try again</button></div>
       <SkeletonStatsGrid v-if="loading && !data" :count="4" />
       <template v-if="data">
         <div class="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground" role="status"><span>{{ periodLabel }}<span v-if="applied.status"> · {{ statusNames[applied.status] }}</span><span v-if="applied.office_id && scope === 'university'"> · {{ offices.find(o => String(o.id) === String(applied.office_id))?.name || 'Selected office' }}</span></span><span>{{ loading ? 'Updating…' : `Updated ${updatedAt}` }}</span></div>
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
-          <section v-for="card in model.cards" :key="card.label" class="panel p-4 sm:p-5 min-w-0"><h2 class="text-sm font-medium text-muted-foreground">{{ card.label }}</h2><p class="text-3xl font-semibold tabular-nums mt-2">{{ card.value }}</p><p class="text-xs text-muted-foreground mt-2">{{ card.note }}</p></section>
+          <section v-for="card in model.cards" :key="card.label" class="panel p-4 sm:p-5 min-w-0"><h2 class="text-sm font-medium text-muted-foreground">{{ card.label }}</h2><p class="text-xl sm:text-2xl md:text-3xl font-semibold tabular-nums mt-1.5 sm:mt-2">{{ card.value }}</p><p class="text-xs text-muted-foreground mt-2">{{ card.note }}</p></section>
         </div>
         <section v-if="model.total === 0" class="panel p-8 text-center"><h2 class="font-semibold text-lg">No tickets in this selection</h2><p class="text-sm text-muted-foreground mt-2">Try a wider date range or clear the status filter. Empty results do not indicate poor performance.</p></section>
         <template v-else>

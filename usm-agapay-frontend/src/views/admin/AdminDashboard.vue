@@ -9,31 +9,31 @@
       </template>
     </AppPageHeader>
 
-    <nav class="mb-6 flex flex-wrap items-center gap-2" :aria-label="t('admin.dashboard.quickLinksAria')">
+    <nav class="mb-4 sm:mb-6 flex flex-wrap items-center gap-1.5 sm:gap-2" :aria-label="t('admin.dashboard.quickLinksAria')">
       <RouterLink
         to="/admin/users"
-        class="btn btn-ghost"
+        class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
       >
         <Users :size="14" aria-hidden="true" />
         {{ t('admin.dashboard.manageUsers') }}
       </RouterLink>
       <RouterLink
         to="/admin/audit"
-        class="btn btn-ghost"
+        class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
       >
         <FileClock :size="14" aria-hidden="true" />
         {{ t('admin.dashboard.auditLog') }}
       </RouterLink>
       <RouterLink
         to="/admin/offices"
-        class="btn btn-ghost"
+        class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
       >
         <Building2 :size="14" aria-hidden="true" />
         {{ t('admin.dashboard.offices') }}
       </RouterLink>
       <RouterLink
         to="/admin/arta"
-        class="btn btn-ghost"
+        class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
       >
         <ShieldCheck :size="14" aria-hidden="true" />
         {{ t('admin.dashboard.artaCompliance') }}
@@ -41,7 +41,7 @@
     </nav>
 
     <!-- ── Stat Cards ──────────────────────────────────────────── -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 mb-6">
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 md:gap-4 mb-4 sm:mb-6">
       <template v-if="reports.loading">
         <div v-for="n in 4" :key="`sk-${n}`" class="stat-block">
           <SkeletonLoader type="text" :lines="1" size="sm" />
@@ -80,15 +80,15 @@
           <SkeletonLoader type="text" :lines="3" />
         </template>
         <template v-else>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
             <div
               v-for="status in ticketStatuses"
               :key="status.label"
-              class="rounded-lg border border-border bg-card/50 p-3 text-center"
+              class="rounded-lg border border-border bg-card/50 p-2 sm:p-3 text-center"
             >
-              <component :is="status.icon" :size="18" class="mx-auto mb-1.5 text-muted-foreground" aria-hidden="true" />
-              <p class="text-lg font-semibold font-mono-tabular text-foreground">{{ status.value }}</p>
-              <p class="text-[11px] text-muted-foreground uppercase tracking-wider mt-0.5">{{ status.label }}</p>
+              <component :is="status.icon" :size="16" class="mx-auto mb-1 text-muted-foreground" aria-hidden="true" />
+              <p class="text-base sm:text-lg font-semibold font-mono-tabular text-foreground">{{ status.value }}</p>
+              <p class="text-[10px] sm:text-[11px] text-muted-foreground uppercase tracking-wider mt-0.5">{{ status.label }}</p>
             </div>
           </div>
         </template>
@@ -99,7 +99,7 @@
     <div class="split-grid">
       <!-- Office Performance Table -->
       <section class="editorial-card overflow-hidden">
-        <header class="flex items-end justify-between gap-3 px-5 py-4 border-b border-border">
+        <header class="flex items-end justify-between gap-3 px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border">
           <div>
             <SectionLabel>{{ t('admin.dashboard.performance.kicker') }}</SectionLabel>
             <CardHeading class="mt-0.5">{{ t('admin.dashboard.performance.title') }}</CardHeading>
@@ -107,7 +107,7 @@
         </header>
 
         <!-- Mobile performance card list (under md) -->
-        <div class="md:hidden px-5 py-4 space-y-3">
+        <div class="md:hidden px-3.5 sm:px-5 py-3 sm:py-4 space-y-3">
           <div v-if="reports.loading" class="space-y-3" aria-busy="true" aria-live="polite">
             <SkeletonLoader
               v-for="n in 4"
@@ -196,12 +196,12 @@
       <!-- Right column: Compliance + System Info -->
       <div class="space-y-4">
         <!-- ARTA Compliance Snapshot -->
-        <section class="editorial-card">
-          <header class="px-5 py-4 border-b border-border">
+        <section class="editorial-card overflow-hidden">
+          <header class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border">
             <SectionLabel>{{ t('admin.dashboard.compliance.kicker') }}</SectionLabel>
             <CardHeading class="mt-0.5">{{ t('admin.dashboard.compliance.title') }}</CardHeading>
           </header>
-          <div class="px-5 py-4 space-y-3">
+          <div class="px-3.5 sm:px-5 py-3 sm:py-4 space-y-3">
             <template v-if="reports.loading">
               <SkeletonLoader type="text" :lines="4" />
             </template>
@@ -219,12 +219,12 @@
         </section>
 
         <!-- Evaluation Summary -->
-        <section class="editorial-card">
-          <header class="px-5 py-4 border-b border-border">
+        <section class="editorial-card overflow-hidden">
+          <header class="px-3.5 sm:px-5 py-3 sm:py-4 border-b border-border">
             <SectionLabel>Feedback</SectionLabel>
             <CardHeading class="mt-0.5">Evaluation Summary</CardHeading>
           </header>
-          <div class="px-5 py-4 space-y-3">
+          <div class="px-3.5 sm:px-5 py-3 sm:py-4 space-y-3">
             <template v-if="reports.loading">
               <SkeletonLoader type="text" :lines="3" />
             </template>

@@ -8,7 +8,7 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95"
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95"
           :disabled="loading"
           @click="loadData"
         >
@@ -34,7 +34,7 @@
           :key="item.ticket_id"
           class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up"
         >
-          <div class="p-4 sm:p-5">
+          <div class="p-3.5 sm:p-5">
             <div class="flex items-start justify-between gap-3 mb-3">
               <div class="min-w-0">
                 <RouterLink
@@ -68,7 +68,7 @@
             <RouterLink
               :to="`/tickets/${item.ticket_id}/evaluate`"
               :class="[
-                'w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] motion-reduce:transition-none',
+                'w-full inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-150 hover:scale-[1.02] active:scale-[0.98] motion-reduce:transition-none',
                 item.has_template
                   ? 'bg-primary text-primary-foreground hover:bg-primary/90'
                   : 'bg-muted text-muted-foreground cursor-not-allowed',

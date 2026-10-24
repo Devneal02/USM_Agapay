@@ -9,7 +9,7 @@
         <button
           v-if="canCreate"
           type="button"
-          class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
         >
           <Plus :size="16" aria-hidden="true" />
@@ -20,14 +20,14 @@
 
     <div class="toolbar">
       <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-        <select v-model="filters.type" class="select w-full sm:w-auto sm:max-w-[180px]" aria-label="Filter by type">
+        <select v-model="filters.type" class="select w-full sm:w-auto sm:max-w-[180px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="Filter by type">
           <option value="">All types</option>
           <option value="terms">Terms &amp; Conditions</option>
           <option value="privacy">Privacy Policy</option>
           <option value="cookie">Cookie Policy</option>
         </select>
 
-        <select v-model="filters.status" class="select w-full sm:w-auto sm:max-w-[180px]" aria-label="Filter by status">
+        <select v-model="filters.status" class="select w-full sm:w-auto sm:max-w-[180px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="Filter by status">
           <option value="">All statuses</option>
           <option value="draft">Draft</option>
           <option value="published">Published</option>
@@ -35,7 +35,7 @@
         </select>
       </div>
 
-      <button type="button" class="btn btn-ghost shrink-0" :disabled="legal.loading" @click="loadDocuments({ force: true })">
+      <button type="button" class="btn btn-ghost shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2" :disabled="legal.loading" @click="loadDocuments({ force: true })">
         <RefreshCcw :size="15" aria-hidden="true" :class="legal.loading ? 'animate-spin' : ''" />
         Refresh
       </button>
@@ -48,16 +48,16 @@
 
     <!-- Responsive Data Table -->
     <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-32">Type</th>
-            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Title</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-20">Version</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-28">Status</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell w-36">Date Created</th>
-            <th class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell w-36">Published At</th>
-            <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground w-40">Actions</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-32">Type</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">Title</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-20">Version</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell w-28">Status</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell w-36">Date Created</th>
+            <th class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell w-36">Published At</th>
+            <th class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground w-40">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
@@ -71,10 +71,10 @@
 
           <template v-else>
             <tr v-for="doc in legal.documents" :key="`legal-${doc.id}`" class="transition-colors hover:bg-muted/20">
-              <td class="hidden px-4 py-3 sm:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 sm:table-cell">
                 <span class="text-sm text-muted-foreground">{{ typeLabel(doc.type) }}</span>
               </td>
-              <td class="px-4 py-3">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5">
                 <p class="font-medium text-foreground truncate max-w-md">{{ doc.title }}</p>
                 <!-- Mobile details -->
                 <div class="mt-1 flex flex-col gap-0.5 sm:hidden text-xs text-muted-foreground font-normal">
@@ -88,17 +88,17 @@
                   </div>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 font-mono-tabular text-muted-foreground text-xs sm:table-cell">v{{ doc.version }}</td>
-              <td class="hidden px-4 py-3 sm:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 font-mono-tabular text-muted-foreground text-xs sm:table-cell">v{{ doc.version }}</td>
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 sm:table-cell">
                 <StatusBadge :status="doc.status" />
               </td>
-              <td class="hidden px-4 py-3 text-xs text-muted-foreground lg:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-xs text-muted-foreground lg:table-cell">
                 {{ formatDate(doc.created_at) }}
               </td>
-              <td class="hidden px-4 py-3 text-xs text-muted-foreground md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-xs text-muted-foreground md:table-cell">
                 {{ doc.published_at ? formatDate(doc.published_at) : '—' }}
               </td>
-              <td class="px-4 py-3 text-right">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5 text-right">
                 <TableActionMenu v-slot="{ close }">
                   <button v-if="canCreate && doc.status !== 'draft'" type="button" @click="openRevision(doc); close()">
                     <Plus :size="14" /> Create revision

@@ -424,7 +424,7 @@
         <!-- Page Content -->
         <main
           ref="mainContent"
-          class="flex-1 flex flex-col overflow-y-auto bg-background px-4 py-3 sm:px-5 md:px-5 md:py-4"
+          class="flex-1 flex flex-col overflow-y-auto bg-background px-3 sm:px-5 py-3 sm:py-4"
         >
           <slot />
 

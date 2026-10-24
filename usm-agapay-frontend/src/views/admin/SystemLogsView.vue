@@ -8,7 +8,7 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           :disabled="logs.loading"
           @click="load"
         >
@@ -22,17 +22,17 @@
       <!-- ── Filter Toolbar ──────────────────────────────────── -->
       <div class="toolbar" aria-label="System log filters">
         <div class="relative flex-1 min-w-0">
-          <Search :size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Search :size="15" class="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <input
             v-model.trim="filters.search"
             type="search"
-            class="input pl-9 w-full"
+            class="input pl-8 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9"
             placeholder="Search messages…"
           >
         </div>
 
         <div class="flex gap-1.5 sm:gap-2.5 w-full sm:w-auto">
-          <select v-model="filters.level" class="select w-full sm:w-auto sm:max-w-[155px]" aria-label="Filter by level">
+          <select v-model="filters.level" class="select w-full sm:w-auto sm:max-w-[155px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="Filter by level">
             <option value="">All levels</option>
             <option v-for="lvl in levels" :key="lvl" :value="lvl">{{ lvl }}</option>
           </select>
@@ -69,7 +69,7 @@
             v-for="(log, index) in logs.items"
             v-else
             :key="`log-mob-${index}-${log.timestamp}`"
-            class="rounded-lg border border-border bg-card p-4 space-y-2.5"
+            class="rounded-xl border border-border bg-card p-3.5 sm:p-4 space-y-2.5"
           >
             <div class="flex items-start justify-between gap-2">
               <span :class="['inline-flex items-center border rounded-full px-2 py-0.5 text-xs font-medium', getLevelColor(log.level)]">{{ log.level }}</span>

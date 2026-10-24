@@ -9,7 +9,7 @@
         <router-link
           v-can="'evaluations.template.create'"
           to="/admin/evaluations/create"
-          class="btn btn-primary transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <Plus :size="16" aria-hidden="true" />
           New Template
@@ -28,20 +28,20 @@
         <input
           v-model.trim="search"
           type="search"
-          class="input pl-9 w-full"
+          class="input pl-8 sm:pl-9 w-full text-xs sm:text-sm h-8.5 sm:h-9"
           placeholder="Search templates..."
           aria-label="Search templates"
         >
       </div>
 
       <div class="flex gap-2 w-full sm:w-auto">
-        <select v-model="statusFilter" class="select w-full sm:w-auto sm:max-w-[180px]" aria-label="Filter by status">
+        <select v-model="statusFilter" class="select w-full sm:w-auto sm:max-w-[180px] text-xs sm:text-sm h-8.5 sm:h-9" aria-label="Filter by status">
           <option value="">All Templates</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
         </select>
 
-        <button type="button" class="btn btn-ghost shrink-0" :disabled="store.loading" @click="load">
+        <button type="button" class="btn btn-ghost shrink-0 text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2" :disabled="store.loading" @click="load">
           <RefreshCcw :size="15" aria-hidden="true" :class="store.loading ? 'animate-spin' : ''" />
           Refresh
         </button>
@@ -56,15 +56,15 @@
 
     <!-- Responsive Data Table -->
     <div class="overflow-x-auto overflow-y-auto max-h-[70vh] rounded-lg border border-border bg-card">
-      <table class="w-full text-sm">
+      <table class="w-full text-xs sm:text-sm">
         <thead>
           <tr class="sticky top-0 z-10 border-b border-border bg-muted">
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Template Name</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">Status</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Questions</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Services</th>
-            <th scope="col" class="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">Date Created</th>
-            <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
+            <th scope="col" class="px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">Template Name</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:table-cell">Status</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Questions</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground md:table-cell">Services</th>
+            <th scope="col" class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-left text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground lg:table-cell">Date Created</th>
+            <th scope="col" class="px-3 sm:px-4 py-2 sm:py-2.5 text-right text-[11px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground">Actions</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
@@ -90,7 +90,7 @@
           </template>
           <template v-else>
             <tr v-for="template in filteredTemplates" :key="template.id" class="transition-colors hover:bg-muted/20">
-              <td class="px-4 py-3 align-middle">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5 align-middle">
                 <div class="font-medium text-foreground">{{ template.name }}</div>
                 <div class="text-xs text-muted-foreground mt-0.5 max-w-[300px] truncate">{{ template.description || 'No description provided' }}</div>
                 <!-- Mobile details -->
@@ -106,25 +106,25 @@
                   </span>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 align-middle sm:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 align-middle sm:table-cell">
                 <StatusBadge :status="template.active" />
               </td>
-              <td class="hidden px-4 py-3 text-muted-foreground align-middle md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-muted-foreground align-middle md:table-cell">
                 <div class="flex items-center gap-1.5">
                   <ClipboardList :size="14" class="text-primary/70" />
                   <span class="font-mono-tabular tabular-nums">{{ template.questions?.length ?? 0 }}</span>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 text-muted-foreground align-middle md:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-muted-foreground align-middle md:table-cell">
                 <div class="flex items-center gap-1.5">
                   <Layers :size="14" class="text-primary/70" />
                   <span class="font-mono-tabular tabular-nums">{{ template.services_count ?? 0 }}</span>
                 </div>
               </td>
-              <td class="hidden px-4 py-3 text-sm text-muted-foreground align-middle lg:table-cell">
+              <td class="hidden px-3 sm:px-4 py-2 sm:py-2.5 text-sm text-muted-foreground align-middle lg:table-cell">
                 {{ formatDate(template.created_at) }}
               </td>
-              <td class="px-4 py-3 text-right align-middle">
+              <td class="px-3 sm:px-4 py-2 sm:py-2.5 text-right align-middle">
                 <TableActionMenu v-slot="{ close }">
                   <button type="button" @click="openStatusModal(template); close()">
                     <ToggleLeft :size="14" />
