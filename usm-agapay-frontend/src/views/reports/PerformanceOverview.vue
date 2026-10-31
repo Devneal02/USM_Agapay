@@ -11,7 +11,7 @@
       <h2 class="font-semibold">No office assigned</h2><p class="text-sm mt-1">Ask a system administrator to assign your office. Your office report will appear here once assigned.</p>
     </div>
     <template v-else>
-      <p v-if="scope === 'office'" class="text-sm font-medium">Office: {{ office.name }}</p>
+      <p v-if="scope === 'office'" class="text-sm font-medium">Office: {{ office?.name || 'Assigned Office' }}</p>
       <form v-if="scope !== 'personal'" class="panel p-3.5 sm:p-5 space-y-3 sm:space-y-4" @submit.prevent="apply">
         <div class="flex flex-wrap items-center gap-2"><span class="text-sm font-medium mr-1">Period</span><button v-for="preset in presets" :key="preset.label" type="button" class="btn btn-ghost text-xs sm:text-sm px-2.5 py-1 sm:py-1.5" @click="setPeriod(preset.days)">{{ preset.label }}</button></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 items-end">
@@ -28,7 +28,7 @@
       <div v-if="error" role="alert" class="error-strip flex flex-wrap items-center gap-3"><AlertCircle :size="18" /><span class="flex-1">{{ error }}</span><button type="button" class="btn btn-ghost text-xs sm:text-sm px-3 py-1.5 sm:py-2" @click="load(applied)">Try again</button></div>
       <SkeletonStatsGrid v-if="loading && !data" :count="4" />
       <template v-if="data">
-        <div class="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground" role="status"><span>{{ periodLabel }}<span v-if="applied.status"> · {{ statusNames[applied.status] }}</span><span v-if="applied.office_id && scope === 'university'"> · {{ offices.find(o => String(o.id) === String(applied.office_id))?.name || 'Selected office' }}</span></span><span>{{ loading ? 'Updating…' : `Updated ${updatedAt}` }}</span></div>
+        <div class="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground" role="status"><span>{{ periodLabel }}<span v-if="applied.status"> · {{ formatStatus(applied.status) }}</span><span v-if="applied.office_id && scope === 'university'"> · {{ offices.find(o => String(o.id) === String(applied.office_id))?.name || 'Selected office' }}</span></span><span>{{ loading ? 'Updating…' : `Updated ${updatedAt}` }}</span></div>
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
           <section v-for="card in model.cards" :key="card.label" class="panel p-4 sm:p-5 min-w-0"><h2 class="text-sm font-medium text-muted-foreground">{{ card.label }}</h2><p class="text-xl sm:text-2xl md:text-3xl font-semibold tabular-nums mt-1.5 sm:mt-2">{{ card.value }}</p><p class="text-xs text-muted-foreground mt-2">{{ card.note }}</p></section>
         </div>
@@ -51,7 +51,7 @@
             <div class="overflow-x-auto"><table class="w-full text-left text-sm min-w-[560px]"><caption class="sr-only">Office results in the selected period</caption><thead class="bg-muted/40"><tr><th class="p-4">Office</th><th class="p-4">Received</th><th class="p-4">Completed</th><th class="p-4">Cancelled</th><th class="p-4">Completion</th></tr></thead><tbody><tr v-for="row in officeComparison" :key="row.office_id" class="border-t border-border"><th class="p-4 font-medium">{{ row.office_name }}</th><td class="p-4">{{ count(row.total_tickets) }}</td><td class="p-4">{{ count(row.resolved_tickets) }}</td><td class="p-4">{{ count(row.cancelled_tickets) }}</td><td class="p-4">{{ percent(row.resolved_tickets, row.total_tickets) }}</td></tr></tbody></table></div>
           </section>
           <ReportBreakdown v-if="scope === 'office'" title="Current staff workload" :rows="workload" description="Live active tickets in this office, across all dates. Use this to balance assignments." />
-          <section v-if="scope === 'staff' && data.recent_tickets?.length" class="panel"><div class="panel-header"><h2 class="panel-title">Recently updated assignments</h2></div><ul class="divide-y divide-border"><li v-for="ticket in data.recent_tickets" :key="ticket.id" class="p-4 flex justify-between gap-3"><RouterLink v-if="can('tickets.details')" :to="`/tickets/${ticket.id}`" class="text-primary font-medium break-words">{{ ticket.title }}</RouterLink><span v-else>{{ ticket.title }}</span><span class="text-sm text-muted-foreground shrink-0">{{ statusNames[ticket.status] || ticket.status }}</span></li></ul></section>
+          <section v-if="scope === 'staff' && data.recent_tickets?.length" class="panel"><div class="panel-header"><h2 class="panel-title">Recently updated assignments</h2></div><ul class="divide-y divide-border"><li v-for="ticket in data.recent_tickets" :key="ticket.id" class="p-4 flex justify-between gap-3"><RouterLink v-if="can('tickets.details')" :to="`/tickets/${ticket.id}`" class="text-primary font-medium break-words">{{ ticket.title }}</RouterLink><span v-else>{{ ticket.title }}</span><span class="text-sm text-muted-foreground shrink-0">{{ formatStatus(ticket.status) }}</span></li></ul></section>
         </template>
       </template>
     </template>
@@ -69,7 +69,7 @@ import ReportBreakdown from '@/components/reports/ReportBreakdown.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import { usePageContext } from '@/composables/usePageContext';
 import api from '@/services/api';
-import { count, datePreset, percent, reportModel, statusNames } from '@/modules/reports/presentation';
+import { count, datePreset, percent, reportModel, statusNames, formatStatus, humanize } from '@/modules/reports/presentation';
 
 const props = defineProps({ scope: { type: String, required: true } });
 const { auth, can, context } = usePageContext();
@@ -88,8 +88,8 @@ const trendDatasets = computed(() => [
   ...(model.value.hasResolutionTrend ? [{ label: 'Completed', data: model.value.trend.map(row => row.resolved), borderColor: '#2563eb' }] : []),
 ]);
 const ageNames = { under_24h: 'Under 24 hours', '1_3_days': '1–3 days', '4_7_days': '4–7 days', '1_2_weeks': '1–2 weeks', '2_4_weeks': '2–4 weeks', over_month: 'Over 4 weeks' };
-const aging = computed(() => Object.entries(data.value?.ticket_aging || {}).map(([key, value]) => ({ label: ageNames[key] || key, count: Number(value) })));
-const workload = computed(() => (data.value?.staff_workload_distribution || []).map(row => ({ label: row.staff_name, count: Number(row.active_tickets) })).sort((a, b) => b.count - a.count));
+const aging = computed(() => Object.entries(data.value?.ticket_aging || {}).map(([key, value]) => ({ label: ageNames[key] || humanize(key), count: Number(value) })));
+const workload = computed(() => (data.value?.staff_workload_distribution || []).map(row => ({ label: row.staff_name || 'Unassigned', count: Number(row.active_tickets) })).sort((a, b) => b.count - a.count));
 const officeComparison = computed(() => [...(data.value?.office_comparisons || [])].sort((a, b) => b.total_tickets - a.total_tickets));
 function setPeriod(days) { Object.assign(draft.value, datePreset(days)); }
 function reset() { draft.value = { ...datePreset(30), status: '', office_id: '' }; apply(); }

@@ -1,6 +1,7 @@
 <template>
   <div class="app-page">
     <AppPageHeader
+      class="!mb-0 sm:!mb-0"
       :title="t('nav.items.tickets')"
       :subtitle="t('ticket.list.subtitle')"
     >
@@ -521,6 +522,7 @@ function artaDueClass(ticket) {
 /* Mobile styles (< 640px) */
 @media (max-width: 639px) {
   .tickets-toolbar {
+    margin-top: 0 !important;
     display: flex;
     flex-direction: column;
     gap: 0.5rem !important;
@@ -566,6 +568,7 @@ function artaDueClass(ticket) {
 /* Desktop/Tablet styles (>= 640px) */
 @media (min-width: 640px) {
   .tickets-toolbar {
+    margin-top: 0 !important;
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;

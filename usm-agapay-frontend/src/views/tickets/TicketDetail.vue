@@ -15,7 +15,7 @@
           <!-- Description -->
           <p
             v-if="ticket?.description"
-            class="text-base text-foreground/90 whitespace-pre-wrap leading-relaxed"
+            class="text-xs sm:text-sm md:text-base text-foreground/90 whitespace-pre-wrap leading-relaxed"
           >
             {{ ticket.description }}
           </p>
@@ -25,7 +25,7 @@
             class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
           >
             <span
-              class="inline-flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full font-medium"
+              class="inline-flex items-center gap-1 sm:gap-1.5 bg-muted px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium"
             >
               <Hash :size="12" />
               {{ id }}
@@ -46,7 +46,7 @@
             </span>
             <span
               v-if="ticket?.assignment?.staff"
-              class="inline-flex items-center gap-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-full font-medium"
+              class="inline-flex items-center gap-1 sm:gap-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium"
             >
               <UserCheck :size="12" />
               {{
@@ -68,16 +68,16 @@
               <div
                 v-for="attachment in initialAttachments"
                 :key="attachment.id"
-                class="flex items-center gap-2.5 bg-card border border-border rounded-lg px-3 py-2 w-full sm:max-w-xs group hover:border-primary/30 transition-colors cursor-default"
+                class="flex items-center gap-2 sm:gap-2.5 bg-card border border-border rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-2 w-full sm:max-w-xs group hover:border-primary/30 transition-colors cursor-default"
               >
-                <div class="shrink-0 w-8 h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center">
+                <div class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-primary/10 text-primary flex items-center justify-center">
                   <FileText :size="16" />
                 </div>
                 <div class="flex-1 min-w-0">
-                  <p class="text-sm font-medium text-foreground truncate" :title="attachment.original_name">
+                  <p class="text-xs sm:text-sm font-medium text-foreground truncate" :title="attachment.original_name">
                     {{ attachment.original_name }}
                   </p>
-                  <p class="text-[11px] text-muted-foreground font-medium">
+                  <p class="text-[10px] sm:text-[11px] text-muted-foreground font-medium">
                     {{ bytes(attachment.size_bytes) }}
                   </p>
                 </div>
@@ -445,10 +445,10 @@
       </div>
 
       <aside
-        class="panel flex h-[90dvh] min-h-[36rem] flex-col overflow-hidden xl:sticky xl:top-4 xl:h-[calc(100dvh-7rem)] order-1 xl:order-1 xl:col-span-8"
+        class="panel flex h-[480px] sm:h-[540px] md:h-[600px] xl:h-[calc(100dvh-7rem)] min-h-[22rem] sm:min-h-[26rem] xl:min-h-[36rem] flex-col overflow-hidden xl:sticky xl:top-4 order-1 xl:order-1 xl:col-span-8"
       >
         <div class="panel-header shrink-0 flex items-center justify-between">
-          <h2 class="panel-title text-lg font-semibold">
+          <h2 class="panel-title text-sm sm:text-base font-semibold">
             {{ t("ticket.detail.discussion") }}
           </h2>
         </div>

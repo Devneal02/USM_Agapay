@@ -23,7 +23,7 @@
     <!-- Scrollable discussion container -->
     <div 
       ref="feedContainer"
-      class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-5 sm:space-y-6 scrollbar-thin"
+      class="flex-1 overflow-y-auto p-2.5 sm:p-4 space-y-3.5 sm:space-y-5 scrollbar-thin"
     >
       <!-- Empty State -->
       <div v-if="!mixedFeed || mixedFeed.length === 0" class="flex flex-col items-center justify-center py-12 text-center h-full">
@@ -51,11 +51,11 @@
       <div
         v-for="item in mixedFeed"
         :key="item.id"
-        class="flex max-w-[92%] gap-2 sm:gap-3 md:max-w-[75%]"
+        class="flex max-w-[95%] sm:max-w-[88%] md:max-w-[78%] gap-2 sm:gap-2.5"
         :class="isOwn(item) ? 'ml-auto flex-row-reverse' : 'mr-auto flex-row'"
       >
         <!-- Avatar -->
-        <div class="size-7 sm:size-8 rounded-full shrink-0 shadow-xs overflow-hidden select-none" :title="item.author">
+        <div class="size-6 sm:size-7 md:size-8 rounded-full shrink-0 shadow-xs overflow-hidden select-none" :title="item.author">
           <img 
             v-if="item.avatarUrl"
             :src="item.avatarUrl"
@@ -86,7 +86,7 @@
           <div 
             v-if="item.type === 'comment'" 
             :class="[
-              'text-sm px-4 py-2.5 rounded-2xl shadow-xs leading-relaxed whitespace-pre-wrap break-words max-w-full min-w-0 [overflow-wrap:anywhere]',
+              'text-xs sm:text-sm px-3 sm:px-3.5 py-1.5 sm:py-2.5 rounded-xl sm:rounded-2xl shadow-xs leading-relaxed whitespace-pre-wrap break-words max-w-full min-w-0 [overflow-wrap:anywhere]',
               isOwn(item) 
                 ? 'bg-emerald-600 dark:bg-emerald-700 text-white rounded-tr-none' 
                 : 'bg-card border border-border text-foreground rounded-tl-none'
@@ -102,19 +102,19 @@
           >
             <!-- Uploaded files are download-only, including images. -->
             <div 
-              class="flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-card shadow-sm max-w-full sm:max-w-sm min-w-0 transition-colors hover:bg-accent/50 group"
+              class="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-border bg-card shadow-sm max-w-full sm:max-w-sm min-w-0 transition-colors hover:bg-accent/50 group"
               :class="isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm'"
             >
-              <div class="shrink-0 w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
-                <FileText :size="18" />
+              <div class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
+                <FileText :size="15" />
               </div>
 
               <!-- Details -->
               <div class="flex-1 min-w-0 pr-2">
-                <p class="text-sm font-medium text-foreground truncate" :title="item.originalName">
+                <p class="text-xs sm:text-sm font-medium text-foreground truncate" :title="item.originalName">
                   {{ item.originalName }}
                 </p>
-                <p class="text-[11px] font-medium text-muted-foreground mt-0.5">
+                <p class="text-[10px] sm:text-[11px] font-medium text-muted-foreground mt-0.5">
                   {{ bytes(item.sizeBytes) }}
                 </p>
               </div>
@@ -126,7 +126,7 @@
                 aria-label="Download file"
                 title="Download file"
               >
-                <Download :size="16" />
+                <Download :size="14" />
               </button>
             </div>
           </div>
@@ -209,7 +209,7 @@
     </div>
 
     <!-- Input Area -->
-    <div v-if="!isClosed" class="border-t border-border bg-card p-3 sm:p-4 shrink-0">
+    <div v-if="!isClosed" class="border-t border-border bg-card p-2.5 sm:p-3.5 shrink-0">
       <!-- Staged Files Area -->
       <DragDropZone
         v-can="'tickets.add.attachments'"
@@ -228,10 +228,10 @@
         <div 
           v-for="(file, index) in stagedFiles" 
           :key="file.id" 
-          class="flex items-center gap-2 bg-muted/50 border border-border rounded-md p-1.5 pr-2 w-[200px] max-w-full shadow-sm group relative"
+          class="flex items-center gap-2 bg-muted/50 border border-border rounded-md p-1 sm:p-1.5 pr-2 w-[160px] sm:w-[190px] max-w-full shadow-sm group relative"
         >
-          <img v-if="isImage(file.type)" :src="getStagedFileUrl(file)" class="w-9 h-9 rounded object-cover border border-border/50 shrink-0" />
-          <div v-else class="w-9 h-9 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-border/50">
+          <img v-if="isImage(file.type)" :src="getStagedFileUrl(file)" class="w-7 h-7 sm:w-8 sm:h-8 rounded object-cover border border-border/50 shrink-0" />
+          <div v-else class="w-7 h-7 sm:w-8 sm:h-8 rounded bg-primary/10 text-primary flex items-center justify-center shrink-0 border border-border/50">
             <FileText :size="16" />
           </div>
           <div class="flex-1 min-w-0">
@@ -253,7 +253,7 @@
         v-model.trim="commentText"
         :placeholder="'Type a message...'"
         rows="1"
-        class="input resize-none w-full mb-3 transition-shadow duration-150 focus:ring-2 focus:ring-primary"
+        class="input resize-none w-full text-xs sm:text-sm px-3 py-2 sm:py-2.5 min-h-[36px] sm:min-h-[40px] max-h-28 mb-2 sm:mb-2.5 rounded-lg transition-shadow duration-150 focus:ring-2 focus:ring-primary"
         @keydown.enter.exact.prevent="submit"
         @paste="handlePaste"
       ></textarea>
@@ -262,9 +262,9 @@
           v-can="'tickets.add.attachments'"
           type="button"
           @click="triggerFileSelect"
-          class="btn btn-ghost text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 h-8 sm:h-9 text-muted-foreground hover:text-foreground transition-colors duration-150 active:scale-95 transform-gpu cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Paperclip :size="16" class="mr-2" />
+          <Paperclip :size="14" class="mr-1.5" />
           Attach
         </button>
 
@@ -272,9 +272,9 @@
           type="button"
           @click="submit"
           :disabled="!commentText && stagedFiles.length === 0"
-          class="btn btn-primary shadow-sm cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95 transform-gpu disabled:hover:scale-100 disabled:active:scale-100 disabled:opacity-50"
+          class="btn btn-primary text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 h-8 sm:h-9 shadow-sm cursor-pointer transition-transform duration-150 hover:scale-105 active:scale-95 transform-gpu disabled:hover:scale-100 disabled:active:scale-100 disabled:opacity-50"
         >
-          <Send :size="16" class="mr-2" />
+          <Send :size="14" class="mr-1.5" />
           Send
         </button>
       </div>
