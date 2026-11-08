@@ -2,26 +2,27 @@
   <div class="app-page w-full">
     <AppPageHeader
       :is-dashboard="true"
-      :kicker="kicker"
       :title="t('dashboard.welcomeName', { name })"
       :subtitle="subtitle"
     >
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+          :aria-label="t('common.refresh')"
+          :title="t('common.refresh')"
           @click="refreshNonce++"
         >
           <RefreshCcw :size="14" class="sm:size-[15px]" />
-          <span class="hidden xs:inline sm:inline">Refresh</span>
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">{{ t('common.refresh') }}</span>
         </button>
         <RouterLink
           v-if="context.canCreateTickets"
           to="/tickets/new"
-          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
         >
           <Plus :size="14" class="sm:size-[15px]" aria-hidden="true" />
-          {{ t('dashboard.client.newRequest') }}
+          <span>{{ t('dashboard.client.newRequest') }}</span>
         </RouterLink>
       </template>
     </AppPageHeader>

@@ -8,27 +8,30 @@
     >
       <template #actions>
         <button
-          v-can="'office.staff.add'"
           type="button"
-          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          :disabled="!resolvedOfficeId"
-          @click="openAddStaff"
-        >
-          <UserPlus :size="16" aria-hidden="true" />
-          {{ t('office.staff.addStaff') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-ghost"
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
           :disabled="loading"
+          :aria-label="t('common.refresh')"
+          :title="t('common.refresh')"
           @click="loadStaff()"
         >
           <RefreshCcw
-            :size="15"
+            :size="14"
+            class="sm:size-[15px]"
             aria-hidden="true"
             :class="loading ? 'animate-spin' : ''"
           />
-          {{ t("common.refresh") }}
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">{{ t("common.refresh") }}</span>
+        </button>
+        <button
+          v-can="'office.staff.add'"
+          type="button"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          :disabled="!resolvedOfficeId"
+          @click="openAddStaff"
+        >
+          <UserPlus :size="14" class="sm:size-[15px]" aria-hidden="true" />
+          <span>{{ t('office.staff.addStaff') }}</span>
         </button>
       </template>
     </AppPageHeader>

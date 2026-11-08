@@ -9,7 +9,7 @@
     @retry="retry"
   >
     <template #actions>
-      <span class="text-xs text-muted-foreground font-mono-tabular">
+      <span class="text-xs text-muted-foreground tabular-nums font-medium">
         {{ data?.length ?? 0 }} {{ t('widgets.staffWorkload.count') }}
       </span>
     </template>

@@ -9,11 +9,11 @@
         <button
           v-can="'faq.create'"
           type="button"
-          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           @click="openCreate"
         >
-          <Plus :size="15" aria-hidden="true" />
-          {{ t("admin.faq.newFaq") }}
+          <Plus :size="14" class="sm:size-[15px]" aria-hidden="true" />
+          <span>{{ t("admin.faq.newFaq") }}</span>
         </button>
       </template>
     </AppPageHeader>

@@ -38,17 +38,17 @@
         v-if="open"
         role="dialog"
         :aria-label="t('notifications.bell.title')"
-        class="absolute right-0 top-10 z-50 w-[min(calc(100vw-1.5rem),320px)] sm:w-[325px] bg-popover border border-border rounded-lg shadow-xl overflow-hidden text-popover-foreground origin-top-right"
+        class="absolute right-[-2.5rem] sm:right-0 top-10 z-50 w-[min(calc(100vw-1.5rem),270px)] sm:w-[285px] bg-popover border border-border rounded-lg shadow-xl overflow-hidden text-popover-foreground origin-top-right"
       >
-        <header class="px-3.5 sm:px-4 py-2 sm:py-2.5 border-b border-border flex items-center justify-between gap-2.5">
+        <header class="px-3 py-1.5 sm:py-2 border-b border-border flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <h2 class="text-xs sm:text-sm font-semibold text-foreground">
+            <h2 class="text-xs font-semibold text-foreground">
               {{ t('notifications.bell.title') }}
             </h2>
           </div>
           <button
             type="button"
-            class="text-[11px] sm:text-xs text-muted-foreground hover:text-foreground disabled:opacity-50 disabled:hover:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1.5 py-0.5"
+            class="text-[10px] sm:text-[11px] text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:hover:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded px-1.5 py-0.5"
             :disabled="notifications.loading || !notifications.hasUnread"
             @click="handleMarkAllRead"
           >
@@ -58,23 +58,23 @@
 
         <div
           v-if="notifications.loading && !notifications.items.length"
-          class="px-4 py-6 text-sm text-muted-foreground text-center"
+          class="px-3 py-4 text-xs text-muted-foreground text-center"
         >
           {{ t('notifications.bell.loading') }}
         </div>
 
         <div
           v-else-if="!notifications.items.length"
-          class="px-3 sm:px-4 py-6 sm:py-7 text-center"
+          class="px-3 py-4 sm:py-5 text-center"
         >
-          <Bell :size="18" class="mx-auto text-muted-foreground" />
-          <p class="mt-2 text-xs sm:text-sm text-foreground font-medium">{{ t('notifications.bell.empty') }}</p>
-          <p class="mt-0.5 text-[11px] sm:text-xs text-muted-foreground">{{ t('notifications.bell.emptyDesc') }}</p>
+          <Bell :size="15" class="mx-auto text-muted-foreground/60" />
+          <p class="mt-1.5 text-xs text-foreground font-medium">{{ t('notifications.bell.empty') }}</p>
+          <p class="mt-0.5 text-[10px] sm:text-[11px] text-muted-foreground">{{ t('notifications.bell.emptyDesc') }}</p>
         </div>
 
         <ul
           v-else
-          class="max-h-[320px] sm:max-h-[380px] overflow-y-auto divide-y divide-border"
+          class="max-h-[220px] sm:max-h-[260px] overflow-y-auto divide-y divide-border"
         >
           <li
             v-for="notification in previewItems"
@@ -82,23 +82,23 @@
           >
             <button
               type="button"
-              class="w-full flex items-start gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 sm:py-3 text-left hover:bg-muted/60 transition-colors duration-150 focus-visible:outline-none focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-reduce:transition-none"
+              class="w-full flex items-start gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-2 text-left hover:bg-muted/60 transition-colors duration-150 focus-visible:outline-none focus-visible:bg-muted focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-primary motion-reduce:transition-none"
               @click="onItemClick(notification)"
             >
               <span
                 :class="[
-                  'mt-0.5 flex size-6 sm:size-7 shrink-0 items-center justify-center rounded-full transition-colors',
+                  'mt-0.5 flex size-5 sm:size-6 shrink-0 items-center justify-center rounded-full transition-colors',
                   getNotificationColor(formatNotification(notification).actionKey, !!notification.read_at)
                 ]"
                 aria-hidden="true"
               >
-                <component :is="getNotificationIcon(formatNotification(notification).actionKey)" :size="12" />
+                <component :is="getNotificationIcon(formatNotification(notification).actionKey)" :size="11" />
               </span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-start justify-between gap-2">
                   <p
                     :class="[
-                      'text-xs sm:text-sm text-pretty line-clamp-1',
+                      'text-xs text-pretty line-clamp-1',
                       notification.read_at
                         ? 'text-muted-foreground font-normal'
                         : 'text-foreground font-semibold',
@@ -107,21 +107,21 @@
                     {{ formatNotification(notification).title }}
                   </p>
                 </div>
-                <div class="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] sm:text-xs text-muted-foreground text-pretty line-clamp-2">
+                <div class="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground text-pretty line-clamp-1">
                   <span>{{ formatNotification(notification).message }}</span>
                 </div>
-                <p class="mt-0.5 sm:mt-1 font-mono-tabular text-[10px] sm:text-[11px] text-muted-foreground">
+                <p class="mt-0.5 font-mono-tabular text-[10px] text-muted-foreground/80">
                   {{ relativeTime(notification.created_at) }}
                 </p>
               </div>
               <span
                 v-if="!notification.read_at"
-                class="mt-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-primary shrink-0"
+                class="mt-1.5 size-1.5 rounded-full bg-primary shrink-0"
                 :aria-label="t('notifications.bell.unreadAria')"
               />
               <span
                 v-if="notification.message_count > 1"
-                class="mt-1 px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold rounded-full bg-muted text-muted-foreground shrink-0"
+                class="mt-1 px-1 py-0.2 text-[9px] font-semibold rounded-full bg-muted text-muted-foreground shrink-0"
               >
                 {{ notification.message_count }}
               </span>
@@ -129,10 +129,10 @@
           </li>
         </ul>
 
-        <footer class="px-3 sm:px-4 py-2 border-t border-border bg-muted/40">
+        <footer class="px-3 py-1.5 border-t border-border bg-muted/30">
           <RouterLink
             to="/notifications"
-            class="block w-full text-center text-[11px] sm:text-xs font-medium text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded py-1"
+            class="block w-full text-center text-[11px] font-medium text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary rounded py-0.5"
             @click="open = false"
           >
             {{ t('notifications.bell.viewAll') }}
@@ -161,7 +161,7 @@ const { formatNotification, getNotificationIcon, getNotificationColor } = useNot
 const router = useRouter();
 const open = ref(false);
 
-const PREVIEW_LIMIT = 8;
+const PREVIEW_LIMIT = 5;
 
 const displayCount = computed(() => {
   if (notifications.unreadCount > 9) return '9+';

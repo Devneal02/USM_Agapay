@@ -1,7 +1,6 @@
 <template>
   <div class="app-page">
     <AppPageHeader
-      class="!mb-0 sm:!mb-0"
       :title="t('nav.items.tickets')"
       :subtitle="t('ticket.list.subtitle')"
     >

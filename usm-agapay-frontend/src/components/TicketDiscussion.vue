@@ -51,7 +51,7 @@
       <div
         v-for="item in mixedFeed"
         :key="item.id"
-        class="flex max-w-[95%] sm:max-w-[88%] md:max-w-[78%] gap-2 sm:gap-2.5"
+        class="flex max-w-[98%] sm:max-w-[92%] md:max-w-[85%] lg:max-w-[80%] gap-2 sm:gap-2.5"
         :class="isOwn(item) ? 'ml-auto flex-row-reverse' : 'mr-auto flex-row'"
       >
         <!-- Avatar -->
@@ -102,7 +102,7 @@
           >
             <!-- Uploaded files are download-only, including images. -->
             <div 
-              class="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-border bg-card shadow-sm max-w-full sm:max-w-sm min-w-0 transition-colors hover:bg-accent/50 group"
+              class="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl border border-border bg-card shadow-sm max-w-full sm:max-w-md md:max-w-lg min-w-0 transition-colors hover:bg-accent/50 group"
               :class="isOwn(item) ? 'rounded-tr-sm' : 'rounded-tl-sm'"
             >
               <div class="shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-md sm:rounded-lg bg-primary/10 text-primary flex items-center justify-center shadow-xs">
@@ -281,8 +281,14 @@
     </div>
 
     <!-- Closed Message Area -->
-    <div v-else-if="closedMessage" class="border-t border-border bg-muted/30 p-4 shrink-0 flex items-center justify-center text-center min-h-[80px]">
-      <p class="text-sm font-medium text-muted-foreground">{{ closedMessage }}</p>
+    <div
+      v-else-if="closedMessage"
+      class="border-t border-border bg-muted/20 py-2 sm:py-2.5 px-3 sm:px-4 shrink-0 flex items-center justify-center text-center min-h-0"
+    >
+      <p class="text-xs sm:text-sm font-medium text-muted-foreground flex items-center gap-1.5 leading-tight">
+        <Lock :size="13" class="shrink-0 text-muted-foreground/70" aria-hidden="true" />
+        <span>{{ closedMessage }}</span>
+      </p>
     </div>
 
     <!-- Staged File Preview Removed -->
@@ -303,7 +309,8 @@ import {
   Image as ImageIcon,
   Check,
   CheckCheck,
-  Clock
+  Clock,
+  Lock
 } from 'lucide-vue-next';
 import { bytes, roleLabel, roleColor } from '@/utils/format';
 import { useAuthStore } from '@/stores/auth';

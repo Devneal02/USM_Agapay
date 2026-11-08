@@ -46,6 +46,9 @@ services:
     environment:
       API_PROXY_TARGET: http://backend-api:8000
       REVERB_PROXY_TARGET: http://backend-reverb:8080
+    volumes:
+      - ../usm-agapay-frontend:/app
+      - /app/node_modules
     networks:
       - frontend-net
       - backend-net

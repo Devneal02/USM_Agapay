@@ -6,12 +6,12 @@
       show-back
     >
       <template #actions>
-        <button type="button" @click="$router.push('/admin/evaluations')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 border border-border rounded-lg text-xs sm:text-sm text-muted-foreground hover:bg-muted transition-colors">
+        <button type="button" @click="$router.push('/admin/evaluations')" class="btn btn-outline text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto">
           Cancel
         </button>
-        <button type="button" @click="handleSave" :disabled="loading || saving" class="px-3 sm:px-4 py-1.5 sm:py-2 bg-primary text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2">
-          <Loader2 v-if="saving" :size="16" class="animate-spin" />
-          {{ saving ? 'Saving...' : 'Save Assignments' }}
+        <button type="button" @click="handleSave" :disabled="loading || saving" class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto">
+          <Loader2 v-if="saving" :size="14" class="animate-spin" />
+          <span>{{ saving ? 'Saving...' : 'Save Assignments' }}</span>
         </button>
       </template>
     </AppPageHeader>

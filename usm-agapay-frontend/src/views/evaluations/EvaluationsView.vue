@@ -8,12 +8,14 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95"
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95"
           :disabled="loading"
+          :aria-label="t('reports.refresh')"
+          :title="t('reports.refresh')"
           @click="loadData"
         >
-          <RefreshCcw :size="16" aria-hidden="true" :class="loading ? 'animate-spin motion-reduce:animate-none' : ''" />
-          {{ t('reports.refresh') }}
+          <RefreshCcw :size="14" class="sm:size-[15px]" aria-hidden="true" :class="loading ? 'animate-spin motion-reduce:animate-none' : ''" />
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">{{ t('reports.refresh') }}</span>
         </button>
       </template>
     </AppPageHeader>
@@ -25,7 +27,7 @@
 
 
 
-    <section v-if="data" class="mb-6">
+    <section v-if="data" class="mt-1.5 sm:mt-2 mb-4 sm:mb-5">
 
 
       <div v-if="pending.length" class="w-full">

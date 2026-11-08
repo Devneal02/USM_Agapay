@@ -1,7 +1,7 @@
 <template>
   <div class="app-page">
     <AppPageHeader
-      :kicker="t('admin.dashboard.kicker')"
+      :is-dashboard="true"
       :title="t('admin.dashboard.title')"
       :subtitle="t('admin.dashboard.subtitle')"
     >
@@ -87,7 +87,7 @@
               class="rounded-lg border border-border bg-card/50 p-2 sm:p-3 text-center"
             >
               <component :is="status.icon" :size="16" class="mx-auto mb-1 text-muted-foreground" aria-hidden="true" />
-              <p class="text-base sm:text-lg font-semibold font-mono-tabular text-foreground">{{ status.value }}</p>
+              <p class="text-base sm:text-lg font-semibold tabular-nums text-foreground">{{ status.value }}</p>
               <p class="text-[10px] sm:text-[11px] text-muted-foreground uppercase tracking-wider mt-0.5">{{ status.label }}</p>
             </div>
           </div>
@@ -125,25 +125,25 @@
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <p class="font-medium text-foreground truncate">{{ office.name }}</p>
-                <p class="text-xs text-muted-foreground font-mono-tabular">{{ office.code }}</p>
+                <p class="text-xs text-muted-foreground tabular-nums">{{ office.code }}</p>
               </div>
               <div class="text-right shrink-0">
                 <p class="text-[10px] uppercase tracking-wider text-muted-foreground">{{ t('admin.dashboard.performance.columnScore') }}</p>
-                <p class="font-mono-tabular text-lg font-semibold text-foreground">{{ office.performance_score }}</p>
+                <p class="tabular-nums text-lg font-semibold text-foreground">{{ office.performance_score }}</p>
               </div>
             </div>
             <dl class="mt-2 grid grid-cols-3 gap-2 text-xs">
               <div>
                 <dt class="text-muted-foreground">{{ t('admin.dashboard.performance.columnServices') }}</dt>
-                <dd class="mt-0.5 font-mono-tabular text-foreground">{{ office.services_count }}</dd>
+                <dd class="mt-0.5 tabular-nums text-foreground">{{ office.services_count }}</dd>
               </div>
               <div>
                 <dt class="text-muted-foreground">{{ t('admin.dashboard.performance.columnStaff') }}</dt>
-                <dd class="mt-0.5 font-mono-tabular text-foreground">{{ office.staff_count }}</dd>
+                <dd class="mt-0.5 tabular-nums text-foreground">{{ office.staff_count }}</dd>
               </div>
               <div>
                 <dt class="text-muted-foreground">{{ t('admin.dashboard.performance.columnOpen') }}</dt>
-                <dd class="mt-0.5 font-mono-tabular text-foreground">{{ office.open_tickets_count }}</dd>
+                <dd class="mt-0.5 tabular-nums text-foreground">{{ office.open_tickets_count }}</dd>
               </div>
             </dl>
           </article>
@@ -177,12 +177,12 @@
                 <tr v-for="office in reports.offices.slice(0, 8)" :key="office.id" class="row-hover">
                   <td>
                     <p class="font-medium text-foreground">{{ office.name }}</p>
-                    <p class="font-mono-tabular text-xs text-muted-foreground">{{ office.code }}</p>
+                    <p class="tabular-nums text-xs text-muted-foreground">{{ office.code }}</p>
                   </td>
-                  <td class="font-mono-tabular">{{ office.services_count }}</td>
-                  <td class="font-mono-tabular">{{ office.staff_count }}</td>
-                  <td class="font-mono-tabular">{{ office.open_tickets_count }}</td>
-                  <td class="font-mono-tabular">{{ office.performance_score }}</td>
+                  <td class="tabular-nums">{{ office.services_count }}</td>
+                  <td class="tabular-nums">{{ office.staff_count }}</td>
+                  <td class="tabular-nums">{{ office.open_tickets_count }}</td>
+                  <td class="tabular-nums">{{ office.performance_score }}</td>
                 </tr>
                 <tr v-if="!reports.offices.length">
                   <td colspan="5" class="text-muted-foreground">{{ t('admin.dashboard.performance.empty') }}</td>
@@ -212,7 +212,7 @@
                 class="flex items-center justify-between text-sm"
               >
                 <span class="text-muted-foreground">{{ row.label }}</span>
-                <strong :class="['font-mono-tabular', row.color]">{{ row.value }}</strong>
+                <strong :class="['tabular-nums font-semibold', row.color]">{{ row.value }}</strong>
               </div>
             </template>
           </div>
@@ -235,7 +235,7 @@
                 class="flex items-center justify-between text-sm"
               >
                 <span class="text-muted-foreground">{{ row.label }}</span>
-                <strong :class="['font-mono-tabular', row.color]">{{ row.value }}</strong>
+                <strong :class="['tabular-nums font-semibold', row.color]">{{ row.value }}</strong>
               </div>
             </template>
           </div>
@@ -261,7 +261,7 @@
                   <component :is="row.icon" :size="14" aria-hidden="true" />
                   <span>{{ row.label }}</span>
                 </div>
-                <strong class="font-mono-tabular text-foreground">{{ row.value }}</strong>
+                <strong class="tabular-nums font-semibold text-foreground">{{ row.value }}</strong>
               </div>
             </template>
           </div>

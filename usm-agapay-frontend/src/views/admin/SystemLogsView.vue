@@ -8,12 +8,14 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           :disabled="logs.loading"
+          aria-label="Refresh"
+          title="Refresh"
           @click="load"
         >
-          <RefreshCcw :size="16" aria-hidden="true" :class="logs.loading ? 'animate-spin' : ''" />
-          Refresh
+          <RefreshCcw :size="14" class="sm:size-[15px]" aria-hidden="true" :class="logs.loading ? 'animate-spin' : ''" />
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">Refresh</span>
         </button>
       </template>
     </AppPageHeader>

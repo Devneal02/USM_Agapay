@@ -8,23 +8,25 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto"
           :disabled="loading"
+          :aria-label="t('common.refresh')"
+          :title="t('common.refresh')"
           @click="load()"
         >
           <RefreshCcw :size="14" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
-          <span class="hidden xs:inline sm:inline">{{ t('common.refresh') }}</span>
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">{{ t('common.refresh') }}</span>
         </button>
         <button
           v-can="'offices.schedule.edit'"
           type="button"
-          class="btn btn-primary text-xs sm:text-sm px-3 sm:px-3.5 py-1.5 sm:py-2"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto"
           :disabled="saving || loading || !resolvedOfficeId"
           @click="save"
         >
           <Save v-if="!saving" :size="14" aria-hidden="true" />
           <Loader2 v-else :size="14" class="animate-spin motion-reduce:animate-none" />
-          {{ t('office.schedules.saveButton') }}
+          <span>{{ t('office.schedules.saveButton') }}</span>
         </button>
       </template>
     </AppPageHeader>

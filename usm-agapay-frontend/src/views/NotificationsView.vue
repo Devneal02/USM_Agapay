@@ -6,17 +6,17 @@
       :subtitle="t('notifications.page.subtitle')"
     >
       <template #actions>
-        <div class="flex items-center gap-2 sm:gap-3">
-          <button
-            type="button"
-            class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            :disabled="notifications.loading || !notifications.hasUnread"
-            @click="handleMarkAllRead"
-          >
-            <CheckCheck :size="15" aria-hidden="true" />
-            <span>{{ t('notifications.page.markAllRead') }}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          :disabled="notifications.loading || !notifications.hasUnread"
+          :aria-label="t('notifications.page.markAllRead')"
+          :title="t('notifications.page.markAllRead')"
+          @click="handleMarkAllRead"
+        >
+          <CheckCheck :size="14" class="sm:size-[15px]" aria-hidden="true" />
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">{{ t('notifications.page.markAllRead') }}</span>
+        </button>
       </template>
     </AppPageHeader>
 
@@ -25,7 +25,7 @@
       <span class="text-xs sm:text-sm">{{ notifications.error }}</span>
     </div>
 
-    <section class="editorial-card overflow-hidden rounded-xl">
+    <section class="editorial-card overflow-hidden rounded-xl mt-1.5 sm:mt-2">
       <header class="flex items-center justify-between gap-3 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-border">
         <div>
           <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-muted-foreground font-semibold">{{ t('notifications.page.activity') }}</p>

@@ -35,7 +35,7 @@
           <span class="flex items-center gap-2 shrink-0">
             <span
               v-if="check.ok && check.latency_ms != null"
-              class="font-mono-tabular text-xs text-muted-foreground"
+              class="tabular-nums text-xs font-medium text-muted-foreground"
             >
               {{ check.latency_ms }}{{ t('health.milliseconds') }}
             </span>

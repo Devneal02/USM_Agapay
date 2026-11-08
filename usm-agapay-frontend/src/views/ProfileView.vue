@@ -172,7 +172,7 @@ const officeNames = computed(() => {
 </script>
 
 <template>
-  <div class="app-page space-y-6 motion-reduce:animate-none animate-slide-up">
+  <div class="app-page space-y-4 sm:space-y-5 motion-reduce:animate-none animate-slide-up">
     <AppPageHeader
       :kicker="t('profile.page.kicker', 'Account')"
       :title="t('profile.page.title', 'My Profile')"

@@ -16,7 +16,7 @@
           <component :is="row.icon" :size="14" aria-hidden="true" />
           <span>{{ row.label }}</span>
         </div>
-        <strong class="font-mono-tabular text-foreground">{{ row.value }}</strong>
+        <strong class="tabular-nums font-semibold text-foreground">{{ row.value }}</strong>
       </div>
     </div>
   </WidgetShell>

@@ -14,7 +14,7 @@
         class="flex items-center justify-between text-sm"
       >
         <span class="text-muted-foreground">{{ row.label }}</span>
-        <strong :class="['font-mono-tabular', row.color]">{{ row.value }}</strong>
+        <strong :class="['tabular-nums font-semibold', row.color]">{{ row.value }}</strong>
       </div>
     </div>
   </WidgetShell>

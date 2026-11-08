@@ -3,7 +3,17 @@
     <AppPageHeader kicker="REPORTS" title="Reports" subtitle="View ticket activity, track progress, and understand service outcomes.">
       <template #actions>
         <ReportExportDropdown v-if="scope !== 'personal' && data && !loading && !error && can('reports.export')" :scope="scope" :params="applied" />
-        <button class="btn btn-ghost" type="button" :disabled="loading || missingOffice" @click="load(applied)"><RefreshCcw :size="16" :class="{ 'animate-spin': loading }" />Refresh</button>
+        <button
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none"
+          type="button"
+          :disabled="loading || missingOffice"
+          aria-label="Refresh"
+          title="Refresh"
+          @click="load(applied)"
+        >
+          <RefreshCcw :size="14" class="sm:size-[15px]" :class="{ 'animate-spin': loading }" />
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">Refresh</span>
+        </button>
       </template>
     </AppPageHeader>
 

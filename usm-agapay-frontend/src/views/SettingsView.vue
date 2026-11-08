@@ -6,7 +6,7 @@
       subtitle="Manage your application experience, appearance, and accessibility."
     />
 
-    <div class="space-y-6">
+    <div class="space-y-4 sm:space-y-5 mt-1.5 sm:mt-2">
       <!-- Appearance Section -->
       <section
         class="editorial-card overflow-hidden motion-reduce:animate-none animate-slide-up"

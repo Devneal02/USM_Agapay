@@ -8,13 +8,13 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-primary rounded-full transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto rounded-full transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           v-can="'office.services.create'"
           :disabled="!resolvedOfficeId"
           @click="openForm(null)"
         >
-          <Plus :size="16" />
-          Add Service
+          <Plus :size="14" class="sm:size-[15px]" />
+          <span>Add Service</span>
         </button>
       </template>
     </AppPageHeader>

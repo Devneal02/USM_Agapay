@@ -1,5 +1,5 @@
 <template>
-  <div class="app-page">
+  <div class="app-page 2xl:max-w-[1600px]">
     <AppPageHeader
       v-if="!tickets.loading || ticket"
       :kicker="t('ticket.detail.kicker')"
@@ -7,8 +7,8 @@
       show-back
     >
       <template #title>
-        <span>{{ ticket?.title ?? t('ticket.detail.fallbackTitle', { id }) }}</span>
-        <StatusBadge v-if="ticket" :status="ticket.status" />
+        <span class="break-words min-w-0">{{ ticket?.title ?? t('ticket.detail.fallbackTitle', { id }) }}</span>
+        <StatusBadge v-if="ticket" :status="ticket.status" class="shrink-0" />
       </template>
       <template #subtitle>
         <div class="flex flex-col gap-4 mt-3">
@@ -22,39 +22,43 @@
 
           <!-- Metadata Pills -->
           <div
-            class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+            class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-muted-foreground"
           >
             <span
-              class="inline-flex items-center gap-1 sm:gap-1.5 bg-muted px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium"
+              class="inline-flex items-center gap-1 sm:gap-1.5 bg-muted px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-full text-[11px] sm:text-xs font-medium max-w-full"
+              :title="id"
             >
-              <Hash :size="12" />
-              {{ id }}
+              <Hash :size="12" class="shrink-0" />
+              <span class="truncate">{{ id }}</span>
             </span>
             <span
               v-if="ticket?.service"
-              class="inline-flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full font-medium"
+              class="inline-flex items-center gap-1 sm:gap-1.5 bg-muted px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-full text-[11px] sm:text-xs font-medium max-w-full"
+              :title="ticket.service.name"
             >
-              <Layers :size="12" />
-              {{ ticket.service.name }}
+              <Layers :size="12" class="shrink-0" />
+              <span class="truncate">{{ ticket.service.name }}</span>
             </span>
             <span
               v-if="ticket?.current_office"
-              class="inline-flex items-center gap-1.5 bg-muted px-2.5 py-1 rounded-full font-medium"
+              class="inline-flex items-center gap-1 sm:gap-1.5 bg-muted px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-full text-[11px] sm:text-xs font-medium max-w-full"
+              :title="ticket.current_office.name"
             >
-              <Building2 :size="12" />
-              {{ ticket.current_office.name }}
+              <Building2 :size="12" class="shrink-0" />
+              <span class="truncate">{{ ticket.current_office.name }}</span>
             </span>
             <span
               v-if="ticket?.assignment?.staff"
-              class="inline-flex items-center gap-1 sm:gap-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium"
+              class="inline-flex items-center gap-1 sm:gap-1.5 bg-blue-500/10 text-blue-700 dark:text-blue-300 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md sm:rounded-full text-[11px] sm:text-xs font-medium max-w-full"
+              :title="maskName(ticket.assignment.staff.name, ticket.assignment.staff.role)"
             >
-              <UserCheck :size="12" />
-              {{
+              <UserCheck :size="12" class="shrink-0" />
+              <span class="truncate">{{
                 maskName(
                   ticket.assignment.staff.name,
                   ticket.assignment.staff.role,
                 )
-              }}
+              }}</span>
             </span>
           </div>
 
@@ -96,78 +100,141 @@
       </template>
       <template #actions>
         <div
-          v-if="canProcess || canClientCancel"
-          class="flex flex-wrap items-center gap-2"
+          v-if="activeActions.length > 0"
+          class="flex items-center gap-1.5 sm:gap-2 justify-end relative"
         >
+          <!-- Primary Action Button (always shown directly on all screen sizes) -->
           <button
-            v-if="canOpen"
-            v-can="'tickets.open'"
+            v-if="primaryAction"
             type="button"
-            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
+            :class="[
+              'btn text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none shrink-0',
+              buttonClass(primaryAction.variant),
+            ]"
             :disabled="tickets.loading"
-            @click="openTicket"
+            @click="primaryAction.handler"
           >
-            <Play :size="15" aria-hidden="true" />
-            {{ t("queue.actions.open") }}
+            <component :is="primaryAction.icon" :size="14" class="sm:size-[15px]" aria-hidden="true" />
+            <span>{{ primaryAction.label }}</span>
           </button>
-          <button
-            v-if="canAssign"
-            v-can="'tickets.assign'"
-            type="button"
-            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
-            :disabled="tickets.loading"
-            @click="openAssignModal('assign')"
+
+          <!-- Direct Secondary Action on desktop when exactly 2 actions exist -->
+          <template v-if="activeActions.length === 2">
+            <button
+              v-for="action in secondaryActions"
+              :key="action.id"
+              type="button"
+              :class="[
+                'hidden sm:inline-flex btn text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none shrink-0',
+                buttonClass(action.variant),
+              ]"
+              :disabled="tickets.loading"
+              @click="action.handler"
+            >
+              <component :is="action.icon" :size="14" class="sm:size-[15px]" aria-hidden="true" />
+              <span>{{ action.label }}</span>
+            </button>
+          </template>
+
+          <!-- Direct Secondary Action on desktop when 3+ actions exist (e.g. Transfer in submitted state) -->
+          <template v-else-if="activeActions.length >= 3 && desktopSecondaryAction">
+            <button
+              type="button"
+              :class="[
+                'hidden sm:inline-flex btn text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none shrink-0',
+                buttonClass(desktopSecondaryAction.variant),
+              ]"
+              :disabled="tickets.loading"
+              @click="desktopSecondaryAction.handler"
+            >
+              <component :is="desktopSecondaryAction.icon" :size="14" class="sm:size-[15px]" aria-hidden="true" />
+              <span>{{ desktopSecondaryAction.label }}</span>
+            </button>
+          </template>
+
+          <!-- Overflow / More Actions Dropdown -->
+          <div
+            v-if="hasDropdownActions"
+            v-click-outside="closeActionsDropdown"
+            class="relative inline-block"
+            :class="dropdownWrapperClass"
           >
-            <UserCheck :size="15" aria-hidden="true" />
-            {{ t("ticket.detail.actions.assign") }}
-          </button>
-          <button
-            v-if="canReassign"
-            v-can="'tickets.assign'"
-            type="button"
-            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
-            :disabled="tickets.loading"
-            @click="openAssignModal('reassign')"
-          >
-            <UserCheck :size="15" aria-hidden="true" />
-            {{ t("ticket.detail.actions.reassign") }}
-          </button>
-          <button
-            v-if="canTransfer"
-            v-can="'tickets.transfer'"
-            type="button"
-            class="btn btn-warning text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
-            :disabled="tickets.loading"
-            @click="transferDialogOpen = true"
-          >
-            <ArrowRightLeft :size="15" aria-hidden="true" />
-            {{ t("ticket.detail.actions.transfer") }}
-          </button>
-          <button
-            v-if="canResolve"
-            v-can="'tickets.resolve'"
-            type="button"
-            class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
-            :disabled="tickets.loading"
-            @click="openResolveModal"
-          >
-            <CheckCircle2 :size="15" aria-hidden="true" />
-            {{ t("ticket.detail.actions.resolve") }}
-          </button>
-          <button
-            v-if="
-              (auth.hasPermission('tickets.cancel') || canClientCancel) &&
-              !['resolved', 'waiting_for_evaluation'].includes(ticket?.status)
-            "
-            v-can="'tickets.cancel'"
-            type="button"
-            class="btn btn-danger text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2"
-            :disabled="tickets.loading"
-            @click="modal = 'cancel'"
-          >
-            <XCircle :size="15" aria-hidden="true" />
-            {{ t("ticket.detail.actions.cancel") }}
-          </button>
+            <button
+              type="button"
+              :class="[
+                'btn btn-ghost border border-border text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto flex items-center justify-center rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-150 active:scale-95 motion-reduce:transition-none shrink-0',
+                actionsDropdownOpen ? 'bg-muted text-foreground ring-2 ring-primary/40' : '',
+              ]"
+              :aria-label="t('common.moreActions', 'More actions')"
+              :title="t('common.moreActions', 'More actions')"
+              :aria-expanded="actionsDropdownOpen"
+              aria-haspopup="true"
+              @click="actionsDropdownOpen = !actionsDropdownOpen"
+              @keydown.esc="actionsDropdownOpen = false"
+            >
+              <MoreHorizontal :size="15" aria-hidden="true" />
+            </button>
+
+            <!-- Dropdown Menu Panel -->
+            <Transition
+              enter-active-class="transition ease-out duration-100"
+              enter-from-class="transform opacity-0 scale-95"
+              enter-to-class="transform opacity-100 scale-100"
+              leave-active-class="transition ease-in duration-75"
+              leave-from-class="transform opacity-100 scale-100"
+              leave-to-class="transform opacity-0 scale-95"
+            >
+              <div
+                v-if="actionsDropdownOpen"
+                role="menu"
+                class="absolute right-0 top-full mt-1.5 min-w-[170px] sm:min-w-[190px] z-50 bg-popover border border-border rounded-xl shadow-xl py-1 origin-top-right text-popover-foreground"
+                @click.stop
+              >
+                <div class="px-3 py-1 border-b border-border/70 mb-1">
+                  <span class="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                    {{ t('common.actions', 'Actions') }}
+                  </span>
+                </div>
+
+                <template v-for="action in dropdownActions" :key="action.id">
+                  <div
+                    v-if="action.variant === 'danger' && dropdownActions.length > 1"
+                    :class="['my-1 border-t border-border/60', action.showOnDesktopDirectly ? 'sm:hidden' : '']"
+                  />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    :class="[
+                      'w-full flex items-center gap-2.5 px-3 py-2 text-xs sm:text-sm font-medium transition-colors text-left rounded-lg mx-auto max-w-[calc(100%-8px)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                      action.showOnDesktopDirectly ? 'sm:hidden' : '',
+                      action.variant === 'danger'
+                        ? 'text-red-600 dark:text-red-400 hover:bg-red-500/10'
+                        : action.variant === 'warning'
+                          ? 'text-amber-700 dark:text-amber-400 hover:bg-amber-500/10'
+                          : 'text-foreground hover:bg-muted'
+                    ]"
+                    :disabled="tickets.loading"
+                    @click="executeDropdownAction(action)"
+                  >
+                    <component
+                      :is="action.icon"
+                      :size="15"
+                      :class="[
+                        'shrink-0',
+                        action.variant === 'danger'
+                          ? 'text-red-500'
+                          : action.variant === 'warning'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-muted-foreground'
+                      ]"
+                      aria-hidden="true"
+                    />
+                    <span>{{ action.label }}</span>
+                  </button>
+                </template>
+              </div>
+            </Transition>
+          </div>
         </div>
       </template>
     </AppPageHeader>
@@ -198,8 +265,8 @@
     >
       {{ t("ticket.detail.notFound", "Ticket not found.") }}
     </div>
-    <div v-else-if="ticket" class="grid min-w-0 gap-4 xl:grid-cols-12">
-      <div class="space-y-4 order-2 xl:order-2 xl:col-span-4">
+    <div v-else-if="ticket" class="grid min-w-0 gap-4 lg:grid-cols-12">
+      <div class="space-y-4 order-2 lg:order-2 lg:col-span-4 xl:col-span-3">
         <section
           v-if="ticket.arta_metric && !auth.isClient && ['open', 'in_progress', 'submitted'].includes(ticket.status)"
           :class="[
@@ -445,7 +512,7 @@
       </div>
 
       <aside
-        class="panel flex h-[480px] sm:h-[540px] md:h-[600px] xl:h-[calc(100dvh-7rem)] min-h-[22rem] sm:min-h-[26rem] xl:min-h-[36rem] flex-col overflow-hidden xl:sticky xl:top-4 order-1 xl:order-1 xl:col-span-8"
+        class="panel flex h-[62vh] sm:h-[65vh] md:h-[68vh] lg:h-[calc(100dvh-5.5rem)] min-h-[485px] sm:min-h-[520px] lg:min-h-[36rem] max-h-[585px] sm:max-h-[640px] md:max-h-[700px] lg:max-h-none flex-col overflow-hidden lg:sticky lg:top-2 order-1 lg:order-1 lg:col-span-8 xl:col-span-9"
       >
         <div class="panel-header shrink-0 flex items-center justify-between">
           <h2 class="panel-title text-sm sm:text-base font-semibold">
@@ -682,6 +749,7 @@ import {
   Edit2,
   FileText,
   MessageSquare,
+  MoreHorizontal,
   Play,
   PlusCircle,
   RefreshCw,
@@ -930,6 +998,170 @@ const showStaffEvaluationPanel = computed(
   () => !auth.isClient && ticket.value?.evaluation?.id,
 );
 const timeline = computed(() => ticket.value?.activities ?? []);
+
+// ── Responsive Header Actions ─────────────────────────────────────
+const actionsDropdownOpen = ref(false);
+
+function closeActionsDropdown() {
+  actionsDropdownOpen.value = false;
+}
+
+const vClickOutside = {
+  mounted(el, binding) {
+    el._clickOutside = (event) => {
+      if (!(el === event.target || el.contains(event.target))) {
+        binding.value(event);
+      }
+    };
+    document.addEventListener('click', el._clickOutside);
+  },
+  unmounted(el) {
+    document.removeEventListener('click', el._clickOutside);
+  },
+};
+
+function buttonClass(variant) {
+  switch (variant) {
+    case 'danger':
+      return 'btn-danger';
+    case 'warning':
+      return 'btn-warning';
+    case 'outline':
+      return 'btn-outline';
+    default:
+      return 'btn-primary';
+  }
+}
+
+function executeDropdownAction(action) {
+  actionsDropdownOpen.value = false;
+  action.handler();
+}
+
+const activeActions = computed(() => {
+  if (!ticket.value || isClosed.value) return [];
+  const list = [];
+
+  // 1. Open Ticket
+  if (canOpen.value && auth.hasPermission('tickets.open')) {
+    list.push({
+      id: 'open',
+      label: t('queue.actions.open'),
+      icon: Play,
+      variant: 'primary',
+      handler: openTicket,
+      isPrimary: true,
+    });
+  }
+
+  // 2. Assign Ticket
+  if (canAssign.value && auth.hasPermission('tickets.assign')) {
+    list.push({
+      id: 'assign',
+      label: t('ticket.detail.actions.assign'),
+      icon: UserCheck,
+      variant: 'primary',
+      handler: () => openAssignModal('assign'),
+      isPrimary: true,
+    });
+  }
+
+  // 3. Resolve Ticket
+  if (canResolve.value && auth.hasPermission('tickets.resolve')) {
+    list.push({
+      id: 'resolve',
+      label: t('ticket.detail.actions.resolve'),
+      icon: CheckCircle2,
+      variant: 'primary',
+      handler: openResolveModal,
+      isPrimary: true,
+    });
+  }
+
+  // 4. Reassign Ticket
+  if (canReassign.value && auth.hasPermission('tickets.assign')) {
+    list.push({
+      id: 'reassign',
+      label: t('ticket.detail.actions.reassign'),
+      icon: UserCheck,
+      variant: 'outline',
+      handler: () => openAssignModal('reassign'),
+      isPrimary: !canResolve.value,
+    });
+  }
+
+  // 5. Transfer Ticket
+  if (canTransfer.value && auth.hasPermission('tickets.transfer')) {
+    list.push({
+      id: 'transfer',
+      label: t('ticket.detail.actions.transfer'),
+      icon: ArrowRightLeft,
+      variant: 'warning',
+      handler: () => { transferDialogOpen.value = true; },
+      isPrimary: false,
+    });
+  }
+
+  // 6. Cancel Ticket
+  const canCancel =
+    (auth.hasPermission('tickets.cancel') || canClientCancel.value) &&
+    !['resolved', 'waiting_for_evaluation'].includes(ticket.value?.status);
+
+  if (canCancel) {
+    list.push({
+      id: 'cancel',
+      label: t('ticket.detail.actions.cancel'),
+      icon: XCircle,
+      variant: 'danger',
+      handler: () => { modal.value = 'cancel'; },
+      isPrimary: false,
+    });
+  }
+
+  return list;
+});
+
+const primaryAction = computed(() => {
+  if (activeActions.value.length === 0) return null;
+  return activeActions.value.find((a) => a.isPrimary) || activeActions.value[0];
+});
+
+const secondaryActions = computed(() => {
+  if (!primaryAction.value) return [];
+  return activeActions.value.filter((a) => a.id !== primaryAction.value.id);
+});
+
+const desktopSecondaryAction = computed(() => {
+  if (activeActions.value.length < 3) return null;
+  return (
+    activeActions.value.find(
+      (a) => a.id !== primaryAction.value?.id && a.variant !== 'danger'
+    ) || activeActions.value.find((a) => a.id !== primaryAction.value?.id)
+  );
+});
+
+const dropdownActions = computed(() => {
+  if (activeActions.value.length <= 1) return [];
+  return activeActions.value
+    .filter((a) => a.id !== primaryAction.value?.id)
+    .map((action) => ({
+      ...action,
+      showOnDesktopDirectly:
+        activeActions.value.length === 2 ||
+        (activeActions.value.length >= 3 && action.id === desktopSecondaryAction.value?.id),
+    }));
+});
+
+const hasDropdownActions = computed(() => dropdownActions.value.length > 0);
+
+const dropdownWrapperClass = computed(() => {
+  if (dropdownActions.value.length === 0) return 'hidden';
+  const allShownDirectlyOnDesktop = dropdownActions.value.every((a) => a.showOnDesktopDirectly);
+  if (allShownDirectlyOnDesktop) {
+    return 'sm:hidden';
+  }
+  return 'inline-block';
+});
 
 const modalTitle = computed(() => {
   if (modal.value === "resolve") return t("ticket.detail.modal.resolveTitle");

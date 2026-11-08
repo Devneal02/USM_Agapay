@@ -8,12 +8,14 @@
       <template #actions>
         <button
           type="button"
-          class="btn btn-ghost text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-ghost text-xs sm:text-sm px-2 sm:px-2.5 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           :disabled="loading"
+          :aria-label="t('health.refreshNow')"
+          :title="t('health.refreshNow')"
           @click="refreshNow"
         >
-          <RefreshCcw :size="16" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
-          {{ t('health.refreshNow') }}
+          <RefreshCcw :size="14" class="sm:size-[15px]" aria-hidden="true" :class="loading ? 'animate-spin' : ''" />
+          <span class="hidden sm:inline ml-1 sm:ml-1.5">{{ t('health.refreshNow') }}</span>
         </button>
       </template>
     </AppPageHeader>
@@ -83,7 +85,7 @@
             </p>
             <div class="mt-4 flex items-center gap-2 text-sm">
               <span class="text-muted-foreground">{{ t('health.latency') }}</span>
-              <span class="font-mono-tabular font-semibold text-foreground">
+              <span class="tabular-nums font-semibold text-foreground">
                 {{ check.latency_ms != null ? `${check.latency_ms}${t('health.milliseconds')}` : '—' }}
               </span>
             </div>

@@ -9,10 +9,10 @@
         <router-link
           v-can="'evaluations.template.create'"
           to="/admin/evaluations/create"
-          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1.5 sm:py-2 transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="btn btn-primary text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 min-h-[30px] sm:min-h-[34px] h-auto transition-transform duration-150 hover:scale-105 active:scale-95 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Plus :size="16" aria-hidden="true" />
-          New Template
+          <Plus :size="14" class="sm:size-[15px]" aria-hidden="true" />
+          <span>New Template</span>
         </router-link>
       </template>
     </AppPageHeader>
