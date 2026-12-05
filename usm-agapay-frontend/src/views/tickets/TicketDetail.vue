@@ -997,7 +997,13 @@ const showEvaluation = computed(
 const showStaffEvaluationPanel = computed(
   () => !auth.isClient && ticket.value?.evaluation?.id,
 );
-const timeline = computed(() => ticket.value?.activities ?? []);
+const timeline = computed(() => {
+  const activities = ticket.value?.activities ?? [];
+  if (auth.isClient) {
+    return activities.filter((a) => !a.action?.startsWith("arta."));
+  }
+  return activities;
+});
 
 // ── Responsive Header Actions ─────────────────────────────────────
 const actionsDropdownOpen = ref(false);

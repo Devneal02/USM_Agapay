@@ -149,12 +149,49 @@
               </p>
             </div>
 
+            <!-- Loading Skeleton while fetching services and offices -->
             <div
-              v-if="services.availableItems.length"
+              v-if="services.loading && !services.availableItems.length"
+              class="space-y-4"
+              role="status"
+              aria-label="Loading services and offices"
+            >
+              <div class="max-w-md space-y-1.5">
+                <div class="h-4 w-28 rounded bg-muted animate-pulse" />
+                <div class="h-9 sm:h-9.5 w-full rounded-lg bg-muted animate-pulse" />
+              </div>
+              <div class="max-w-md space-y-1.5">
+                <div class="h-4 w-24 rounded bg-muted animate-pulse" />
+                <div class="h-9 sm:h-9.5 w-full rounded-lg bg-muted animate-pulse" />
+              </div>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div
+                  v-for="i in 4"
+                  :key="i"
+                  class="h-24 rounded-xl border border-border bg-card/60 p-4 animate-pulse space-y-2"
+                >
+                  <div class="h-4 w-1/2 rounded bg-muted" />
+                  <div class="h-3 w-3/4 rounded bg-muted/70" />
+                  <div class="h-3 w-1/3 rounded bg-muted/50" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Empty State if no services exist -->
+            <EmptyState
+              v-else-if="!services.availableItems.length"
+              :title="t('ticket.create.fields.noServicesAvailable', 'No Services Available')"
+              :description="t('ticket.create.fields.noServicesAvailableDesc', 'There are no active services available for requests at this time. Please contact your office administrator.')"
+            >
+              <template #icon><Building2 :size="24" /></template>
+            </EmptyState>
+
+            <div
+              v-else
               class="space-y-3 sm:space-y-4"
             >
               <!-- Office filter dropdown -->
-              <div v-if="availableOffices.length > 1" class="max-w-md">
+              <div v-if="availableOffices.length > 0" class="max-w-md">
                 <label
                   for="office-filter"
                   class="mb-1 block text-xs sm:text-sm font-medium text-foreground"
@@ -930,12 +967,21 @@ const steps = computed(() => [
   { id: 3, label: t("ticket.create.review.review") },
 ]);
 
-// Unique offices extracted from loaded services (for filter chips)
+// Unique offices extracted from loaded services and offices store
 const availableOffices = computed(() => {
   const seen = new Map();
   for (const s of services.availableItems) {
-    const name = s.office?.name;
-    if (name && !seen.has(name)) seen.set(name, s.office);
+    const office = s.office;
+    if (office?.name && !seen.has(office.name)) {
+      seen.set(office.name, office);
+    }
+  }
+  if (offices.items && offices.items.length) {
+    for (const o of offices.items) {
+      if (o.name && o.active !== false && !seen.has(o.name)) {
+        seen.set(o.name, o);
+      }
+    }
   }
   return Array.from(seen.values()).sort((a, b) =>
     (a.name || "").localeCompare(b.name || ""),
@@ -1170,7 +1216,11 @@ watch(
 );
 
 onMounted(async () => {
-  const [check] = await Promise.all([tickets.checkCanCreate(), loadServices()]);
+  const [check] = await Promise.all([
+    tickets.checkCanCreate(),
+    loadServices(),
+    offices.fetchOffices().catch(() => {}),
+  ]);
   canCreateCheck.value = check;
   isChecking.value = false;
   if (canCreateCheck.value.allowed) {

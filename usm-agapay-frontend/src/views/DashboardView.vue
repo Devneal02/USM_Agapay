@@ -5,6 +5,11 @@
       :title="t('dashboard.welcomeName', { name })"
       :subtitle="subtitle"
     >
+      <template #title>
+        <span>
+          {{ welcomeParts.before }}<span class="text-emerald-600 dark:text-emerald-400 font-semibold">{{ name }}</span>{{ welcomeParts.after }}
+        </span>
+      </template>
       <template #actions>
         <button
           type="button"
@@ -79,6 +84,15 @@ const greeting = computed(() => {
 const name = computed(
   () => auth.user?.first_name || auth.user?.name || t('dashboard.client.fallbackName'),
 );
+
+const welcomeParts = computed(() => {
+  const full = t('dashboard.welcomeName', { name: '__NAME__' });
+  const [before, after] = full.split('__NAME__');
+  return {
+    before: before ?? 'Welcome, ',
+    after: after ?? '.',
+  };
+});
 
 // Header copy is driven by the user's Presentation Profile (composition
 // metadata), never by role names or capability branching. The profile ids

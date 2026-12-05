@@ -17,10 +17,16 @@ class NotificationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $perPage = min(max((int) $request->integer('per_page', 20), 1), 50);
+        $user = $request->user();
 
-        $notifications = Notification::query()
-            ->where('user_id', $request->user()->id)
-            ->latest()
+        $query = Notification::query()
+            ->where('user_id', $user->id);
+
+        if (! $user->can('arta.view') && ! $user->hasAnyPermission(['tickets.open', 'tickets.resolve'])) {
+            $query->whereNotIn('type', ['arta.warning', 'arta.breached', 'ticket.arta_warning', 'ticket.arta_breached']);
+        }
+
+        $notifications = $query->latest()
             ->paginate($perPage)
             ->through(fn (Notification $n) => $this->payload($n));
 

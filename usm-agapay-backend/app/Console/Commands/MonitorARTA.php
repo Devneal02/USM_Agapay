@@ -122,7 +122,6 @@ class MonitorARTA extends Command
             ->where('status', 'active')
             ->whereHas('offices', fn (Builder $query) => $query->whereKey($ticket->current_office_id))
             ->pluck('id')
-            ->push($ticket->client_id)
             ->unique();
 
         foreach ($recipientIds as $userId) {

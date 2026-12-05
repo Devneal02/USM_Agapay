@@ -64,9 +64,14 @@ class ARTAMonitorCommandTest extends TestCase
             'action' => 'arta.breached',
         ]);
 
-        $this->assertDatabaseHas('notifications', [
+        $this->assertDatabaseMissing('notifications', [
             'user_id' => $client->id,
             'type' => 'arta.breached',
+        ]);
+
+        $this->assertDatabaseMissing('notifications', [
+            'user_id' => $client->id,
+            'type' => 'arta.warning',
         ]);
 
         $this->assertDatabaseHas('notifications', [

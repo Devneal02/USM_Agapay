@@ -10,9 +10,22 @@ const HIDDEN_NOTIFICATION_TYPES = [
     'rbac.role_updated',
 ];
 
-const isVisible = (n) =>
-    !HIDDEN_NOTIFICATION_TYPES.includes((n.type ?? '').toLowerCase()) &&
-    !HIDDEN_NOTIFICATION_TYPES.includes((n.data?.action ?? '').toLowerCase());
+const ARTA_NOTIFICATION_TYPES = [
+    'arta.warning',
+    'arta.breached',
+    'ticket.arta_warning',
+    'ticket.arta_breached',
+    'arta_warning',
+    'arta_breached',
+];
+
+const isVisible = (n, isClient = false) => {
+    const type = (n.type ?? '').toLowerCase();
+    const action = (n.data?.action ?? '').toLowerCase();
+    if (HIDDEN_NOTIFICATION_TYPES.includes(type) || HIDDEN_NOTIFICATION_TYPES.includes(action)) return false;
+    if (isClient && (ARTA_NOTIFICATION_TYPES.includes(type) || ARTA_NOTIFICATION_TYPES.includes(action))) return false;
+    return true;
+};
 
 export const useNotificationsStore = defineStore('notifications', () => {
     const auth = useAuthStore();
@@ -53,7 +66,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
             });
             const body = response.data;
             if (version !== requestVersion || token !== auth.token) return;
-            const fetched = (body.data ?? body).filter(isVisible);
+            const fetched = (body.data ?? body).filter((n) => isVisible(n, auth.isClient));
 
             if (reset) {
                 items.value = fetched;
@@ -87,7 +100,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
             });
             const body = response.data;
             if (version !== requestVersion || token !== auth.token) return;
-            const fetched = (body.data ?? body).filter(isVisible);
+            const fetched = (body.data ?? body).filter((n) => isVisible(n, auth.isClient));
             const existingIds = new Set(items.value.map((n) => n.id));
             for (const n of fetched) {
                 if (!existingIds.has(n.id)) items.value.push(n);
@@ -125,7 +138,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
     }
 
     function pushNotification(notification) {
-        if (!isVisible(notification)) return;
+        if (!isVisible(notification, auth.isClient)) return;
 
         // Upsert: if a ticket.new_message notification already exists for this ticket,
         // update it in place and move it to the top instead of creating a duplicate.
